@@ -11,3 +11,6 @@ __pycache__/
 Config/Local.xcconfig
 *.p8
 *.env
+
+# Xcode projekt se generuje z project.yml (xcodegen generate)
+Spoty.xcodeproj/

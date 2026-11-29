@@ -1,0 +1,6 @@
+// Spolecne nastaveni buildu. Osobni podpisovy tym patri do Local.xcconfig (neni v gitu),
+// takze nove vygenerovany projekt o nej neprijde. Vzor: DEVELOPMENT_TEAM = XXXXXXXXXX
+#include? "Local.xcconfig"
+
+CURRENT_PROJECT_VERSION = 1
+CODE_SIGN_STYLE = Automatic

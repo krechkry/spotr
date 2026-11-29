@@ -3,6 +3,13 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
+- **Fáze 1 rozdělená na 5 kroků** (mapa, detail, spot z fotky, import, filtry a TestFlight), každý zhruba na jednu session. Viz roadmap.
+- **Mapa přes `MKMapView`, ne SwiftUI `Map`.** SwiftUI mapa v iOS 17 neumí shlukování, `MKMapView` ho umí nativně a zvládne tisíce spotů.
+- **Hranice přiblížení:** výřez vyšší než asi 5,5 km = shluky, 1,5 až 5,5 km = tečky, nižší než 1,5 km = ikonky. Doladí se podle skutečných dat. Tečky a shluky mají barvu kategorie, ikonky odstín typu.
+- **Ikonky v appce jako vektorové SVG v asset katalogu**, generované stejným skriptem jako náhled (`design/generate_icons.py`), aby byl jeden zdroj pravdy. Apple kreslení SVG neumí poloprůhledné čáry, proto se pro appku předmíchají do plné barvy (vzhled stejný jako v náhledu).
+- **Xcode projekt přes XcodeGen** (`project.yml`), `.xcodeproj` není v gitu. Stejně jako Bombocut. Bundle ID `cz.krechler.spoty`.
+- **Ukázkové spoty** (asi 60 v Praze a Brně, náhodně rozházené, ne skutečné spoty) se vloží při prvním spuštění a mají značku `isSample`, aby šly později hromadně smazat.
+- **Typ spotu se ukládá jako text** (`rail-down` apod., stejné id jako ikonka), aby přidání nového typu nerozbilo uložená data.
 - **Směr schválen:** Apple Maps (MapKit) + iCloud (CloudKit), napřed iPhone, iOS 17+, přihlášení přes iCloud bez registrace. Nový i importovaný spot je výchozí soukromý, zveřejňuje se ručně. Začíná fáze 1 "Moje mapa".
 - **Ikonky verze 3:** jednotná mřížka a pravidla (stejná šířka objektů, stejná základna, čára 4 px, kontext 3 px poloprůhledně, dráha skoku u gapu čárkovaně). Hravost z verze 1 (zem, schody pod railem, dráha skoku) zůstává, lesk a 3D pryč. Wallride je hodně nahnutá plocha bez šipky, aby se nepletl s transition ani bankem. Pravidla jsou v `design/generate_icons.py`.
 - **Ikonky verze 2 podle Krystofovy skici:** jednoduché siluety překážek z boku, bez efektů. Verze 1 byla "moc crazy".

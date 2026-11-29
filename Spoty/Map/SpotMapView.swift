@@ -1,0 +1,137 @@
+import SwiftUI
+import MapKit
+
+/// Mapa spotu. Pouziva `MKMapView`, protoze umi nativne shlukovat tisice anotaci
+/// (SwiftUI `Map` to v iOS 17 neumi).
+struct SpotMapView: UIViewRepresentable {
+    var spots: [SpotPin]
+    var onSelect: (UUID) -> Void
+
+    /// Zacatek: Praha z vysky, at jsou videt shluky.
+    static let startRegion = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 50.083, longitude: 14.437),
+        span: MKCoordinateSpan(latitudeDelta: 0.16, longitudeDelta: 0.16)
+    )
+
+    func makeCoordinator() -> Coordinator { Coordinator(onSelect: onSelect) }
+
+    func makeUIView(context: Context) -> MKMapView {
+        let map = MKMapView()
+        map.delegate = context.coordinator
+
+        // Ztlumeny podklad bez restauraci, obchodu a dalsiho sumu, at vyniknou spoty.
+        let config = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        config.pointOfInterestFilter = .excludingAll
+        config.showsTraffic = false
+        map.preferredConfiguration = config
+        map.pointOfInterestFilter = .excludingAll
+        map.selectableMapFeatures = []
+        map.showsUserLocation = false
+        map.isPitchEnabled = false
+
+        map.register(SpotAnnotationView.self, forAnnotationViewWithReuseIdentifier: SpotAnnotationView.reuseID)
+        map.register(SpotClusterView.self, forAnnotationViewWithReuseIdentifier: SpotClusterView.reuseID)
+
+        map.setRegion(Self.startRegion, animated: false)
+        context.coordinator.level = MapZoomLevel(region: Self.startRegion)
+        context.coordinator.sync(spots, on: map)
+        return map
+    }
+
+    func updateUIView(_ map: MKMapView, context: Context) {
+        context.coordinator.onSelect = onSelect
+        context.coordinator.sync(spots, on: map)
+    }
+
+    final class Coordinator: NSObject, MKMapViewDelegate {
+        var onSelect: (UUID) -> Void
+        var level: MapZoomLevel = .far
+        private var pins: [UUID: SpotPin] = [:]
+        private var annotations: [UUID: SpotAnnotation] = [:]
+
+        init(onSelect: @escaping (UUID) -> Void) {
+            self.onSelect = onSelect
+        }
+
+        /// Srovna anotace na mape se seznamem spotu: nove prida, smazane odebere, zmenene vymeni.
+        func sync(_ newPins: [SpotPin], on map: MKMapView) {
+            let incoming = Dictionary(newPins.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+            var remove: [SpotAnnotation] = []
+            var add: [SpotAnnotation] = []
+            for (id, annotation) in annotations where incoming[id] != pins[id] {
+                remove.append(annotation)
+                annotations[id] = nil
+            }
+            for (id, pin) in incoming where annotations[id] == nil {
+                let annotation = SpotAnnotation(pin)
+                annotations[id] = annotation
+                add.append(annotation)
+            }
+            pins = incoming
+            if !remove.isEmpty { map.removeAnnotations(remove) }
+            if !add.isEmpty { map.addAnnotations(add) }
+        }
+
+        // MARK: Zobrazeni podle priblizeni
+
+        func mapViewDidChangeVisibleRegion(_ map: MKMapView) {
+            let newLevel = MapZoomLevel(region: map.region)
+            guard newLevel != level else { return }
+            let old = level
+            level = newLevel
+            if old == .far || newLevel == .far {
+                // Zapnuti nebo vypnuti shluku: MapKit cte `clusteringIdentifier` jen pri pridani anotace.
+                let all = Array(annotations.values)
+                map.removeAnnotations(all)
+                map.addAnnotations(all)
+            } else {
+                // Tecka na ikonku a zpet: staci prekreslit, co je videt.
+                for annotation in annotations.values {
+                    (map.view(for: annotation) as? SpotAnnotationView)?.configure(level: newLevel)
+                }
+            }
+        }
+
+        func mapView(_ map: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            if let cluster = annotation as? MKClusterAnnotation {
+                let view = map.dequeueReusableAnnotationView(withIdentifier: SpotClusterView.reuseID, for: cluster)
+                (view as? SpotClusterView)?.configure()
+                return view
+            }
+            guard annotation is SpotAnnotation else { return nil }
+            let view = map.dequeueReusableAnnotationView(withIdentifier: SpotAnnotationView.reuseID, for: annotation)
+            (view as? SpotAnnotationView)?.configure(level: level)
+            return view
+        }
+
+        /// Pin pri objeveni "doskoci" na mapu.
+        func mapView(_ map: MKMapView, didAdd views: [MKAnnotationView]) {
+            guard !UIAccessibility.isReduceMotionEnabled else { return }
+            for (i, view) in views.enumerated() {
+                view.transform = CGAffineTransform(scaleX: 0.4, y: 0.4)
+                UIView.animate(
+                    withDuration: 0.42, delay: min(Double(i) * 0.012, 0.3),
+                    usingSpringWithDamping: 0.55, initialSpringVelocity: 0.8,
+                    options: [.allowUserInteraction]
+                ) {
+                    view.transform = .identity
+                }
+            }
+        }
+
+        // MARK: Tuknuti
+
+        func mapView(_ map: MKMapView, didSelect annotation: MKAnnotation) {
+            if let cluster = annotation as? MKClusterAnnotation {
+                map.deselectAnnotation(cluster, animated: false)
+                // Priblizit tak, aby byly videt vsechny spoty ze shluku.
+                map.showAnnotations(cluster.memberAnnotations, animated: true)
+                return
+            }
+            if let spot = annotation as? SpotAnnotation {
+                map.deselectAnnotation(spot, animated: false)
+                onSelect(spot.id)
+            }
+        }
+    }
+}

@@ -1,7 +1,8 @@
 """Generuje ikonky spotu (SVG) a nahledovou stranku.
 
 Spusteni: python3 design/generate_icons.py
-Vystup: design/icons/*.svg a design/preview.html (z design/preview_template.html)
+Vystup: design/icons/*.svg, design/preview.html (z design/preview_template.html)
+a ikonky v asset katalogu appky Spoty/Assets.xcassets/Pins/pin-*.imageset (vektorove SVG).
 """
 import json
 from pathlib import Path
@@ -74,6 +75,40 @@ def pin_svg(t):
     )
 
 
+def blend(fg, bg, alpha):
+    """Barva fg s pruhlednosti alpha polozena na bg, jako jedna plna barva."""
+    f = [int(fg[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(bg[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * alpha + y * (1 - alpha)):02X}" for x, y in zip(f, b))
+
+
+def asset_svg(t):
+    """SVG pro appku. Apple kresleni SVG (CoreSVG) ignoruje stroke-opacity, proto se kontext
+    (zem, schody pod railem) predmicha do plne barvy. Na pinu je pod nim vzdy plna barva typu."""
+    ctx = blend(glyph_color(t), t["color"], 0.5)
+    return pin_svg(t).replace('stroke-opacity=".5"', f'stroke="{ctx}"')
+
+
+def export_assets():
+    """Zkopiruje ikonky do asset katalogu appky jako vektorove SVG."""
+    pins = HERE.parent / "Spoty" / "Assets.xcassets" / "Pins"
+    if not pins.parent.exists():
+        return
+    pins.mkdir(exist_ok=True)
+    (pins / "Contents.json").write_text(json.dumps(
+        {"info": {"author": "xcode", "version": 1}, "properties": {"provides-namespace": False}}, indent=2) + "\n")
+    for t in TYPES:
+        tid, svg = t["id"], asset_svg(t)
+        d = pins / f"pin-{tid}.imageset"
+        d.mkdir(exist_ok=True)
+        (d / f"pin-{tid}.svg").write_text(svg + "\n")
+        (d / "Contents.json").write_text(json.dumps({
+            "images": [{"filename": f"pin-{tid}.svg", "idiom": "universal"}],
+            "info": {"author": "xcode", "version": 1},
+            "properties": {"preserves-vector-representation": True},
+        }, indent=2) + "\n")
+
+
 def main():
     out = HERE / "icons"
     out.mkdir(exist_ok=True)
@@ -88,6 +123,7 @@ def main():
     html = html.replace("__TYPES__", json.dumps(types, ensure_ascii=False))
     html = html.replace("__CATS__", json.dumps(CATS, ensure_ascii=False))
     (HERE / "preview.html").write_text(html)
+    export_assets()
     print(f"{len(icons)} ikonek + preview.html")
 
 
