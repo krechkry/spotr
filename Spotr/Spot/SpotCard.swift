@@ -100,6 +100,14 @@ struct SpotCard: View {
 
     // MARK: Podrobnosti
 
+    /// "Google My Maps: Prague street spots, 29. 11. 2026" (+ kolik fotek se jeste stahuje)
+    private var importLine: String {
+        var line = spot.importSource
+        if let date = spot.importedAt { line += ", " + date.formatted(date: .numeric, time: .omitted) }
+        if !spot.pendingPhotoURLs.isEmpty { line += "\nFotky se stahují (\(spot.pendingPhotoURLs.count))" }
+        return line
+    }
+
     @ViewBuilder
     private var details: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -115,6 +123,12 @@ struct SpotCard: View {
             InfoRow(systemImage: "clock.fill", title: "Nejlepší doba", tint: .secondary) {
                 Text(spot.bestTime.isEmpty ? "Nevíme" : spot.bestTime)
                     .foregroundStyle(spot.bestTime.isEmpty ? .secondary : .primary)
+            }
+            if !spot.importSource.isEmpty {
+                InfoRow(systemImage: "square.and.arrow.down.fill", title: "Importováno", tint: .secondary) {
+                    Text(importLine)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }

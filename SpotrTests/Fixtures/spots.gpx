@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Test" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Testovací GPX</name></metadata>
+  <wpt lat="49.1951" lon="16.6081">
+    <name>Brno downrail</name>
+    <desc>Osm schodů a zábradlí</desc>
+    <type>rail</type>
+  </wpt>
+  <wpt lat="49.1962" lon="16.6092">
+    <name>Bank u řeky</name>
+    <cmt>Večer osvětlené</cmt>
+  </wpt>
+  <wpt lat="91" lon="16.6">
+    <name>Špatná poloha</name>
+  </wpt>
+  <trk>
+    <name>Jízda</name>
+    <trkseg>
+      <trkpt lat="49.19" lon="16.60"></trkpt>
+      <trkpt lat="49.20" lon="16.61"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

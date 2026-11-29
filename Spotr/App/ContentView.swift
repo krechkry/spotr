@@ -24,6 +24,11 @@ struct ContentView: View {
     /// Posledni vyrez mapy. Obycejna trida, aby posouvani mapy neprekreslovalo celou obrazovku.
     @State private var regionKeeper = RegionKeeper()
 
+    // Import (krok 1.4)
+    @State private var importRequest: ImportRequest?
+    @State private var photoDownloader = ImportPhotoDownloader()
+    @State private var toast: String?
+
     var body: some View {
         SpotMapView(
             spots: spots.map(SpotPin.init),
@@ -40,9 +45,22 @@ struct ContentView: View {
                 isPickingPhoto = true
             } fromMap: {
                 startAdding(photo: nil)
+            } importMap: {
+                startImport(file: nil)
             }
             .padding(.trailing, 18)
             .padding(.bottom, 12)
+        }
+        .overlay(alignment: .top) {
+            ImportBanner(message: toast, downloader: photoDownloader)
+                .padding(.top, 6)
+                .allowsHitTesting(false)
+        }
+        // Import: odkaz nebo soubor, pak kontrola a ulozeni.
+        .sheet(item: $importRequest) { request in
+            ImportSheet(initialFile: request.file) { summary in
+                finishImport(summary)
+            }
         }
         // Karta zustava otevrena a pri tuknuti na jiny spot jen vymeni obsah.
         .sheet(isPresented: isCardPresented, onDismiss: deletePending) {
@@ -91,13 +109,22 @@ struct ContentView: View {
         }
         // Fotka ze "Sdilet > Spotr" (Share Extension) ceka ve sdilene slozce.
         .onOpenURL { url in
-            if url.scheme == SharedInbox.openURL.scheme { takeSharedPhoto() }
+            if url.isFileURL {
+                // "Otevrit ve Spotr" ze Souboru nebo z jine appky
+                startImport(file: url)
+            } else if url.scheme == SharedInbox.openURL.scheme {
+                takeSharedPhoto()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { takeSharedPhoto() }
+            if phase == .active {
+                takeSharedPhoto()
+                photoDownloader.start(context: context)
+            }
         }
         .onAppear {
             NewSpotPhoto.cleanTempFolder()
+            photoDownloader.start(context: context)
             #if DEBUG
             // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
             // `-addSpot` otevre pridani spotu bez fotky.
@@ -106,6 +133,8 @@ struct ContentView: View {
                 selectedID = spots.sorted { $0.name < $1.name }.first?.id
             } else if args.contains("-addSpot") {
                 startAdding(photo: nil)
+            } else if args.contains("-importSpots") {
+                startImport(file: nil)
             }
             #endif
         }
@@ -170,6 +199,37 @@ struct ContentView: View {
         }
     }
 
+    // MARK: Import
+
+    private func startImport(file: URL?) {
+        let request = ImportRequest(file: file)
+        addRequest = nil
+        if selectedID != nil || importRequest != nil {
+            selectedID = nil
+            importRequest = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { importRequest = request }
+        } else {
+            importRequest = request
+        }
+    }
+
+    private func finishImport(_ summary: ImportCommitter.Summary) {
+        if let region = summary.region { mapFocus = MapFocus(region: region) }
+        var parts: [String] = []
+        if summary.added > 0 { parts.append("Přidáno \(summary.added)") }
+        if summary.merged > 0 { parts.append("sloučeno \(summary.merged)") }
+        if summary.skipped > 0 { parts.append("přeskočeno \(summary.skipped)") }
+        showToast(parts.isEmpty ? "Nic nového" : parts.joined(separator: ", "))
+        photoDownloader.start(context: context)
+    }
+
+    private func showToast(_ text: String) {
+        withAnimation(.smooth) { toast = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+            if toast == text { withAnimation(.smooth) { toast = nil } }
+        }
+    }
+
     private func deletePending() {
         guard let spot = pendingDelete else { return }
         pendingDelete = nil
@@ -184,11 +244,55 @@ final class RegionKeeper {
     var region = SpotMapView.startRegion
 }
 
-/// Kulate tlacitko "+" vpravo dole. Nabidne pridani z fotky nebo rovnou pin na mape.
+/// Pozadavek na import (s otevrenym souborem, nebo prazdny = vlozit odkaz / vybrat soubor).
+struct ImportRequest: Identifiable {
+    let id = UUID()
+    let file: URL?
+}
+
+/// Hlaska nahore na mape: vysledek importu a stahovani fotek.
+private struct ImportBanner: View {
+    let message: String?
+    let downloader: ImportPhotoDownloader
+
+    var body: some View {
+        VStack(spacing: 6) {
+            if let message {
+                Label(message, systemImage: "checkmark.circle.fill")
+                    .modifier(BannerStyle())
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            if downloader.isRunning, downloader.total > 0 {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Stahuju fotky \(downloader.done) / \(downloader.total)")
+                }
+                .modifier(BannerStyle())
+                .transition(.opacity)
+            }
+        }
+        .animation(.smooth, value: downloader.isRunning)
+    }
+}
+
+private struct BannerStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.weight(.semibold))
+            .fontDesign(.rounded)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(.regularMaterial, in: Capsule())
+            .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+    }
+}
+
+/// Kulate tlacitko "+" vpravo dole. Nabidne pridani z fotky, rovnou pin na mape, nebo import mapy.
 private struct AddSpotButton: View {
     let isLoading: Bool
     var fromPhoto: () -> Void
     var fromMap: () -> Void
+    var importMap: () -> Void
 
     var body: some View {
         Menu {
@@ -197,6 +301,11 @@ private struct AddSpotButton: View {
             }
             Button(action: fromPhoto) {
                 Label("Z fotky", systemImage: "photo.on.rectangle.angled")
+            }
+            Section {
+                Button(action: importMap) {
+                    Label("Import mapy", systemImage: "square.and.arrow.down.on.square")
+                }
             }
         } label: {
             ZStack {

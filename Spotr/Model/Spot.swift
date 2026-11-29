@@ -28,6 +28,16 @@ final class Spot {
     /// Ukazkovy spot z prvniho spusteni. Pujde hromadne smazat, az budou mit lidi vlastni spoty.
     var isSample: Bool = false
 
+    // Import (krok 1.4)
+    /// Odkud spot prisel, citelne pro lidi, treba "Google My Maps: Prague street spots". Prazdne = pridany v appce.
+    var importSource: String = ""
+    /// Odkaz na puvodni mapu nebo jmeno souboru. Jen v telefonu, kvuli autorskym pravum pri zverejnovani.
+    var importSourceURL: String = ""
+    /// Kdy byl spot naimportovany (nebo kdy se do nej naposled sloucil import).
+    var importedAt: Date? = nil
+    /// Odkazy na fotky z importu, ktere se jeste nestahly. Stahuji se na pozadi (`ImportPhotoDownloader`).
+    var pendingPhotoURLs: [String] = []
+
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()
         self.name = name

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Testovací mapa</name>
+    <description>Vymyšlená mapa pro testy importu.</description>
+    <Style id="icon-1899-E65100-normal">
+      <IconStyle>
+        <color>ff0051e6</color>
+        <Icon><href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href></Icon>
+      </IconStyle>
+    </Style>
+    <Style id="icon-1899-E65100-highlight">
+      <IconStyle><color>ff0051e6</color></IconStyle>
+    </Style>
+    <StyleMap id="icon-1899-E65100">
+      <Pair><key>normal</key><styleUrl>#icon-1899-E65100-normal</styleUrl></Pair>
+      <Pair><key>highlight</key><styleUrl>#icon-1899-E65100-highlight</styleUrl></Pair>
+    </StyleMap>
+    <Style id="icon-1899-0288D1-nodesc-normal">
+      <IconStyle><color>ffd18802</color></IconStyle>
+    </Style>
+    <StyleMap id="icon-1899-0288D1-nodesc">
+      <Pair><key>normal</key><styleUrl>#icon-1899-0288D1-nodesc-normal</styleUrl></Pair>
+    </StyleMap>
+    <Style id="poly-000000">
+      <LineStyle><color>ff000000</color></LineStyle>
+      <PolyStyle><color>4d000000</color></PolyStyle>
+    </Style>
+    <Folder>
+      <name>Raily</name>
+      <Placemark>
+        <name>Zábradlí u knihovny 7 schodů</name>
+        <description><![CDATA[<img src="https://example.com/photos/rail1.jpg" height="200" width="auto" /><br><br>Hladký dopad &amp; dobrý nájezd<br>Jezdit ráno]]></description>
+        <styleUrl>#icon-1899-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value><![CDATA[https://example.com/photos/rail1.jpg https://example.com/photos/rail2.jpg]]></value>
+          </Data>
+          <Data name="Povrch">
+            <value>dlažba</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            14.4101,50.0801,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Flatbar na náměstí</name>
+        <styleUrl>#icon-1899-E65100</styleUrl>
+        <Point><coordinates>14.4202,50.0702,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Bedny</name>
+      <Placemark>
+        <name>Mramorová bedna</name>
+        <styleUrl>#icon-1899-0288D1-nodesc</styleUrl>
+        <Point><coordinates>14.4303,50.0603,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Plac</name>
+        <styleUrl>#poly-000000</styleUrl>
+        <Polygon>
+          <outerBoundaryIs>
+            <LinearRing>
+              <tiling>1</tiling>
+              <coordinates>14.40,50.10,0 14.42,50.10,0 14.42,50.12,0 14.40,50.12,0</coordinates>
+            </LinearRing>
+          </outerBoundaryIs>
+        </Polygon>
+      </Placemark>
+      <Placemark>
+        <name>Trasa po spotech</name>
+        <LineString><coordinates>14.40,50.10,0 14.41,50.11,0</coordinates></LineString>
+      </Placemark>
+      <Placemark>
+        <name>Vlastní styl</name>
+        <Style><IconStyle><color>ff00ff00</color></IconStyle></Style>
+        <Point><coordinates>14.4404,50.0504</coordinates></Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

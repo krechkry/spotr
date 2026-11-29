@@ -16,6 +16,10 @@ targets:
       - Shared
     dependencies:
       - target: SpotrShare
+    # Testy parseru importu jdou spustit s appkou (Cmd+U nebo xcodebuild test).
+    scheme:
+      testTargets:
+        - SpotrTests
     configFiles:
       Debug: Config/Base.xcconfig
       Release: Config/Base.xcconfig
@@ -67,3 +71,23 @@ targets:
         INFOPLIST_FILE: SpotrShare/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: "Spotr"
         SKIP_INSTALL: YES
+
+  # Unit testy importu (parsery KML/KMZ/GPX/GeoJSON/CSV, duplicity, odhad typu).
+  # Testovaci soubory jsou v SpotrTests/Fixtures (vymyslene, zadna skutecna data).
+  SpotrTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: SpotrTests
+        excludes:
+          - Fixtures
+      # Testovaci soubory jako resources (jinak by Xcode bral .gpx jako simulovanou polohu).
+      - path: SpotrTests/Fixtures
+        buildPhase: resources
+    dependencies:
+      - target: Spotr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.krechler.spotr.tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
