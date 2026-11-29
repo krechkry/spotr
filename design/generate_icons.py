@@ -18,32 +18,42 @@ CATS = [
 ]
 
 DARK_GLYPH = "#2A2100"  # na zlute je bila necitelna
-GROUND = 'stroke-width="3"'
+# Pravidla kresby (verze 3, 2026-11-29). Ram 48x48, vse lezi na stejne mrizce:
+# - sirka objektu x 8..40, zakladna y 36, nizke objekty nahoru do y 22, vysoke do y 12
+# - hlavni objekt: cara 4 px nebo plna plocha, kulate konce a rohy
+# - kontext (zem, schody pod railem): cara 3 px, 50 % pruhlednost, zem vzdy y 38 od x 4 do 44
+# - pohyb (skok, jizda): carkovana cara 3 px + mala sipka, jen kde vysvetluje typ
+GROUND = '<path d="M4 38 H44" stroke-width="3" stroke-opacity=".5"/>'
+CTX = 'stroke-width="3" stroke-opacity=".5"'
 SOLID = 'fill="{g}" stroke="{g}" stroke-width="2"'
+MOVE = 'stroke-width="3" stroke-dasharray="4 4"'
+HEAD = 'stroke-width="3"'
 
-# Typy: odstin barvy kategorie + kresba v boxu 48x48.
-# Verze 2 (2026-11-29): podle Krystofovy skici, jednoduche siluety z boku.
 TYPES = [
-    {"id": "rail-flat", "name": "Rail rovný", "cat": "rail", "color": "#E8413A", "glyph": """
-<path d="M4 17 H44"/><path d="M11 17 V32 M37 17 L38 32"/>"""},
-    {"id": "rail-down", "name": "Rail nahoru/dolů", "cat": "rail", "color": "#B3261E", "glyph": """
-<path d="M5 31 L43 11"/><path d="M13 27 V39 M30 18 V30"/>"""},
+    {"id": "rail-flat", "name": "Rail", "cat": "rail", "color": "#E8413A", "glyph": f"""
+{GROUND}<path d="M9 22 H39"/><path d="M14 22 V36 M34 22 V36"/>"""},
+    {"id": "rail-down", "name": "Uprail / downrail", "cat": "rail", "color": "#B3261E", "glyph": f"""
+<path d="M4 38 H9 V34.5 H16.5 V31 H24 V27.5 H31.5 V24 H44" {CTX}/>
+<path d="M9 25.4 L39 11.1"/><path d="M13 23.5 V34.5 M35 13 V24"/>"""},
     {"id": "box-flat", "name": "Bedna", "cat": "box", "color": "#2F7DE1", "glyph": f"""
-<rect x="9" y="23" width="30" height="12" rx="2" {SOLID}/><path d="M3 36 H45" stroke-width="2.5"/>"""},
+{GROUND}<rect x="8" y="22" width="32" height="14" rx="1" {SOLID}/>"""},
     {"id": "box-down", "name": "Upledge / downledge", "cat": "box", "color": "#1A4FA8", "glyph": f"""
-<path d="M8 35 L37 24 H40 V35 Z" {SOLID}/><path d="M3 36 H45" {GROUND}/>"""},
-    {"id": "stairs", "name": "Schody", "cat": "drop", "color": "#F5C518", "glyph": """
-<path d="M8 38 V33 H15 V27 H22 V21 H29 V15 H36 V10 H42"/>"""},
+{GROUND}<path d="M8 36 V31 L40 20 V36 Z" {SOLID}/>"""},
+    {"id": "stairs", "name": "Schody", "cat": "drop", "color": "#F5C518", "glyph": f"""
+{GROUND}<path d="M8 36 V30 H16 V24 H24 V18 H32 V12 H40"/>"""},
     {"id": "gap", "name": "Gap", "cat": "drop", "color": "#E0A100", "glyph": f"""
-<path d="M2 26 H16 V38 H2 Z" {SOLID}/><path d="M32 20 H46 V38 H32 Z" {SOLID}/><path d="M2 39 H16 M32 39 H46" stroke-width="2.5"/>"""},
+<path d="M4 38 H18 M30 38 H44" {CTX}/>
+<rect x="7" y="22" width="11" height="14" rx="1" {SOLID}/><rect x="30" y="28" width="11" height="8" rx="1" {SOLID}/>
+<path d="M12 17 Q24 3 36 22" {MOVE}/><path d="M30.4 19.8 L36 22 L36.2 15.9" {HEAD}/>"""},
     {"id": "quarter", "name": "Transition", "cat": "trans", "color": "#9B4DDB", "glyph": f"""
-<path d="M7 38 C22 38 28 30 28 10 H36 V38 Z" {SOLID}/><path d="M3 39 H45" {GROUND}/>"""},
+{GROUND}<path d="M8 36 Q34 36 34 12 H40 V36 Z" {SOLID}/>"""},
     {"id": "bank", "name": "Bank", "cat": "trans", "color": "#A562E3", "glyph": f"""
-<path d="M9 40 L36 9 V40" stroke-width="3.5"/><path d="M20 40 V28 M25 40 V22 M30 40 V16" stroke-width="2.5"/><path d="M2 40 H46" {GROUND}/>"""},
+{GROUND}<path d="M8 36 L40 12 V36 Z" {SOLID}/>"""},
     {"id": "wallride", "name": "Wallride", "cat": "trans", "color": "#6E2FB0", "glyph": f"""
-<path d="M5 39 Q19 38 27 27 V8 H37 V39 Z" {SOLID}/>"""},
-    {"id": "other", "name": "Ostatní", "cat": "other", "color": "#7D8794", "glyph": """
-<circle cx="12" cy="26" r="3.5" fill="{g}" stroke="none"/><circle cx="24" cy="26" r="3.5" fill="{g}" stroke="none"/><circle cx="36" cy="26" r="3.5" fill="{g}" stroke="none"/>"""},
+{GROUND}<path d="M26 36 L34 12 H40 L32 36 Z" {SOLID}/>
+<path d="M8 34 Q20 34 26 22" {MOVE}/><path d="M20.6 24.9 L26 22 L26.9 28" {HEAD}/>"""},
+    {"id": "other", "name": "Ostatní", "cat": "other", "color": "#7D8794", "glyph": f"""
+{GROUND}<circle cx="13" cy="28" r="3.5" fill="{{g}}" stroke="none"/><circle cx="24" cy="28" r="3.5" fill="{{g}}" stroke="none"/><circle cx="35" cy="28" r="3.5" fill="{{g}}" stroke="none"/>"""},
 ]
 
 
@@ -60,7 +70,7 @@ def pin_svg(t):
         f'<path d="M26 61 L36 75 L46 61 Z" fill="{c}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'
         f'<rect x="6" y="4" width="60" height="60" rx="20" fill="{c}" stroke="#fff" stroke-width="4"/>'
         f'<path d="M28 60 L36 71.5 L44 60 Z" fill="{c}"/>'
-        f'<g transform="translate(12 10)" fill="none" stroke="{g}" stroke-width="4.5" '
+        f'<g transform="translate(12 8)" fill="none" stroke="{g}" stroke-width="4.5" '
         f'stroke-linecap="round" stroke-linejoin="round">{glyph}</g></svg>'
     )
 

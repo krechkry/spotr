@@ -6,4 +6,4 @@
 
 Spuštění: `python3 design/generate_icons.py`
 
-Verze 2 (2026-11-29) je překreslená podle Krystofovy skici (originál v `SPOTY/assets/skici/`, mimo git). Písmo musí umět češtinu.
+Verze 3 (2026-11-29): siluety podle Krystofovy skici na jedné mřížce, pravidla kresby jsou v hlavičce `generate_icons.py`. Skica (originál v `SPOTY/assets/skici/`, mimo git). Písmo musí umět češtinu.
