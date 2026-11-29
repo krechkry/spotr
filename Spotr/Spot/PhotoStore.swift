@@ -1,0 +1,75 @@
+import UIKit
+import ImageIO
+import UniformTypeIdentifiers
+
+/// Fotky spotu jako soubory v telefonu (ne v databazi), ve slozce `Application Support/SpotPhotos`.
+///
+/// Kazda fotka ma dve kopie: zmensenou na delsi stranu 1600 px a nahled 300 px.
+/// Obe vznikaji nove prekreslenim, takze v nich nejsou zadna metadata z originalu (hlavne GPS).
+enum PhotoStore {
+    static let fullSize: CGFloat = 1600
+    static let thumbSize: CGFloat = 300
+
+    enum Variant { case full, thumb }
+
+    private static let folder: URL = {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let url = base.appendingPathComponent("SpotPhotos", isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
+    }()
+
+    static func url(for id: String, _ variant: Variant) -> URL {
+        folder.appendingPathComponent(variant == .full ? "\(id).jpg" : "\(id)-thumb.jpg")
+    }
+
+    /// Ulozi fotku z libovolnych dat obrazku (JPEG, HEIC, PNG...). Vraci id fotky, nebo nil, kdyz to neni obrazek.
+    static func save(imageData: Data) -> String? {
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil),
+              let full = downscaled(source, maxPixels: fullSize),
+              let thumb = downscaled(source, maxPixels: thumbSize),
+              let fullData = jpeg(full, quality: 0.82),
+              let thumbData = jpeg(thumb, quality: 0.75)
+        else { return nil }
+        let id = UUID().uuidString
+        do {
+            try fullData.write(to: url(for: id, .full), options: .atomic)
+            try thumbData.write(to: url(for: id, .thumb), options: .atomic)
+        } catch {
+            delete([id])
+            return nil
+        }
+        return id
+    }
+
+    static func delete(_ ids: [String]) {
+        for id in ids {
+            try? FileManager.default.removeItem(at: url(for: id, .full))
+            try? FileManager.default.removeItem(at: url(for: id, .thumb))
+        }
+    }
+
+    static func load(_ id: String, _ variant: Variant) -> UIImage? {
+        UIImage(contentsOfFile: url(for: id, variant).path)
+    }
+
+    /// Zmenseni pres ImageIO: setri pamet u velkych fotek a rovnou otoci fotku podle orientace.
+    private static func downscaled(_ source: CGImageSource, maxPixels: CGFloat) -> CGImage? {
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// JPEG bez metadat: do cile se zapise jen obraz, zadne EXIF ani GPS.
+    private static func jpeg(_ image: CGImage, quality: CGFloat) -> Data? {
+        let data = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        return data as Data
+    }
+}

@@ -4,7 +4,7 @@ iPhone appka postavená na mapě pro freestyle sporty (BMX, skate, scoot, inline
 
 Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo je `krechkry/spotr`, složka `CLAUDE AI/SPOTR/spotr`. Staré cesty `SPOTY/spoty` zatím fungují jako odkazy (symlinky) kvůli starším sessions.
 
-Stav: fáze 1 "Moje mapa" běží, hotový krok 1.1 (mapa se spoty podle přiblížení). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
+Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení) a 1.2 (detail spotu s fotkami a úpravou). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
 
 ## Pravidla
 - Krystof neprogramuje: vysvětluj jednoduše, česky. Nikdy nepoužívej em dash (dlouhou pomlčku), ani v kódu, commitech a textech.
@@ -26,7 +26,7 @@ Stav: fáze 1 "Moje mapa" běží, hotový krok 1.1 (mapa se spoty podle přibl�
 - `project.yml` popis Xcode projektu pro XcodeGen (samotný `Spotr.xcodeproj` se generuje a není v gitu)
 - `Spotr/App` start appky a hlavní obrazovka, `Spotr/Model` spot ve SwiftData, typy a barvy, ukázkové spoty
 - `Spotr/Map` mapa (`MKMapView`): shluky, tečky a ikonky podle přiblížení (`MapZoomLevel`)
-- `Spotr/Spot` karta spotu
+- `Spotr/Spot` karta spotu (`SpotCard`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`)
 - `Spotr/Assets.xcassets/Pins` ikonky typů, generuje je `design/generate_icons.py` (needitovat ručně)
 - `design/` ikonky a náhled mapy, `.github/workflows/build.yml` CI
 - `docs/decisions.md` rozhodnutí s datem
@@ -42,6 +42,7 @@ Swift + SwiftUI, iOS 17+, jen iPhone. Bez externích knihoven. Xcode projekt se 
   `xcodebuild -project Spotr.xcodeproj -scheme Spotr -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/dd build`
 - Spuštění v simulátoru: `xcrun simctl install booted build/dd/Build/Products/Debug-iphonesimulator/Spotr.app && xcrun simctl launch booted cz.krechler.spotr`
 - Přehled všech ikonek (jen Debug): spustit s argumentem `-iconSheet`.
+- Rovnou otevřená karta spotu (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFirstSpot`.
 - Ikonky: po změně v `design/generate_icons.py` spustit `python3 design/generate_icons.py`, přepíše `design/icons`, `design/preview.html` i asset katalog appky. Apple kreslení SVG ignoruje `stroke-opacity`, export do appky proto poloprůhledné čáry předmíchá do plné barvy.
 - Podpis: osobní tým patří do `Config/Local.xcconfig` (není v gitu), řádek `DEVELOPMENT_TEAM = ...`. Pro simulátor ani CI není potřeba.
 - CI: GitHub Actions `Build iPhone app` (`.github/workflows/build.yml`) při každém pushi zbuildí appku pro simulátor bez podpisu. Stav: `gh run list --limit 3`.

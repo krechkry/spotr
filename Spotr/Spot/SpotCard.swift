@@ -1,61 +1,314 @@
 import SwiftUI
+import SwiftData
+import PhotosUI
+import MapKit
 
-/// Jednoducha karta spotu, ktera vyjede zespodu po tuknuti na pin. Fotky a dalsi udaje prijdou v kroku 1.2.
+/// Karta spotu, ktera vyjede zespodu po tuknuti na pin: fotky, nazev, typy, akce a podrobnosti.
 struct SpotCard: View {
     let spot: Spot
+    /// Spot se ma smazat (karta se zavre, smazani dodela `ContentView`).
+    var onDelete: () -> Void
+
+    @Environment(\.modelContext) private var context
+    @State private var isEditing = false
+    @State private var isChoosingNavigation = false
+    @State private var quickPick: [PhotosPickerItem] = []
+    @State private var isSavingPhotos = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 14) {
-                Image(spot.type.iconName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 48, height: 56)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 6) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                header
+                VStack(alignment: .leading, spacing: 10) {
                     Text(spot.name)
                         .font(.title2.weight(.heavy))
-                        .lineLimit(2)
-                    HStack(spacing: 8) {
-                        TypeChip(text: spot.type.name, color: spot.type.color)
-                        if spot.type.name != spot.type.category.name {
-                            Text(spot.type.category.name)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                        .lineLimit(3)
+                    FlowLayout(spacing: 6) {
+                        ForEach(Array(spot.allTypes.enumerated()), id: \.element) { index, type in
+                            TypeChip(type: type, isMain: index == 0)
                         }
                     }
                 }
-                Spacer(minLength: 0)
+                actions
+                details
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 22)
+            .padding(.bottom, 30)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .fontDesign(.rounded)
+        .confirmationDialog("Navigovat na spot", isPresented: $isChoosingNavigation, titleVisibility: .visible) {
+            Button("Apple Maps") { Navigation.openAppleMaps(spot) }
+            Button("Google Maps") { Navigation.openGoogleMaps(spot) }
+            Button("Zrušit", role: .cancel) {}
+        }
+        .sheet(isPresented: $isEditing) {
+            SpotEditor(spot: spot, onDelete: onDelete)
+        }
+        .onChange(of: quickPick) { _, items in
+            guard !items.isEmpty else { return }
+            quickPick = []
+            isSavingPhotos = true
+            Task {
+                let ids = await PhotoImport.save(items)
+                spot.photoIDs.append(contentsOf: ids)
+                try? context.save()
+                isSavingPhotos = false
+            }
+        }
+    }
+
+    // MARK: Fotky nahore
+
+    @ViewBuilder
+    private var header: some View {
+        if spot.photoIDs.isEmpty {
+            NoPhotoHeader(type: spot.type, isSaving: isSavingPhotos, selection: $quickPick)
+        } else {
+            TabView {
+                ForEach(spot.photoIDs, id: \.self) { id in
+                    StoredPhoto(id: id)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: spot.photoIDs.count > 1 ? .always : .never))
+            .frame(height: 210)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+    }
+
+    // MARK: Tlacitka
+
+    private var actions: some View {
+        HStack(spacing: 10) {
+            Button {
+                isChoosingNavigation = true
+            } label: {
+                ActionLabel(title: "Navigovat", systemImage: "arrow.triangle.turn.up.right.diamond.fill", isProminent: true)
+            }
+            ShareLink(item: Navigation.shareText(spot)) {
+                ActionLabel(title: "Sdílet", systemImage: "square.and.arrow.up")
+            }
+            Button {
+                isEditing = true
+            } label: {
+                ActionLabel(title: "Upravit", systemImage: "pencil")
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Podrobnosti
+
+    @ViewBuilder
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 14) {
             if !spot.note.isEmpty {
                 Text(spot.note)
                     .font(.body)
-                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            InfoRow(systemImage: "hand.raised.fill", title: "Vyhazování", tint: spot.bust.color) {
+                Text(spot.bust.name)
+                    .foregroundStyle(spot.bust == .unknown ? .secondary : .primary)
+            }
+            InfoRow(systemImage: "clock.fill", title: "Nejlepší doba", tint: .secondary) {
+                Text(spot.bestTime.isEmpty ? "Nevíme" : spot.bestTime)
+                    .foregroundStyle(spot.bestTime.isEmpty ? .secondary : .primary)
+            }
         }
-        .fontDesign(.rounded)
-        .padding(.horizontal, 20)
-        .padding(.top, 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
-private struct TypeChip: View {
-    let text: String
-    let color: Color
+// MARK: - Casti karty
+
+/// Hlavicka spotu bez fotky: barevny pruh s ikonkou typu a tlacitkem na pridani fotky.
+private struct NoPhotoHeader: View {
+    let type: SpotType
+    let isSaving: Bool
+    @Binding var selection: [PhotosPickerItem]
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(type.iconName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 58, height: 68)
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
+                HStack(spacing: 6) {
+                    if isSaving {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "camera.fill")
+                    }
+                    Text("Přidat fotku")
+                }
+                .font(.subheadline.weight(.bold))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(.background, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(isSaving)
+        }
+        .padding(.horizontal, 20)
+        .frame(height: 104)
+        .frame(maxWidth: .infinity)
+        .background(type.color.opacity(0.16), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+private struct ActionLabel: View {
+    let title: String
+    let systemImage: String
+    var isProminent = false
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .semibold))
+                .frame(height: 24)
+            Text(title)
+                .font(.footnote.weight(.bold))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .foregroundStyle(isProminent ? Color.white : Color.accentColor)
+        .background(
+            isProminent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+        )
+        .contentShape(Rectangle())
+    }
+}
+
+private struct InfoRow<Value: View>: View {
+    let systemImage: String
+    let title: String
+    let tint: Color
+    @ViewBuilder var value: Value
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: systemImage)
+                .foregroundStyle(tint)
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                value
+                    .font(.body.weight(.medium))
+            }
+        }
+    }
+}
+
+/// Stitek typu. Hlavni typ je syty, dalsi typy jemnejsi.
+struct TypeChip: View {
+    let type: SpotType
+    var isMain = true
 
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(color)
+                .fill(type.color)
                 .frame(width: 10, height: 10)
                 .overlay(Circle().stroke(.white, lineWidth: 1.5))
-            Text(text)
-                .font(.subheadline.weight(.bold))
+            Text(type.name)
+                .font(.subheadline.weight(isMain ? .bold : .semibold))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(color.opacity(0.16), in: Capsule())
+        .background(type.color.opacity(isMain ? 0.2 : 0.09), in: Capsule())
+    }
+}
+
+/// Jednoduche skladani stitku do radku, ktere se zalomi, kdyz se nevejdou.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map(\.width).max() ?? 0
+        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for index in row.indices {
+                let size = subviews[index].sizeThatFits(.unspecified)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private struct Row {
+        var indices: [Int] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = []
+        var row = Row()
+        for index in subviews.indices {
+            let size = subviews[index].sizeThatFits(.unspecified)
+            let needed = row.indices.isEmpty ? size.width : row.width + spacing + size.width
+            if needed > width, !row.indices.isEmpty {
+                rows.append(row)
+                row = Row()
+            }
+            row.width = row.indices.isEmpty ? size.width : row.width + spacing + size.width
+            row.height = max(row.height, size.height)
+            row.indices.append(index)
+        }
+        if !row.indices.isEmpty { rows.append(row) }
+        return rows
+    }
+}
+
+// MARK: - Navigace a sdileni
+
+enum Navigation {
+    static func openAppleMaps(_ spot: Spot) {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: spot.coordinate))
+        item.name = spot.name
+        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDefault])
+    }
+
+    /// Google Maps pres verejny odkaz (bez SDK): kdyz je appka Google Maps v telefonu, otevre se v ni, jinak v prohlizeci.
+    static func openGoogleMaps(_ spot: Spot) {
+        var parts = URLComponents(string: "https://www.google.com/maps/dir/")!
+        parts.queryItems = [
+            URLQueryItem(name: "api", value: "1"),
+            URLQueryItem(name: "destination", value: coordinateText(spot)),
+        ]
+        if let url = parts.url { UIApplication.shared.open(url) }
+    }
+
+    /// Odkaz na polohu spotu v Apple Maps (funguje i bez appky, otevre se web).
+    static func appleMapsURL(_ spot: Spot) -> URL {
+        var parts = URLComponents(string: "https://maps.apple.com/")!
+        parts.queryItems = [
+            URLQueryItem(name: "ll", value: coordinateText(spot)),
+            URLQueryItem(name: "q", value: spot.name),
+        ]
+        return parts.url!
+    }
+
+    static func shareText(_ spot: Spot) -> String {
+        "\(spot.name) (\(spot.type.name))\n\(appleMapsURL(spot).absoluteString)"
+    }
+
+    private static func coordinateText(_ spot: Spot) -> String {
+        String(format: "%.6f,%.6f", spot.latitude, spot.longitude)
     }
 }

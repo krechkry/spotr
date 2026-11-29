@@ -3,6 +3,18 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
+- **Krok 1.2 Detail spotu (rozhodl Claude, Krystof spal, může změnit):**
+  - Karta se otevírá na půl obrazovky (vejde se fotka, název, typy a tlačítka), vytažením je přes celou. Mapa jde pod kartou dál posouvat a ťukat na jiné spoty. Karta má plné bílé pozadí, ne průhledné sklo z iOS 26, aby mapa neprosvítala pod textem.
+  - "Štítky" na kartě jsou zatím typy spotu (hlavní sytě, další jemněji). Volné vlastní štítky nejsou, viz otázka v roadmap.
+  - Víc typů: starý `typeRaw` zůstává hlavním typem (ten je na mapě), další typy jsou v novém seznamu `extraTypesRaw`. Nové vlastnosti (`extraTypesRaw`, `bustRaw`, `bestTime`, `photoIDs`) mají výchozí hodnotu, takže se stará data převedou sama. Ověřeno na datech z kroku 1.1.
+  - Vyhazování má 4 stavy: nevím (výchozí), v pohodě, občas, vyhazují hned. Ukládá se jako text.
+  - Fotky jsou soubory v `Application Support/SpotPhotos` (ne v databázi): zmenšená kopie 1600 px a náhled 300 px, JPEG. Obě vznikají novým překreslením, takže v nich nejsou metadata ani GPS (ověřeno na testovací fotce s GPS). Ve fázi 2 se fotky přidají k iCloudu jako soubory.
+  - Fotky se vybírají přes systémový výběr (PhotosPicker), appka nežádá o přístup ke galerii. Najednou jde vybrat až 10 fotek. První fotka je titulní.
+  - Navigovat: Apple Maps přes systém, Google Maps přes veřejný odkaz `google.com/maps/dir` (otevře appku Google Maps, když je v telefonu, jinak web). Bez SDK a bez nastavování.
+  - Sdílet: text s názvem, typem a odkazem `maps.apple.com` na polohu spotu. Odkaz otevře každý, i bez Spotr.
+  - Smazání spotu je v úpravě dole, s potvrzením. Smaže i fotky spotu z telefonu.
+  - Úprava pracuje s kopií, do spotu se zapíše až po Uložit. Zrušit vrátí vše a smaže fotky přidané v té úpravě.
+  - Pro testování v simulátoru: argument `-openFirstSpot` (jen Debug) rovnou otevře kartu.
 - **Repo a složky přejmenované na spotr:** GitHub `krechkry/spotr` (staré adresy `krechkry/spoty` GitHub přesměruje), na disku `CLAUDE AI/SPOTR/spotr` a vedle něj `assets/`, `backups/`, `inbox/`. Staré cesty `SPOTY` a `SPOTR/spoty` zůstávají jako symlinky, aby nespadly rozběhnuté sessions. Až nebudou potřeba, přesunou se do `_to_delete/`.
 - **Appka se jmenuje Spotr** (místo pracovního Spoty). Změněné je jméno na telefonu, bundle ID `cz.krechler.spotr` (zatím nikde neregistrované, takže změna nic nestojí), Xcode projekt a složka kódu `Spotr/`, README a `TRADEMARK.md`. GitHub repo a složky na disku přejmenované hned potom (viz výš).
 - **Fáze 1 rozdělená na 5 kroků** (mapa, detail, spot z fotky, import, filtry a TestFlight), každý zhruba na jednu session. Viz roadmap.

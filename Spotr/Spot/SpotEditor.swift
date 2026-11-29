@@ -1,0 +1,276 @@
+import SwiftUI
+import SwiftData
+import PhotosUI
+
+/// Uprava spotu. Pracuje s kopii udaju, do spotu se zapise az po "Ulozit".
+struct SpotEditor: View {
+    let spot: Spot
+    var onDelete: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+
+    @State private var draft: Draft
+    @State private var original: Draft
+    /// Fotky pridane v teto uprave. Kdyz se uprava zrusi, jejich soubory se smazou.
+    @State private var addedPhotoIDs: [String] = []
+    @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var isSavingPhotos = false
+    @State private var isConfirmingDelete = false
+    @State private var didFinish = false
+
+    init(spot: Spot, onDelete: @escaping () -> Void) {
+        self.spot = spot
+        self.onDelete = onDelete
+        let draft = Draft(spot)
+        _draft = State(initialValue: draft)
+        _original = State(initialValue: draft)
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Název spotu", text: $draft.name)
+                        .font(.headline)
+                }
+                Section("Typ") {
+                    Picker("Hlavní typ", selection: $draft.type) {
+                        ForEach(SpotType.allCases) { type in
+                            TypeRow(type: type).tag(type)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                    NavigationLink {
+                        ExtraTypesPicker(mainType: draft.type, selection: $draft.extraTypes)
+                    } label: {
+                        LabeledContent("Další typy", value: extraTypesSummary)
+                    }
+                }
+                Section {
+                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos)
+                } header: {
+                    Text("Fotky")
+                } footer: {
+                    Text("První fotka je titulní. Fotky zůstávají jen v telefonu, poloha z nich se neukládá.")
+                }
+                Section("Popis") {
+                    TextField("Co tam je, na co si dát pozor", text: $draft.note, axis: .vertical)
+                        .lineLimit(3...8)
+                }
+                Section("Vyhazování") {
+                    Picker("Vyhazování", selection: $draft.bust) {
+                        ForEach(BustLevel.allCases) { level in
+                            Text(level.shortName).tag(level)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+                Section("Nejlepší doba") {
+                    TextField("třeba neděle večer po 19:00", text: $draft.bestTime)
+                }
+                Section {
+                    Button("Smazat spot", role: .destructive) {
+                        isConfirmingDelete = true
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .navigationTitle("Upravit spot")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Zrušit") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Uložit") { save() }
+                        .fontWeight(.bold)
+                        .disabled(trimmedName.isEmpty || isSavingPhotos)
+                }
+            }
+            .alert("Smazat spot \(spot.name)?", isPresented: $isConfirmingDelete) {
+                Button("Smazat", role: .destructive) { delete() }
+                Button("Zrušit", role: .cancel) {}
+            } message: {
+                Text("Spot i jeho fotky zmizí z telefonu. Nejde to vrátit.")
+            }
+        }
+        .fontDesign(.rounded)
+        .interactiveDismissDisabled(draft != original)
+        .onChange(of: pickerItems) { _, items in
+            guard !items.isEmpty else { return }
+            pickerItems = []
+            isSavingPhotos = true
+            Task {
+                let ids = await PhotoImport.save(items)
+                addedPhotoIDs.append(contentsOf: ids)
+                draft.photoIDs.append(contentsOf: ids)
+                isSavingPhotos = false
+            }
+        }
+        .onDisappear {
+            // Zruseno: pridane fotky nikdo nepouzije, smazat jejich soubory.
+            if !didFinish { PhotoStore.delete(addedPhotoIDs) }
+        }
+    }
+
+    private var trimmedName: String { draft.name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var extraTypesSummary: String {
+        let names = draft.extraTypes.filter { $0 != draft.type }.map(\.name)
+        return names.isEmpty ? "Žádné" : names.joined(separator: ", ")
+    }
+
+    private func save() {
+        spot.name = trimmedName
+        spot.type = draft.type
+        spot.extraTypes = draft.extraTypes
+        spot.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.bust = draft.bust
+        spot.bestTime = draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
+        spot.photoIDs = draft.photoIDs
+        try? context.save()
+        PhotoStore.delete(removed + addedPhotoIDs.filter { !draft.photoIDs.contains($0) })
+        didFinish = true
+        dismiss()
+    }
+
+    private func delete() {
+        PhotoStore.delete(addedPhotoIDs)
+        didFinish = true
+        onDelete()
+    }
+
+    /// Kopie udaju spotu pro upravu.
+    struct Draft: Equatable {
+        var name: String
+        var type: SpotType
+        var extraTypes: [SpotType]
+        var note: String
+        var bust: BustLevel
+        var bestTime: String
+        var photoIDs: [String]
+
+        init(_ spot: Spot) {
+            name = spot.name
+            type = spot.type
+            extraTypes = spot.extraTypes
+            note = spot.note
+            bust = spot.bust
+            bestTime = spot.bestTime
+            photoIDs = spot.photoIDs
+        }
+    }
+}
+
+// MARK: - Casti upravy
+
+private struct TypeRow: View {
+    let type: SpotType
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(type.iconName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 24, height: 28)
+            Text(type.name)
+        }
+    }
+}
+
+/// Vyber dalsich typu. Hlavni typ v nabidce neni.
+private struct ExtraTypesPicker: View {
+    let mainType: SpotType
+    @Binding var selection: [SpotType]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(SpotType.allCases.filter { $0 != mainType }) { type in
+                    Button {
+                        toggle(type)
+                    } label: {
+                        HStack {
+                            TypeRow(type: type)
+                            Spacer()
+                            if selection.contains(type) {
+                                Image(systemName: "checkmark")
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(Color.accentColor)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            } footer: {
+                Text("Na mapě je vidět hlavní typ. Další typy se ukážou na kartě spotu.")
+            }
+        }
+        .navigationTitle("Další typy")
+        .navigationBarTitleDisplayMode(.inline)
+        .fontDesign(.rounded)
+    }
+
+    private func toggle(_ type: SpotType) {
+        if let index = selection.firstIndex(of: type) {
+            selection.remove(at: index)
+        } else {
+            // Drzet poradi podle seznamu typu, at je to na karte pokazde stejne.
+            selection = SpotType.allCases.filter { selection.contains($0) || $0 == type }
+        }
+    }
+}
+
+/// Radek nahledu fotek s mazanim a tlacitkem na pridani.
+private struct PhotoStrip: View {
+    @Binding var photoIDs: [String]
+    @Binding var selection: [PhotosPickerItem]
+    let isSaving: Bool
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(photoIDs, id: \.self) { id in
+                    StoredPhoto(id: id, variant: .thumb)
+                        .frame(width: 84, height: 84)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(alignment: .topTrailing) {
+                            Button {
+                                withAnimation { photoIDs.removeAll { $0 == id } }
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 22))
+                                    .symbolRenderingMode(.palette)
+                                    .foregroundStyle(.white, .black.opacity(0.55))
+                            }
+                            .buttonStyle(.plain)
+                            .padding(4)
+                            .accessibilityLabel("Odebrat fotku")
+                        }
+                }
+                PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
+                    VStack(spacing: 6) {
+                        if isSaving {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "plus")
+                                .font(.system(size: 22, weight: .bold))
+                        }
+                        Text("Přidat")
+                            .font(.footnote.weight(.bold))
+                    }
+                    .foregroundStyle(Color.accentColor)
+                    .frame(width: 84, height: 84)
+                    .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(isSaving)
+            }
+            .padding(.vertical, 4)
+        }
+    }
+}
