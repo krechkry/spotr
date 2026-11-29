@@ -12,17 +12,20 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 
 ## Plán (návrh, čeká na schválení)
 - **Fáze 0, příprava:** schválení směru, testovací data (mapa s 800 piny, BCN mapa), ověření limitů CloudKitu.
-- **Fáze 1, "Moje mapa":** mapa s barevnými piny a shlukováním, detail s fotkou, spot z fotky (v appce i Sdílet z Galerie), dolaďování pinu na satelitu, import (My Maps KML/KMZ, Google seznam, GPX/GeoJSON/CSV), filtry, navigace. Data jen v telefonu. První TestFlight.
+- **Fáze 1, "Moje mapa":** mapa s barevnými kategoriemi a ikonkami podle přiblížení, vzhled směr Waze (ztlumené Apple Maps + vlastní ikonky a animace), detail s fotkou, spot z fotky (v appce i Sdílet z Galerie), dolaďování pinu na satelitu, import (My Maps KML/KMZ, Google seznam, GPX/GeoJSON/CSV), filtry, navigace. Data jen v telefonu. První TestFlight.
 - **Fáze 2, "Crew":** iCloud synchronizace, seznamy, sdílení seznamu odkazem, "Doplň fotky" z galerie k pinům.
-- **Fáze 3, "Komunita":** veřejná databáze, hodnocení, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store.
+- **Fáze 3, "Komunita":** veřejná databáze, hodnocení, zvýraznění Nové a Top, přezdívky, anonymní přidání, body, žebříčky přispěvatelů a odznaky, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store.
 - **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
 
 ## Otevřené otázky
-- Navržené (čeká na souhlas): Apple Maps + CloudKit, iPhone napřed, iOS 17+, přihlášení přes iCloud bez registrace, výchozí soukromí spotů, typy a barvy pinů.
+- Navržené (čeká na souhlas): Apple Maps + CloudKit, iPhone napřed, iOS 17+, přihlášení přes iCloud bez registrace, výchozí soukromí spotů.
+- Kdo navrhne ikonky (Krystof, nebo první verze od Clauda)
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
 - Jméno a ikona
 
 ## Backlog nápadů
+- Úplně vlastní vzhled mapy (MapLibre + OpenFreeMap, zdarma), pokud ztlumené Apple Maps nebudou stačit
+- "Hot" spoty (hodně aktivity za týden)
 - Hromadné vytvoření spotů z výběru více fotek (spojení fotek do 30 m)
 - Import cizí mapy s fotkami (BCN apod.), u cizích fotek upozornit na autorská práva
 - Detail spotu: vyhazování (bust), nejlepší doba, povrch, krytý, osvětlený

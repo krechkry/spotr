@@ -33,16 +33,51 @@ Daň za CloudKit: appka je jen pro Apple (iPhone, iPad, Mac, web přes CloudKit 
 - **Soukromí:** z fotky se před nahráním vždy smaže GPS a ostatní metadata. Veřejná je jen poloha spotu, kterou jsi sám potvrdil. Tvoje poloha se nikdy neukládá.
 
 ### 2. Mapa a typy spotů
-- Barva pinu = hlavní typ, k tomu ikonka (aby to fungovalo i pro barvoslepé):
-  - červená: rail / handrail
-  - modrá: box / ledge / manual pad
-  - žlutá: gap / schody
-  - fialová: bank / quarter / wallride
-  - zelená: skatepark / DIY
-  - šedá: ostatní
-- Další vlastnosti jako štítky: povrch, schody (počet), krytý (když prší), osvětlený.
-- Filtr nahoře: jen raily, jen gapy, jen můj seznam.
-- **Výkon:** piny se shlukují do bublin s číslem (Apple to umí nativně). Appka stahuje jen spoty ve výřezu mapy a pamatuje si je offline. 800 pinů je v pohodě, tisíce taky.
+Čistě street spoty. Skateparky a DIY v appce nejsou (rozhodnuto 2026-11-29).
+
+Čtyři barevné kategorie, uvnitř každé konkrétní typy v odstínech té barvy (aktualizace podle Krystofa 2026-11-29):
+
+| Kategorie | Barva | Typy (každý má vlastní ikonku) |
+|---|---|---|
+| Rail | červená | rail rovný, rail nahoru/dolů (handrail) |
+| Bedna | modrá | bedna rovná (ledge, manual pad), bedna nahoru/dolů (hubba) |
+| Schody a gap | žlutá | schody, gap (mezera) |
+| Transition | fialová | rádius (quarterpipe typ), bank (nahrnutá rovina), wallride (nahnutá rovina do stěny) |
+| Ostatní | šedá | co se nevejde jinam |
+
+Spot může mít víc typů (rail podél schodů), na mapě se ukazuje ten hlavní.
+
+**Stupně přiblížení:**
+- **Z dálky (město, země):** shluky jako barevné kolečko s číslem, kolečko rozdělené podle podílu kategorií (hned vidíš "tady je hodně railů").
+- **Středně (čtvrť):** barevné tečky, jedna tečka = jeden spot, barva = kategorie.
+- **Zblízka (ulice):** konkrétní ikonka typu v odstínu barvy kategorie (rail dolů vypadá jinak než rail rovný). Barva + tvar, takže to funguje i pro barvoslepé.
+- **Úplně zblízka:** ikonka se může zvětšit a ukázat malou náhledovou fotku.
+
+- Další vlastnosti jako štítky: povrch, počet schodů, krytý (když prší), osvětlený.
+- Filtr nahoře: kategorie, konkrétní typy, "Nové", "Top", jen můj seznam.
+- **Výkon:** shlukování umí Apple nativně. Appka stahuje jen spoty ve výřezu mapy a pamatuje si je offline. 800 pinů je v pohodě, tisíce taky.
+
+### 2b. Co vyniká na mapě
+- **Nově přidané** (posledních 14 dní): pin má jemně pulzující kroužek a štítek NEW. Filtr "Nové" ukáže jen je.
+- **Nejlépe hodnocené:** větší pin s korunkou nebo plamínkem. Počítá se z hodnocení i z počtu hodnotících, aby jeden hlas pět hvězd nepřebil spot se stovkou hodnocení. Filtr "Top" a seznam "Top spoty v okolí".
+- Volitelně později: "Hot" (hodně updatů a návštěv za poslední týden).
+
+### 2c. Vzhled: směr Waze
+Cíl: hravá, přehledná mapa s výraznými kreslenými ikonkami, ne strohé technické piny. Je to freestyle mapa, má to bavit.
+
+Dvě úrovně, obě zdarma:
+1. **Apple Maps se ztlumeným podkladem** (napřed): Apple umí mapu zešednout a skrýt restaurace, obchody a další šum. Waze dojem pak dělají hlavně naše ikonky, animace (pin "doskočí" na mapu, NEW pulzuje), velké přátelské karty a zvuky/haptika. Satelit na dolaďování pinu zůstává.
+2. **Úplně vlastní mapa** (později, pokud bude chuť): MapLibre (otevřená knihovna) + OpenFreeMap (podklady z OpenStreetMap zdarma, bez klíče a registrace). Barvy ulic, budov a parků si navrhneme sami v editoru Maputnik, třeba tmavá mapa s neonovými spoty. Daň: víc práce, OpenFreeMap nemá garance dostupnosti (dá se později hostovat jinde) a satelit by dál byl z Apple Maps.
+
+Doporučení: začít úrovní 1 a vlastní ikonkami. Ty uděláme rovnou ve stylu, který přežije i přechod na úroveň 2. Ikonky může navrhnout Krystof (art je vyhrazený, `TRADEMARK.md`), nebo je připravím jako první verzi.
+
+### 2d. Gamifikace a žebříčky
+- **Přezdívka** místo jména. Volitelná.
+- **Anonymní přidání:** u každého spotu jde zaškrtnout "přidat anonymně". Veřejně se neukáže, kdo ho přidal. Kvůli moderaci je spot interně svázaný s účtem, ale nikdo jiný to nevidí. Anonymní spoty se nepočítají do veřejného žebříčku (jinak by šlo dopočítat, kdo je přidal), jen do tvých soukromých statistik.
+- **Body:** nový spot, první fotka ke spotu, update stavu ("ještě stojí", "zmetalovaný"), oprava polohy. Body za nový spot se připíšou až po ověření (jiný jezdec potvrdí, nebo 7 dní bez nahlášení), aby se nevyplatilo spamovat falešné spoty.
+- **Žebříčky:** město, země, celkově, za měsíc i za celou dobu.
+- **Odznaky:** třeba "Rail hunter" (10 railů), "Gap scout", "Strážce" (hodně updatů stavu), "První v městě".
+- **Pozor na tajné spoty:** body nesmí tlačit lidi, aby zveřejňovali tajné spoty. Proto body i za updaty a fotky existujících spotů, ne jen za nové.
 
 ### 3. Detail spotu
 Ťuk na pin = zespodu vyjede karta, nahoře hned fotka (posouvání mezi fotkami), pod ní:
@@ -104,13 +139,13 @@ Po importu: barvy vrstev z My Maps se nabídnou k převedení na typy spotů (t�
 - Ověřit v CloudKit konzoli aktuální limity zdarma.
 
 **Fáze 1: "Moje mapa" (jen v telefonu, první TestFlight)**
-Mapa s barevnými piny, detail s fotkou, spot z fotky (výběr v appce + Sdílet z Galerie), dolaďování pinu na satelitu, import My Maps / Google seznam / soubory, filtry, navigace. Data zatím jen v telefonu. Už tohle udělá ze 800 pinů použitelnou mapu.
+Mapa s barevnými kategoriemi a ikonkami podle přiblížení (Apple Maps ztlumené), detail s fotkou, spot z fotky (výběr v appce + Sdílet z Galerie), dolaďování pinu na satelitu, import My Maps / Google seznam / soubory, filtry, navigace. Data zatím jen v telefonu. Už tohle udělá ze 800 pinů použitelnou mapu.
 
 **Fáze 2: "Crew"**
 Synchronizace přes iCloud, seznamy, sdílení seznamu odkazem s kamarády, "Doplň fotky" z galerie.
 
 **Fáze 3: "Komunita"**
-Veřejná databáze, zveřejnění spotu, hodnocení, updaty stavu, nahlašování a moderace, přezdívka. Odeslání do App Store.
+Veřejná databáze, zveřejnění spotu, hodnocení, updaty stavu, nahlašování a moderace, přezdívka, anonymní přidání, zvýraznění Nové a Top, body, žebříčky a odznaky. Odeslání do App Store.
 
 **Fáze 4: "Otevřená data" a dál**
 Export GeoJSON, jednoduchý web pro prohlížení sdílených seznamů, případně Android.
@@ -125,11 +160,12 @@ Export GeoJSON, jednoduchý web pro prohlížení sdílených seznamů, případ
 1. Souhlas se směrem: Apple Maps + CloudKit, iPhone napřed, jediný náklad Apple Developer účet (počítám, že ho už máš kvůli jiným appkám).
 2. Testovací data do `inbox/`: tvoje mapa s 800 piny (je to seznam v Google Maps, nebo My Maps?) a odkaz na BCN mapu.
 3. Souhlas s výchozím soukromím: nový i importovaný spot je soukromý, zveřejňuje se ručně.
-4. Typy a barvy pinů: sedí návrh výše, nebo něco přidat/změnit?
+4. Ikonky: navrhneš je sám, nebo mám připravit první verzi?
 
 ## Zdroje
 - Export uložených míst, Takeout a jeho omezení: [dev.to: Exporting Google Saved Places](https://dev.to/kasuboski/exporting-google-saved-places-354n), [gist: export Google Maps listu](https://gist.github.com/ForceGT/bbb9423e2d23e9639672a390933eb710), [Google Data Portability: Maps (your places)](https://developers.google.cn/data-portability/schema-reference/local_actions)
 - My Maps export (KMZ s fotkami, KML odkaz): [My Maps Schema Reference](https://developers.google.com/data-portability/schema-reference/mymaps), [Share, download, or print your map](https://support.google.com/mymaps/answer/3109452?hl=en), [Maps and latlong (forum)](https://discuss.google.dev/t/maps-and-latlong/51312)
 - CloudKit limity: [Apple forum 665612](https://developer.apple.com/forums/thread/665612), [Apple forum 757065](https://developer.apple.com/forums/thread/757065), [Swift forums: ceník](https://forums.swift.org/t/questions-regarding-the-fee-for-the-public-container-of-cloudkit/40213)
 - GPS z fotek na iOS: [Apple: Manage location metadata in Photos](https://support.apple.com/guide/personal-safety/ips0d7a5df82), [PHPicker a EXIF bez oprávnění](https://itnext.io/the-right-way-to-use-phpicker-and-retrieve-exif-data-without-requesting-library-permissions-in-336c13f87e3f), [Apple forum 694430 (share extension)](https://developer.apple.com/forums/thread/694430), [WebKit bug 257534](https://bugs.webkit.org/show_bug.cgi?id=257534)
+- Vlastní vzhled mapy zdarma: [OpenFreeMap quick start](https://openfreemap.org/quick_start/), [MapLibre styly](https://maplibre.org/flutter-maplibre-gl/concepts/styles/)
 - Konkurence: [CityLegends](https://apps.apple.com/us/app/-/id1582785813), [Smap](https://apps.apple.com/us/app/id1465732945), [MobMaps](https://apps.apple.com/us/app/mobmaps/id6753965737), [ShredMap](https://apps.apple.com/us/app/shredmap/id6737064028), [Sk8pots](https://apps.apple.com/uy/app/sk8pots/id1441893414), [SkateApp](https://apps.apple.com/cz/app/skateapp/id6444195477), [Vienna Spotmap](https://viennaskatespots.wordpress.com/)

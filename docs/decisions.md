@@ -3,6 +3,11 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
+- **Jen street spoty.** Skateparky a DIY v appce nebudou.
+- **Typy spotů:** 4 barevné kategorie (rail červená, bedna modrá, schody a gap žlutá, transition fialová) + šedá ostatní. Uvnitř konkrétní typy s vlastní ikonkou v odstínech barvy kategorie: rail rovný, rail nahoru/dolů, bedna rovná, bedna nahoru/dolů, schody, gap, rádius, bank, wallride.
+- **Mapa podle přiblížení:** z dálky barevné shluky, středně barevné tečky, zblízka konkrétní ikonky.
+- **Komunita:** moderace ano, žebříčky přispěvatelů pod přezdívkou, možnost přidat anonymně, lehká gamifikace. Nové a nejlépe hodnocené spoty mají na mapě vynikat.
+- **Vzhled:** směr Waze, hravý. Začínáme ztlumenými Apple Maps s vlastními ikonkami, úplně vlastní mapa (MapLibre + OpenFreeMap) je v backlogu.
 - **Nulové náklady.** Krystof nechce platit za hosting ani jiné služby. Jediný povolený náklad je Apple Developer účet, který je potřeba pro TestFlight a App Store. Proto návrh staví na Apple Maps (MapKit) a CloudKitu, ne na Google Maps SDK, Firebase nebo vlastním serveru.
 - **Projekt Spoty založen.** iPhone appka na bázi map, komunitní databáze spotů pro freestyle sporty. Nekomerční, přispívají všichni.
 - **Struktura podle `CLAUDE AI/WORKFLOW.md`:** repo `krechkry/spoty` ve `SPOTY/spoty`, vedle něj `assets/`, `backups/`, `inbox/` mimo git.
