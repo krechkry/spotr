@@ -4,20 +4,26 @@ Poslední aktualizace: 2026-11-29. Tady je vždy aktuální stav a otevřené ú
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
-- [ ] Zadání od Krystofa (přidá v první Spoty session)
+- [x] Zadání od Krystofa a research, návrh postupu v [navrh.md](navrh.md) (2026-11-29)
+- [ ] **Čeká na Krystofa:** schválení směru a testovací data (viz "Co potřebuju od Krystofa" v [navrh.md](navrh.md))
 
 ## Vize
-Mapa spotů pro BMX, skate, scoot a další street sporty. Jezdec najde spoty kolem sebe, uloží si je a přidá nové. Zdarma, jednoduše, komunitně, bez komerčního záměru.
+Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky na pár ťuků, má barvu podle typu, po ťuknutí ukáže fotku a popis, jde sdílet jako seznam a appka umí importovat Google mapy. Zdarma, jednoduše, komunitně, bez komerčního záměru. Podrobně v [navrh.md](navrh.md).
 
-## Otevřené otázky (rozhodnout na začátku)
-- Kde budou žít sdílená data o spotech (server / backend) a kdo za něj platí
-- Licence dat o spotech (např. ODbL jako OpenStreetMap), aby databáze zůstala otevřená
-- Účty: přihlášení přes Apple, nebo přispívání bez účtu
-- Moderace: nahlašování špatných nebo smazaných spotů, ochrana před spamem
-- Mapa: Apple Maps (MapKit), nebo něco otevřeného
-- Fotky a videa ke spotům: kde se ukládají
-- Minimální iOS verze, později Android?
+## Plán (návrh, čeká na schválení)
+- **Fáze 0, příprava:** schválení směru, testovací data (mapa s 800 piny, BCN mapa), ověření limitů CloudKitu.
+- **Fáze 1, "Moje mapa":** mapa s barevnými piny a shlukováním, detail s fotkou, spot z fotky (v appce i Sdílet z Galerie), dolaďování pinu na satelitu, import (My Maps KML/KMZ, Google seznam, GPX/GeoJSON/CSV), filtry, navigace. Data jen v telefonu. První TestFlight.
+- **Fáze 2, "Crew":** iCloud synchronizace, seznamy, sdílení seznamu odkazem, "Doplň fotky" z galerie k pinům.
+- **Fáze 3, "Komunita":** veřejná databáze, hodnocení, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store.
+- **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
+
+## Otevřené otázky
+- Navržené (čeká na souhlas): Apple Maps + CloudKit, iPhone napřed, iOS 17+, přihlášení přes iCloud bez registrace, výchozí soukromí spotů, typy a barvy pinů.
+- Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
 - Jméno a ikona
 
 ## Backlog nápadů
-(zatím prázdné)
+- Hromadné vytvoření spotů z výběru více fotek (spojení fotek do 30 m)
+- Import cizí mapy s fotkami (BCN apod.), u cizích fotek upozornit na autorská práva
+- Detail spotu: vyhazování (bust), nejlepší doba, povrch, krytý, osvětlený
+- Inspirace: CityLegends (pěkně udělané, ale paywall), Vienna Spotmap (My Maps s legendou barev)
