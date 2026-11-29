@@ -7,12 +7,14 @@ Poslední aktualizace: 2026-11-29. Tady je vždy aktuální stav a otevřené ú
 - [x] Zadání od Krystofa a research, návrh postupu v [navrh.md](navrh.md) (2026-11-29)
 - [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
 - [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovanou dráhou skoku u gapu, skica v `SPOTY/assets/skici/` (2026-11-29)
-- [ ] **Čeká na Krystofa:** schválení směru a testovací data (viz "Co potřebuju od Krystofa" v [navrh.md](navrh.md))
+- [x] Směr schválen: Apple Maps + CloudKit, napřed iPhone (2026-11-29)
+- [ ] **Fáze 1 "Moje mapa" běží** (nová session od 2026-11-29)
+- [ ] **Čeká na Krystofa:** testovací data (viz "Co potřebuju od Krystofa" v [navrh.md](navrh.md))
 
 ## Vize
 Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky na pár ťuků, má barvu podle typu, po ťuknutí ukáže fotku a popis, jde sdílet jako seznam a appka umí importovat Google mapy. Zdarma, jednoduše, komunitně, bez komerčního záměru. Podrobně v [navrh.md](navrh.md).
 
-## Plán (návrh, čeká na schválení)
+## Plán
 - **Fáze 0, příprava:** schválení směru, testovací data (mapa s 800 piny, BCN mapa), ověření limitů CloudKitu.
 - **Fáze 1, "Moje mapa":** mapa s barevnými kategoriemi a ikonkami podle přiblížení, vzhled směr Waze (ztlumené Apple Maps + vlastní ikonky a animace), detail s fotkou, spot z fotky (v appce i Sdílet z Galerie), dolaďování pinu na satelitu, import (My Maps KML/KMZ, Google seznam, GPX/GeoJSON/CSV), filtry, navigace. Data jen v telefonu. První TestFlight.
 - **Fáze 2, "Crew":** iCloud synchronizace, seznamy, sdílení seznamu odkazem, "Doplň fotky" z galerie k pinům.
@@ -20,7 +22,6 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
 
 ## Otevřené otázky
-- Navržené (čeká na souhlas): Apple Maps + CloudKit, iPhone napřed, iOS 17+, přihlášení přes iCloud bez registrace, výchozí soukromí spotů.
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
 - Jméno a ikona
 
