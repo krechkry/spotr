@@ -3,6 +3,7 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
+- **Ikonky:** první verzi dělá Claude (`design/`), Krystof pošle skici a podle nich se překreslí.
 - **Jen street spoty.** Skateparky a DIY v appce nebudou.
 - **Typy spotů:** 4 barevné kategorie (rail červená, bedna modrá, schody a gap žlutá, transition fialová) + šedá ostatní. Uvnitř konkrétní typy s vlastní ikonkou v odstínech barvy kategorie: rail rovný, rail nahoru/dolů, bedna rovná, bedna nahoru/dolů, schody, gap, rádius, bank, wallride.
 - **Mapa podle přiblížení:** z dálky barevné shluky, středně barevné tečky, zblízka konkrétní ikonky.

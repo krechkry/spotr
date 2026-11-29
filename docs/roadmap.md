@@ -5,6 +5,8 @@ Poslední aktualizace: 2026-11-29. Tady je vždy aktuální stav a otevřené ú
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
 - [x] Zadání od Krystofa a research, návrh postupu v [navrh.md](navrh.md) (2026-11-29)
+- [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
+- [ ] **Čeká na Krystofa:** skici ikonek (překreslím je do vektoru)
 - [ ] **Čeká na Krystofa:** schválení směru a testovací data (viz "Co potřebuju od Krystofa" v [navrh.md](navrh.md))
 
 ## Vize
@@ -19,7 +21,6 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 
 ## Otevřené otázky
 - Navržené (čeká na souhlas): Apple Maps + CloudKit, iPhone napřed, iOS 17+, přihlášení přes iCloud bez registrace, výchozí soukromí spotů.
-- Kdo navrhne ikonky (Krystof, nebo první verze od Clauda)
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
 - Jméno a ikona
 

@@ -1,0 +1,355 @@
+<title>Spoty ikonky v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: jedna sloupcova stranka, nahore ziva mapa se zoomem, pod ni archy ikonek */
+:root {
+  --bg: #F2F5F9; --surface: #FFFFFF; --fg: #18212D; --muted: #5A6779; --line: #DCE3EC;
+  --chip: #E8EDF3; --chip-on: #18212D; --chip-on-fg: #FFFFFF;
+  --land: #EDF0F3; --street: #FFFFFF; --casing: #D3DAE2; --major: #FFFFFF; --water: #CFE2F3; --park: #DCEED8;
+  --gold: #FFC83D;
+  --display: "Fredoka", "Avenir Next Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F141B; --surface: #171E28; --fg: #E7EDF5; --muted: #95A2B4; --line: #283341;
+    --chip: #222C38; --chip-on: #E7EDF5; --chip-on-fg: #0F141B;
+    --land: #1A212B; --street: #2A3441; --casing: #1F2733; --major: #374354; --water: #12304A; --park: #17301F;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F141B; --surface: #171E28; --fg: #E7EDF5; --muted: #95A2B4; --line: #283341;
+  --chip: #222C38; --chip-on: #E7EDF5; --chip-on-fg: #0F141B;
+  --land: #1A212B; --street: #2A3441; --casing: #1F2733; --major: #374354; --water: #12304A; --park: #17301F;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.05; }
+h2 { font-size: 24px; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+header { display: grid; gap: 10px; }
+.lead { color: var(--muted); }
+section { display: grid; gap: 14px; min-width: 0; }
+
+/* Mapa */
+.map { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 22px; overflow: hidden;
+  background: var(--land); border: 1px solid var(--line); touch-action: manipulation; }
+@media (max-width: 560px) { .map { aspect-ratio: 4 / 5; } }
+.map svg.streets { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.st { stroke: var(--street); fill: none; stroke-linecap: round; }
+.cs { stroke: var(--casing); fill: none; stroke-linecap: round; }
+.mj { stroke: var(--major); fill: none; stroke-linecap: round; }
+.wt { stroke: var(--water); fill: none; stroke-linecap: round; }
+.pk { fill: var(--park); }
+.layer { position: absolute; inset: 0; }
+.pt { position: absolute; left: 0; top: 0; will-change: transform; }
+.in { animation: pop .42s cubic-bezier(.3,1.6,.5,1) both; transform-origin: 50% 100%; }
+@keyframes pop { from { scale: .4; } to { scale: 1; } }
+
+.dot .in { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--c);
+  border: 3px solid #fff; box-shadow: 0 2px 5px rgb(0 0 0 / .28); transform-origin: 50% 50%; }
+.dot.top .in { width: 20px; height: 20px; margin: -10px 0 0 -10px; border-color: var(--gold); }
+
+.cl .in { width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-radius: 50%;
+  background: var(--pie); padding: 5px; box-shadow: 0 3px 8px rgb(0 0 0 / .25); transform-origin: 50% 50%; }
+.cl b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fff; color: #18212D;
+  font: 700 15px/1 var(--display); }
+
+.pin .in { width: 40px; height: 46.7px; margin: -42px 0 0 -20px; position: relative; }
+.pin svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.pin.top .in { scale: 1.2; }
+.pin.top .in { animation-name: popTop; }
+@keyframes popTop { from { scale: .5; } to { scale: 1.2; } }
+.crown { position: absolute; left: 50%; top: -17px; width: 22px; margin-left: -11px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); }
+.badge-new { position: absolute; right: -14px; top: -8px; background: #18212D; color: #fff; font: 700 10px/1 var(--display);
+  letter-spacing: .06em; padding: 4px 6px 3px; border-radius: 999px; border: 2px solid #fff; }
+.ring { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  border: 3px solid var(--c); animation: pulse 1.8s ease-out infinite; pointer-events: none; }
+.pin .ring { width: 34px; height: 14px; margin: -7px 0 0 -17px; }
+@keyframes pulse { from { scale: .4; opacity: .9; } to { scale: 1.9; opacity: 0; } }
+
+.thumb { position: absolute; left: 26px; top: -46px; width: 138px; background: #fff; color: #18212D; border-radius: 14px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / .22); overflow: hidden; display: grid; grid-template-columns: 52px 1fr; align-items: center; }
+.thumb.left { left: auto; right: 26px; }
+.ph { height: 52px; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, #fff), var(--c)); display: grid; place-items: center; }
+.ph span { font: 600 9px/1.1 var(--body); color: #fff; text-align: center; opacity: .9; padding: 2px; }
+.tt { padding: 6px 8px; font: 600 12px/1.2 var(--body); min-width: 0; }
+.tt small { display: block; font-weight: 500; color: #5A6779; margin-top: 2px; }
+
+.zoombar { position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: 12px; display: grid; gap: 2px; background: var(--surface);
+  border-radius: 14px; padding: 4px; box-shadow: 0 3px 10px rgb(0 0 0 / .15); }
+.zoombar button { font: 600 13px/1 var(--display); border: 0; background: transparent; color: var(--fg); padding: 9px 12px;
+  border-radius: 10px; cursor: pointer; text-align: left; }
+.zoombar button[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-fg); }
+.zoombar button:focus-visible, .chip:focus-visible { outline: 3px solid #2F7DE1; outline-offset: 2px; }
+.caption { position: absolute; left: 12px; bottom: 12px; right: 12px; pointer-events: none; display: flex; }
+.caption span { background: var(--surface); color: var(--fg); border-radius: 12px; padding: 8px 12px; font-size: 13px;
+  box-shadow: 0 3px 10px rgb(0 0 0 / .15); max-width: 520px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 0; cursor: pointer; background: var(--chip); color: var(--fg);
+  font: 600 14px/1 var(--display); padding: 9px 14px 9px 10px; border-radius: 999px; }
+.chip i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+.chip[aria-pressed="false"] { opacity: .45; }
+.chip[aria-pressed="false"] i { background: transparent; border-color: var(--muted); }
+.note { font-size: 13px; color: var(--muted); }
+
+/* Arch ikonek */
+.sheet { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.cat { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 14px; align-content: start; }
+.cat h3 { margin: 0; font: 600 18px/1.1 var(--display); display: flex; align-items: center; gap: 8px; }
+.cat h3 i { width: 16px; height: 16px; border-radius: 50%; background: var(--c); }
+.cat code { font-size: 12px; color: var(--muted); margin-left: auto; font-weight: 400; }
+.icons { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+.ic { display: grid; justify-items: center; gap: 6px; width: 84px; text-align: center; font-size: 12.5px; line-height: 1.25; }
+.ic svg { width: 56px; height: 65px; display: block; }
+.ic small { color: var(--muted); font-size: 11px; }
+.strip { background: var(--land); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.strip svg { width: 28px; height: 33px; display: block; }
+
+.hl { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.hl > div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 10px; }
+.stage { position: relative; height: 96px; background: var(--land); border-radius: 12px; }
+.stage .pt { left: 50%; top: 72%; }
+.hl h3 { margin: 0; font: 600 17px/1.1 var(--display); }
+.hl p { font-size: 13.5px; color: var(--muted); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 65ch; }
+@media (prefers-reduced-motion: reduce) { .in, .ring { animation: none !important; } .ring { display: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Spoty · návrh ikonek · verze 1</div>
+    <h1>Ikonky spotů a mapa podle přiblížení</h1>
+    <p class="lead">První verze od Clauda, než přijdou Krystofovy skici. Mapa je ukázková, spoty jsou náhodně rozházené. Přepínej přiblížení vpravo nahoře a filtruj kategorie pod mapou.</p>
+  </header>
+
+  <section aria-label="Ukázková mapa">
+    <div class="map" id="map">
+      <svg class="streets" id="streets" aria-hidden="true"><g id="world"></g></svg>
+      <div class="layer" id="layer"></div>
+      <div class="zoombar" role="group" aria-label="Přiblížení" id="zoombar"></div>
+      <div class="caption"><span id="cap"></span></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="note">Nové spoty (posledních 14 dní) pulzují a mají štítek NEW. Nejlépe hodnocené mají korunku a jsou o kus větší. Filtry "Nové" a "Top" ukážou jen je.</p>
+  </section>
+
+  <section aria-label="Sada ikonek">
+    <h2>Sada ikonek</h2>
+    <p class="lead">Čtyři kategorie, uvnitř typy v odstínech stejné barvy. Na žluté je kresba tmavá, bílá by nebyla vidět. Barva a tvar spolu, takže to přečte i barvoslepý.</p>
+    <div class="sheet" id="sheet"></div>
+    <div class="eyebrow" style="margin-top:6px">Kontrola v malé velikosti (jak na mapě z dálky)</div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <section aria-label="Zvýraznění">
+    <h2>Co na mapě vynikne</h2>
+    <div class="hl" id="hl"></div>
+  </section>
+
+  <section aria-label="Co dál">
+    <h2>Co ze skic nejvíc pomůže</h2>
+    <ul>
+      <li>Tvar pinu: zaoblený čtverec s ocáskem, kapka, kolečko, nebo něco úplně svého.</li>
+      <li>Jak kreslíš jednotlivé překážky. Hlavně aby šel na první pohled rozeznat rail rovný od railu dolů a bedna rovná od hubby.</li>
+      <li>Jestli chceš ikonky víc hravé (obličeje, nálepkový styl jako Waze), nebo spíš čisté piktogramy.</li>
+      <li>Stačí fotka skici z papíru, překreslím ji do vektoru.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const ICONS = __ICONS__;
+const TYPES = __TYPES__;
+const CATS = __CATS__;
+const T = Object.fromEntries(TYPES.map(t => [t.id, t]));
+const C = Object.fromEntries(CATS.map(c => [c.id, c]));
+const CROWN = '<svg class="crown" viewBox="0 0 24 16" aria-hidden="true"><path d="M2 14 L4 4 L9 9 L12 2 L15 9 L20 4 L22 14 Z" fill="#FFC83D" stroke="#7A5200" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Ukazkova data: seedovany generator, at je mapa pokazde stejna
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(11);
+const gauss = () => { let u = 0, v = 0; while (!u) u = R(); while (!v) v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const WEIGHTS = { "rail-flat": 4, "rail-down": 6, "box-flat": 6, "box-down": 3, "stairs": 5, "gap": 3, "quarter": 2, "bank": 3, "wallride": 2, "other": 1 };
+const BAG = Object.entries(WEIGHTS).flatMap(([k, n]) => Array(n).fill(k));
+const HOT = [[530, 345, 42, 13], [300, 215, 55, 9], [760, 520, 52, 9], [215, 555, 45, 7], [820, 185, 40, 6], [520, 620, 70, 4]];
+const spots = [];
+HOT.forEach(([x, y, sd, n]) => { for (let i = 0; i < n; i++) {
+  const votes = Math.floor(R() * 60); const rating = Math.round((3 + R() * 2) * 10) / 10;
+  spots.push({ x: x + gauss() * sd, y: y + gauss() * sd * .8, type: BAG[Math.floor(R() * BAG.length)], votes, rating, isNew: R() < .09 });
+}});
+[...spots].sort((a, b) => b.rating * Math.min(b.votes, 40) - a.rating * Math.min(a.votes, 40)).forEach((s, i) => s.top = i < 4);
+Object.assign(spots[0], { isNew: true, top: false, type: "rail-down" });
+Object.assign(spots[1], { top: true, isNew: false, rating: 4.8, votes: 41, type: "stairs" });
+Object.assign(spots[2], { top: true, rating: 4.7, votes: 33, type: "box-flat" });
+spots.forEach(s => s.cat = T[s.type].cat);
+
+const LEVELS = [
+  { name: "Město", s: 1, fx: .5, fy: .5, cap: "Město: shluky. Kolečko je rozdělené podle podílu kategorií, číslo říká, kolik spotů je uvnitř." },
+  { name: "Čtvrť", s: 1.9, fx: .5, fy: .47, cap: "Čtvrť: každý spot je barevná tečka. Barva je kategorie." },
+  { name: "Ulice", s: 3.4, fx: .52, fy: .46, cap: "Ulice: konkrétní ikonka typu v odstínu barvy kategorie." },
+  { name: "Detail", s: 5.6, fx: .53, fy: .455, cap: "Detail: u spotů, kam se to vejde, vyskočí náhled fotky a hodnocení." },
+];
+
+const map = document.getElementById("map"), layer = document.getElementById("layer"), svg = document.getElementById("streets"), world = document.getElementById("world");
+const view = { s: 1, fx: .5, fy: .5 };
+let level = 0, items = [];
+const filter = { cats: new Set(CATS.map(c => c.id)), onlyNew: false, onlyTop: false };
+
+// Ulice
+(function drawStreets() {
+  const R2 = rng(5), parts = [];
+  [[60, 640, 260, 140], [640, 120, 190, 120], [380, 470, 120, 80], [880, 640, 220, 160]].forEach(([x, y, w, h]) => parts.push(`<rect class="pk" x="${x}" y="${y}" width="${w}" height="${h}" rx="26"/>`));
+  parts.push('<path class="wt" stroke-width="58" d="M -400 640 C 150 520 380 760 690 650 S 1080 450 1450 540"/>');
+  let minor = '';
+  for (let i = -6; i <= 18; i++) { const x = i * 78 + (R2() - .5) * 14; minor += `M ${x} -400 L ${x + 40} 1150 `; }
+  for (let j = -6; j <= 15; j++) { const y = j * 70 + (R2() - .5) * 12; minor += `M -400 ${y} L 1400 ${y - 30} `; }
+  parts.push(`<path class="cs" stroke-width="8" d="${minor}"/><path class="st" stroke-width="5" d="${minor}"/>`);
+  const major = 'M -400 420 L 1400 330 M 430 -400 L 620 1150 M -400 -80 L 1400 860 M 900 -400 C 820 200 1000 600 860 1150';
+  parts.push(`<path class="cs" stroke-width="17" d="${major}"/><path class="mj" stroke-width="12" d="${major}"/>`);
+  world.innerHTML = parts.join('');
+})();
+
+function dims() { const W = map.clientWidth, H = map.clientHeight; return { W, H }; }
+function kFor(v, W, H) { return v.s * Math.max(W / 1000, H / 750); }
+function project(sp, v, W, H) { const k = kFor(v, W, H); return [(sp.x - v.fx * 1000) * k + W / 2, (sp.y - v.fy * 750) * k + H / 2]; }
+
+function visibleSpots() {
+  return spots.filter(s => filter.cats.has(s.cat) && (!filter.onlyNew || s.isNew) && (!filter.onlyTop || s.top));
+}
+
+function pinHTML(s, withThumb, thumbLeft) {
+  const t = T[s.type];
+  let h = `<div class="in" style="--c:${t.color}">${ICONS[s.type]}`;
+  if (s.top) h += CROWN;
+  if (s.isNew) h += '<span class="badge-new">NEW</span>';
+  if (withThumb) h += `<div class="thumb${thumbLeft ? ' left' : ''}"><div class="ph"><span>fotka<br>spotu</span></div><div class="tt">${t.name}<small>★ ${s.rating.toFixed(1)} · ${s.votes} hodnocení</small></div></div>`;
+  return h + '</div>';
+}
+
+function build() {
+  const { W, H } = dims(); const target = LEVELS[level]; const vs = visibleSpots();
+  const P = new Map(vs.map(s => [s, project(s, target, W, H)]));
+  const groups = [];
+  if (level === 0) {
+    const left = new Set(vs);
+    [...vs].sort((a, b) => a.x - b.x).forEach(s => {
+      if (!left.has(s)) return; const [x, y] = P.get(s);
+      const g = [...left].filter(o => { const [ox, oy] = P.get(o); return Math.hypot(ox - x, oy - y) < 84; });
+      g.forEach(o => left.delete(o)); groups.push(g);
+    });
+  } else vs.forEach(s => groups.push([s]));
+
+  // Detail: nahled jen kde se vejde
+  const thumbs = new Map();
+  if (level === 3) {
+    const placed = [];
+    [...vs].sort((a, b) => (b.top - a.top) || (b.rating * b.votes - a.rating * a.votes)).forEach(s => {
+      const [x, y] = P.get(s); if (x < 0 || x > W || y < 0 || y > H) return;
+      for (const left of [false, true]) {
+        const r = left ? [x - 168, y - 50, x - 22, y + 10] : [x + 22, y - 50, x + 168, y + 10];
+        if (r[0] < 4 || r[2] > W - 4 || r[1] < 4) continue;
+        const hit = placed.some(p => !(r[2] < p[0] || r[0] > p[2] || r[3] < p[1] || r[1] > p[3])) ||
+          vs.some(o => o !== s && (() => { const [ox, oy] = P.get(o); return ox > r[0] - 14 && ox < r[2] + 14 && oy > r[1] && oy < r[3] + 40; })());
+        if (!hit) { placed.push(r); thumbs.set(s, left); break; }
+      }
+    });
+  }
+
+  layer.innerHTML = ''; items = [];
+  groups.forEach((g, i) => {
+    const el = document.createElement('div');
+    const s = g[0], t = T[s.type];
+    if (g.length > 1) {
+      const counts = CATS.map(c => [c, g.filter(o => o.cat === c.id).length]).filter(([, n]) => n);
+      let acc = 0; const stops = counts.map(([c, n]) => { const a = acc; acc += n / g.length * 360; return `${c.color} ${a}deg ${acc}deg`; });
+      const d = Math.min(64, 38 + g.length * 2);
+      el.className = 'pt cl';
+      el.innerHTML = `<div class="in" style="--pie:conic-gradient(${stops.join(',')});--d:${d}px"><b>${g.length}</b></div>`;
+      el.setAttribute('aria-label', `${g.length} spotů`);
+    } else if (level <= 1) {
+      el.className = 'pt dot' + (s.top ? ' top' : '');
+      el.innerHTML = (s.isNew ? `<span class="ring" style="--c:${t.color}"></span>` : '') + `<div class="in" style="--c:${t.color}"></div>`;
+      el.setAttribute('aria-label', t.name);
+    } else {
+      el.className = 'pt pin' + (s.top ? ' top' : '');
+      el.innerHTML = (s.isNew ? `<span class="ring" style="--c:${t.color}"></span>` : '') + pinHTML(s, thumbs.has(s), thumbs.get(s));
+      el.setAttribute('aria-label', t.name);
+    }
+    const inner = el.querySelector('.in'); if (inner) inner.style.animationDelay = (RM ? 0 : Math.min(i * 14, 400)) + 'ms';
+    el.style.zIndex = s.top ? 3 : (s.isNew ? 2 : 1);
+    if (g.length === 1) el.style.zIndex = Math.round(P.get(s)[1]) + (thumbs.has(s) ? 2000 : 0) + (s.top ? 1000 : 0);
+    layer.appendChild(el); items.push({ el, g });
+  });
+}
+
+function place() {
+  const { W, H } = dims(); const k = kFor(view, W, H);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  world.setAttribute('transform', `translate(${W / 2} ${H / 2}) scale(${k}) translate(${-view.fx * 1000} ${-view.fy * 750})`);
+  items.forEach(({ el, g }) => {
+    let sx = 0, sy = 0; g.forEach(s => { const [x, y] = project(s, view, W, H); sx += x; sy += y; });
+    el.style.transform = `translate(${sx / g.length}px, ${sy / g.length}px)`;
+  });
+}
+
+let anim = 0;
+function go(l) {
+  level = l; renderZoom(); document.getElementById('cap').textContent = LEVELS[l].cap; build();
+  const from = { ...view }, to = LEVELS[l]; const t0 = performance.now(), dur = RM ? 0 : 520; cancelAnimationFrame(anim);
+  const step = now => {
+    const p = dur ? Math.min(1, (now - t0) / dur) : 1; const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    view.s = Math.exp(Math.log(from.s) + (Math.log(to.s) - Math.log(from.s)) * e);
+    view.fx = from.fx + (to.fx - from.fx) * e; view.fy = from.fy + (to.fy - from.fy) * e;
+    place(); if (p < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+function renderZoom() {
+  const zb = document.getElementById('zoombar');
+  zb.innerHTML = LEVELS.map((L, i) => `<button type="button" id="zoom-${i}" aria-pressed="${i === level}">${L.name}</button>`).join('');
+  zb.querySelectorAll('button').forEach((b, i) => b.onclick = () => go(i));
+}
+
+function renderChips() {
+  const ch = document.getElementById('chips');
+  ch.innerHTML = CATS.map(c => `<button type="button" class="chip" id="chip-${c.id}" data-cat="${c.id}" aria-pressed="${filter.cats.has(c.id)}" style="--c:${c.color}"><i></i>${c.name}</button>`).join('') +
+    `<button type="button" class="chip" id="chip-new" data-f="onlyNew" aria-pressed="${filter.onlyNew}" style="--c:#18212D"><i></i>Jen nové</button>` +
+    `<button type="button" class="chip" id="chip-top" data-f="onlyTop" aria-pressed="${filter.onlyTop}" style="--c:#FFC83D"><i></i>Jen top</button>`;
+  ch.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { const id = b.dataset.cat; filter.cats.has(id) ? filter.cats.delete(id) : filter.cats.add(id); renderChips(); build(); place(); });
+  ch.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter[b.dataset.f] = !filter[b.dataset.f]; renderChips(); build(); place(); });
+  ch.querySelectorAll('[data-f]').forEach(b => { b.querySelector('i').style.background = filter[b.dataset.f] ? b.style.getPropertyValue('--c') : 'transparent'; });
+}
+
+// Arch ikonek
+document.getElementById('sheet').innerHTML = CATS.map(c => {
+  const ts = TYPES.filter(t => t.cat === c.id);
+  return `<div class="cat"><h3 style="--c:${c.color}"><i></i>${c.name}<code>${c.color}</code></h3><div class="icons">` +
+    ts.map(t => `<div class="ic">${ICONS[t.id]}<span>${t.name}</span><small>${t.color}</small></div>`).join('') + '</div></div>';
+}).join('');
+document.getElementById('strip').innerHTML = TYPES.map(t => `<span title="${t.name}">${ICONS[t.id]}</span>`).join('');
+
+// Zvyrazneni
+const demo = (cls, inner, ring) => `<div class="stage"><div class="pt pin ${cls}">${ring || ''}${inner}</div></div>`;
+document.getElementById('hl').innerHTML = [
+  ['Běžný spot', 'Ikonka typu. Ťuknutím se otevře karta s fotkou a popisem.', demo('', `<div class="in">${ICONS['box-flat']}</div>`)],
+  ['Nově přidaný', 'Posledních 14 dní. Pulzující kroužek u paty a štítek NEW.', demo('', `<div class="in">${ICONS['rail-down']}<span class="badge-new">NEW</span></div>`, `<span class="ring" style="--c:${T['rail-down'].color}"></span>`)],
+  ['Top hodnocený', 'Vysoké hodnocení od dost lidí. Korunka a o pětinu větší pin.', demo('top', `<div class="in">${ICONS['stairs']}${CROWN}</div>`)],
+].map(([h, p, s]) => `<div>${s}<h3>${h}</h3><p>${p}</p></div>`).join('');
+
+renderChips(); go(0);
+new ResizeObserver(() => { build(); place(); }).observe(map);
+</script>
