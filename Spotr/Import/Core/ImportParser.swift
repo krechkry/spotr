@@ -6,6 +6,12 @@ enum ImportParser {
     static let extensions = ["kml", "kmz", "gpx", "geojson", "json", "csv", "tsv", "txt"]
 
     static func parse(_ data: Data, filename: String) throws -> ImportBatch {
+        var batch = try parseContent(data, filename: filename)
+        batch.fileName = (filename as NSString).lastPathComponent
+        return batch
+    }
+
+    private static func parseContent(_ data: Data, filename: String) throws -> ImportBatch {
         let ext = (filename as NSString).pathExtension.lowercased()
         let baseName = ((filename as NSString).lastPathComponent as NSString).deletingPathExtension
 

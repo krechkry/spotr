@@ -4,7 +4,7 @@ iPhone appka postavená na mapě pro freestyle sporty (BMX, skate, scoot, inline
 
 Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo je `krechkry/spotr`, složka `CLAUDE AI/SPOTR/spotr`. Staré cesty `SPOTY/spoty` zatím fungují jako odkazy (symlinky) kvůli starším sessions.
 
-Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou) a 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
+Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr) a 1.4 (import map a souborů). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
 
 ## Pravidla
 - Krystof neprogramuje: vysvětluj jednoduše, česky. Nikdy nepoužívej em dash (dlouhou pomlčku), ani v kódu, commitech a textech.
@@ -29,8 +29,10 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `Spotr/Spot` karta spotu (`SpotCard`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`)
 - `Spotr/Add` přidání spotu: doladění pinu na satelitu (`PinPlacer`), fotka s polohou (`NewSpotPhoto`), hledání adresy a "Moje poloha" (`PlacerHelpers`)
 - `SpotrShare` Share Extension "Sdílet > Spotr": převezme fotku a předá ji appce přes App Group
+- `Spotr/Import` import: `Core` parsery (KML, KMZ přes vlastní čtení ZIPu, GPX, GeoJSON, CSV), duplicity do 25 m (`DuplicateFinder`), odhad typu z názvu (`TypeGuess`); `Online` odkaz na My Maps (`LinkImporter`) a experimentální seznam z Google Map (`GoogleSavedList`, schválně oddělený); `UI` okno importu a kontrola (`ImportSheet`, `ImportReview`); ukládání (`ImportCommitter`) a stahování fotek na pozadí (`ImportPhotoDownloader`)
+- `SpotrTests` unit testy importu, vymyšlené testovací soubory v `SpotrTests/Fixtures` (žádná skutečná data)
 - `Shared` kód pro appku i extension: čtení GPS z fotky (`PhotoLocation`) a předávací složka (`SharedInbox`)
-- `Spotr/Info.plist` a `SpotrShare/Info.plist` jen doplňky (odkaz `spotr://`, nastavení extension), zbytek generuje Xcode z `project.yml`
+- `Spotr/Info.plist` a `SpotrShare/Info.plist` jen doplňky (odkaz `spotr://`, typy souborů pro "Otevřít ve Spotr", nastavení extension), zbytek generuje Xcode z `project.yml`
 - `Config/*.entitlements` App Group `group.cz.krechler.spotr` pro appku i extension (generuje XcodeGen z `project.yml`)
 - `Spotr/Assets.xcassets/Pins` ikonky typů, generuje je `design/generate_icons.py` (needitovat ručně)
 - `design/` ikonky a náhled mapy, `.github/workflows/build.yml` CI
@@ -49,10 +51,13 @@ Swift + SwiftUI, iOS 17+, jen iPhone. Bez externích knihoven. Xcode projekt se 
 - Přehled všech ikonek (jen Debug): spustit s argumentem `-iconSheet`.
 - Rovnou otevřená karta spotu (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFirstSpot`.
 - Rovnou otevřené přidání spotu bez fotky (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -addSpot`.
+- Import (jen Debug): `-importSpots` otevře import, `-importURL <odkaz>` rovnou načte odkaz, `-importFile <cesta>` soubor (cesta uvnitř kontejneru appky, třeba `$(xcrun simctl get_app_container booted cz.krechler.spotr data)/tmp/...`).
+- Testy: `xcodebuild -project Spotr.xcodeproj -scheme Spotr -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/dd test` (nebo Cmd+U v Xcode). Target `SpotrTests` běží s appkou, testovací soubory jsou v `SpotrTests/Fixtures` (v `project.yml` jako resources, jinak by Xcode bral .gpx jako simulovanou polohu).
+- Skutečná testovací data (Krystofova My Maps mapa) jen přes odkaz v soukromém `SPOTR/inbox/inbox.md`, staženo v `SPOTR/inbox/kml-test/`. Do repa ani docs nikdy.
 - Testovací fotka s GPS do simulátoru: `xcrun simctl addmedia booted fotka.jpg` (JPEG s GPS v EXIF). "Sdílet > Spotr" jde vyzkoušet i v simulátoru přes appku Fotky.
-- Dva targety: appka `Spotr` a Share Extension `SpotrShare` (`cz.krechler.spotr.share`), extension se vkládá do appky sama. Verze obou je v `Config/Base.xcconfig`.
+- Tři targety: appka `Spotr`, Share Extension `SpotrShare` (`cz.krechler.spotr.share`, vkládá se do appky sama) a testy `SpotrTests`. Verze appky a extension je v `Config/Base.xcconfig`.
 - Ikonky: po změně v `design/generate_icons.py` spustit `python3 design/generate_icons.py`, přepíše `design/icons`, `design/preview.html` i asset katalog appky. Apple kreslení SVG ignoruje `stroke-opacity`, export do appky proto poloprůhledné čáry předmíchá do plné barvy.
 - Podpis: osobní tým patří do `Config/Local.xcconfig` (není v gitu), řádek `DEVELOPMENT_TEAM = ...`. Pro simulátor ani CI není potřeba. Na telefonu automatické podepisování samo zaregistruje App Group `group.cz.krechler.spotr` a ID extension `cz.krechler.spotr.share` k osobnímu týmu (v Xcode Signing & Capabilities, případně `-allowProvisioningUpdates`).
 - Databáze spotů má pevnou cestu ve vlastní složce appky (`SpotrApp`). Bez ní by ji SwiftData kvůli App Group přesunula do sdílené složky a staré spoty by zmizely.
-- CI: GitHub Actions `Build iPhone app` (`.github/workflows/build.yml`) při každém pushi zbuildí appku pro simulátor bez podpisu. Stav: `gh run list --limit 3`.
+- CI: GitHub Actions `Build iPhone app` (`.github/workflows/build.yml`) při každém pushi zbuildí appku pro simulátor bez podpisu a pustí unit testy na prvním dostupném iPhone simulátoru. Stav: `gh run list --limit 3`.
 - Bundle ID `cz.krechler.spotr`. TestFlight přijde v kroku 1.5, postup bude v `docs/app-store.md`.

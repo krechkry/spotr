@@ -49,6 +49,8 @@ struct ImportBatch {
     var archive: [String: Data] = [:]
     /// Odkaz, ze ktereho import prisel (nebo nil u souboru).
     var sourceURL: String? = nil
+    /// Jmeno souboru (u importu ze souboru).
+    var fileName: String? = nil
     /// Neoficialni cesta, kterou muze Google kdykoli rozbit.
     var isExperimental = false
 

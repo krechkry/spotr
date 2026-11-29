@@ -33,7 +33,7 @@ enum ImportCommitter {
         var summary = Summary(skipped: skipped)
         let now = Date()
         let source = batch.sourceLabel
-        let sourceURL = batch.sourceURL ?? batch.title
+        let sourceURL = batch.sourceURL ?? batch.fileName ?? batch.title
 
         // 1. Fotky primo v KMZ ulozit jako soubory (mimo hlavni vlakno).
         let archive = batch.archive

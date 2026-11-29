@@ -23,3 +23,11 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Fotka bez polohy (screenshot, fotka z Instagramu) nebo spot bez fotky: najdeš místo na mapě, vyhledáš adresu, nebo ťukneš na Moje poloha. Tvoje poloha se nikam neukládá.
 - Na mapě při přidávání vidíš i spoty, které už existují, ať nevznikají dvojice.
 - Po uložení se mapa posune na nový spot a otevře jeho kartu.
+- Import map: tlačítko + > Import mapy. Vložíš odkaz na Google My Maps (i krátký odkaz maps.app.goo.gl) a appka si mapu sama stáhne, včetně fotek.
+- Import souborů KML, KMZ, GPX, GeoJSON a CSV (i z českého Excelu se středníkem). Soubor jde otevřít ve Spotr i rovnou z appky Soubory.
+- Před uložením kontrola: vrstvy a barvy pinů z původní mapy převedeš na typy spotů (třeba "červená = rail"), nebo je vůbec neimportuješ (třeba skateparky). Appka umí poznat typ i z názvu spotu (rail, schody, ledge, gap, hubba...).
+- Spoty do 25 m od spotu, který už máš, appka nabídne sloučit, nebo přeskočit. Opakovaný import stejné mapy nic nezdvojí.
+- Fotky z mapy se stahují na pozadí, spoty jsou na mapě hned. U spotu je vidět, odkud a kdy byl naimportovaný.
+- Seznam uložených míst z Google Map přes sdílecí odkaz (experimentální, Google to může kdykoli zavřít).
+- Při importu jdou smazat ukázkové spoty.
+- Zblízka se ikonky, které by se překrývaly, spojí do kolečka. Ťuk na kolečko se spoty na jednom místě nabídne jejich seznam.

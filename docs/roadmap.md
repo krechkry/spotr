@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-29 (krok 1.3 hotový). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-29 (krok 1.4 hotový). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -8,7 +8,7 @@ Poslední aktualizace: 2026-11-29 (krok 1.3 hotový). Tady je vždy aktuální s
 - [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
 - [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovanou dráhou skoku u gapu, skica v `SPOTR/assets/skici/` (2026-11-29)
 - [x] Směr schválen: Apple Maps + CloudKit, napřed iPhone (2026-11-29)
-- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1, 1.2 a 1.3, další je 1.4 Import
+- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.4, další je 1.5 Filtry a první TestFlight
 - [x] Testovací data (2026-11-29): Krystofova Google My Maps mapa, odkaz je v soukromém `SPOTR/inbox/inbox.md` (mimo git). Nic dalšího nepřijde, BCN mapa nebude.
 
 ## Fáze 1 "Moje mapa" po krocích
@@ -17,7 +17,7 @@ Každý krok zhruba na jednu session. Data jsou zatím jen v telefonu (SwiftData
 - [x] **1.1 Základ appky a mapa** (2026-11-29): Xcode projekt (SwiftUI, iOS 17+, iPhone), model spotu ve SwiftData, ukázkové spoty v Praze a Brně, ztlumená Apple mapa bez obchodů a restaurací, zobrazení podle přiblížení (shluky s barevným koláčem a počtem, tečky, ikonky), ťuk na pin otevře kartu s typem a popisem, CI build pro simulátor.
 - [x] **1.2 Detail spotu** (2026-11-29): karta zespodu s fotkou nahoře (posouvání mezi fotkami), název, typy, popis, vyhazování, nejlepší doba, tlačítka Navigovat (Apple/Google Maps), Sdílet a Upravit, úprava a smazání spotu, víc typů u jednoho spotu. Fotky v telefonu jako soubory (1600 px + náhled 300 px, bez GPS), přidání přes systémový výběr fotek.
 - [x] **1.3 Spot z fotky** (2026-11-29): tlačítko + vpravo dole (Z fotky / Pin na mapě), výběr fotky bez přístupu ke galerii, GPS z fotky, satelitní mapa s pinem uprostřed (posouvá se mapa), výběr typu, nepovinný název (návrh: typ + ulice) a popis, uložení. Bez GPS nebo bez fotky: mapa začne tam, kde byla hlavní mapa, hledání adresy, tlačítko Moje poloha. Share Extension "Sdílet > Spotr" z Galerie předá fotku appce a ta otevře stejné doladění pinu. Po uložení se mapa posune na nový spot a otevře se jeho karta.
-- [ ] **1.4 Import:** Google My Maps (KML/KMZ, i s fotkami a barvami vrstev, převod barev na typy), seznam uložených míst z Google Maps přes sdílecí odkaz (experimentální, izolovaný modul), GPX, GeoJSON, CSV. Sloučení duplicit do 25 m. Zdroj importu se ukládá. Testovat na Krystofově My Maps mapě (odkaz v `SPOTR/inbox/inbox.md`, do repa ho nedávat), import přes export KML/KMZ.
+- [x] **1.4 Import** (2026-11-29): + > Import mapy. Odkaz na Google My Maps (appka stáhne KMZ export i s fotkami), soubory KML, KMZ, GPX, GeoJSON, CSV, "Otevřít ve Spotr" ze Souborů. Kontrola před uložením: vrstvy a barvy na typy (nebo neimportovat), typ z názvu, duplicity do 25 m (sloučit / přeskočit), smazání ukázkových spotů. Fotky se stahují na pozadí. Zdroj importu u spotu. Seznam uložených míst z Google Map experimentálně. Unit testy a testy v CI.
 - [ ] **1.5 Filtry a první TestFlight:** filtr kategorií a typů nahoře, "jen moje", ikona appky (zatím pracovní), texty pro TestFlight, build a nahrání do TestFlightu podle `docs/app-store.md` (vznikne v tomhle kroku).
 
 Poznámky z kroku 1.1:
@@ -40,6 +40,15 @@ Poznámky z kroku 1.3:
 - Share Extension otevírá appku obejitím přes systém (oficiálně to Apple u sdílení nepodporuje, používá to ale hodně appek). Kdyby to App Review vadilo, zůstane záloha: fotka počká a appka si ji vezme při otevření.
 - Spotr zatím nemá ikonku, v nabídce Sdílet je prázdná mřížka. Ikona přijde v kroku 1.5.
 
+Poznámky z kroku 1.4:
+- Ověřeno v simulátoru (iPhone 17, iOS 27.2) na Krystofově testovací mapě: krátký odkaz i odkaz na viewer, 430 spotů, typ poznaný z názvu u 400, převod žluté vrstvy na typ, smazání ukázkových spotů, všech 450 fotek staženo (i po zavření appky uprostřed stahování pokračuje), druhý import stejné mapy = 430 sloučených, žádný nový spot ani fotka navíc. Soubory KMZ s fotkou uvnitř a CSV z českého Excelu přes `-importFile`, výběr souboru se otevírá. Testy: 17 unit testů zeleně lokálně i v CI.
+- Krystofova mapa má 430 spotů, ne 800. Shluky, tečky a ikonky na nich dávají smysl, hranice přiblížení zůstaly. Přibylo slučování překrývajících se ikonek zblízka a výběr ze spotů na jednom místě.
+- **Seznam uložených míst z Google Map není ověřený na skutečném seznamu** (neměl jsem žádný veřejný odkaz). Kód je hotový a izolovaný, otestovaný na vymyšlené odpovědi. Když to s tvým odkazem nepůjde, appka ukáže hlášku a doporučí My Maps. **Krystofe, pošli do inboxu odkaz na nějaký svůj sdílený seznam z Google Map (Uložené > seznam > Sdílet), ověřím to.**
+- "Otevřít ve Spotr" ze Souborů a z jiných appek je nastavené (typy souborů v `Spotr/Info.plist`), v simulátoru ověřené jen přes testovací argument. Na telefonu vyzkoušet: v Souborech podržet KMZ / KML > Sdílet > Spotr.
+- Na telefonu vyzkoušet (Krystof): + > Import mapy > vložit odkaz na tvou mapu > Importovat. Sedí typy? Co je špatně, napiš do inboxu (typ se dá opravit u spotu).
+- Typ z názvu je odhad podle slov (anglicky i česky). Kdo pojmenuje spot jinak, dostane Ostatní, jde to změnit u spotu.
+- Nápad do budoucna: "Sdílet > Spotr" i pro odkaz z Google Map (teď Sdílet bere jen fotky), hromadná změna typu po importu.
+
 Drobnosti, které se vejdou do kroků podle místa: animace "doskočení" pinu, haptika, poloha uživatele na mapě (jen po povolení, nikam se neukládá), navigace.
 
 ## Vize
@@ -53,6 +62,9 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
 
 ## Otevřené otázky
+- Krok 1.4: hodí se ti, že appka typ pozná z názvu spotu (rail, ledge, stairs...)? Na tvé mapě to vyšlo u 400 ze 430.
+- Krok 1.4: duplicity jsou výchozí "Sloučit". Chceš radši výchozí "Přeskočit"?
+- Krok 1.4: žlutá barva ve tvé mapě jsou skateparky a haly (14). Spotr je jen street, proto jde u skupiny zvolit "Neimportovat". Mají se skateparky v appce úplně ignorovat, nebo je chceš mít jako Ostatní?
 - Krok 1.3: stačí "Pin na mapě" a "Z fotky" pod jedním tlačítkem +, nebo chceš "Z fotky" na jeden ťuk (a pin bez fotky schovat jinam)?
 - Krok 1.3: když nevybereš typ, spot se uloží jako "Ostatní". Chceš radši, aby výběr typu byl povinný?
 - Krok 1.3: na mapě dolaďování jsou vidět i ostatní spoty (barevné tečky), ať nevznikají duplicity. Chceš i upozornění "kousek odsud už spot je"?

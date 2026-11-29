@@ -29,6 +29,8 @@ struct ImportReview: View {
 
     @State private var groups: [Group] = []
     @State private var groupTypes: [String: SpotType] = [:]
+    /// Skupiny, ktere se nemaji importovat (treba skateparky, Spotr je jen street).
+    @State private var skippedGroups: Set<String> = []
     @State private var guesses: [UUID: [SpotType]] = [:]
     @State private var guessFromNames = true
     @State private var existing: [DuplicateFinder.Existing] = []
@@ -90,7 +92,7 @@ struct ImportReview: View {
             .padding(.vertical, 4)
         } footer: {
             if batch.skipped > 0 {
-                Text("Přeskočeno \(batch.skipped) položek bez polohy (čáry, trasy, řádky bez souřadnic).")
+                Text("Přeskočeno bez polohy: \(batch.skipped) (čáry, trasy, řádky bez souřadnic).")
             }
         }
     }
@@ -98,8 +100,7 @@ struct ImportReview: View {
     private var summaryLine: String {
         var parts = ["\(batch.places.count) \(Self.spotWord(batch.places.count))"]
         let photos = remotePhotoCount + embeddedPhotoCount
-        if photos > 0 { parts.append("\(photos) fotek") }
-        if groups.count > 1 { parts.append("\(groups.count) skupin podle vrstvy a barvy") }
+        if photos > 0 { parts.append("\(photos) \(Self.photoWord(photos))") }
         return parts.joined(separator: " · ")
     }
 
@@ -113,11 +114,12 @@ struct ImportReview: View {
                         .overlay(Circle().stroke(.black.opacity(0.1)))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(group.layer.isEmpty ? "Bez vrstvy" : group.layer).lineLimit(2)
+                            .strikethrough(skippedGroups.contains(group.id))
                         Text("\(ColorName.czech(group.colorHex)) · \(group.count) \(Self.spotWord(group.count))")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
-                    TypeMenu(selection: typeBinding(group.id))
+                    TypeMenu(selection: typeBinding(group.id), isSkipped: skipBinding(group.id))
                 }
             }
             Toggle(isOn: $guessFromNames) {
@@ -130,7 +132,7 @@ struct ImportReview: View {
         } header: {
             Text("Vrstvy a barvy na typy")
         } footer: {
-            Text("Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\". Skupina s typem Ostatní dostane typ podle názvu spotu, a když ho nepozná, zůstane Ostatní. Typ jde později změnit u každého spotu.")
+            Text("Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Ostatní dostane typ podle názvu spotu, a když ho nepozná, zůstane Ostatní. Typ jde později změnit u každého spotu.")
         }
     }
 
@@ -262,6 +264,10 @@ struct ImportReview: View {
         Binding(get: { groupTypes[key] ?? .other }, set: { groupTypes[key] = $0 })
     }
 
+    private func skipBinding(_ key: String) -> Binding<Bool> {
+        Binding(get: { skippedGroups.contains(key) }, set: { if $0 { skippedGroups.insert(key) } else { skippedGroups.remove(key) } })
+    }
+
     private func types(for p: ImportedPlace) -> [SpotType] {
         let group = groupTypes[p.groupKey] ?? .other
         let guessed = guessFromNames ? (guesses[p.id] ?? []) : []
@@ -273,6 +279,10 @@ struct ImportReview: View {
         var items: [ImportCommitter.Item] = []
         var skipped = 0
         for p in batch.places {
+            if skippedGroups.contains(p.groupKey) {
+                skipped += 1
+                continue
+            }
             var merge: UUID?
             if let match = duplicates[p.id] {
                 switch action(for: p.id) {
@@ -290,7 +300,9 @@ struct ImportReview: View {
 
     private var categoryCounts: [(SpotCategory, Int)] {
         var c: [SpotCategory: Int] = [:]
-        for p in batch.places { c[(types(for: p).first ?? .other).category, default: 0] += 1 }
+        for p in batch.places where !skippedGroups.contains(p.groupKey) {
+            c[(types(for: p).first ?? .other).category, default: 0] += 1
+        }
         return SpotCategory.allCases.compactMap { cat in c[cat].map { (cat, $0) } }
     }
 
@@ -308,6 +320,14 @@ struct ImportReview: View {
             ) { saveProgress = $0 }
             isSaving = false
             onDone(summary)
+        }
+    }
+
+    static func photoWord(_ n: Int) -> String {
+        switch n {
+        case 1: "fotka"
+        case 2...4: "fotky"
+        default: "fotek"
         }
     }
 
@@ -360,21 +380,43 @@ private struct FlowRow: View {
 /// Vyber typu pro skupinu: mala ikonka a nazev, v nabidce vsechny typy.
 private struct TypeMenu: View {
     @Binding var selection: SpotType
+    @Binding var isSkipped: Bool
 
     var body: some View {
         Menu {
             ForEach(SpotType.allCases) { type in
                 Button {
                     selection = type
+                    isSkipped = false
                 } label: {
-                    if type == selection {
+                    if type == selection && !isSkipped {
                         Label(type.name, systemImage: "checkmark")
                     } else {
                         Text(type.name)
                     }
                 }
             }
+            Divider()
+            Button(role: .destructive) {
+                isSkipped = true
+            } label: {
+                Label("Neimportovat", systemImage: isSkipped ? "checkmark" : "nosign")
+            }
         } label: {
+            if isSkipped {
+                HStack(spacing: 6) {
+                    Text("Neimportovat").font(.callout.weight(.semibold))
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(.red)
+            } else {
+                typeLabel
+            }
+        }
+    }
+
+    private var typeLabel: some View {
+        Group {
             HStack(spacing: 6) {
                 Image(selection.iconName)
                     .resizable()
