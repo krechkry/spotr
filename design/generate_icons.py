@@ -2,7 +2,7 @@
 
 Spusteni: python3 design/generate_icons.py
 Vystup: design/icons/*.svg, design/preview.html (z design/preview_template.html)
-a ikonky v asset katalogu appky Spoty/Assets.xcassets/Pins/pin-*.imageset (vektorove SVG).
+a ikonky v asset katalogu appky Spotr/Assets.xcassets/Pins/pin-*.imageset (vektorove SVG).
 """
 import json
 from pathlib import Path
@@ -91,7 +91,7 @@ def asset_svg(t):
 
 def export_assets():
     """Zkopiruje ikonky do asset katalogu appky jako vektorove SVG."""
-    pins = HERE.parent / "Spoty" / "Assets.xcassets" / "Pins"
+    pins = HERE.parent / "Spotr" / "Assets.xcassets" / "Pins"
     if not pins.parent.exists():
         return
     pins.mkdir(exist_ok=True)

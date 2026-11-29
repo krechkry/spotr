@@ -33,7 +33,7 @@ jobs:
         run: |
           echo "::notice::$(xcodebuild -version | tr '\n' ' ')"
           FAILED=0
-          xcodebuild -project Spoty.xcodeproj -scheme Spoty -configuration Debug \
+          xcodebuild -project Spotr.xcodeproj -scheme Spotr -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO \
@@ -44,7 +44,7 @@ jobs:
           WARN=$(grep -E ": warning:" build.log | grep -v "/build/" | sed "s#$PWD/##" | sort -u | head -40 | awk '{printf "%s%%0A", $0}')
           [ -n "$WARN" ] && echo "::warning title=Warnings::$WARN"
           tail -3 build.log
-          if [ "$FAILED" = 1 ] || [ ! -f build/dd/Build/Products/Debug-iphonesimulator/Spoty.app/Spoty ]; then
+          if [ "$FAILED" = 1 ] || [ ! -f build/dd/Build/Products/Debug-iphonesimulator/Spotr.app/Spotr ]; then
             [ -z "$ERR" ] && echo "::error title=Build failed::$(tail -30 build.log | awk '{printf "%s%%0A", $0}')"
             exit 1
           fi

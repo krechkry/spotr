@@ -26,7 +26,7 @@ Daň za CloudKit: appka je jen pro Apple (iPhone, iPad, Mac, web přes CloudKit 
 ## Jak to bude fungovat (z pohledu jezdce)
 
 ### 1. Spot z fotky (hlavní věc)
-- **Ze sdílení:** v Galerii vybereš fotku, dáš "Sdílet", vybereš Spoty. Appka přečte GPS z fotky, otevře satelitní mapu přiblíženou na to místo, ty posuneš pin přesně na rail (GPS bývá mimo i 15 m), vybereš typ, případně napíšeš pár slov, uložíš. Cíl: do 10 vteřin.
+- **Ze sdílení:** v Galerii vybereš fotku, dáš "Sdílet", vybereš Spotr. Appka přečte GPS z fotky, otevře satelitní mapu přiblíženou na to místo, ty posuneš pin přesně na rail (GPS bývá mimo i 15 m), vybereš typ, případně napíšeš pár slov, uložíš. Cíl: do 10 vteřin.
 - **Hromadně:** v appce vybereš 30 fotek najednou. Fotky do cca 30 m od sebe se spojí do jednoho spotu. Vznikne seznam "rozpracovaných" spotů, které jen projedeš a potvrdíš.
 - **Doplň fotky k pinům:** pro importované piny bez fotky appka (jen v telefonu, nic se neposílá) najde v galerii fotky pořízené do 50 m od pinu a nabídne je. Tohle řeší těch 800 pinů bez ručního nahrávání každé fotky zvlášť.
 - **Bez GPS ve fotce** (screenshot, fotka z Instagramu, vypnutá poloha): pin dáš ručně na mapě nebo vyhledáš adresu.
@@ -100,11 +100,11 @@ Research ukázal, že "Google mapa" může znamenat dvě různé věci a každá
 
 | Zdroj | Co umí | Jak |
 |---|---|---|
-| **Google My Maps** (vlastní mapy, tak jsou dělané mapy typu Vídeň a nejspíš i BCN) | Souřadnice, názvy, popisy, barvy vrstev, často i fotky | Export KML/KMZ (umí autor, u veřejné mapy i kdokoli, kdo ji vidí). Do Spoty vložíš odkaz nebo soubor. **Nejspolehlivější cesta.** |
+| **Google My Maps** (vlastní mapy, tak jsou dělané mapy typu Vídeň a nejspíš i BCN) | Souřadnice, názvy, popisy, barvy vrstev, často i fotky | Export KML/KMZ (umí autor, u veřejné mapy i kdokoli, kdo ji vidí). Do Spotr vložíš odkaz nebo soubor. **Nejspolehlivější cesta.** |
 | **Seznam uložených míst v Google Maps** (Uložené > tvůj seznam) | Názvy a polohy | Vložíš sdílecí odkaz na seznam, appka ho načte. Google na to nemá oficiální rozhraní, funguje to přes stejnou cestu jako web Google Maps, takže to Google může kdykoli rozbít. Bude to označené jako "experimentální". |
 | **Google Takeout** (export všech tvých dat) | U vlastních seznamů jen název a odkaz, **bez souřadnic**. Souřadnice má jen seznam "S hvězdičkou". | Jako záloha, ne hlavní cesta. |
-| Jedno místo z Google Maps | Poloha | Sdílet > Spoty. Z odkazu se vytáhnou souřadnice. |
-| Soubory GPX, GeoJSON, CSV se souřadnicemi | Polohy | Prostě otevřít ve Spoty. |
+| Jedno místo z Google Maps | Poloha | Sdílet > Spotr. Z odkazu se vytáhnou souřadnice. |
+| Soubory GPX, GeoJSON, CSV se souřadnicemi | Polohy | Prostě otevřít ve Spotr. |
 
 Po importu: barvy vrstev z My Maps se nabídnou k převedení na typy spotů (třeba "červená vrstva = rail"), duplicity do 25 m od existujícího spotu se nabídnou ke sloučení.
 
@@ -117,7 +117,7 @@ Po importu: barvy vrstev z My Maps se nabídnou k převedení na typy spotů (t�
 - **Sk8pots**, **SkateApp**: zdarma, ale jednoduché nebo nedodělané (SkateApp ještě neumí přidávat spoty).
 - **Weby typu Vienna Spotmap**: Google My Maps vložené na WordPress, barvy pinů jako legenda. Funguje, ale spot nemá pořádný detail a přidat spot jde jen přes kontaktní formulář.
 
-Čím bude Spoty jiné: zdarma navždy a bez zamčených funkcí, otevřená data, spot z fotky na pár ťuků, import Google map, BMX a scoot jako rovnocenní (ne "skate appka, kde se toleruje BMX"), soukromé a crew seznamy pro tajné spoty.
+Čím bude Spotr jiné: zdarma navždy a bez zamčených funkcí, otevřená data, spot z fotky na pár ťuků, import Google map, BMX a scoot jako rovnocenní (ne "skate appka, kde se toleruje BMX"), soukromé a crew seznamy pro tajné spoty.
 
 ## Technika (pro Claude, Krystof může přeskočit)
 - SwiftUI, iOS 17+ (nové MapKit API pro SwiftUI), iPhone napřed.

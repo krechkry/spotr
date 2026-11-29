@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 @main
-struct SpotyApp: App {
+struct SpotrApp: App {
     let container: ModelContainer
 
     init() {

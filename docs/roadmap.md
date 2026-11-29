@@ -16,14 +16,14 @@ Každý krok zhruba na jednu session. Data jsou zatím jen v telefonu (SwiftData
 
 - [x] **1.1 Základ appky a mapa** (2026-11-29): Xcode projekt (SwiftUI, iOS 17+, iPhone), model spotu ve SwiftData, ukázkové spoty v Praze a Brně, ztlumená Apple mapa bez obchodů a restaurací, zobrazení podle přiblížení (shluky s barevným koláčem a počtem, tečky, ikonky), ťuk na pin otevře kartu s typem a popisem, CI build pro simulátor.
 - [ ] **1.2 Detail spotu:** karta zespodu s fotkou nahoře (posouvání mezi fotkami), název, typ a štítky, popis, vyhazování, nejlepší doba, tlačítka Navigovat (Apple/Google Maps) a Sdílet, úprava a smazání spotu, víc typů u jednoho spotu. Ukládání fotek v telefonu (zmenšené cca 1600 px + náhled 300 px).
-- [ ] **1.3 Spot z fotky:** výběr fotky v appce (PhotosPicker), GPS z fotky, satelitní mapa na dolaďování pinu, výběr typu, uložení do 10 vteřin. Share Extension "Sdílet > Spoty" z Galerie (na zařízení ověřit, jestli dostane GPS). Bez GPS ruční pin nebo hledání adresy.
+- [ ] **1.3 Spot z fotky:** výběr fotky v appce (PhotosPicker), GPS z fotky, satelitní mapa na dolaďování pinu, výběr typu, uložení do 10 vteřin. Share Extension "Sdílet > Spotr" z Galerie (na zařízení ověřit, jestli dostane GPS). Bez GPS ruční pin nebo hledání adresy.
 - [ ] **1.4 Import:** Google My Maps (KML/KMZ, i s fotkami a barvami vrstev, převod barev na typy), seznam uložených míst z Google Maps přes sdílecí odkaz (experimentální, izolovaný modul), GPX, GeoJSON, CSV. Sloučení duplicit do 25 m. Zdroj importu se ukládá. Testovat na Krystofově My Maps mapě (odkaz v `SPOTY/inbox/inbox.md`, do repa ho nedávat), import přes export KML/KMZ.
 - [ ] **1.5 Filtry a první TestFlight:** filtr kategorií a typů nahoře, "jen moje", ikona appky (zatím pracovní), texty pro TestFlight, build a nahrání do TestFlightu podle `docs/app-store.md` (vznikne v tomhle kroku).
 
 Poznámky z kroku 1.1:
 - Hranice přiblížení (shluky / tečky / ikonky) jsou odhad, doladit na Krystofových 800 pinech.
 - Popisky mapy jsou v jazyce telefonu (v simulátoru anglicky "Prague"), na českém telefonu česky.
-- Ikonka appky zatím chybí (otevřená otázka Jméno a ikona).
+- Ikonka appky zatím chybí.
 
 Drobnosti, které se vejdou do kroků podle místa: animace "doskočení" pinu, haptika, poloha uživatele na mapě (jen po povolení, nikam se neukládá), navigace.
 
@@ -39,7 +39,9 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 
 ## Otevřené otázky
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
-- Jméno a ikona
+- Ikona appky (jméno je rozhodnuté: Spotr)
+- Přejmenovat i GitHub repo a složku na `spotr`? Zatím zůstávají `krechkry/spoty` a `SPOTY/spoty`.
+- Před vydáním ověřit, že jméno Spotr není v App Storu obsazené.
 
 ## Backlog nápadů
 - Úplně vlastní vzhled mapy (MapLibre + OpenFreeMap, zdarma), pokud ztlumené Apple Maps nebudou stačit

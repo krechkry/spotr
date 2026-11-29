@@ -1,4 +1,4 @@
-name: Spoty
+name: Spotr
 options:
   bundleIdPrefix: cz.krechler
   developmentLanguage: cs
@@ -8,21 +8,21 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
 targets:
-  Spoty:
+  Spotr:
     type: application
     platform: iOS
     sources:
-      - Spoty
+      - Spotr
     configFiles:
       Debug: Config/Base.xcconfig
       Release: Config/Base.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: cz.krechler.spoty
+        PRODUCT_BUNDLE_IDENTIFIER: cz.krechler.spotr
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         MARKETING_VERSION: "0.1"
-        INFOPLIST_KEY_CFBundleDisplayName: "Spoty"
+        INFOPLIST_KEY_CFBundleDisplayName: "Spotr"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

@@ -2,7 +2,7 @@
 import SwiftUI
 
 /// Ladici prehled vsech ikonek (jen v Debug buildu). Spusteni s argumentem `-iconSheet`,
-/// napr. `xcrun simctl launch booted cz.krechler.spoty -iconSheet`.
+/// napr. `xcrun simctl launch booted cz.krechler.spotr -iconSheet`.
 struct IconSheet: View {
     static var isRequested: Bool { ProcessInfo.processInfo.arguments.contains("-iconSheet") }
 

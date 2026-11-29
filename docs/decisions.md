@@ -3,6 +3,7 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
+- **Appka se jmenuje Spotr** (místo pracovního Spoty). Změněné je jméno na telefonu, bundle ID `cz.krechler.spotr` (zatím nikde neregistrované, takže změna nic nestojí), Xcode projekt a složka kódu `Spotr/`, README a `TRADEMARK.md`. GitHub repo a složky na disku zůstávají `spoty`, než Krystof řekne jinak.
 - **Fáze 1 rozdělená na 5 kroků** (mapa, detail, spot z fotky, import, filtry a TestFlight), každý zhruba na jednu session. Viz roadmap.
 - **Mapa přes `MKMapView`, ne SwiftUI `Map`.** SwiftUI mapa v iOS 17 neumí shlukování, `MKMapView` ho umí nativně a zvládne tisíce spotů.
 - **Hranice přiblížení:** výřez vyšší než asi 5,5 km = shluky, 1,5 až 5,5 km = tečky, nižší než 1,5 km = ikonky. Doladí se podle skutečných dat. Tečky a shluky mají barvu kategorie, ikonky odstín typu.

@@ -1,4 +1,4 @@
-# Spoty
+# Spotr
 
 A free, community map of street spots for BMX, skate, scooter and other freestyle sports. Find spots, save them, add new ones. No ads, no subscription, built by riders for riders.
 
