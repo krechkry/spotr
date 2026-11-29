@@ -106,24 +106,19 @@ struct ImportReview: View {
     private var typesSection: some View {
         Section {
             ForEach(groups) { group in
-                Picker(selection: typeBinding(group.id)) {
-                    ForEach(SpotType.allCases) { type in
-                        Label(type.name, image: type.iconName).tag(type)
+                HStack(spacing: 12) {
+                    Circle()
+                        .fill(group.colorHex.map { Color(uiColor: UIColor(hex: UInt32($0, radix: 16) ?? 0x7D8794)) } ?? .gray.opacity(0.4))
+                        .frame(width: 22, height: 22)
+                        .overlay(Circle().stroke(.black.opacity(0.1)))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(group.layer.isEmpty ? "Bez vrstvy" : group.layer).lineLimit(2)
+                        Text("\(ColorName.czech(group.colorHex)) · \(group.count) \(Self.spotWord(group.count))")
+                            .font(.caption).foregroundStyle(.secondary)
                     }
-                } label: {
-                    HStack(spacing: 12) {
-                        Circle()
-                            .fill(group.colorHex.map { Color(uiColor: UIColor(hex: UInt32($0, radix: 16) ?? 0x7D8794)) } ?? .gray.opacity(0.4))
-                            .frame(width: 22, height: 22)
-                            .overlay(Circle().stroke(.black.opacity(0.1)))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(group.layer.isEmpty ? "Bez vrstvy" : group.layer).lineLimit(2)
-                            Text("\(ColorName.czech(group.colorHex)) · \(group.count) \(Self.spotWord(group.count))")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
+                    Spacer(minLength: 8)
+                    TypeMenu(selection: typeBinding(group.id))
                 }
-                .pickerStyle(.menu)
             }
             Toggle(isOn: $guessFromNames) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -358,6 +353,39 @@ private struct FlowRow: View {
                     Text("\(cat.name) \(n)").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
+        }
+    }
+}
+
+/// Vyber typu pro skupinu: mala ikonka a nazev, v nabidce vsechny typy.
+private struct TypeMenu: View {
+    @Binding var selection: SpotType
+
+    var body: some View {
+        Menu {
+            ForEach(SpotType.allCases) { type in
+                Button {
+                    selection = type
+                } label: {
+                    if type == selection {
+                        Label(type.name, systemImage: "checkmark")
+                    } else {
+                        Text(type.name)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(selection.iconName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 22, height: 26)
+                Text(selection.shortName)
+                    .font(.callout.weight(.semibold))
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.bold))
+            }
+            .foregroundStyle(Color.accentColor)
         }
     }
 }

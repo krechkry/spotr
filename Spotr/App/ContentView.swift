@@ -28,6 +28,8 @@ struct ContentView: View {
     @State private var importRequest: ImportRequest?
     @State private var photoDownloader = ImportPhotoDownloader()
     @State private var toast: String?
+    /// Spoty na jednom miste, ze kterych se vybira (tuknuti na shluk zblizka).
+    @State private var stackedIDs: [UUID] = []
 
     var body: some View {
         SpotMapView(
@@ -37,6 +39,7 @@ struct ContentView: View {
                 detent = .medium
                 selectedID = id
             },
+            onSelectMany: { ids in stackedIDs = ids },
             onRegionChange: { regionKeeper.region = $0 }
         )
         .ignoresSafeArea()
@@ -56,9 +59,18 @@ struct ContentView: View {
                 .padding(.top, 6)
                 .allowsHitTesting(false)
         }
+        .confirmationDialog("Spoty na jednom místě", isPresented: isChoosingStacked, titleVisibility: .visible) {
+            ForEach(stackedSpots) { spot in
+                Button("\(spot.name) (\(spot.type.name))") {
+                    detent = .medium
+                    selectedID = spot.id
+                }
+            }
+            Button("Zrušit", role: .cancel) {}
+        }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
         .sheet(item: $importRequest) { request in
-            ImportSheet(initialFile: request.file) { summary in
+            ImportSheet(initialFile: request.file, initialLink: request.link) { summary in
                 finishImport(summary)
             }
         }
@@ -127,7 +139,8 @@ struct ContentView: View {
             photoDownloader.start(context: context)
             #if DEBUG
             // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
-            // `-addSpot` otevre pridani spotu bez fotky.
+            // `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
+            // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor.
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-openFirstSpot") {
                 selectedID = spots.sorted { $0.name < $1.name }.first?.id
@@ -135,6 +148,10 @@ struct ContentView: View {
                 startAdding(photo: nil)
             } else if args.contains("-importSpots") {
                 startImport(file: nil)
+            } else if let i = args.firstIndex(of: "-importURL"), i + 1 < args.count {
+                importRequest = ImportRequest(file: nil, link: args[i + 1])
+            } else if let i = args.firstIndex(of: "-importFile"), i + 1 < args.count {
+                importRequest = ImportRequest(file: URL(fileURLWithPath: args[i + 1]))
             }
             #endif
         }
@@ -143,6 +160,14 @@ struct ContentView: View {
     private var selectedSpot: Spot? {
         guard let selectedID else { return nil }
         return spots.first { $0.id == selectedID }
+    }
+
+    private var stackedSpots: [Spot] {
+        stackedIDs.compactMap { id in spots.first { $0.id == id } }.sorted { $0.name < $1.name }
+    }
+
+    private var isChoosingStacked: Binding<Bool> {
+        Binding(get: { !stackedIDs.isEmpty }, set: { if !$0 { stackedIDs = [] } })
     }
 
     private var isCardPresented: Binding<Bool> {
@@ -219,7 +244,8 @@ struct ContentView: View {
         if summary.added > 0 { parts.append("Přidáno \(summary.added)") }
         if summary.merged > 0 { parts.append("sloučeno \(summary.merged)") }
         if summary.skipped > 0 { parts.append("přeskočeno \(summary.skipped)") }
-        showToast(parts.isEmpty ? "Nic nového" : parts.joined(separator: ", "))
+        let text = parts.joined(separator: ", ")
+        showToast(text.isEmpty ? "Nic nového" : text.prefix(1).uppercased() + text.dropFirst())
         photoDownloader.start(context: context)
     }
 
@@ -248,6 +274,7 @@ final class RegionKeeper {
 struct ImportRequest: Identifiable {
     let id = UUID()
     let file: URL?
+    var link: String? = nil
 }
 
 /// Hlaska nahore na mape: vysledek importu a stahovani fotek.

@@ -8,6 +8,8 @@ struct SpotMapView: UIViewRepresentable {
     /// Kam mapu posunout (napr. na nove ulozeny spot). Kazdy novy pozadavek ma jine `id`.
     var focus: MapFocus? = nil
     var onSelect: (UUID) -> Void
+    /// Tuknuti na shluk spotu skoro na stejnem miste (nejdou rozdelit priblizenim): vyber ze seznamu.
+    var onSelectMany: ([UUID]) -> Void = { _ in }
     /// Vyrez mapy po kazdem posunuti (bez prekresleni SwiftUI).
     var onRegionChange: (MKCoordinateRegion) -> Void = { _ in }
 
@@ -17,7 +19,9 @@ struct SpotMapView: UIViewRepresentable {
         span: MKCoordinateSpan(latitudeDelta: 0.16, longitudeDelta: 0.16)
     )
 
-    func makeCoordinator() -> Coordinator { Coordinator(onSelect: onSelect, onRegionChange: onRegionChange) }
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onSelect: onSelect, onSelectMany: onSelectMany, onRegionChange: onRegionChange)
+    }
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
@@ -44,6 +48,7 @@ struct SpotMapView: UIViewRepresentable {
 
     func updateUIView(_ map: MKMapView, context: Context) {
         context.coordinator.onSelect = onSelect
+        context.coordinator.onSelectMany = onSelectMany
         context.coordinator.onRegionChange = onRegionChange
         context.coordinator.sync(spots, on: map)
         if let focus, focus.id != context.coordinator.lastFocusID {
@@ -54,14 +59,17 @@ struct SpotMapView: UIViewRepresentable {
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         var onSelect: (UUID) -> Void
+        var onSelectMany: ([UUID]) -> Void
         var onRegionChange: (MKCoordinateRegion) -> Void
         var lastFocusID: UUID?
         var level: MapZoomLevel = .far
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]
 
-        init(onSelect: @escaping (UUID) -> Void, onRegionChange: @escaping (MKCoordinateRegion) -> Void) {
+        init(onSelect: @escaping (UUID) -> Void, onSelectMany: @escaping ([UUID]) -> Void,
+             onRegionChange: @escaping (MKCoordinateRegion) -> Void) {
             self.onSelect = onSelect
+            self.onSelectMany = onSelectMany
             self.onRegionChange = onRegionChange
         }
 
@@ -95,13 +103,13 @@ struct SpotMapView: UIViewRepresentable {
             guard newLevel != level else { return }
             let old = level
             level = newLevel
-            if old == .far || newLevel == .far {
+            if old.clusters != newLevel.clusters {
                 // Zapnuti nebo vypnuti shluku: MapKit cte `clusteringIdentifier` jen pri pridani anotace.
                 let all = Array(annotations.values)
                 map.removeAnnotations(all)
                 map.addAnnotations(all)
             } else {
-                // Tecka na ikonku a zpet: staci prekreslit, co je videt.
+                // Jen jina velikost: staci prekreslit, co je videt.
                 for annotation in annotations.values {
                     (map.view(for: annotation) as? SpotAnnotationView)?.configure(level: newLevel)
                 }
@@ -140,8 +148,20 @@ struct SpotMapView: UIViewRepresentable {
         func mapView(_ map: MKMapView, didSelect annotation: MKAnnotation) {
             if let cluster = annotation as? MKClusterAnnotation {
                 map.deselectAnnotation(cluster, animated: false)
-                // Priblizit tak, aby byly videt vsechny spoty ze shluku.
-                map.showAnnotations(cluster.memberAnnotations, animated: true)
+                let members = cluster.memberAnnotations
+                let lats = members.map(\.coordinate.latitude), lons = members.map(\.coordinate.longitude)
+                let spread = max((lats.max() ?? 0) - (lats.min() ?? 0), (lons.max() ?? 0) - (lons.min() ?? 0))
+                if map.region.span.latitudeDelta < 0.004, spread < 0.0002 {
+                    // Spoty skoro na stejnem miste (do 20 m) uz zblizka nejdou rozdelit: vyber ze seznamu.
+                    onSelectMany(members.compactMap { ($0 as? SpotAnnotation)?.id })
+                } else if spread < 0.002 {
+                    // Husty shluk (do 200 m): priblizit na ulici, at se ikonky rozestoupi.
+                    let meters = max(spread * 111_000 * 2.5, 160)
+                    map.setRegion(MKCoordinateRegion(center: cluster.coordinate, latitudinalMeters: meters, longitudinalMeters: meters), animated: true)
+                } else {
+                    // Priblizit tak, aby byly videt vsechny spoty ze shluku.
+                    map.showAnnotations(members, animated: true)
+                }
                 return
             }
             if let spot = annotation as? SpotAnnotation {

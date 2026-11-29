@@ -42,7 +42,9 @@ final class SpotAnnotationView: MKAnnotationView {
         self.level = level
         guard let spot = annotation as? SpotAnnotation else { return }
         accessibilityLabel = "\(spot.type.name), \(spot.name)"
-        clusteringIdentifier = level == .far ? Self.clusterID : nil
+        // Z dalky se slucuji spoty blizko sebe, zblizka jen ikonky, ktere by se prekryvaly (husta mista jako
+        // okoli Kongresoveho centra). Tecky stredne se neslucuji, jsou male a prekryv nevadi.
+        clusteringIdentifier = level.clusters ? Self.clusterID : nil
 
         if level == .close {
             dot.isHidden = true

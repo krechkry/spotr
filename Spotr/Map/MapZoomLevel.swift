@@ -25,5 +25,8 @@ enum MapZoomLevel: Int, Comparable {
         }
     }
 
+    /// Slucuji se spoty do shluku? Z dalky vzdy, zblizka jen prekryvajici se ikonky, tecky ne.
+    var clusters: Bool { self != .mid }
+
     static func < (a: MapZoomLevel, b: MapZoomLevel) -> Bool { a.rawValue < b.rawValue }
 }

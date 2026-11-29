@@ -205,6 +205,14 @@ final class ImportTests: XCTestCase {
         XCTAssertNil(finder.nearest(50.0803, 14.42))
     }
 
+    func testDuplicatePrefersSameName() {
+        let rail = DuplicateFinder.Existing(id: UUID(), name: "Hockey rail", latitude: 50.08, longitude: 14.42)
+        let ledge = DuplicateFinder.Existing(id: UUID(), name: "Ledge", latitude: 50.08003, longitude: 14.42)
+        let finder = DuplicateFinder(existing: [rail, ledge])
+        XCTAssertEqual(finder.nearest(50.08004, 14.42, name: "hockey RAIL")?.existingID, rail.id)
+        XCTAssertEqual(finder.nearest(50.08004, 14.42, name: "Neco jineho")?.existingID, ledge.id)
+    }
+
     /// 1000 spotu se nacte a projde duplicitami rychle (nic se nezasekne).
     func testThousandPlacesPerformance() throws {
         var kml = #"<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Velka</name><Folder><name>Vse</name>"#

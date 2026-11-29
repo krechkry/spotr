@@ -37,6 +37,8 @@ final class Spot {
     var importedAt: Date? = nil
     /// Odkazy na fotky z importu, ktere se jeste nestahly. Stahuji se na pozadi (`ImportPhotoDownloader`).
     var pendingPhotoURLs: [String] = []
+    /// Odkazy na fotky, ktere uz se ke spotu stahly. Aby opakovany import nestahoval stejne fotky znovu.
+    var downloadedPhotoURLs: [String] = []
 
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()

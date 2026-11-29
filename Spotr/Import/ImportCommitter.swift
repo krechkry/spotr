@@ -72,10 +72,19 @@ enum ImportCommitter {
             let p = item.place
             let photos = savedPhotos[p.id] ?? []
             let pending = downloadPhotos ? p.photoURLs.map(\.absoluteString) : []
-            summary.photosQueued += pending.count
             if let targetID = item.mergeInto, let target = existing[targetID] {
-                merge(p, types: item.types, photos: photos, pending: pending, into: target, source: source, sourceURL: sourceURL, at: now)
+                // Stejna mapa podruhe: fotky uz spot ma (Google navic dava pri kazdem exportu fotkam
+                // nove adresy, takze by se stahly znovu). Fotky se pridaji, jen kdyz spot zadne nema.
+                let sameSource = target.importSourceURL == sourceURL
+                let hasPhotos = !target.photoIDs.isEmpty || !target.pendingPhotoURLs.isEmpty
+                if sameSource && hasPhotos {
+                    PhotoStore.delete(photos)
+                    merge(p, types: item.types, photos: [], pending: [], into: target, source: source, sourceURL: sourceURL, at: now)
+                } else {
+                    merge(p, types: item.types, photos: photos, pending: pending, into: target, source: source, sourceURL: sourceURL, at: now)
+                }
                 summary.merged += 1
+                summary.photosQueued += target.pendingPhotoURLs.count
                 coords.append((target.latitude, target.longitude))
             } else {
                 let spot = Spot(
@@ -93,6 +102,7 @@ enum ImportCommitter {
                 spot.importedAt = now
                 context.insert(spot)
                 summary.added += 1
+                summary.photosQueued += pending.count
                 coords.append((p.latitude, p.longitude))
             }
             if (index + 1) % chunk == 0 {
@@ -123,7 +133,7 @@ enum ImportCommitter {
         let extra = types.filter { !known.contains($0) && $0 != .other }
         if !extra.isEmpty { spot.extraTypes = spot.extraTypes + extra }
         spot.photoIDs += photos
-        let pendingNew = pending.filter { !spot.pendingPhotoURLs.contains($0) }
+        let pendingNew = pending.filter { !spot.pendingPhotoURLs.contains($0) && !spot.downloadedPhotoURLs.contains($0) }
         spot.pendingPhotoURLs += pendingNew
         if spot.importSource.isEmpty {
             spot.importSource = source

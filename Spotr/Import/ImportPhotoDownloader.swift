@@ -72,6 +72,7 @@ final class ImportPhotoDownloader {
                         switch outcome {
                         case .saved(let photoID):
                             spot.photoIDs.append(photoID)
+                            spot.downloadedPhotoURLs.append(url)
                             finished.insert(url)
                         case .gone:
                             finished.insert(url)

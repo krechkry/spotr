@@ -34,16 +34,24 @@ struct DuplicateFinder {
         Key(x: Int((lon / cell).rounded(.down)), y: Int((lat / cell).rounded(.down)))
     }
 
-    /// Nejblizsi existujici spot do 25 m, nebo nil.
-    func nearest(_ lat: Double, _ lon: Double) -> Match? {
+    /// Existujici spot do 25 m, nebo nil. Prednost ma spot se stejnym nazvem (na jednom miste byva
+    /// vic spotu, treba rail a schody vedle sebe), jinak nejblizsi.
+    func nearest(_ lat: Double, _ lon: Double, name: String = "") -> Match? {
         let k = key(lat, lon)
+        let wanted = ImportText.key(name)
         // Na delce se bunka zuzuje (v Praze asi na 35 m), proto 2 bunky do stran.
-        var best: (Existing, Double)?
+        var best: (Existing, Double, Bool)?
         for dx in -2...2 {
             for dy in -1...1 {
                 for e in grid[Key(x: k.x + dx, y: k.y + dy)] ?? [] {
                     let d = GeoMath.meters(lat, lon, e.latitude, e.longitude)
-                    if d <= Self.radius, d < (best?.1 ?? .infinity) { best = (e, d) }
+                    guard d <= Self.radius else { continue }
+                    let sameName = !wanted.isEmpty && ImportText.key(e.name) == wanted
+                    if let b = best {
+                        if b.2 && !sameName { continue }
+                        if b.2 == sameName && d >= b.1 { continue }
+                    }
+                    best = (e, d, sameName)
                 }
             }
         }
@@ -54,7 +62,7 @@ struct DuplicateFinder {
     func matches(for places: [ImportedPlace]) -> [UUID: Match] {
         var result: [UUID: Match] = [:]
         for p in places {
-            if let m = nearest(p.latitude, p.longitude) { result[p.id] = m }
+            if let m = nearest(p.latitude, p.longitude, name: p.name) { result[p.id] = m }
         }
         return result
     }

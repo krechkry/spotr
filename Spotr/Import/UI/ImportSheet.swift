@@ -5,6 +5,8 @@ import UniformTypeIdentifiers
 struct ImportSheet: View {
     /// Soubor otevreny z Files ("Otevrit ve Spotr"), nacte se hned.
     var initialFile: URL? = nil
+    /// Odkaz, ktery se ma rovnou nacist (jen pro testovani, `-importURL`).
+    var initialLink: String? = nil
     var onDone: (ImportCommitter.Summary) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -94,9 +96,13 @@ struct ImportSheet: View {
         }
         .fontDesign(.rounded)
         .onAppear {
-            if let initialFile, !didOpenInitial {
-                didOpenInitial = true
+            guard !didOpenInitial else { return }
+            didOpenInitial = true
+            if let initialFile {
                 loadFile(initialFile)
+            } else if let initialLink {
+                link = initialLink
+                loadLink()
             }
         }
     }
