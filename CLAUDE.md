@@ -2,7 +2,7 @@
 
 iPhone appka postavená na mapě pro freestyle sporty (BMX, skate, scoot, inline a další). Jezdci si na streetu hledají spoty, ukládají je a sdílí. Spotr má být volná, jednoduchá a funkční komunitní databáze spotů: bez komerčního záměru, přispívají všichni. Autor: Krystof (filmař, ne programátor).
 
-Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo `krechkry/spoty` a složka `SPOTY/spoty` se zatím jmenují postaru.
+Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo je `krechkry/spotr`, složka `CLAUDE AI/SPOTR/spotr`. Staré cesty `SPOTY/spoty` zatím fungují jako odkazy (symlinky) kvůli starším sessions.
 
 Stav: fáze 1 "Moje mapa" běží, hotový krok 1.1 (mapa se spoty podle přiblížení). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
 
@@ -32,7 +32,7 @@ Stav: fáze 1 "Moje mapa" běží, hotový krok 1.1 (mapa se spoty podle přibl�
 - `docs/decisions.md` rozhodnutí s datem
 - `docs/changelog.md` co uvidí uživatelé, pro What's New
 
-Mimo git, vedle repa v `SPOTY/`: `assets/` (ikony, art, store obrázky), `backups/` (buildy, zálohy), `inbox/` (nápady, bugy, screenshoty, `inbox.md`).
+Mimo git, vedle repa v `SPOTR/`: `assets/` (ikony, art, store obrázky), `backups/` (buildy, zálohy), `inbox/` (nápady, bugy, screenshoty, `inbox.md`).
 
 ## Jak buildit
 Swift + SwiftUI, iOS 17+, jen iPhone. Bez externích knihoven. Xcode projekt se generuje z `project.yml` přes XcodeGen.

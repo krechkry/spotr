@@ -6,4 +6,4 @@
 
 Spuštění: `python3 design/generate_icons.py` (zároveň zkopíruje ikonky do asset katalogu appky `Spotr/Assets.xcassets/Pins/`)
 
-Verze 3 (2026-11-29): siluety podle Krystofovy skici na jedné mřížce, pravidla kresby jsou v hlavičce `generate_icons.py`. Originál skici je v `SPOTY/assets/skici/` (mimo git). Písmo musí umět češtinu.
+Verze 3 (2026-11-29): siluety podle Krystofovy skici na jedné mřížce, pravidla kresby jsou v hlavičce `generate_icons.py`. Originál skici je v `SPOTR/assets/skici/` (mimo git). Písmo musí umět češtinu.
