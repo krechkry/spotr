@@ -1,0 +1,13 @@
+.DS_Store
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+Payload/
+*.ipa
+__pycache__/
+
+# Local config and secrets never go in git
+Config/Local.xcconfig
+*.p8
+*.env
