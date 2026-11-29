@@ -6,4 +6,4 @@
 
 Spuštění: `python3 design/generate_icons.py`
 
-Verze 1 (2026-11-29) je první návrh od Clauda. Čeká se na Krystofovy skici, podle nich se kresby překreslí.
+Verze 2 (2026-11-29) je překreslená podle Krystofovy skici (originál v `SPOTY/assets/skici/`, mimo git). Písmo musí umět češtinu.
