@@ -6,7 +6,7 @@ Poslední aktualizace: 2026-11-29. Tady je vždy aktuální stav a otevřené ú
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
 - [x] Zadání od Krystofa a research, návrh postupu v [navrh.md](navrh.md) (2026-11-29)
 - [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
-- [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovaným pohybem u gapu a wallridu, skica v `SPOTY/assets/skici/` (2026-11-29)
+- [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovanou dráhou skoku u gapu, skica v `SPOTY/assets/skici/` (2026-11-29)
 - [ ] **Čeká na Krystofa:** schválení směru a testovací data (viz "Co potřebuju od Krystofa" v [navrh.md](navrh.md))
 
 ## Vize

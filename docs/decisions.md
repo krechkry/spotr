@@ -3,7 +3,7 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
-- **Ikonky verze 3:** jednotná mřížka a pravidla (stejná šířka objektů, stejná základna, čára 4 px, kontext 3 px poloprůhledně, pohyb čárkovaně). Hravost z verze 1 (zem, schody pod railem, dráha skoku) zůstává, lesk a 3D pryč. Wallride je nahnutá rovina, aby se nepletl s transition. Pravidla jsou v `design/generate_icons.py`.
+- **Ikonky verze 3:** jednotná mřížka a pravidla (stejná šířka objektů, stejná základna, čára 4 px, kontext 3 px poloprůhledně, dráha skoku u gapu čárkovaně). Hravost z verze 1 (zem, schody pod railem, dráha skoku) zůstává, lesk a 3D pryč. Wallride je hodně nahnutá plocha bez šipky, aby se nepletl s transition ani bankem. Pravidla jsou v `design/generate_icons.py`.
 - **Ikonky verze 2 podle Krystofovy skici:** jednoduché siluety překážek z boku, bez efektů. Verze 1 byla "moc crazy".
 - **Písmo musí umět češtinu.** Fredoka nemá ů, ř, ž, proto pryč. V náhledu Nunito, v appce systémové SF Pro Rounded.
 - **Ikonky:** první verzi dělá Claude (`design/`), Krystof pošle skici a podle nich se překreslí.

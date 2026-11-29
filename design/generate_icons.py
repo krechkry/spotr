@@ -22,7 +22,7 @@ DARK_GLYPH = "#2A2100"  # na zlute je bila necitelna
 # - sirka objektu x 8..40, zakladna y 36, nizke objekty nahoru do y 22, vysoke do y 12
 # - hlavni objekt: cara 4 px nebo plna plocha, kulate konce a rohy
 # - kontext (zem, schody pod railem): cara 3 px, 50 % pruhlednost, zem vzdy y 38 od x 4 do 44
-# - pohyb (skok, jizda): carkovana cara 3 px + mala sipka, jen kde vysvetluje typ
+# - pohyb (skok): carkovana cara 3 px + mala sipka, jen u gapu
 GROUND = '<path d="M4 38 H44" stroke-width="3" stroke-opacity=".5"/>'
 CTX = 'stroke-width="3" stroke-opacity=".5"'
 SOLID = 'fill="{g}" stroke="{g}" stroke-width="2"'
@@ -50,8 +50,7 @@ TYPES = [
     {"id": "bank", "name": "Bank", "cat": "trans", "color": "#A562E3", "glyph": f"""
 {GROUND}<path d="M8 36 L40 12 V36 Z" {SOLID}/>"""},
     {"id": "wallride", "name": "Wallride", "cat": "trans", "color": "#6E2FB0", "glyph": f"""
-{GROUND}<path d="M26 36 L34 12 H40 L32 36 Z" {SOLID}/>
-<path d="M8 34 Q20 34 26 22" {MOVE}/><path d="M20.6 24.9 L26 22 L26.9 28" {HEAD}/>"""},
+{GROUND}<path d="M20 36 L34 12 H40 V36 Z" {SOLID}/>"""},
     {"id": "other", "name": "Ostatní", "cat": "other", "color": "#7D8794", "glyph": f"""
 {GROUND}<circle cx="13" cy="28" r="3.5" fill="{{g}}" stroke="none"/><circle cx="24" cy="28" r="3.5" fill="{{g}}" stroke="none"/><circle cx="35" cy="28" r="3.5" fill="{{g}}" stroke="none"/>"""},
 ]
