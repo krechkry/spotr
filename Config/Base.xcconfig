@@ -1,6 +1,8 @@
-// Spolecne nastaveni buildu. Osobni podpisovy tym patri do Local.xcconfig (neni v gitu),
-// takze nove vygenerovany projekt o nej neprijde. Vzor: DEVELOPMENT_TEAM = XXXXXXXXXX
+// Spolecne nastaveni buildu pro appku i Share Extension. Osobni podpisovy tym patri do Local.xcconfig
+// (neni v gitu), takze nove vygenerovany projekt o nej neprijde. Vzor: DEVELOPMENT_TEAM = XXXXXXXXXX
 #include? "Local.xcconfig"
 
+// Verze musi byt u appky a extension stejna, jinak ji App Store Connect odmitne.
+MARKETING_VERSION = 0.1
 CURRENT_PROJECT_VERSION = 1
 CODE_SIGN_STYLE = Automatic

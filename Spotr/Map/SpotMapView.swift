@@ -5,7 +5,11 @@ import MapKit
 /// (SwiftUI `Map` to v iOS 17 neumi).
 struct SpotMapView: UIViewRepresentable {
     var spots: [SpotPin]
+    /// Kam mapu posunout (napr. na nove ulozeny spot). Kazdy novy pozadavek ma jine `id`.
+    var focus: MapFocus? = nil
     var onSelect: (UUID) -> Void
+    /// Vyrez mapy po kazdem posunuti (bez prekresleni SwiftUI).
+    var onRegionChange: (MKCoordinateRegion) -> Void = { _ in }
 
     /// Zacatek: Praha z vysky, at jsou videt shluky.
     static let startRegion = MKCoordinateRegion(
@@ -13,7 +17,7 @@ struct SpotMapView: UIViewRepresentable {
         span: MKCoordinateSpan(latitudeDelta: 0.16, longitudeDelta: 0.16)
     )
 
-    func makeCoordinator() -> Coordinator { Coordinator(onSelect: onSelect) }
+    func makeCoordinator() -> Coordinator { Coordinator(onSelect: onSelect, onRegionChange: onRegionChange) }
 
     func makeUIView(context: Context) -> MKMapView {
         let map = MKMapView()
@@ -40,17 +44,29 @@ struct SpotMapView: UIViewRepresentable {
 
     func updateUIView(_ map: MKMapView, context: Context) {
         context.coordinator.onSelect = onSelect
+        context.coordinator.onRegionChange = onRegionChange
         context.coordinator.sync(spots, on: map)
+        if let focus, focus.id != context.coordinator.lastFocusID {
+            context.coordinator.lastFocusID = focus.id
+            map.setRegion(focus.region, animated: true)
+        }
     }
 
     final class Coordinator: NSObject, MKMapViewDelegate {
         var onSelect: (UUID) -> Void
+        var onRegionChange: (MKCoordinateRegion) -> Void
+        var lastFocusID: UUID?
         var level: MapZoomLevel = .far
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]
 
-        init(onSelect: @escaping (UUID) -> Void) {
+        init(onSelect: @escaping (UUID) -> Void, onRegionChange: @escaping (MKCoordinateRegion) -> Void) {
             self.onSelect = onSelect
+            self.onRegionChange = onRegionChange
+        }
+
+        func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
+            onRegionChange(map.region)
         }
 
         /// Srovna anotace na mape se seznamem spotu: nove prida, smazane odebere, zmenene vymeni.
@@ -134,4 +150,21 @@ struct SpotMapView: UIViewRepresentable {
             }
         }
     }
+}
+
+/// Pozadavek na posunuti mapy. Spot ma byt videt v horni polovine, protoze dolni zakryje karta.
+struct MapFocus: Equatable {
+    let id = UUID()
+    let region: MKCoordinateRegion
+
+    static func onSpot(_ coordinate: CLLocationCoordinate2D, meters: CLLocationDistance = 500) -> MapFocus {
+        let region = MKCoordinateRegion(center: coordinate, latitudinalMeters: meters, longitudinalMeters: meters)
+        let shifted = CLLocationCoordinate2D(
+            latitude: coordinate.latitude - region.span.latitudeDelta * 0.22,
+            longitude: coordinate.longitude
+        )
+        return MapFocus(region: MKCoordinateRegion(center: shifted, span: region.span))
+    }
+
+    static func == (a: MapFocus, b: MapFocus) -> Bool { a.id == b.id }
 }

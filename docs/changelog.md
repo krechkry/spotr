@@ -17,3 +17,9 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Jeden spot může mít víc typů, třeba bank s bednou. Na mapě je vidět hlavní typ.
 - Spot jde smazat, appka se předtím zeptá.
 - Fotky zůstávají jen v telefonu, zmenšené, a appka z nich maže polohu (GPS). Přístup ke galerii appka nepotřebuje, vybíráš jen konkrétní fotky.
+- Nový spot přidáš tlačítkem + vpravo dole: z fotky, nebo rovnou pinem na mapě.
+- Spot z fotky: appka přečte z fotky polohu a otevře satelitní mapu přímo na tom místě. Posuneš mapu, ať pin sedí přesně na railu, vybereš typ a uložíš. Název a popis jsou nepovinné, appka sama navrhne jméno podle typu a ulice.
+- Spot jde přidat i přímo z Galerie: Sdílet > Spotr.
+- Fotka bez polohy (screenshot, fotka z Instagramu) nebo spot bez fotky: najdeš místo na mapě, vyhledáš adresu, nebo ťukneš na Moje poloha. Tvoje poloha se nikam neukládá.
+- Na mapě při přidávání vidíš i spoty, které už existují, ať nevznikají dvojice.
+- Po uložení se mapa posune na nový spot a otevře jeho kartu.

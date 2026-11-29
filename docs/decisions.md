@@ -3,6 +3,21 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-29
+- **Krok 1.3 Spot z fotky (rozhodl Claude, Krystof spal, může změnit):**
+  - Přidání je kulaté tlačítko + vpravo dole na mapě. Nabídne "Z fotky" a "Pin na mapě". Dva ťuky do výběru fotky, ať tlačítko nepřekáží a obě cesty jsou na jednom místě.
+  - Doladění pinu: pin stojí pevně uprostřed a posouvá se mapa pod ním (jako u Uberu). Přesnější než tahat pin prstem, prst pin nezakrývá. Při posouvání se pin zvedne, po zastavení doskočí (s lehkou haptikou).
+  - Satelitní mapa s popisky ulic (hybrid), bez obchodů. Fotka s GPS otevře výřez asi 140 m, ať je vidět okolí (GPS bývá mimo i 15 m).
+  - Jedna obrazovka: mapa nahoře, dole náhled fotky, název, popis, 10 typů v mřížce 2 × 5 (vše vidět bez posouvání) a Uložit. Typ i název jsou nepovinné, ať jde uložit za pár vteřin: bez typu je spot "Ostatní", bez názvu dostane jméno "typ, ulice" (ulice se zjistí z Apple map podle polohy pinu, posílá se jen poloha spotu, ne poloha telefonu).
+  - Z výšky celého města (výřez nad 2 km) uložit nejde, tlačítko místo toho přiblíží mapu. Pin z dálky by byl k ničemu.
+  - Bez GPS ve fotce a bez fotky začne mapa tam, kde byla hlavní mapa. K tomu hledání adresy (Apple, MKLocalSearch, hledá kolem toho, co je vidět) a tlačítko "Moje poloha". Poloha telefonu se zjistí jen po ťuknutí, jen jednou, slouží k posunutí mapy a nikam se neukládá. Povolení polohy appka chce až při prvním ťuknutí.
+  - Na mapě doladění jsou vidět spoty do 3 km jako barevné tečky, ať je jasné, co už na mapě je.
+  - Fotka se z výběru fotek bere jako soubor (originál bez převodu), aby v ní zůstalo GPS. Originál leží jen dočasně v `tmp` a po uložení nebo zrušení se maže. Ke spotu se ukládá nově překreslená kopie bez metadat jako v kroku 1.2 (ověřeno: v uložené fotce GPS není).
+  - Po uložení se hlavní mapa posune na nový spot (ikonky, spot v horní polovině) a otevře se jeho karta. Tak je hned vidět, že se to povedlo.
+  - Doladění je vrstva nad mapou, ne samostatné okno. Okno otevřené hned po zavření výběru fotek dostávalo špatné okraje displeje (lišta lezla pod hodiny).
+  - **Share Extension "Sdílet > Spotr":** přijme jednu fotku, přečte GPS, zkopíruje fotku do sdílené složky App Group `group.cz.krechler.spotr` a otevře appku odkazem `spotr://shared`. Appka si fotku vezme a ukáže stejné doladění. Extension sama nic neukládá do databáze, je malá a jednoduchá. Kdyby se appku otevřít nepodařilo, fotka počká a appka si ji vezme při dalším otevření. Extension otevírá appku přes řetěz responderů (Apple to u sdílení oficiálně nepodporuje, ale funguje to a používá to hodně appek).
+  - **Databáze spotů zůstává ve vlastní složce appky** s pevnou cestou. SwiftData by ji jinak kvůli App Group sama přesunula do sdílené složky a appka by přestala vidět uložené spoty (stalo se při testu v simulátoru, opraveno).
+  - Verze appky (`MARKETING_VERSION`) je nově v `Config/Base.xcconfig`, ať je u appky a extension stejná.
+  - Hromadné přidání z více fotek a "Doplň fotky" nejsou v 1.3, zůstávají v backlogu (fáze 2).
 - **Krok 1.2 Detail spotu (rozhodl Claude, Krystof spal, může změnit):**
   - Karta se otevírá na půl obrazovky (vejde se fotka, název, typy a tlačítka), vytažením je přes celou. Mapa jde pod kartou dál posouvat a ťukat na jiné spoty. Karta má plné bílé pozadí, ne průhledné sklo z iOS 26, aby mapa neprosvítala pod textem.
   - "Štítky" na kartě jsou zatím typy spotu (hlavní sytě, další jemněji). Volné vlastní štítky nejsou, viz otázka v roadmap.

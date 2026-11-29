@@ -25,8 +25,18 @@ enum PhotoStore {
 
     /// Ulozi fotku z libovolnych dat obrazku (JPEG, HEIC, PNG...). Vraci id fotky, nebo nil, kdyz to neni obrazek.
     static func save(imageData: Data) -> String? {
-        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil),
-              let full = downscaled(source, maxPixels: fullSize),
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else { return nil }
+        return save(source)
+    }
+
+    /// Ulozi fotku ze souboru (napr. docasna kopie z vyberu fotek nebo ze sdileni).
+    static func save(imageAt url: URL) -> String? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return save(source)
+    }
+
+    private static func save(_ source: CGImageSource) -> String? {
+        guard let full = downscaled(source, maxPixels: fullSize),
               let thumb = downscaled(source, maxPixels: thumbSize),
               let fullData = jpeg(full, quality: 0.82),
               let thumbData = jpeg(thumb, quality: 0.75)

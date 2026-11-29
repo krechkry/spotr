@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Odkaz spotr://shared otevre appku ze Share Extension. Zbytek Info.plist generuje Xcode z project.yml. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>cz.krechler.spotr</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>spotr</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

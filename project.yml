@@ -13,22 +13,57 @@ targets:
     platform: iOS
     sources:
       - Spotr
+      - Shared
+    dependencies:
+      - target: SpotrShare
     configFiles:
       Debug: Config/Base.xcconfig
       Release: Config/Base.xcconfig
+    # App Group = sdilena slozka s Share Extension. Na telefonu ji automaticke podepisovani
+    # zaregistruje k osobnimu tymu z Config/Local.xcconfig.
+    entitlements:
+      path: Config/Spotr.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.cz.krechler.spotr
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cz.krechler.spotr
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "0.1"
+        INFOPLIST_FILE: Spotr/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: "Spotr"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Jen když ťukneš na tlačítko polohy: mapa se posune tam, kde stojíš. Tvoje poloha se nikam neukládá ani neposílá."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
         ENABLE_PREVIEWS: YES
+
+  # "Sdilet > Spotr" z Galerie: prevezme fotku a preda ji appce pres App Group.
+  SpotrShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - SpotrShare
+      - Shared
+    configFiles:
+      Debug: Config/Base.xcconfig
+      Release: Config/Base.xcconfig
+    entitlements:
+      path: Config/SpotrShare.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.cz.krechler.spotr
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.krechler.spotr.share
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: SpotrShare/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: "Spotr"
+        SKIP_INSTALL: YES

@@ -62,6 +62,15 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         }
     }
 
+    /// Kratky nazev pod ikonkou ve vyberu typu (nove pridavany spot).
+    var shortName: String {
+        switch self {
+        case .railDown: "Downrail"
+        case .boxDown: "Downledge"
+        default: name
+        }
+    }
+
     var category: SpotCategory {
         switch self {
         case .railFlat, .railDown: .rail

@@ -1,0 +1,458 @@
+import SwiftUI
+import SwiftData
+import MapKit
+
+/// Co se ma pridat: fotka (nebo nic) a kde zacit, kdyz fotka nema polohu.
+struct AddRequest: Identifiable {
+    let id = UUID()
+    var photo: NewSpotPhoto?
+    /// Vyrez hlavni mapy, kdyz fotka polohu nema nebo se pridava bez fotky.
+    var fallbackRegion: MKCoordinateRegion
+    /// Spoty kolem, at je na satelitu videt, co uz na mape je.
+    var nearby: [SpotPin]
+}
+
+/// Dolazovani pinu: satelitni mapa, pin pevne uprostred, pod nim se posouva mapa.
+/// Dole vyber typu, nepovinny nazev a popis a Ulozit. Cil: cele do 10 vterin.
+struct PinPlacer: View {
+    let request: AddRequest
+    /// Zavrit bez ulozeni.
+    var onClose: () -> Void
+    /// Spot je ulozeny (a obrazovka se ma zavrit).
+    var onSave: (Spot) -> Void
+
+    @Environment(\.modelContext) private var context
+
+    @State private var camera: MapCameraPosition
+    @State private var center: CLLocationCoordinate2D
+    @State private var visibleRegion: MKCoordinateRegion
+    @State private var isMoving = false
+    @State private var drops = 0
+
+    @State private var type: SpotType?
+    @State private var name = ""
+    @State private var note = ""
+    @State private var isSaving = false
+
+    @State private var searchText = ""
+    @StateObject private var search = AddressSearch()
+    @StateObject private var locator = LocateMe()
+    @StateObject private var street = StreetName()
+    @FocusState private var focus: Field?
+
+    private enum Field { case search, name, note }
+
+    /// Vyska vyrezu pri otevreni na poloze z fotky: GPS byva mimo i 15 m, musi byt videt okoli.
+    static let photoSpanMeters: CLLocationDistance = 140
+
+    init(request: AddRequest, onClose: @escaping () -> Void, onSave: @escaping (Spot) -> Void) {
+        self.request = request
+        self.onClose = onClose
+        self.onSave = onSave
+        let region: MKCoordinateRegion
+        if let gps = request.photo?.coordinate {
+            region = .around(gps, meters: Self.photoSpanMeters)
+        } else {
+            region = request.fallbackRegion
+        }
+        _camera = State(initialValue: .region(region))
+        _center = State(initialValue: region.center)
+        _visibleRegion = State(initialValue: region)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            mapArea
+            panel
+        }
+        .fontDesign(.rounded)
+        .sensoryFeedback(.selection, trigger: type)
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: drops)
+        .alert("Poloha je vypnutá", isPresented: $locator.isDenied) {
+            Button("Nastavení") {
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            }
+            Button("Zavřít", role: .cancel) {}
+        } message: {
+            Text("Spotr tvoji polohu použije jen k posunutí mapy a nikam ji neukládá. Zapnout ji můžeš v Nastavení.")
+        }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Hotovo") { focus = nil }.fontWeight(.bold)
+            }
+        }
+    }
+
+    // MARK: Mapa s pinem
+
+    private var mapArea: some View {
+        // Horni lista zustava pod hodinami (v bezpecne oblasti), mapa za ni jde az nahoru.
+        topBar
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .background { map }
+    }
+
+    private var map: some View {
+        Map(position: $camera, interactionModes: [.pan, .zoom]) {
+            ForEach(request.nearby) { pin in
+                Annotation(pin.name, coordinate: CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude), anchor: .center) {
+                    Circle()
+                        .fill(Color(uiColor: pin.type.category.uiColor))
+                        .frame(width: 12, height: 12)
+                        .overlay(Circle().stroke(.white, lineWidth: 2))
+                        .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+                }
+                .annotationTitles(.hidden)
+            }
+        }
+        .mapStyle(.hybrid(elevation: .flat, pointsOfInterest: .excludingAll))
+        .onMapCameraChange(frequency: .continuous) { change in
+            center = change.region.center
+            visibleRegion = change.region
+            if !isMoving {
+                withAnimation(.spring(duration: 0.18)) { isMoving = true }
+            }
+        }
+        .onMapCameraChange(frequency: .onEnd) { change in
+            center = change.region.center
+            visibleRegion = change.region
+            if isMoving {
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.5)) { isMoving = false }
+                drops += 1
+            }
+            if isCloseEnough(change.region) {
+                street.update(for: change.region.center)
+            } else {
+                street.clear()
+            }
+        }
+        // Mapa jde az pod hodiny nahore, pin je presne ve stredu cele mapy.
+        .ignoresSafeArea(edges: .top)
+        .overlay { centerPin }
+    }
+
+    /// Pin pevne uprostred mapy. Hrot (75/84 vysky ikonky) je presne ve stredu, tam se spot ulozi.
+    /// Pri posouvani mapy se pin zvedne, po zastaveni doskoci.
+    private var centerPin: some View {
+        let width: CGFloat = 54
+        let height = width * 84 / 72
+        let tipFromCenter = height * 75 / 84 - height / 2
+        return ZStack {
+            Ellipse()
+                .fill(.black.opacity(isMoving ? 0.22 : 0.38))
+                .frame(width: isMoving ? 10 : 14, height: isMoving ? 4 : 6)
+            Image((type ?? .other).iconName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: width, height: height)
+                .shadow(color: .black.opacity(0.35), radius: isMoving ? 6 : 2, y: isMoving ? 6 : 1)
+                .offset(y: -tipFromCenter - (isMoving ? 14 : 0))
+                .scaleEffect(isMoving ? 1.06 : 1, anchor: .bottom)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var topBar: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                RoundButton(systemImage: "xmark", label: "Zrušit") { cancel() }
+                searchField
+                RoundButton(systemImage: locator.isLocating ? "location.circle" : "location.fill", label: "Moje poloha") {
+                    focus = nil
+                    locator.locate { coordinate in
+                        withAnimation { camera = .region(.around(coordinate, meters: Self.photoSpanMeters)) }
+                    }
+                }
+            }
+            if !search.results.isEmpty {
+                searchResults
+            } else if search.didFindNothing {
+                HintChip(text: "Nic jsme nenašli. Zkus jinou adresu.", systemImage: "magnifyingglass")
+            } else if focus != .search {
+                HintChip(text: hintText, systemImage: hintIcon)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 6)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 6) {
+            if search.isSearching {
+                ProgressView().controlSize(.small)
+            } else {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            }
+            TextField("Hledat adresu", text: $searchText)
+                .focused($focus, equals: .search)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .onSubmit { search.run(searchText, near: visibleRegion) }
+            if !searchText.isEmpty {
+                Button {
+                    searchText = ""
+                    search.clear()
+                } label: {
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Smazat hledání")
+            }
+        }
+        .font(.body.weight(.medium))
+        .padding(.horizontal, 14)
+        .frame(height: 44)
+        .background(.regularMaterial, in: Capsule())
+    }
+
+    private var searchResults: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(search.results.enumerated()), id: \.offset) { index, item in
+                Button {
+                    focus = nil
+                    search.clear()
+                    withAnimation { camera = .region(.around(item.placemark.coordinate, meters: 200)) }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.name ?? "Místo").font(.body.weight(.semibold))
+                        if !item.addressLine.isEmpty {
+                            Text(item.addressLine).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if index < search.results.count - 1 { Divider().padding(.leading, 16) }
+            }
+        }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private var hintText: String {
+        if request.photo?.coordinate != nil { return "Posuň mapu, ať pin sedí přesně na překážce." }
+        if request.photo != nil { return "Fotka nemá polohu. Najdi spot na mapě nebo vyhledej adresu." }
+        return "Posuň mapu na spot nebo vyhledej adresu."
+    }
+
+    private var hintIcon: String {
+        if request.photo?.coordinate != nil { return "hand.draw.fill" }
+        if request.photo != nil { return "location.slash.fill" }
+        return "mappin.and.ellipse"
+    }
+
+    // MARK: Panel dole
+
+    private var panel: some View {
+        VStack(spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                thumbnail
+                VStack(alignment: .leading, spacing: 6) {
+                    TextField("Název", text: $name, prompt: Text(suggestedName))
+                        .font(.headline)
+                        .focused($focus, equals: .name)
+                        .submitLabel(.done)
+                    Divider()
+                    TextField("Popis (nepovinné)", text: $note, axis: .vertical)
+                        .font(.subheadline)
+                        .lineLimit(1...3)
+                        .focused($focus, equals: .note)
+                }
+                .padding(.top, 4)
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
+                ForEach(SpotType.allCases) { t in
+                    TypeButton(type: t, isSelected: type == t) {
+                        withAnimation(.spring(duration: 0.25)) { type = t }
+                    }
+                }
+            }
+            Button(action: canSave ? save : zoomCloser) {
+                HStack(spacing: 8) {
+                    if isSaving {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: canSave ? "checkmark" : "plus.magnifyingglass")
+                    }
+                    Text(canSave ? "Uložit spot" : "Přibliž mapu na spot")
+                }
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(canSave ? Color.white : Color.accentColor)
+                .frame(maxWidth: .infinity)
+                .frame(height: 52)
+                .background(
+                    canSave ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(isSaving)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 8)
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
+                .fill(Color(uiColor: .systemBackground))
+                .shadow(color: .black.opacity(0.18), radius: 10, y: -2)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .padding(.top, -22)
+    }
+
+    @ViewBuilder
+    private var thumbnail: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        if let image = request.photo?.thumbnail {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 64, height: 64)
+                .clipShape(shape)
+                .accessibilityLabel("Fotka spotu")
+        } else {
+            Image((type ?? .other).iconName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 34, height: 40)
+                .frame(width: 64, height: 64)
+                .background((type ?? .other).color.opacity(0.16), in: shape)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Z vysky celeho mesta nejde pin presne umistit, ulozit jde az po priblizeni (vyrez do 2 km).
+    private var canSave: Bool { isCloseEnough(visibleRegion) }
+
+    private func isCloseEnough(_ region: MKCoordinateRegion) -> Bool {
+        region.span.latitudeDelta < Self.maxSaveSpan
+    }
+
+    /// Nejvetsi vyska vyrezu (ve stupnich, asi 2 km), ze ktere jde spot ulozit.
+    static let maxSaveSpan = 0.018
+
+    /// Nazev, ktery se pouzije, kdyz uzivatel zadny nenapise: typ a ulice pod pinem.
+    private var suggestedName: String {
+        let base = type?.shortName ?? "Spot"
+        guard let street = street.street, !street.isEmpty else { return base }
+        return "\(base), \(street)"
+    }
+
+    // MARK: Akce
+
+    private func cancel() {
+        focus = nil
+        request.photo?.discard()
+        onClose()
+    }
+
+    /// Z dalky tlacitko misto ulozeni priblizi mapu o kus bliz ke stredu.
+    private func zoomCloser() {
+        let span = MKCoordinateSpan(
+            latitudeDelta: visibleRegion.span.latitudeDelta / 4,
+            longitudeDelta: visibleRegion.span.longitudeDelta / 4
+        )
+        withAnimation { camera = .region(MKCoordinateRegion(center: center, span: span)) }
+    }
+
+    private func save() {
+        guard !isSaving else { return }
+        focus = nil
+        isSaving = true
+        let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let spot = Spot(
+            name: typed.isEmpty ? suggestedName : typed,
+            type: type ?? .other,
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
+            latitude: center.latitude,
+            longitude: center.longitude
+        )
+        let photo = request.photo
+        Task {
+            if let photo {
+                // Ulozi se nove prekreslena kopie bez metadat, original (s GPS) se smaze.
+                let id = await Task.detached(priority: .userInitiated) { PhotoStore.save(imageAt: photo.file) }.value
+                if let id { spot.photoIDs = [id] }
+                photo.discard()
+            }
+            context.insert(spot)
+            try? context.save()
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            onSave(spot)
+        }
+    }
+}
+
+// MARK: - Casti
+
+private struct TypeButton: View {
+    let type: SpotType
+    let isSelected: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(type.iconName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 28, height: 33)
+                    .scaleEffect(isSelected ? 1.12 : 1)
+                Text(type.shortName)
+                    .font(.caption2.weight(.bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 7)
+            .background(
+                isSelected ? AnyShapeStyle(type.color.opacity(0.2)) : AnyShapeStyle(Color(uiColor: .secondarySystemFill).opacity(0.6)),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(isSelected ? type.color : .clear, lineWidth: 2)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(type.name)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+private struct RoundButton: View {
+    let systemImage: String
+    let label: String
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 17, weight: .bold))
+                .frame(width: 44, height: 44)
+                .background(.regularMaterial, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+private struct HintChip: View {
+    let text: String
+    let systemImage: String
+
+    var body: some View {
+        Label(text, systemImage: systemImage)
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(.regularMaterial, in: Capsule())
+            .transition(.opacity)
+    }
+}
