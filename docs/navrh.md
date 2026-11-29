@@ -158,7 +158,7 @@ Export GeoJSON, jednoduchý web pro prohlížení sdílených seznamů, případ
 
 ## Co potřebuju od Krystofa
 1. Souhlas se směrem: Apple Maps + CloudKit, iPhone napřed, jediný náklad Apple Developer účet (počítám, že ho už máš kvůli jiným appkám).
-2. Testovací data do `inbox/`: tvoje mapa s 800 piny (je to seznam v Google Maps, nebo My Maps?) a odkaz na BCN mapu.
+2. ~~Testovací data do `inbox/`~~ Hotovo 2026-11-29: Krystofova mapa je Google My Maps, odkaz je v soukromém `inbox/inbox.md`. Nic dalšího nepřijde, BCN mapa nebude.
 3. Souhlas s výchozím soukromím: nový i importovaný spot je soukromý, zveřejňuje se ručně.
 4. Ikonky: navrhneš je sám, nebo mám připravit první verzi?
 
