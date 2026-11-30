@@ -14,6 +14,10 @@ struct SpotCard: View {
     @State private var isChoosingNavigation = false
     @State private var quickPick: [PhotosPickerItem] = []
     @State private var isSavingPhotos = false
+    /// Fotka, na ktere karta zrovna je (posouva se do stran).
+    @State private var photoIndex = 0
+    /// Fotky otevrene pres celou obrazovku.
+    @State private var viewer: ViewerRequest?
 
     var body: some View {
         ScrollView {
@@ -48,6 +52,14 @@ struct SpotCard: View {
         .sheet(isPresented: $isEditing) {
             SpotEditor(spot: spot, onDelete: onDelete)
         }
+        .fullScreenCover(item: $viewer) { request in
+            let ids = spot.photoIDs
+            PhotoViewer(count: ids.count, startIndex: request.index, load: { i in
+                PhotoStore.load(ids[i], .full)
+            }) {
+                viewer = nil
+            }
+        }
         .onChange(of: quickPick) { _, items in
             guard !items.isEmpty else { return }
             quickPick = []
@@ -68,14 +80,40 @@ struct SpotCard: View {
         if spot.photoIDs.isEmpty {
             NoPhotoHeader(type: spot.type, isSaving: isSavingPhotos, selection: $quickPick)
         } else {
-            TabView {
-                ForEach(spot.photoIDs, id: \.self) { id in
+            // Vic fotek se posouva do stran, tuk otevre fotku pres celou obrazovku se zoomem.
+            TabView(selection: $photoIndex) {
+                ForEach(Array(spot.photoIDs.enumerated()), id: \.element) { index, id in
                     StoredPhoto(id: id)
+                        .contentShape(Rectangle())
+                        .onTapGesture { viewer = ViewerRequest(index: index) }
+                        .tag(index)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: spot.photoIDs.count > 1 ? .always : .never))
             .frame(height: 210)
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(alignment: .topLeading) {
+                if spot.photoIDs.count > 1 {
+                    Text("\(min(photoIndex, spot.photoIDs.count - 1) + 1) / \(spot.photoIDs.count)")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(.black.opacity(0.45), in: Capsule())
+                        .padding(10)
+                        .allowsHitTesting(false)
+                }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 30, height: 30)
+                    .background(.black.opacity(0.45), in: Circle())
+                    .padding(10)
+                    .allowsHitTesting(false)
+            }
+            .accessibilityAction(named: "Zvětšit fotku") { viewer = ViewerRequest(index: photoIndex) }
         }
     }
 

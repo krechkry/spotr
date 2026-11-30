@@ -75,7 +75,7 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 
 ## Přidání spotu: zoom fotky (2026-11-30, z inboxu)
 - [x] Velká fotka nahoře v panelu přidání spotu, menší mapa, ťuk na fotku = přes celou obrazovku se zoomem (i v seznamu u víc spotů). Ověřeno v simulátoru v tmavém režimu: přiblížení dvěma prsty, dvojitý ťuk, posouvání přiblížené fotky, zavření tahem dolů, zmenšení fotky při psaní.
-- Další krok, až řekneš: stejný prohlížeč na kartě spotu (backlog níž).
+- [x] Stejný prohlížeč na kartě spotu (2026-11-30, Krystof z telefonu): ťuk na fotku = přes celou obrazovku, u víc fotek počítadlo "2 / 3". Ověřeno v simulátoru.
 
 ## Inbox, druhá dávka (2026-11-30)
 - [x] Nový typ Manual pad s ikonkou podle skici.
@@ -107,5 +107,5 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - "Doplň fotky" k pinům bez fotky (fáze 2)
 - Import cizí mapy s fotkami (BCN apod.), u cizích fotek upozornit na autorská práva
 - Detail spotu: povrch, krytý, osvětlený (vyhazování a nejlepší doba jsou hotové v 1.2)
-- Fotka spotu přes celou obrazovku, přeřazení fotek
+- Přeřazení fotek u spotu
 - Inspirace: CityLegends (pěkně udělané, ale paywall), Vienna Spotmap (My Maps s legendou barev)
