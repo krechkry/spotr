@@ -250,6 +250,10 @@ struct ContentView: View {
         let args = ProcessInfo.processInfo.arguments
         // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
         if args.contains("-demoLists") { DemoLists.make(in: context) }
+        // `-demoKnowledge`: ukazkove ABD a video party u prvniho spotu podle jmena.
+        if args.contains("-demoKnowledge"), let first = spots.sorted(by: { $0.name < $1.name }).first {
+            DemoLists.knowledge(for: first, in: context)
+        }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
         if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {

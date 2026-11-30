@@ -55,6 +55,7 @@ struct SpotCard: View {
                 actions
                 details
                 RatingSection(spot: spot)
+                KnowledgeSection(spot: spot)
                 CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
                 if spot.canEdit {

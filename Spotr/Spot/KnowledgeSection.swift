@@ -1,0 +1,451 @@
+import SwiftUI
+import SwiftData
+
+/// Street knowledge na karte spotu: ABD a video party rozdelene podle sportu, muj sport napred.
+/// Tuk na video ho otevre na spravnem case.
+struct KnowledgeSection: View {
+    let spot: Spot
+    @Environment(\.modelContext) private var context
+    @Query private var items: [SpotKnowledge]
+    @State private var editing: KnowledgeEditRequest?
+
+    init(spot: Spot) {
+        self.spot = spot
+        let id = spot.id
+        _items = Query(filter: #Predicate<SpotKnowledge> { $0.spotID == id })
+    }
+
+    var body: some View {
+        // Cizi verejny spot zatim street knowledge nema (prijde s verejnou databazi).
+        if !spot.isCommunity || !items.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: "flame.fill")
+                        .foregroundStyle(.orange)
+                        .frame(width: 22)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Street knowledge")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        if items.isEmpty {
+                            Text("Tricks already done here (ABD) and video parts filmed at this spot.")
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                ForEach(KnowledgeOrder.groups(items, mySports: CloudSync.shared.sports), id: \.0) { sport, list in
+                    VStack(alignment: .leading, spacing: 8) {
+                        SportHeader(sport: sport)
+                        ForEach(list) { item in
+                            KnowledgeRow(item: item)
+                                .contextMenu { menu(for: item) }
+                        }
+                    }
+                    .padding(.leading, 34)
+                }
+                if !spot.isCommunity {
+                    Button {
+                        editing = KnowledgeEditRequest(item: nil)
+                    } label: {
+                        Label("Add ABD or video part", systemImage: "plus.circle.fill")
+                            .font(.subheadline.weight(.bold))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 42)
+                            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Color.accentColor)
+                }
+            }
+            .sheet(item: $editing) { request in
+                KnowledgeEditor(spot: spot, item: request.item)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func menu(for item: SpotKnowledge) -> some View {
+        if let url = item.videoURL {
+            Link(destination: url) { Label("Open the video", systemImage: "play.fill") }
+        }
+        if KnowledgeActions.canModify(item, spot: spot) {
+            Button { editing = KnowledgeEditRequest(item: item) } label: { Label("Edit", systemImage: "pencil") }
+            Button(role: .destructive) { KnowledgeActions.delete(item, in: context) } label: { Label("Delete", systemImage: "trash") }
+        }
+    }
+}
+
+struct KnowledgeEditRequest: Identifiable {
+    let id = UUID()
+    let item: SpotKnowledge?
+}
+
+/// Nadpis sportu ve street knowledge.
+private struct SportHeader: View {
+    let sport: Sport
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: sport.systemImage)
+                .font(.system(size: 13, weight: .bold))
+            Text(sport.name)
+                .font(.subheadline.weight(.heavy))
+            if CloudSync.shared.sports.first == sport {
+                Text("your sport")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// Jeden zapis: ABD (trik, kdo, kdy) nebo video part (nazev, web, cas). Video jde otevrit tukem.
+struct KnowledgeRow: View {
+    let item: SpotKnowledge
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let url = item.videoURL {
+            Button { openURL(url) } label: { content }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens the video"))
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: item.kind == .abd ? "checkmark.seal.fill" : "play.rectangle.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(item.kind == .abd ? Color.orange : Color.red)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    if item.kind == .abd {
+                        Text("ABD")
+                            .font(.caption2.weight(.heavy))
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .foregroundStyle(.white)
+                            .background(Color.orange, in: Capsule())
+                    }
+                    Text(item.title)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.primary)
+                        .multilineTextAlignment(.leading)
+                }
+                let detail = KnowledgeActions.detail(item)
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            Spacer(minLength: 0)
+            if item.videoURL != nil {
+                Image(systemName: "arrow.up.right")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Street knowledge v uprave spotu: seznam zapisu (tuk = upravit) a pridani.
+struct KnowledgeEditorRows: View {
+    let spot: Spot
+    @Environment(\.modelContext) private var context
+    @Query private var items: [SpotKnowledge]
+    @State private var editing: KnowledgeEditRequest?
+
+    init(spot: Spot) {
+        self.spot = spot
+        let id = spot.id
+        _items = Query(filter: #Predicate<SpotKnowledge> { $0.spotID == id })
+    }
+
+    var body: some View {
+        Group {
+            ForEach(KnowledgeOrder.groups(items, mySports: CloudSync.shared.sports).flatMap(\.1)) { item in
+                Button {
+                    if KnowledgeActions.canModify(item, spot: spot) { editing = KnowledgeEditRequest(item: item) }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: item.sport.systemImage)
+                            .foregroundStyle(.secondary)
+                            .frame(width: 26)
+                        KnowledgeRowLabel(item: item)
+                    }
+                }
+                .buttonStyle(.plain)
+                .swipeActions {
+                    if KnowledgeActions.canModify(item, spot: spot) {
+                        Button("Delete", role: .destructive) { KnowledgeActions.delete(item, in: context) }
+                    }
+                }
+            }
+            Button {
+                editing = KnowledgeEditRequest(item: nil)
+            } label: {
+                Label("Add ABD or video part", systemImage: "plus.circle.fill")
+            }
+        }
+        .sheet(item: $editing) { request in
+            KnowledgeEditor(spot: spot, item: request.item)
+        }
+    }
+}
+
+private struct KnowledgeRowLabel: View {
+    let item: SpotKnowledge
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text((item.kind == .abd ? "ABD: " : "") + item.title)
+                .foregroundStyle(Color.primary)
+                .lineLimit(1)
+            let detail = KnowledgeActions.detail(item)
+            if !detail.isEmpty {
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(Color(uiColor: .secondaryLabel))
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
+@MainActor
+enum KnowledgeActions {
+    /// Upravit a smazat muze autor zapisu a majitel spotu.
+    static func canModify(_ item: SpotKnowledge, spot: Spot) -> Bool {
+        let me = CloudSync.shared.authorID
+        if item.authorID.isEmpty || item.authorID == "me" || item.authorID == me { return true }
+        return !spot.isCommunity && !spot.isAddedByOther(myID: CloudSync.shared.myID)
+    }
+
+    static func delete(_ item: SpotKnowledge, in context: ModelContext) {
+        context.delete(item)
+        try? context.save()
+    }
+
+    /// Druhy radek: "Honza, 2019" u ABD, "YouTube, od 1:23, Honza" u videa, plus kdo zapis pridal (crew).
+    static func detail(_ item: SpotKnowledge) -> String {
+        var parts: [String] = []
+        switch item.kind {
+        case .abd:
+            if !item.rider.isEmpty { parts.append(item.rider) }
+            if !item.when.isEmpty { parts.append(item.when) }
+        case .video:
+            if let link = VideoLink.parse(item.url) { parts.append(link.siteName) }
+            if item.seconds > 0 { parts.append(String(localized: "from \(VideoTime.format(item.seconds))")) }
+            if !item.rider.isEmpty { parts.append(item.rider) }
+            if !item.when.isEmpty { parts.append(item.when) }
+        }
+        let me = CloudSync.shared.authorID
+        if !item.authorID.isEmpty, item.authorID != "me", item.authorID != me, !item.authorName.isEmpty {
+            parts.append(String(localized: "added by \(item.authorName)"))
+        }
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// Novy zapis nebo uprava: ABD (trik, jezdec, kdy) nebo video part (nazev, odkaz, cas), vzdy se sportem.
+struct KnowledgeEditor: View {
+    let spot: Spot
+    let item: SpotKnowledge?
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var kind: KnowledgeKind
+    @State private var sport: Sport
+    @State private var title: String
+    @State private var rider: String
+    @State private var when: String
+    @State private var url: String
+    @State private var time: String
+
+    init(spot: Spot, item: SpotKnowledge?) {
+        self.spot = spot
+        self.item = item
+        _kind = State(initialValue: item?.kind ?? .abd)
+        _sport = State(initialValue: item?.sport ?? CloudSync.shared.sports.first ?? .bmx)
+        _title = State(initialValue: item?.title ?? "")
+        _rider = State(initialValue: item?.rider ?? "")
+        _when = State(initialValue: item?.when ?? "")
+        _url = State(initialValue: item?.url ?? "")
+        _time = State(initialValue: (item?.seconds ?? 0) > 0 ? VideoTime.format(item?.seconds ?? 0) : "")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Kind", selection: $kind) {
+                        Text("ABD").tag(KnowledgeKind.abd)
+                        Text("Video part").tag(KnowledgeKind.video)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } footer: {
+                    Text(kind == .abd
+                         ? "ABD = already been done. A trick someone has already done on this spot. Riders don't repeat each other's tricks, so this list is gold."
+                         : "A video part or edit with this spot in it. Only YouTube and Vimeo, the video opens at the right moment.")
+                }
+                Section("Sport") {
+                    SportSingleChoice(selection: $sport)
+                        .padding(.vertical, 4)
+                }
+                if kind == .abd {
+                    Section {
+                        TextField("Trick, e.g. 360 tailwhip down the stairs", text: $title, axis: .vertical)
+                        TextField("Rider", text: $rider)
+                            .textInputAutocapitalization(.words)
+                        TextField("When: year or date, e.g. 2019", text: $when)
+                    } header: {
+                        Text("ABD")
+                    }
+                } else {
+                    Section {
+                        TextField("Name of the part or video", text: $title, axis: .vertical)
+                        TextField("YouTube or Vimeo link", text: $url)
+                            .keyboardType(.URL)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        TextField("Time in the video, e.g. 1:23", text: $time)
+                            .keyboardType(.numbersAndPunctuation)
+                        TextField("Rider", text: $rider)
+                            .textInputAutocapitalization(.words)
+                        TextField("Year", text: $when)
+                            .keyboardType(.numbersAndPunctuation)
+                    } header: {
+                        Text("Video part")
+                    } footer: {
+                        if let problem = linkProblem {
+                            Text(problem).foregroundStyle(.red)
+                        } else if let timeProblem {
+                            Text(timeProblem).foregroundStyle(.red)
+                        } else if let link = VideoLink.parse(url) {
+                            Text("\(link.siteName) video, opens at \(VideoTime.format(seconds ?? 0)).")
+                        }
+                    }
+                    if let preview = VideoLink.parse(url)?.url(at: seconds ?? 0), linkProblem == nil, timeProblem == nil {
+                        Section {
+                            Link(destination: preview) {
+                                Label("Try the link", systemImage: "play.rectangle.fill")
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(item == nil ? "Street knowledge" : "Edit")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .fontWeight(.bold)
+                        .disabled(!canSave)
+                }
+            }
+            .onChange(of: url) { _, value in
+                // Cas z odkazu (t=1m23s) se doplni sam, kdyz jeste neni vyplneny.
+                if time.isEmpty, let seconds = VideoLink.parse(value)?.seconds, seconds > 0 {
+                    time = VideoTime.format(seconds)
+                }
+            }
+        }
+        .fontDesign(.rounded)
+    }
+
+    private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var seconds: Int? {
+        let raw = time.trimmingCharacters(in: .whitespaces)
+        return raw.isEmpty ? 0 : VideoTime.parse(raw)
+    }
+
+    /// Hlaska k odkazu (prazdne pole se nehlasi, jen nejde ulozit).
+    private var linkProblem: String? {
+        guard !url.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+        if case .failure(let problem) = VideoLink.check(url) { return problem.message }
+        return nil
+    }
+
+    private var timeProblem: String? {
+        seconds == nil ? String(localized: "Write the time as minutes:seconds, e.g. 1:23.") : nil
+    }
+
+    private var canSave: Bool {
+        guard !trimmedTitle.isEmpty else { return false }
+        if kind == .video { return VideoLink.parse(url) != nil && seconds != nil }
+        return true
+    }
+
+    private func save() {
+        let target: SpotKnowledge
+        if let item {
+            target = item
+        } else {
+            target = SpotKnowledge(spotID: spot.id, kind: kind, sport: sport, zone: spot.zone)
+            target.authorID = CloudSync.shared.authorID
+            target.authorName = CloudSync.shared.nickname
+            context.insert(target)
+        }
+        target.kind = kind
+        target.sport = sport
+        target.title = trimmedTitle
+        target.rider = rider.trimmingCharacters(in: .whitespacesAndNewlines)
+        target.when = when.trimmingCharacters(in: .whitespacesAndNewlines)
+        if kind == .video, let link = VideoLink.parse(url) {
+            // Ulozit cisty odkaz bez casu, cas je zvlast.
+            target.url = link.url(at: 0)?.absoluteString ?? url
+            target.seconds = seconds ?? 0
+        } else {
+            target.url = ""
+            target.seconds = 0
+        }
+        try? context.save()
+        dismiss()
+    }
+}
+
+/// Jeden sport na tuk (u zapisu street knowledge).
+private struct SportSingleChoice: View {
+    @Binding var selection: Sport
+
+    var body: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(Sport.ordered(mine: CloudSync.shared.sports)) { sport in
+                let isOn = selection == sport
+                Button { selection = sport } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: sport.systemImage)
+                            .font(.system(size: 14, weight: .semibold))
+                        Text(sport.name)
+                            .font(.subheadline.weight(.bold))
+                    }
+                    .fixedSize()
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .foregroundStyle(isOn ? Color.primary : Color.secondary)
+                    .background(
+                        isOn ? AnyShapeStyle(Color.accentColor.opacity(0.18)) : AnyShapeStyle(Color(uiColor: .secondarySystemFill).opacity(0.6)),
+                        in: Capsule()
+                    )
+                    .overlay(Capsule().strokeBorder(isOn ? Color.accentColor : .clear, lineWidth: 2))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+    }
+}

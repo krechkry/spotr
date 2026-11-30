@@ -86,6 +86,10 @@ enum ListActions {
             rating.zone = zone
             rating.recordData = nil
         }
+        for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>(predicate: #Predicate { $0.spotID == id }))) ?? [] {
+            item.zone = zone
+            item.recordData = nil
+        }
     }
 
     /// Ze soukromeho seznamu udela crew seznam: spoty se presunou do zony crew (moje spoty z moji zony,
@@ -123,6 +127,9 @@ enum ListActions {
         }
         for rating in (try? context.fetch(FetchDescriptor<SpotRating>(predicate: #Predicate { $0.spotID == spotID }))) ?? [] {
             context.delete(rating)
+        }
+        for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>(predicate: #Predicate { $0.spotID == spotID }))) ?? [] {
+            context.delete(item)
         }
     }
 

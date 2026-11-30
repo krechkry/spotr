@@ -16,7 +16,7 @@ struct SpotrApp: App {
             try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
             let url = URL.applicationSupportDirectory.appending(path: "default.store")
             container = try ModelContainer(
-                for: Spot.self, SpotList.self, ListEntry.self, SpotRating.self,
+                for: Spot.self, SpotList.self, ListEntry.self, SpotRating.self, SpotKnowledge.self,
                 configurations: ModelConfiguration(url: url, cloudKitDatabase: .none)
             )
         } catch {

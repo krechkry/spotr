@@ -125,6 +125,29 @@ DEFINE SCHEMA
     );
 
     // Systemovy typ pro sdileni crew seznamu (CKShare), vznikne sam pri prvnim sdileni.
+    RECORD TYPE Knowledge (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        authorID        STRING,
+        authorName      STRING,
+        createdAt       TIMESTAMP,
+        kind            STRING,
+        rider           STRING,
+        seconds         INT64,
+        spotID          STRING,
+        sport           STRING,
+        title           STRING,
+        url             STRING,
+        when            STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
     RECORD TYPE "cloudkit.share" (
         "___createTime"               TIMESTAMP,
         "___createdBy"                REFERENCE,

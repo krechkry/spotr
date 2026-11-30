@@ -41,6 +41,16 @@
         }
       }
     },
+    "%@ video, opens at %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video na %1$@, otevře se v čase %2$@."
+          }
+        }
+      }
+    },
     "%@, %lld" : {
       "localizations" : {
         "cs" : {
@@ -719,6 +729,26 @@
         }
       }
     },
+    "A video part or edit with this spot in it. Only YouTube and Vimeo, the video opens at the right moment." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video part nebo edit, ve kterém je tenhle spot. Jen YouTube a Vimeo, video se otevře na správném místě."
+          }
+        }
+      }
+    },
+    "ABD = already been done. A trick someone has already done on this spot. Riders don't repeat each other's tricks, so this list is gold." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABD = already been done. Trik, který už tu někdo odjel. Triky se po někom neopakují, takže tenhle seznam má cenu zlata."
+          }
+        }
+      }
+    },
     "About Spotr" : {
       "localizations" : {
         "cs" : {
@@ -775,6 +805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej 20 fotek"
+          }
+        }
+      }
+    },
+    "Add ABD or video part" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat ABD nebo video part"
           }
         }
       }
@@ -2294,6 +2334,16 @@
         }
       }
     },
+    "Kind" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druh"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "cs" : {
@@ -2755,6 +2805,16 @@
         }
       }
     },
+    "Name of the part or video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Název partu nebo videa"
+          }
+        }
+      }
+    },
     "New" : {
       "localizations" : {
         "cs" : {
@@ -3095,6 +3155,16 @@
         }
       }
     },
+    "Only YouTube and Vimeo links. %@ can't open a video at the right moment and often needs an account." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen odkazy na YouTube a Vimeo. %@ neumí otevřít video na správném čase a často chce účet."
+          }
+        }
+      }
+    },
     "Only mine" : {
       "localizations" : {
         "cs" : {
@@ -3155,12 +3225,42 @@
         }
       }
     },
+    "Open the video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít video"
+          }
+        }
+      }
+    },
     "Opens iPhone Settings. Pick Language under Apps > Spotr. If it isn't there, add a second language in General > Language & Region." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otevře Nastavení iPhonu. Jazyk najdeš v Aplikace > Spotr. Když tam není, přidej si druhý jazyk v Obecné > Jazyk a oblast."
+          }
+        }
+      }
+    },
+    "Opens the video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře video"
+          }
+        }
+      }
+    },
+    "Paste a YouTube or Vimeo link." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlož odkaz na YouTube nebo Vimeo."
           }
         }
       }
@@ -3543,6 +3643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontrola importu"
+          }
+        }
+      }
+    },
+    "Rider" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdec"
           }
         }
       }
@@ -4157,6 +4267,16 @@
         }
       }
     },
+    "Sport" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sport"
+          }
+        }
+      }
+    },
     "Spot" : {
       "localizations" : {
         "cs" : {
@@ -4457,6 +4577,16 @@
         }
       }
     },
+    "Street knowledge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street knowledge"
+          }
+        }
+      }
+    },
     "Street spots for everyone who rides. Two quick questions, then the map." : {
       "localizations" : {
         "cs" : {
@@ -4513,6 +4643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Díky. Nahlášeno a u tebe skryto."
+          }
+        }
+      }
+    },
+    "That's not a link. Paste a YouTube or Vimeo link." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není odkaz. Vlož odkaz na YouTube nebo Vimeo."
           }
         }
       }
@@ -4787,6 +4927,16 @@
         }
       }
     },
+    "This link doesn't point to one video. Open the video and copy its link." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz nevede na jedno video. Otevři video a zkopíruj jeho odkaz."
+          }
+        }
+      }
+    },
     "This photo" : {
       "localizations" : {
         "cs" : {
@@ -4813,6 +4963,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot je z importované mapy. Zveřejni jen fotky, které jsi fotil sám."
+          }
+        }
+      }
+    },
+    "Time in the video, e.g. 1:23" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čas ve videu, třeba 1:23"
           }
         }
       }
@@ -4863,6 +5023,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transition"
+          }
+        }
+      }
+    },
+    "Trick, e.g. 360 tailwhip down the stairs" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trik, třeba 360 tailwhip ze schodů"
+          }
+        }
+      }
+    },
+    "Tricks already done here (ABD) and video parts filmed at this spot, sorted by sport. Saved right away." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triky, které se tu už odjely (ABD), a video party z tohoto spotu, podle sportu. Ukládá se hned."
+          }
+        }
+      }
+    },
+    "Tricks already done here (ABD) and video parts filmed at this spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Triky, které se tu už odjely (ABD), a video party natočené na tomhle spotu."
+          }
+        }
+      }
+    },
+    "Try the link" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyzkoušet odkaz"
           }
         }
       }
@@ -4953,6 +5153,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verze %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Video part" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video part"
           }
         }
       }
@@ -5077,6 +5287,16 @@
         }
       }
     },
+    "When: year or date, e.g. 2019" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdy: rok nebo datum, třeba 2019"
+          }
+        }
+      }
+    },
     "Who shared it" : {
       "localizations" : {
         "cs" : {
@@ -5103,6 +5323,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Široké schody, dopad na hladké dlaždice."
+          }
+        }
+      }
+    },
+    "Write the time as minutes:seconds, e.g. 1:23." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napiš čas jako minuty:sekundy, třeba 1:23."
+          }
+        }
+      }
+    },
+    "Year" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rok"
           }
         }
       }
@@ -5193,6 +5433,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neuvidíš jeho spoty, fotky ani hodnocení. Odblokovat jde v menu."
+          }
+        }
+      }
+    },
+    "YouTube or Vimeo link" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz na YouTube nebo Vimeo"
           }
         }
       }
@@ -5323,6 +5573,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přibliž mapu pro komunitní spoty"
+          }
+        }
+      }
+    },
+    "added by %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "přidal %@"
           }
         }
       }
@@ -5761,6 +6021,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "žlutá"
+          }
+        }
+      }
+    },
+    "your sport" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tvůj sport"
           }
         }
       }

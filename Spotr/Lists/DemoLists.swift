@@ -33,5 +33,31 @@ enum DemoLists {
         }
         try? context.save()
     }
+
+    /// Ukazkove street knowledge (vymyslene triky, jezdci a videa, jen na zkouseni UI).
+    @MainActor static func knowledge(for spot: Spot, in context: ModelContext) {
+        let id = spot.id
+        let existing = (try? context.fetchCount(FetchDescriptor<SpotKnowledge>(predicate: #Predicate { $0.spotID == id }))) ?? 0
+        guard existing == 0 else { return }
+        let myID = CloudSync.shared.authorID
+        let myName = CloudSync.shared.nickname
+        func add(_ kind: KnowledgeKind, _ sport: Sport, _ title: String, rider: String, when: String, url: String = "", seconds: Int = 0, by author: (String, String)? = nil) {
+            let item = SpotKnowledge(spotID: id, kind: kind, sport: sport, zone: spot.zone)
+            item.title = title
+            item.rider = rider
+            item.when = when
+            item.url = url
+            item.seconds = seconds
+            item.authorID = author?.0 ?? myID
+            item.authorName = author?.1 ?? myName
+            context.insert(item)
+        }
+        add(.abd, .bmx, "Double peg to 180 out", rider: "Honza K.", when: "2019", by: ("_demoOwner", "Honza"))
+        add(.abd, .bmx, "Feeble to tailwhip out", rider: "Petr", when: "5/2023")
+        add(.video, .bmx, "Demo street part", rider: "Honza K.", when: "2021", url: "https://www.youtube.com/watch?v=Demo1234abc", seconds: 83)
+        add(.abd, .scoot, "Bri flip down the gap", rider: "Ondra", when: "2024")
+        add(.video, .skate, "Demo skate edit", rider: "", when: "2018", url: "https://vimeo.com/123456789", seconds: 42, by: ("_demoPetr", "Petr"))
+        try? context.save()
+    }
 }
 #endif

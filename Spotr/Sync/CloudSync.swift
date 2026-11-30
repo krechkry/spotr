@@ -212,6 +212,7 @@ final class CloudSync: CKSyncEngineDelegate {
             list.shareURL = ""
         }
         for rating in (try? context.fetch(FetchDescriptor<SpotRating>())) ?? [] { rating.recordData = nil }
+        for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? [] { item.recordData = nil }
         try? context.save()
     }
 
@@ -272,9 +273,24 @@ final class CloudSync: CKSyncEngineDelegate {
         let lists = (try? context.fetch(FetchDescriptor<SpotList>())) ?? []
         let entries = (try? context.fetch(FetchDescriptor<ListEntry>())) ?? []
         let ratings = ((try? context.fetch(FetchDescriptor<SpotRating>())) ?? []).filter { $0.zone != .community }
+        let knowledge = (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []
 
         // Nove spoty z tohoto telefonu dostanou autora (me).
         var stamped = false
+        // Street knowledge lezi vzdy ve stejne zone jako jeho spot (spot se mohl presunout do crew a zpet).
+        let spotZones = Dictionary(spots.map { ($0.id, $0.zone) }, uniquingKeysWith: { a, _ in a })
+        for item in knowledge {
+            if let zone = spotZones[item.spotID], item.zone != zone {
+                item.zone = zone
+                item.recordData = nil
+                stamped = true
+            }
+            if !myID.isEmpty, item.authorID == "me" || item.authorID.isEmpty {
+                item.authorID = myID
+                item.authorName = nickname
+                stamped = true
+            }
+        }
         if !myID.isEmpty {
             for spot in spots where spot.addedByID.isEmpty && spot.recordData == nil {
                 spot.addedByID = myID
@@ -321,6 +337,10 @@ final class CloudSync: CKSyncEngineDelegate {
         }
         for rating in ratings where rating.authorID != "me" {
             add(rating.zone, .rating, Self.ratingRecordID(rating.spotID, rating.authorID), SyncHash.of("\(rating.stars)|\(rating.authorName)"))
+        }
+        // Jen zapisy u spotu, ktere jsou v iCloudu (ne u cizich verejnych spotu), a s autorem.
+        for item in knowledge where spotZones[item.spotID] != nil && item.authorID != "me" && !item.authorID.isEmpty {
+            add(item.zone, .knowledge, item.id.uuidString, item.fields.fingerprint)
         }
         if !profileFields.isEmpty {
             add(.main, .profile, "me", profileFields.fingerprint)
@@ -488,6 +508,7 @@ final class CloudSync: CKSyncEngineDelegate {
             case .entry: applyEntry(id: id, ref: ref, cache: &cache)
             case .rating: applyRating(record, zone: zone, ref: ref, cache: &cache)
             case .profile: applyProfile(record)
+            case .knowledge: applyKnowledge(record, id: id, zone: zone, ref: ref, cache: &cache)
             }
         }
         for deletion in changes.deletions {
@@ -632,6 +653,25 @@ final class CloudSync: CKSyncEngineDelegate {
     /// Systemova data zaznamu profilu (at dalsi zmena profilu neskonci konfliktem).
     var profileRecordData: Data? { UserDefaults.standard.data(forKey: Keys.profileRecord) }
 
+    private func applyKnowledge(_ record: CKRecord, id: String, zone: SyncZone, ref: SyncRef, cache: inout LocalCache) {
+        guard let uuid = UUID(uuidString: id) else { return }
+        let fields = KnowledgeFields(record: record)
+        guard let spotID = UUID(uuidString: fields.spotID) else { return }
+        let item: SpotKnowledge
+        if let existing = cache.knowledge[uuid] {
+            item = existing
+        } else {
+            item = SpotKnowledge(spotID: spotID, kind: .abd, sport: .bmx, zone: zone)
+            item.id = uuid
+            cache.context.insert(item)
+            cache.knowledge[uuid] = item
+        }
+        item.apply(fields)
+        item.zone = zone
+        item.recordData = RecordArchive.encode(record)
+        ledger[ref.key] = item.fields.fingerprint
+    }
+
     private func applyDeletion(_ recordID: CKRecord.ID, cache: inout LocalCache) {
         let ref = SyncRef(recordID)
         ledger[ref.key] = nil
@@ -647,6 +687,11 @@ final class CloudSync: CKSyncEngineDelegate {
             PhotoStore.delete(spot.photoIDs)
             for rating in cache.ratings.values where rating.spotID == uuid { context.delete(rating) }
             for entry in cache.entries.values where entry.spotID == uuid { context.delete(entry) }
+            for item in cache.knowledge.values where item.spotID == uuid {
+                ledger[SyncRef(zone: item.zone, recordName: SyncKind.knowledge.recordName(item.id.uuidString)).key] = nil
+                context.delete(item)
+                cache.knowledge[item.id] = nil
+            }
             context.delete(spot)
             cache.spots[uuid] = nil
         case .photo:
@@ -676,6 +721,11 @@ final class CloudSync: CKSyncEngineDelegate {
             }
         case .profile:
             break
+        case .knowledge:
+            if let uuid = UUID(uuidString: id), let item = cache.knowledge[uuid], item.zone == ref.zone {
+                context.delete(item)
+                cache.knowledge[uuid] = nil
+            }
         }
     }
 
@@ -691,6 +741,7 @@ final class CloudSync: CKSyncEngineDelegate {
             UserDefaults.standard.removeObject(forKey: Keys.profileRecord)
             privateEngine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SyncZone.main.zoneID))])
             for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] where spot.zone == .main { spot.recordData = nil }
+            for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? [] where item.zone == .main { item.recordData = nil }
             try? context.save()
             scheduleScan()
             return
@@ -717,6 +768,16 @@ final class CloudSync: CKSyncEngineDelegate {
         }
         for rating in (try? context.fetch(FetchDescriptor<SpotRating>())) ?? [] where rating.zone == zone {
             context.delete(rating)
+        }
+        // Street knowledge mych spotu jde s nimi do moji zony, u ostatnich zmizi.
+        let kept = Set(spots.filter { $0.zone == .main }.map(\.id))
+        for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? [] where item.zone == zone {
+            if kept.contains(item.spotID) {
+                item.zone = .main
+                item.recordData = nil
+            } else {
+                context.delete(item)
+            }
         }
         for list in (try? context.fetch(FetchDescriptor<SpotList>())) ?? [] where list.zone == zone {
             context.delete(list)
@@ -805,6 +866,10 @@ final class CloudSync: CKSyncEngineDelegate {
             }
         case .profile:
             UserDefaults.standard.set(RecordArchive.encode(record), forKey: Keys.profileRecord)
+        case .knowledge:
+            if let uuid = UUID(uuidString: id), let item = cache.knowledge[uuid], item.zone == zone {
+                item.recordData = RecordArchive.encode(record)
+            }
         default:
             break
         }
@@ -817,6 +882,7 @@ final class CloudSync: CKSyncEngineDelegate {
         case .list: if let uuid = UUID(uuidString: name) { cache.lists[uuid]?.recordData = nil }
         case .rating: cache.ratings.values.first { Self.ratingRecordID($0.spotID, $0.authorID) == name }?.recordData = nil
         case .profile: UserDefaults.standard.removeObject(forKey: Keys.profileRecord)
+        case .knowledge: if let uuid = UUID(uuidString: name) { cache.knowledge[uuid]?.recordData = nil }
         default: break
         }
     }
@@ -832,7 +898,7 @@ final class CloudSync: CKSyncEngineDelegate {
             let serverPhotos = SpotFields(record: server).photoIDs
             spot.photoIDs = SpotFields.mergedPhotos(server: serverPhotos, local: spot.photoIDs)
             return true
-        case .list, .rating, .profile:
+        case .list, .rating, .profile, .knowledge:
             // Vzit znacku verze ze serveru a poslat moje hodnoty znovu (u prezdivky i hodnoceni vyhrava moje zmena).
             storeSystemFields(server, cache: &cache)
             return true
@@ -1037,6 +1103,7 @@ private struct LocalCache {
     var lists: [UUID: SpotList] = [:]
     var entries: [String: ListEntry] = [:]
     var ratings: [String: SpotRating] = [:]
+    var knowledge: [UUID: SpotKnowledge] = [:]
 
     init(context: ModelContext) {
         self.context = context
@@ -1044,6 +1111,7 @@ private struct LocalCache {
         for list in (try? context.fetch(FetchDescriptor<SpotList>())) ?? [] { lists[list.id] = list }
         for entry in (try? context.fetch(FetchDescriptor<ListEntry>())) ?? [] { entries[entry.key] = entry }
         for rating in (try? context.fetch(FetchDescriptor<SpotRating>())) ?? [] { ratings[rating.key] = rating }
+        for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? [] { knowledge[item.id] = item }
     }
 }
 
@@ -1114,6 +1182,11 @@ private struct RecordBuilder {
             guard !profile.isEmpty else { return nil }
             let record = RecordArchive.record(type: kind.recordType, id: id, data: CloudSync.shared.profileRecordData)
             profile.write(to: record)
+            return record
+        case .knowledge:
+            guard let uuid = UUID(uuidString: name), let item = cache.knowledge[uuid], item.zone == zone else { return nil }
+            let record = RecordArchive.record(type: kind.recordType, id: id, data: item.recordData)
+            item.fields.write(to: record)
             return record
         }
     }

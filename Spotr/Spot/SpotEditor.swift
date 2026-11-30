@@ -84,6 +84,13 @@ struct SpotEditor: View {
                         .padding(.vertical, 4)
                 }
                 Section {
+                    KnowledgeEditorRows(spot: spot)
+                } header: {
+                    Text("Street knowledge")
+                } footer: {
+                    Text("Tricks already done here (ABD) and video parts filmed at this spot, sorted by sport. Saved right away.")
+                }
+                Section {
                     Button("Delete spot", role: .destructive) {
                         isConfirmingDelete = true
                     }
