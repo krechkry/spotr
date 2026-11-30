@@ -1641,6 +1641,16 @@
         }
       }
     },
+    "Place or address" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat místo nebo adresu"
+          }
+        }
+      }
+    },
     "Privacy policy" : {
       "localizations" : {
         "cs" : {
@@ -1829,16 +1839,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukládám…"
-          }
-        }
-      }
-    },
-    "Search for a place or address" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hledat místo nebo adresu"
           }
         }
       }

@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, druhá dávka z inboxu hotová, letecká mapa a pohled z ulice hotové, anglická verze hotová). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (inbox z prvního TestFlightu hotový: lišta, filtr, menu, nové typy, přidání spotu. Build 3 v TestFlightu. Další na řadě fáze 2: iCloud, sdílení, crew, hodnocení). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -8,7 +8,7 @@ Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlig
 - [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
 - [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovanou dráhou skoku u gapu, skica v `SPOTR/assets/skici/` (2026-11-29)
 - [x] Směr schválen: Apple Maps + CloudKit, napřed iPhone (2026-11-29)
-- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.5. Spotr 0.1 (build 2) je v TestFlightu, zbývá interní skupina a test na telefonu (Krystof).
+- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.5 a úpravy z prvního testu na telefonu. Spotr 0.1 (build 3) je v TestFlightu, zbývá test na telefonu (Krystof).
 - [x] Testovací data (2026-11-29): Krystofova Google My Maps mapa, odkaz je v soukromém `SPOTR/inbox/inbox.md` (mimo git). Nic dalšího nepřijde, BCN mapa nebude.
 
 ## Fáze 1 "Moje mapa" po krocích
@@ -100,6 +100,18 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Na telefonu vyzkoušet (Krystof):** Nastavení > Spotr > Jazyk (iOS umí přepnout jazyk jen pro jednu appku) > English. Zní ti anglické názvy typů dobře (Ledge, Hubba, Handrail, Bust)?
 - Co appka sama pojmenuje (návrh názvu spotu, ukázkové spoty, zdroj importu), zůstane v jazyce, ve kterém to vzniklo. Přepnutím jazyka se to nepřeloží.
 - Zbývá: zásady soukromí (`docs/privacy.md`) jsou jen česky, pro App Store v angličtině budou potřeba anglicky (stačí před externí betou).
+
+## Inbox z prvního TestFlightu (2026-11-30)
+- [x] Lišta nahoře bez posouvání: menu vlevo, letecká mapa a filtr (trychtýř s počtem) vpravo, všechny typy jako malé ikonky v jednom řádku. "Zobrazeno X z Y, Zrušit filtr" zůstává.
+- [x] Celý filtr bez kategorií: mřížka všech typů s ikonkou a počtem, Jen moje, zdroje. Testy filtru přepsané.
+- [x] Burger menu: Import mapy, O appce, Zásady soukromí. Místo pro Účet a Crew (fáze 2 je přidá jako první sekci, v `Spotr/App/AppMenu.swift`).
+- [x] Přepínač mapa / letecká nahoře vedle filtru.
+- [x] Přidání spotu bez polohy: hledání místa s návrhy při psaní, po výběru přiblížení. Panel se ťukem nebo posunem mapy zmenší, ťukem zvětší.
+- [x] Podrobnosti rovnou při přidávání (i u víc fotek), ukazatel vyplnění pořád vidět, nikde "nepovinné".
+- [x] Nové typy Curved wallride a Drop (ikonky, model, filtr, odhad z názvu, oba jazyky). Testy (celkem 44).
+- Ověřeno v simulátoru (iPhone 17, iOS 27.2) anglicky i česky, světlý i tmavý režim: lišta a filtr (Rail 47 z 467), celý filtr, menu a O appce, import z menu, letecká mapa z horního tlačítka, přidání z fotky s polohou (typ, popis, vyhazování, uložení, karta), fotka bez polohy (hledání "Letenska plan", návrhy, přiblížení, zmenšení a zvětšení panelu), víc fotek (3 fotky = 2 spoty, rozbalené podrobnosti).
+- **Na telefonu vyzkoušet (Krystof):** vejdou se ikonky typů v liště a dají se trefit prstem? Je trychtýř jasný? Je formulář přidání spotu přehledný, nebo je ho moc? Zmenšuje se panel při posunu mapy tak, jak chceš?
+- Nápady na později: v ukazateli vyplnění ťuk na chybějící věc rovnou skočí na pole. Typ pro všechny spoty v seznamu víc fotek jedním ťukem.
 
 ## Odpovědi od Krystofa (2026-11-30)
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.

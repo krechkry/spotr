@@ -4,7 +4,7 @@ iPhone appka postavená na mapě pro freestyle sporty (BMX, skate, scoot, inline
 
 Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo je `krechkry/spotr`, složka `CLAUDE AI/SPOTR/spotr`. Staré cesty `SPOTY/spoty` zatím fungují jako odkazy (symlinky) kvůli starším sessions.
 
-Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr), 1.4 (import map a souborů) a 1.5 (filtry, pracovní ikona, build na iPhone). První TestFlight čeká na Krystofa. Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
+Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr), 1.4 (import map a souborů) a 1.5 (filtry, pracovní ikona, build na iPhone). Spotr 0.1 (build 3) je v TestFlightu, čeká na test na telefonu. Další je fáze 2 (iCloud, sdílení, crew). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
 
 ## Pravidla
 - Krystof neprogramuje: vysvětluj jednoduše, česky. Nikdy nepoužívej em dash (dlouhou pomlčku), ani v kódu, commitech a textech.
@@ -24,11 +24,11 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `docs/roadmap.md` aktuální stav a otevřené úkoly (začni tady)
 - `docs/navrh.md` zadání, research a plán po fázích
 - `project.yml` popis Xcode projektu pro XcodeGen (samotný `Spotr.xcodeproj` se generuje a není v gitu)
-- `Spotr/App` start appky a hlavní obrazovka, `Spotr/Model` spot ve SwiftData, typy a barvy, ukázkové spoty
+- `Spotr/App` start appky a hlavní obrazovka (`ContentView`), burger menu a O appce (`AppMenu`, fáze 2 sem přidá Účet a Crew), `Spotr/Model` spot ve SwiftData, typy a barvy, ukázkové spoty
 - `Spotr/Map` mapa (`MKMapView`): shluky, tečky a ikonky podle přiblížení (`MapZoomLevel`)
-- `Spotr/Filter` filtr: logika (`SpotFilter`, zdroje `SpotSource`), lišta nahoře (`FilterBar`) a celý filtr (`FilterSheet`)
+- `Spotr/Filter` filtr: logika (`SpotFilter`, zdroje `SpotSource`), lišta nahoře (`FilterBar.swift`: ikonky typů `TypeStrip`, tlačítko `FilterButton`) a celý filtr (`FilterSheet`). Kategorie (`SpotCategory`) jsou jen barvy na mapě, v UI se o nich nemluví.
 - `Spotr/Spot` karta spotu (`SpotCard`), ukazatel vyplnění (`SpotCompleteness`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`), pohled z ulice: Look Around a odkaz na Street View (`StreetLook`)
-- `Spotr/Add` přidání spotu: doladění pinu na satelitu (`PinPlacer`), fotka s polohou (`NewSpotPhoto`), hledání adresy a "Moje poloha" (`PlacerHelpers`)
+- `Spotr/Add` přidání spotu: doladění pinu na satelitu s celým formulářem (`PinPlacer`), společná pole podrobností a ukazatel vyplnění (`SpotDetailsFields`), víc fotek najednou (`BatchAdd`, `PhotoGrouper`), fotka s polohou (`NewSpotPhoto`), hledání místa s návrhy a "Moje poloha" (`PlacerHelpers`)
 - `SpotrShare` Share Extension "Sdílet > Spotr": převezme fotku a předá ji appce přes App Group
 - `Spotr/Import` import: `Core` parsery (KML, KMZ přes vlastní čtení ZIPu, GPX, GeoJSON, CSV), duplicity do 25 m (`DuplicateFinder`), odhad typu z názvu (`TypeGuess`) a vyhazování z popisu (`BustGuess`), skateparky (`SkateparkGuess`); `Online` odkaz na My Maps (`LinkImporter`) a experimentální seznam z Google Map (`GoogleSavedList`, schválně oddělený); `UI` okno importu a kontrola (`ImportSheet`, `ImportReview`); ukládání (`ImportCommitter`) a stahování fotek na pozadí (`ImportPhotoDownloader`)
 - `SpotrTests` unit testy importu, vymyšlené testovací soubory v `SpotrTests/Fixtures` (žádná skutečná data)
@@ -54,7 +54,7 @@ Swift + SwiftUI, iOS 17+, jen iPhone. Bez externích knihoven. Xcode projekt se 
 - Přehled všech ikonek (jen Debug): spustit s argumentem `-iconSheet`.
 - Rovnou otevřená karta spotu (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFirstSpot`.
 - Jazyk v simulátoru: `xcrun simctl launch booted cz.krechler.spotr -AppleLanguages "(en)"` (nebo `"(cs)"`), jde kombinovat s ostatními argumenty.
-- Rovnou otevřený filtr (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFilter`.
+- Rovnou otevřený filtr (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFilter`. Burger menu: `-openMenu`.
 - Rovnou otevřené přidání spotu bez fotky (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -addSpot`.
 - Import (jen Debug): `-importSpots` otevře import, `-importURL <odkaz>` rovnou načte odkaz, `-importFile <cesta>` soubor (cesta uvnitř kontejneru appky, třeba `$(xcrun simctl get_app_container booted cz.krechler.spotr data)/tmp/...`).
 - Testy: `xcodebuild -project Spotr.xcodeproj -scheme Spotr -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build/dd test` (nebo Cmd+U v Xcode). Target `SpotrTests` běží s appkou, testovací soubory jsou v `SpotrTests/Fixtures` (v `project.yml` jako resources, jinak by Xcode bral .gpx jako simulovanou polohu).

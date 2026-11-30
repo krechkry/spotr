@@ -3,6 +3,16 @@
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
 ## 0.1 (rozpracováno, simulátor a build z Xcode na vlastní iPhone)
+- Lišta nahoře se už neposouvá do stran: vlevo menu, vpravo přepínač mapa / letecká a filtr (trychtýř s červeným číslem, kolik voleb je zapnutých). Pod nimi všechny typy spotů jako malé ikonky v jednom řádku. Ťuk na ikonku ukáže jen ten typ, další ťuky přidávají další typy, opakovaný ťuk typ zase odebere.
+- Celý filtr je jednodušší: všechny typy v jedné mřížce s ikonkou a počtem spotů, pod tím Jen moje a odkud spoty jsou. Žádné kategorie.
+- Burger menu vlevo nahoře: Import mapy, O appce (verze, zdrojový kód, nápady a chyby) a Zásady soukromí.
+- Přepínač mapa / letecká je nahoře vedle filtru (dřív byl dole nad + a nebyl vidět).
+- Nové typy spotů Curved wallride (zakřivená zeď) a Drop (seskok z vysoké hrany). Import je pozná i z názvu (curved wall, drop, drop off, drop in, seskok).
+- Přidání spotu z fotky bez polohy: rovnou se píše, kde spot je. Hledání nabízí místa a adresy už při psaní a po výběru mapu přiblíží tak blízko, že jde spot hned uložit.
+- Ťuk nebo posun mapy při přidávání zmenší panel dolů na jeden řádek, ať je vidět mapa. Ťuk na panel (nebo tah nahoru) ho zase zvětší.
+- Při přidávání spotu vyplníš všechno najednou: typ, název, další typy, popis, vyhazování, nejlepší doba a další fotky. Nad tlačítkem Uložit je pořád vidět "Vyplněno X z 6" a co chybí. Uložit jde i bez vyplnění.
+- Přidání víc fotek najednou: u každého spotu je ukazatel vyplnění a "Vyplnit podrobnosti" se stejnými poli.
+- Úprava spotu ukazuje nahoře, kolik je vyplněno.
 - Spotr mluví anglicky i česky: na telefonu v češtině česky, v jakémkoli jiném jazyce anglicky. Platí i pro Sdílet > Spotr a hlášku k poloze.
 - Import pozná typ spotu a vyhazování i z víc anglických slov (manny pad, planter, wedge, kicker, banister, kicked out, guards).
 - Appka se jmenuje Spotr.

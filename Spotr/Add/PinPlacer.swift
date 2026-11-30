@@ -252,7 +252,7 @@ struct PinPlacer: View {
             } else {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             }
-            TextField("Search for a place or address", text: $searchText)
+            TextField("Place or address", text: $searchText)
                 .focused($focus, equals: .search)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
