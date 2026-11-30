@@ -10,11 +10,11 @@ enum SpotCategory: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .rail: "Rail"
-        case .box: "Bedna"
-        case .drop: "Schody a gap"
-        case .trans: "Transition"
-        case .other: "Random jib"
+        case .rail: String(localized: "Rail")
+        case .box: String(localized: "Ledge")
+        case .drop: String(localized: "Stairs & gaps")
+        case .trans: String(localized: "Transition")
+        case .other: String(localized: "Random jib")
         }
     }
 
@@ -52,26 +52,26 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
 
     var name: String {
         switch self {
-        case .railFlat: "Rail"
-        case .railDown: "Uprail / downrail"
-        case .boxFlat: "Bedna"
-        case .boxDown: "Upledge / downledge"
-        case .manualPad: "Manual pad"
-        case .stairs: "Schody"
-        case .gap: "Gap"
-        case .quarter: "Transition"
-        case .bank: "Bank"
-        case .wallride: "Wallride"
-        case .other: "Random jib"
+        case .railFlat: String(localized: "Rail")
+        case .railDown: String(localized: "Up / down rail")
+        case .boxFlat: String(localized: "Ledge")
+        case .boxDown: String(localized: "Up / down ledge")
+        case .manualPad: String(localized: "Manual pad")
+        case .stairs: String(localized: "Stairs")
+        case .gap: String(localized: "Gap")
+        case .quarter: String(localized: "Transition")
+        case .bank: String(localized: "Bank")
+        case .wallride: String(localized: "Wallride")
+        case .other: String(localized: "Random jib")
         }
     }
 
     /// Kratky nazev pod ikonkou ve vyberu typu (nove pridavany spot).
     var shortName: String {
         switch self {
-        case .railDown: "Downrail"
-        case .boxDown: "Downledge"
-        case .manualPad: "Manual"
+        case .railDown: String(localized: "Handrail", comment: "Short spot type name under the icon")
+        case .boxDown: String(localized: "Hubba", comment: "Short spot type name under the icon")
+        case .manualPad: String(localized: "Manual", comment: "Short spot type name under the icon")
         default: name
         }
     }

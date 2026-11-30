@@ -6,6 +6,8 @@ import SwiftUI
 struct SpotCompleteness {
     struct Item: Identifiable {
         let id: String
+        /// Co chybi, malym pismenem do vety "Chybi: fotka, popis".
+        let label: String
         let isFilled: Bool
     }
 
@@ -13,19 +15,19 @@ struct SpotCompleteness {
 
     init(spot: Spot) {
         items = [
-            Item(id: "typ", isFilled: true),
-            Item(id: "název", isFilled: !spot.name.trimmingCharacters(in: .whitespaces).isEmpty),
-            Item(id: "fotka", isFilled: !spot.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty),
-            Item(id: "popis", isFilled: !spot.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
-            Item(id: "vyhazování", isFilled: spot.bust != .unknown),
-            Item(id: "nejlepší doba", isFilled: !spot.bestTime.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "type", label: String(localized: "type"), isFilled: true),
+            Item(id: "name", label: String(localized: "name"), isFilled: !spot.name.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "photo", label: String(localized: "photo"), isFilled: !spot.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty),
+            Item(id: "description", label: String(localized: "description"), isFilled: !spot.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
+            Item(id: "bust", label: String(localized: "bust"), isFilled: spot.bust != .unknown),
+            Item(id: "bestTime", label: String(localized: "best time"), isFilled: !spot.bestTime.trimmingCharacters(in: .whitespaces).isEmpty),
         ]
     }
 
     var filled: Int { items.filter(\.isFilled).count }
     var total: Int { items.count }
     var isComplete: Bool { filled == total }
-    var missing: [String] { items.filter { !$0.isFilled }.map(\.id) }
+    var missing: [String] { items.filter { !$0.isFilled }.map(\.label) }
 }
 
 /// Ukazatel vyplneni na karte spotu a tlacitko "Pridat vic informaci" (otevre upravu).
@@ -39,7 +41,7 @@ struct CompletenessPrompt: View {
         if !spot.isSample && !state.isComplete {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("Vyplněno \(state.filled) z \(state.total)")
+                    Text("\(state.filled) of \(state.total) filled in")
                         .font(.subheadline.weight(.heavy))
                     Spacer()
                 }
@@ -51,11 +53,11 @@ struct CompletenessPrompt: View {
                     }
                 }
                 .accessibilityHidden(true)
-                Text("Chybí: " + state.missing.joined(separator: ", "))
+                Text("Missing: \(state.missing.joined(separator: ", "))")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Button(action: addMore) {
-                    Label("Přidat víc informací", systemImage: "square.and.pencil")
+                    Label("Add more info", systemImage: "square.and.pencil")
                         .font(.subheadline.weight(.bold))
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)

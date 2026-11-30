@@ -31,9 +31,9 @@ struct FilterBar: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(filter.isActive ? "Filtr, zapnuto \(filter.activeCount)" : "Filtr")
+                .accessibilityLabel(filter.isActive ? Text("Filter, \(filter.activeCount) on") : Text("Filter"))
 
-                Chip(title: "Jen moje", systemImage: "person.fill", isOn: filter.onlyMine, tint: .accentColor) {
+                Chip(title: "Only mine", systemImage: "person.fill", isOn: filter.onlyMine, tint: .accentColor) {
                     filter.onlyMine.toggle()
                 }
 
@@ -94,7 +94,7 @@ private struct CategoryChip: View {
 
 /// Obycejny prepinaci cip (Jen moje).
 private struct Chip: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     let isOn: Bool
     let tint: Color
@@ -124,9 +124,9 @@ struct FilterSummary: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text("Zobrazeno \(shown) z \(total)")
+            Text("Showing \(shown) of \(total)")
                 .monospacedDigit()
-            Button("Zrušit filtr", action: clear)
+            Button("Clear filter", action: clear)
                 .fontWeight(.bold)
         }
         .font(.footnote.weight(.semibold))

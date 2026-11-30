@@ -25,7 +25,7 @@ struct StoredPhoto: View {
                 }.value
                 withAnimation(.easeOut(duration: 0.15)) { image = loaded }
             }
-            .accessibilityLabel("Fotka spotu")
+            .accessibilityLabel("Spot photo")
     }
 }
 

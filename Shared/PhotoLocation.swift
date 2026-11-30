@@ -132,17 +132,3 @@ enum SharedInbox {
         return taken
     }
 }
-
-/// Cesky pocet se spravnym tvarem: 1 fotka, 2 fotky, 5 fotek.
-enum CzechCount {
-    static func of(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
-        switch n {
-        case 1: return "1 \(one)"
-        case 2...4: return "\(n) \(few)"
-        default: return "\(n) \(many)"
-        }
-    }
-
-    static func photos(_ n: Int) -> String { of(n, "fotka", "fotky", "fotek") }
-    static func spots(_ n: Int) -> String { of(n, "spot", "spoty", "spotů") }
-}

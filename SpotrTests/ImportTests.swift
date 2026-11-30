@@ -189,6 +189,11 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(BustGuess.level(for: "chill spot, no bust"), .chill)
         XCTAssertEqual(BustGuess.level(for: "Security on weekdays"), .sometimes)
         XCTAssertNil(BustGuess.level(for: "big wide stairset with a square rail"))
+        XCTAssertEqual(BustGuess.level(for: "Guards kick you out after 10 minutes"), .sometimes)
+        XCTAssertEqual(BustGuess.level(for: "you get kicked out instantly"), .instant)
+        XCTAssertEqual(BustGuess.level(for: "never kicked out here"), .chill)
+        XCTAssertEqual(BustGuess.level(for: "Občas vyhazuje ochranka"), .sometimes)
+        XCTAssertNil(BustGuess.level(for: "guard rail along the road"))
     }
 
     func testSkateparks() throws {
@@ -244,6 +249,20 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(TypeGuess.types(for: "all kinds of jibby stuff"), [.other])
         XCTAssertEqual(TypeGuess.types(for: "crazy wallride sculpture, instant bust"), [.wallride, .other])
         XCTAssertEqual(SpotType.other.name, "Random jib")
+    }
+
+    /// Anglicke poznamky z cizich map (Spotr je celoevropsky).
+    func testEnglishTypeGuess() {
+        XCTAssertEqual(TypeGuess.types(for: "Kinked handrails, 12 stair"), [.railDown, .stairs])
+        XCTAssertEqual(TypeGuess.types(for: "Banister down the steps"), [.railDown, .stairs])
+        XCTAssertEqual(TypeGuess.types(for: "manny pad and planters"), [.manualPad, .boxFlat])
+        XCTAssertEqual(TypeGuess.types(for: "Concrete wedge"), [.bank])
+        XCTAssertEqual(TypeGuess.types(for: "Halfpipe under the bridge"), [.quarter])
+        XCTAssertEqual(TypeGuess.types(for: "Big drops off the loading dock"), [.gap])
+        XCTAssertEqual(TypeGuess.types(for: "Bollard jumps"), [.other])
+        // Ceske poznamky dal funguji stejne.
+        XCTAssertEqual(TypeGuess.types(for: "Zábradlí na schodech"), [.railDown, .stairs])
+        XCTAssertEqual(TypeGuess.types(for: "Obrubník a lavička"), [.boxFlat])
     }
 
     func testDuplicates() {

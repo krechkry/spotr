@@ -100,7 +100,7 @@ final class SpotClusterView: MKAnnotationView {
         let types = cluster.memberAnnotations.compactMap { ($0 as? SpotAnnotation)?.type }
         let counts = SpotCategory.allCases.map { cat in (cat, types.filter { $0.category == cat }.count) }
         image = PinImages.cluster(counts: counts, total: types.count)
-        accessibilityLabel = "\(types.count) spotů"
+        accessibilityLabel = CountText.spots(types.count)
     }
 }
 

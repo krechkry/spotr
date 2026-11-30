@@ -107,13 +107,13 @@ enum LinkImporter {
             let (data, response) = try await session.data(from: url)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
                 if http.statusCode == 403 || http.statusCode == 401 { throw ImportError.privateMap }
-                throw ImportError.download("server vrátil chybu \(http.statusCode).")
+                throw ImportError.download(String(localized: "the server returned error \(http.statusCode)."))
             }
             return data
         } catch let e as ImportError {
             throw e
         } catch {
-            throw ImportError.download("zkontroluj připojení k internetu.")
+            throw ImportError.download(String(localized: "check your internet connection."))
         }
     }
 

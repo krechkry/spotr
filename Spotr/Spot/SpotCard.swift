@@ -45,10 +45,10 @@ struct SpotCard: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .fontDesign(.rounded)
-        .confirmationDialog("Navigovat na spot", isPresented: $isChoosingNavigation, titleVisibility: .visible) {
+        .confirmationDialog("Directions to the spot", isPresented: $isChoosingNavigation, titleVisibility: .visible) {
             Button("Apple Maps") { Navigation.openAppleMaps(spot) }
             Button("Google Maps") { Navigation.openGoogleMaps(spot) }
-            Button("Zrušit", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         }
         .sheet(isPresented: $isEditing) {
             SpotEditor(spot: spot, onDelete: onDelete)
@@ -114,7 +114,7 @@ struct SpotCard: View {
                     .padding(10)
                     .allowsHitTesting(false)
             }
-            .accessibilityAction(named: "Zvětšit fotku") { viewer = ViewerRequest(index: photoIndex) }
+            .accessibilityAction(named: "Enlarge photo") { viewer = ViewerRequest(index: photoIndex) }
         }
     }
 
@@ -125,15 +125,15 @@ struct SpotCard: View {
             Button {
                 isChoosingNavigation = true
             } label: {
-                ActionLabel(title: "Navigovat", systemImage: "arrow.triangle.turn.up.right.diamond.fill", isProminent: true)
+                ActionLabel(title: "Directions", systemImage: "arrow.triangle.turn.up.right.diamond.fill", isProminent: true)
             }
             ShareLink(item: Navigation.shareText(spot)) {
-                ActionLabel(title: "Sdílet", systemImage: "square.and.arrow.up")
+                ActionLabel(title: "Share", systemImage: "square.and.arrow.up")
             }
             Button {
                 isEditing = true
             } label: {
-                ActionLabel(title: "Upravit", systemImage: "pencil")
+                ActionLabel(title: "Edit", systemImage: "pencil")
             }
         }
         .buttonStyle(.plain)
@@ -145,7 +145,7 @@ struct SpotCard: View {
     private var importLine: String {
         var line = spot.importSource
         if let date = spot.importedAt { line += ", " + date.formatted(date: .numeric, time: .omitted) }
-        if !spot.pendingPhotoURLs.isEmpty { line += "\nFotky se stahují (\(spot.pendingPhotoURLs.count))" }
+        if !spot.pendingPhotoURLs.isEmpty { line += "\n" + String(localized: "Photos downloading (\(spot.pendingPhotoURLs.count))") }
         return line
     }
 
@@ -157,16 +157,16 @@ struct SpotCard: View {
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            InfoRow(systemImage: "hand.raised.fill", title: "Vyhazování", tint: spot.bust.color) {
+            InfoRow(systemImage: "hand.raised.fill", title: "Bust", tint: spot.bust.color) {
                 Text(spot.bust.name)
                     .foregroundStyle(spot.bust == .unknown ? .secondary : .primary)
             }
-            InfoRow(systemImage: "clock.fill", title: "Nejlepší doba", tint: .secondary) {
-                Text(spot.bestTime.isEmpty ? "Nevíme" : spot.bestTime)
+            InfoRow(systemImage: "clock.fill", title: "Best time", tint: .secondary) {
+                Text(spot.bestTime.isEmpty ? String(localized: "Unknown") : spot.bestTime)
                     .foregroundStyle(spot.bestTime.isEmpty ? .secondary : .primary)
             }
             if !spot.importSource.isEmpty {
-                InfoRow(systemImage: "square.and.arrow.down.fill", title: "Importováno", tint: .secondary) {
+                InfoRow(systemImage: "square.and.arrow.down.fill", title: "Imported", tint: .secondary) {
                     Text(importLine)
                         .foregroundStyle(.secondary)
                 }
@@ -198,7 +198,7 @@ private struct NoPhotoHeader: View {
                     } else {
                         Image(systemName: "camera.fill")
                     }
-                    Text("Přidat fotku")
+                    Text("Add a photo")
                 }
                 .font(.subheadline.weight(.bold))
                 .padding(.horizontal, 14)
@@ -216,7 +216,7 @@ private struct NoPhotoHeader: View {
 }
 
 private struct ActionLabel: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     var isProminent = false
 
@@ -241,7 +241,7 @@ private struct ActionLabel: View {
 
 private struct InfoRow<Value: View>: View {
     let systemImage: String
-    let title: String
+    let title: LocalizedStringKey
     let tint: Color
     @ViewBuilder var value: Value
 

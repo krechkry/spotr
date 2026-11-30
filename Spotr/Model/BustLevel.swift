@@ -13,20 +13,20 @@ enum BustLevel: String, CaseIterable, Identifiable {
     /// Kratky popisek do prepinace v uprave.
     var shortName: String {
         switch self {
-        case .unknown: "Nevím"
-        case .chill: "V pohodě"
-        case .sometimes: "Občas"
-        case .instant: "Hned"
+        case .unknown: String(localized: "Not sure", comment: "Bust level, short")
+        case .chill: String(localized: "Chill", comment: "Bust level, short")
+        case .sometimes: String(localized: "Sometimes", comment: "Bust level, short")
+        case .instant: String(localized: "Instant", comment: "Bust level, short")
         }
     }
 
     /// Popisek na karte spotu.
     var name: String {
         switch self {
-        case .unknown: "Nevíme"
-        case .chill: "V pohodě, nevyhazují"
-        case .sometimes: "Občas vyhazují"
-        case .instant: "Vyhazují hned"
+        case .unknown: String(localized: "Unknown")
+        case .chill: String(localized: "Chill, no bust", comment: "Bust level")
+        case .sometimes: String(localized: "Sometimes get kicked out", comment: "Bust level")
+        case .instant: String(localized: "Instant bust", comment: "Bust level")
         }
     }
 

@@ -12,10 +12,10 @@ struct FilterSheet: View {
             List {
                 Section {
                     Toggle(isOn: $filter.onlyMine) {
-                        Label("Jen moje", systemImage: "person.fill")
+                        Label("Only mine", systemImage: "person.fill")
                     }
                 } footer: {
-                    Text("Spoty, které jsi přidal ty, v appce i importem. Skryje ukázkové spoty.")
+                    Text("Spots you added yourself, in the app or by import. Hides the sample spots.")
                 }
 
                 ForEach(SpotCategory.allCases) { category in
@@ -31,7 +31,7 @@ struct FilterSheet: View {
                             Text(category.name)
                             Spacer()
                             if category.types.count > 1 {
-                                Button(filter.selection(of: category) == .all ? "Zrušit" : "Vybrat vše") {
+                                Button(filter.selection(of: category) == .all ? "Deselect" : "Select all") {
                                     filter.toggle(category)
                                 }
                                 .font(.footnote.weight(.semibold))
@@ -60,21 +60,21 @@ struct FilterSheet: View {
                             }
                         }
                     } header: {
-                        Text("Odkud")
+                        Text("Source")
                     } footer: {
-                        Text("Nic nevybráno = všechny zdroje.")
+                        Text("Nothing selected = all sources.")
                     }
                 }
             }
-            .navigationTitle("Filtr")
+            .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Zrušit filtr") { filter = SpotFilter() }
+                    Button("Clear filter") { filter = SpotFilter() }
                         .disabled(!filter.isActive)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Hotovo") { dismiss() }
+                    Button("Done") { dismiss() }
                         .fontWeight(.semibold)
                 }
             }

@@ -15,24 +15,25 @@
 		</dict>
 	</array>
 
-	<!-- Import (krok 1.4): Spotr umi otevrit mapy a tabulky se souradnicemi z appky Soubory a "Otevrit v...".
+	<!-- Nazvy typu souboru jsou anglicky, cesky preklad je v Spotr/InfoPlist.xcstrings.
+	     Import (krok 1.4): Spotr umi otevrit mapy a tabulky se souradnicemi z appky Soubory a "Otevrit v...".
 	     Rank Alternate: Spotr se nabidne, ale nezabere soubory jinym appkam. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleTypeName</key><string>Mapa KML</string>
+			<key>CFBundleTypeName</key><string>KML map</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Alternate</string>
 			<key>LSItemContentTypes</key><array><string>com.google.earth.kml</string></array>
 		</dict>
 		<dict>
-			<key>CFBundleTypeName</key><string>Mapa KMZ</string>
+			<key>CFBundleTypeName</key><string>KMZ map</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Alternate</string>
 			<key>LSItemContentTypes</key><array><string>com.google.earth.kmz</string></array>
 		</dict>
 		<dict>
-			<key>CFBundleTypeName</key><string>Trasa GPX</string>
+			<key>CFBundleTypeName</key><string>GPX track</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Alternate</string>
 			<key>LSItemContentTypes</key><array><string>com.topografix.gpx</string></array>
@@ -44,7 +45,7 @@
 			<key>LSItemContentTypes</key><array><string>public.geojson</string></array>
 		</dict>
 		<dict>
-			<key>CFBundleTypeName</key><string>Tabulka CSV</string>
+			<key>CFBundleTypeName</key><string>CSV table</string>
 			<key>CFBundleTypeRole</key><string>Viewer</string>
 			<key>LSHandlerRank</key><string>Alternate</string>
 			<key>LSItemContentTypes</key><array><string>public.comma-separated-values-text</string></array>

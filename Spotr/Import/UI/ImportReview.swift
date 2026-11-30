@@ -13,9 +13,9 @@ struct ImportReview: View {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .merge: "Sloučit"
-            case .skip: "Přeskočit"
-            case .add: "Přidat zvlášť"
+            case .merge: String(localized: "Merge")
+            case .skip: String(localized: "Skip")
+            case .add: String(localized: "Add separately")
             }
         }
     }
@@ -67,7 +67,7 @@ struct ImportReview: View {
             }
         }
         .safeAreaInset(edge: .bottom) { importButton }
-        .navigationTitle("Kontrola importu")
+        .navigationTitle("Review import")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(isSaving)
         .interactiveDismissDisabled(isSaving)
@@ -86,7 +86,7 @@ struct ImportReview: View {
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Color.accentColor.opacity(0.15), in: Capsule())
                     if batch.isExperimental {
-                        Text("Experimentální")
+                        Text("Experimental")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(.orange)
                             .padding(.horizontal, 8).padding(.vertical, 3)
@@ -100,15 +100,15 @@ struct ImportReview: View {
             .padding(.vertical, 4)
         } footer: {
             if batch.skipped > 0 {
-                Text("Přeskočeno bez polohy: \(batch.skipped) (čáry, trasy, řádky bez souřadnic).")
+                Text("Skipped, no location: \(batch.skipped) (lines, routes, rows without coordinates).")
             }
         }
     }
 
     private var summaryLine: String {
-        var parts = ["\(batch.places.count) \(Self.spotWord(batch.places.count))"]
+        var parts = [CountText.spots(batch.places.count)]
         let photos = remotePhotoCount + embeddedPhotoCount
-        if photos > 0 { parts.append("\(photos) \(Self.photoWord(photos))") }
+        if photos > 0 { parts.append(CountText.photos(photos)) }
         return parts.joined(separator: " · ")
     }
 
@@ -121,9 +121,9 @@ struct ImportReview: View {
                         .frame(width: 22, height: 22)
                         .overlay(Circle().stroke(.black.opacity(0.1)))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(group.layer.isEmpty ? "Bez vrstvy" : group.layer).lineLimit(2)
+                        Text(group.layer.isEmpty ? String(localized: "No layer") : group.layer).lineLimit(2)
                             .strikethrough(skippedGroups.contains(group.id))
-                        Text("\(ColorName.czech(group.colorHex)) · \(group.count) \(Self.spotWord(group.count))")
+                        Text(verbatim: "\(ColorName.name(group.colorHex)) · \(CountText.spots(group.count))")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
@@ -132,32 +132,37 @@ struct ImportReview: View {
             }
             Toggle(isOn: $guessFromNames) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Poznat typ z názvu")
-                    Text("Třeba rail, schody, ledge, gap. Pozná se u \(guessedCount) \(Self.spotWord(guessedCount)).")
+                    Text("Guess the type from the name")
+                    Text("Like rail, stairs, ledge, gap. \(recognizedText)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text("Vrstvy a barvy na typy")
+            Text("Layers and colors to types")
         } footer: {
-            Text("Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Random jib dostane typ podle názvu spotu, a když ho nepozná, zůstane Random jib. Typ jde později změnit u každého spotu.")
+            Text("You can give each group from the original map a spot type, like \"red = rail\", or not import it at all (like skateparks). A group set to Random jib gets its type from each spot's name, and if that doesn't work it stays Random jib. You can change the type of any spot later.")
         }
+    }
+
+    /// "Pozna se u 3 spotu" (plural varianty v String Catalogu).
+    private var recognizedText: String {
+        String(localized: "Recognized for \(guessedCount) spots.")
     }
 
     private var skateparksSection: some View {
         Section {
             if !skateparkPlaces.isEmpty {
-                Toggle("Skateparky neimportovat (\(skateparkPlaces.count))", isOn: $skipSkateparks)
+                Toggle("Don't import skateparks (\(skateparkPlaces.count))", isOn: $skipSkateparks)
                 if skipSkateparks {
-                    DisclosureGroup("Ukázat \(skateparkPlaces.count) \(Self.spotWord(skateparkPlaces.count))") {
+                    DisclosureGroup("Show \(CountText.spots(skateparkPlaces.count))") {
                         ForEach(skateparkPlaces) { place in
                             Button {
                                 if keptSkateparks.contains(place.id) { keptSkateparks.remove(place.id) } else { keptSkateparks.insert(place.id) }
                             } label: {
                                 HStack {
-                                    Text(place.name.isEmpty ? "Bez názvu" : place.name).lineLimit(1).foregroundStyle(.primary)
+                                    Text(place.name.isEmpty ? String(localized: "No name") : place.name).lineLimit(1).foregroundStyle(.primary)
                                     Spacer()
-                                    Text(keptSkateparks.contains(place.id) ? "Importovat" : "Neimportovat")
+                                    Text(keptSkateparks.contains(place.id) ? "Import" : "Don't import")
                                         .font(.callout.weight(.semibold))
                                         .foregroundStyle(keptSkateparks.contains(place.id) ? Color.accentColor : .red)
                                 }
@@ -169,39 +174,42 @@ struct ImportReview: View {
                 }
             }
         } header: {
-            Text("Skateparky")
+            Text("Skateparks")
         } footer: {
             Text(skateparksFooter)
         }
     }
 
     private var skateparksFooter: String {
-        var text = "Spotr je jen street. Skatepark a halu appka pozná podle názvu, popisu nebo vrstvy (skatepark, hala, indoor, DIY park)."
+        var text = String(localized: "Spotr is street only. The app spots skateparks and indoor parks by name, description or layer (skatepark, indoor, DIY park).")
         let still = groups.filter { autoSkippedGroups.contains($0.id) && skippedGroups.contains($0.id) }
         if !still.isEmpty {
-            let names = still.map { "„" + ($0.layer.isEmpty ? ColorName.czech($0.colorHex) : "\($0.layer), \(ColorName.czech($0.colorHex))") + "“" }
-            text += still.count == 1
-                ? " Skupina \(names[0]) je skoro celá ze skateparků, proto je nastavená na Neimportovat. Jde to změnit nahoře."
-                : " Skupiny \(names.joined(separator: ", ")) jsou skoro celé ze skateparků, proto jsou nastavené na Neimportovat. Jde to změnit nahoře."
+            let names = still.map { group in
+                let name = group.layer.isEmpty ? ColorName.name(group.colorHex) : "\(group.layer), \(ColorName.name(group.colorHex))"
+                return String(localized: "“\(name)”", comment: "Quotation marks around a name")
+            }
+            text += " " + (still.count == 1
+                ? String(localized: "The group \(names[0]) is almost all skateparks, so it's set to Don't import. You can change that above.")
+                : String(localized: "The groups \(names.joined(separator: ", ")) are almost all skateparks, so they're set to Don't import. You can change that above."))
         }
         return text
     }
 
     private var duplicatesSection: some View {
         Section {
-            Picker("Spoty, které už máš", selection: $defaultDuplicateAction) {
-                Text("Sloučit").tag(DuplicateAction.merge)
-                Text("Přeskočit").tag(DuplicateAction.skip)
+            Picker("Spots you already have", selection: $defaultDuplicateAction) {
+                Text("Merge").tag(DuplicateAction.merge)
+                Text("Skip").tag(DuplicateAction.skip)
             }
             .pickerStyle(.segmented)
             .onChange(of: defaultDuplicateAction) { _, _ in duplicateOverrides = [:] }
-            DisclosureGroup("Ukázat \(duplicatePlaces.count) \(Self.spotWord(duplicatePlaces.count))") {
+            DisclosureGroup("Show \(CountText.spots(duplicatePlaces.count))") {
                 ForEach(duplicatePlaces) { place in
                     if let match = duplicates[place.id] {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(place.name.isEmpty ? "Bez názvu" : place.name).lineLimit(1)
-                                Text("\(Int(match.meters.rounded())) m od „\(match.existingName)“")
+                                Text(place.name.isEmpty ? String(localized: "No name") : place.name).lineLimit(1)
+                                Text("\(Int(match.meters.rounded())) m from “\(match.existingName)”")
                                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer()
@@ -216,36 +224,36 @@ struct ImportReview: View {
                 }
             }
         } header: {
-            Text("Duplicity: \(duplicatePlaces.count) do 25 m")
+            Text("Duplicates: \(duplicatePlaces.count) within 25 m")
         } footer: {
-            Text("Spot do 25 m od spotu, který už máš. Sloučení nechá původní spot na místě a doplní do něj popis, fotky a chybějící typ.")
+            Text("A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type.")
         }
     }
 
     private var samplesSection: some View {
         Section {
-            Toggle("Smazat ukázkové spoty (\(sampleIDs.count))", isOn: $deleteSamples)
+            Toggle("Delete the sample spots (\(sampleIDs.count))", isOn: $deleteSamples)
         } footer: {
-            Text("Vymyšlené spoty z prvního spuštění, ať se nepletou s tvými.")
+            Text("Made-up spots from the first launch, so they don't get mixed up with yours.")
         }
     }
 
     private var photosSection: some View {
         Section {
-            Toggle("Stáhnout fotky (\(remotePhotoCount))", isOn: $downloadPhotos)
+            Toggle("Download photos (\(remotePhotoCount))", isOn: $downloadPhotos)
         } footer: {
-            Text("Stahují se na pozadí po importu, spoty jsou na mapě hned. Fotky z cizí mapy jsou jen pro tebe, bez souhlasu autora je nezveřejňuj.")
+            Text("They download in the background after the import, the spots are on the map right away. Photos from someone else's map are just for you, don't publish them without the author's permission.")
         }
     }
 
     private var importButton: some View {
         VStack(spacing: 8) {
             if isSaving {
-                ProgressView(value: saveProgress) { Text("Ukládám spoty…") }
+                ProgressView(value: saveProgress) { Text("Saving spots…") }
                     .padding(.horizontal, 4)
             }
             Button(action: save) {
-                Text(isSaving ? "Ukládám…" : buttonTitle)
+                Text(isSaving ? String(localized: "Saving…") : buttonTitle)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -264,8 +272,10 @@ struct ImportReview: View {
         let plan = planned
         let added = plan.items.filter { $0.mergeInto == nil }.count
         let merged = plan.items.count - added
-        if added == 0 && merged > 0 { return "Sloučit \(merged) \(Self.spotWord(merged))" }
-        return merged > 0 ? "Importovat \(added) a sloučit \(merged)" : "Importovat \(added) \(Self.spotWord(added))"
+        if added == 0 && merged > 0 { return String(localized: "Merge \(CountText.spots(merged))") }
+        return merged > 0
+            ? String(localized: "Import \(added) and merge \(merged)")
+            : String(localized: "Import \(CountText.spots(added))")
     }
 
     // MARK: Logika
@@ -389,21 +399,6 @@ struct ImportReview: View {
         }
     }
 
-    static func photoWord(_ n: Int) -> String {
-        switch n {
-        case 1: "fotka"
-        case 2...4: "fotky"
-        default: "fotek"
-        }
-    }
-
-    static func spotWord(_ n: Int) -> String {
-        switch n {
-        case 1: "spot"
-        case 2...4: "spoty"
-        default: "spotů"
-        }
-    }
 }
 
 /// Barevny prouzek: kolik spotu bude v ktere kategorii.
@@ -466,12 +461,12 @@ private struct TypeMenu: View {
             Button(role: .destructive) {
                 isSkipped = true
             } label: {
-                Label("Neimportovat", systemImage: isSkipped ? "checkmark" : "nosign")
+                Label("Don't import", systemImage: isSkipped ? "checkmark" : "nosign")
             }
         } label: {
             if isSkipped {
                 HStack(spacing: 6) {
-                    Text("Neimportovat").font(.callout.weight(.semibold))
+                    Text("Don't import").font(.callout.weight(.semibold))
                     Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold))
                 }
                 .foregroundStyle(.red)

@@ -32,7 +32,7 @@ enum ImportFormat: String {
         case .gpx: "GPX"
         case .geojson: "GeoJSON"
         case .csv: "CSV"
-        case .googleList: "Seznam z Google Map"
+        case .googleList: String(localized: "Google Maps list")
         }
     }
 }
@@ -57,7 +57,7 @@ struct ImportBatch {
     /// Citelny popis zdroje pro spot, treba "Google My Maps: Prague street spots".
     var sourceLabel: String {
         switch format {
-        case .googleList: "Seznam z Google Map: \(title)"
+        case .googleList: String(localized: "Google Maps list: \(title)")
         case .kml, .kmz: sourceURL != nil ? "Google My Maps: \(title)" : "\(format.label): \(title)"
         default: "\(format.label): \(title)"
         }
@@ -85,17 +85,17 @@ enum ImportError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .notRecognized:
-            "Tenhle soubor neumím přečíst. Umím KML, KMZ, GPX, GeoJSON a CSV se souřadnicemi."
+            String(localized: "I can't read this file. I can read KML, KMZ, GPX, GeoJSON and CSV with coordinates.")
         case .noPlaces:
-            "V souboru nejsou žádná místa se souřadnicemi."
+            String(localized: "The file has no places with coordinates.")
         case .noCoordinates(let detail):
             detail
         case .notALink:
-            "Tohle nevypadá jako odkaz na Google mapu. Vlož odkaz na My Maps (google.com/maps/d/...) nebo sdílený seznam z Google Map."
+            String(localized: "This doesn't look like a link to a Google map. Paste a link to My Maps (google.com/maps/d/...) or a shared list from Google Maps.")
         case .privateMap:
-            "Mapa není veřejná. V My Maps ji nasdílej jako \"Kdokoli s odkazem\", nebo ji exportuj jako KMZ a otevři soubor."
+            String(localized: "The map isn't public. In My Maps, share it with \"Anyone with the link\", or export it as KMZ and open the file.")
         case .download(let detail):
-            "Mapu se nepodařilo stáhnout: \(detail)"
+            String(localized: "Couldn't download the map: \(detail)")
         case .googleList(let detail):
             detail
         }

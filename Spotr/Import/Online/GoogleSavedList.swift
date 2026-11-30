@@ -20,9 +20,9 @@ enum GoogleSavedList {
         return URL(string: "https://www.google.com/maps/preview/entitylist/getlist?authuser=0&hl=cs&gl=cz&pb=\(pb)")!
     }
 
-    static let failure = ImportError.googleList(
-        "Seznam z Google Map se nepodařilo načíst. Tahle cesta je experimentální a Google ji může kdykoli zavřít. Spolehlivě funguje Google My Maps: vytvoř mapu na mymaps.google.com, importuj do ní svůj seznam a vlož sem odkaz na ni."
-    )
+    static var failure: ImportError {
+        .googleList(String(localized: "Couldn't load the Google Maps list. This route is experimental and Google can shut it down at any time. Google My Maps works reliably: create a map at mymaps.google.com, import your list into it and paste its link here."))
+    }
 
     static func load(listID: String) async throws -> ImportBatch {
         let data: Data

@@ -78,18 +78,18 @@ struct PinPlacer: View {
         .fontDesign(.rounded)
         .sensoryFeedback(.selection, trigger: type)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: drops)
-        .alert("Poloha je vypnutá", isPresented: $locator.isDenied) {
-            Button("Nastavení") {
+        .alert("Location is off", isPresented: $locator.isDenied) {
+            Button("Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
             }
-            Button("Zavřít", role: .cancel) {}
+            Button("Close", role: .cancel) {}
         } message: {
-            Text("Spotr tvoji polohu použije jen k posunutí mapy a nikam ji neukládá. Zapnout ji můžeš v Nastavení.")
+            Text("Spotr only uses your location to move the map and never saves it. You can turn it on in Settings.")
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Hotovo") { focus = nil }.fontWeight(.bold)
+                Button("Done") { focus = nil }.fontWeight(.bold)
             }
         }
         .fullScreenCover(item: $viewer) { request in
@@ -176,9 +176,9 @@ struct PinPlacer: View {
     private var topBar: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                RoundButton(systemImage: "xmark", label: "Zrušit") { cancel() }
+                RoundButton(systemImage: "xmark", label: "Cancel") { cancel() }
                 searchField
-                RoundButton(systemImage: locator.isLocating ? "location.circle" : "location.fill", label: "Moje poloha") {
+                RoundButton(systemImage: locator.isLocating ? "location.circle" : "location.fill", label: "My location") {
                     focus = nil
                     locator.locate { coordinate in
                         withAnimation { camera = .region(.around(coordinate, meters: Self.photoSpanMeters)) }
@@ -188,7 +188,7 @@ struct PinPlacer: View {
             if !search.results.isEmpty {
                 searchResults
             } else if search.didFindNothing {
-                HintChip(text: "Nic jsme nenašli. Zkus jinou adresu.", systemImage: "magnifyingglass")
+                HintChip(text: "Nothing found. Try another address.", systemImage: "magnifyingglass")
             } else if focus != .search {
                 HintChip(text: hintText, systemImage: hintIcon)
             }
@@ -204,7 +204,7 @@ struct PinPlacer: View {
             } else {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             }
-            TextField("Hledat adresu", text: $searchText)
+            TextField("Search for an address", text: $searchText)
                 .focused($focus, equals: .search)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
@@ -217,7 +217,7 @@ struct PinPlacer: View {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Smazat hledání")
+                .accessibilityLabel("Clear search")
             }
         }
         .font(.body.weight(.medium))
@@ -235,7 +235,7 @@ struct PinPlacer: View {
                     withAnimation { camera = .region(.around(item.placemark.coordinate, meters: 200)) }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.name ?? "Místo").font(.body.weight(.semibold))
+                        Text(item.name ?? String(localized: "Place")).font(.body.weight(.semibold))
                         if !item.addressLine.isEmpty {
                             Text(item.addressLine).font(.footnote).foregroundStyle(.secondary)
                         }
@@ -252,10 +252,10 @@ struct PinPlacer: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
-    private var hintText: String {
-        if request.photo?.coordinate != nil { return "Posuň mapu, ať pin sedí přesně na překážce." }
-        if request.photo != nil { return "Fotka nemá polohu. Najdi spot na mapě nebo vyhledej adresu." }
-        return "Posuň mapu na spot nebo vyhledej adresu."
+    private var hintText: LocalizedStringKey {
+        if request.photo?.coordinate != nil { return "Move the map so the pin sits right on the obstacle." }
+        if request.photo != nil { return "The photo has no location. Find the spot on the map or search for an address." }
+        return "Move the map to the spot or search for an address."
     }
 
     private var hintIcon: String {
@@ -273,12 +273,12 @@ struct PinPlacer: View {
             HStack(alignment: .top, spacing: 12) {
                 if request.allPhotos.isEmpty || isTyping { thumbnail }
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("Název", text: $name, prompt: Text(suggestedName))
+                    TextField("Name", text: $name, prompt: Text(suggestedName))
                         .font(.headline)
                         .focused($focus, equals: .name)
                         .submitLabel(.done)
                     Divider()
-                    TextField("Popis (nepovinné)", text: $note, axis: .vertical)
+                    TextField("Description (optional)", text: $note, axis: .vertical)
                         .font(.subheadline)
                         .lineLimit(1...3)
                         .focused($focus, equals: .note)
@@ -299,7 +299,7 @@ struct PinPlacer: View {
                     } else {
                         Image(systemName: canSave ? "checkmark" : "plus.magnifyingglass")
                     }
-                    Text(canSave ? "Uložit spot" : "Přibliž mapu na spot")
+                    Text(canSave ? "Save spot" : "Zoom in on the spot")
                 }
                 .font(.headline.weight(.heavy))
                 .foregroundStyle(canSave ? Color.white : Color.accentColor)
@@ -380,7 +380,7 @@ struct PinPlacer: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(photos.count > 1 ? "Fotka \(i + 1) z \(photos.count), ťukni pro zvětšení" : "Fotka spotu, ťukni pro zvětšení")
+                        .accessibilityLabel(photos.count > 1 ? Text("Photo \(i + 1) of \(photos.count), tap to enlarge") : Text("Spot photo, tap to enlarge"))
                     }
                 }
             }
@@ -421,7 +421,7 @@ struct PinPlacer: View {
 
     /// Nazev, ktery se pouzije, kdyz uzivatel zadny nenapise: typ a ulice pod pinem.
     private var suggestedName: String {
-        let base = type?.shortName ?? "Spot"
+        let base = type?.shortName ?? String(localized: "Spot")
         guard let street = street.street, !street.isEmpty else { return base }
         return "\(base), \(street)"
     }
@@ -514,7 +514,7 @@ private struct TypeButton: View {
 
 private struct RoundButton: View {
     let systemImage: String
-    let label: String
+    let label: LocalizedStringKey
     var action: () -> Void
 
     var body: some View {
@@ -530,7 +530,7 @@ private struct RoundButton: View {
 }
 
 private struct HintChip: View {
-    let text: String
+    let text: LocalizedStringKey
     let systemImage: String
 
     var body: some View {

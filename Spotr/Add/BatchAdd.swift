@@ -33,7 +33,7 @@ struct BatchSpot: Identifiable {
     }
 
     var suggestedName: String {
-        let base = type?.shortName ?? "Spot"
+        let base = type?.shortName ?? String(localized: "Spot")
         guard let street, !street.isEmpty else { return base }
         return "\(base), \(street)"
     }
@@ -112,7 +112,7 @@ struct BatchAddView: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Hotovo") { hideKeyboard() }.fontWeight(.bold)
+                Button("Done") { hideKeyboard() }.fontWeight(.bold)
             }
         }
     }
@@ -129,14 +129,14 @@ struct BatchAddView: View {
                         .background(.regularMaterial, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Zrušit")
+                .accessibilityLabel("Cancel")
                 Spacer()
             }
             .overlay {
-                Text("\(CzechCount.photos(request.photos.count)) = \(CzechCount.spots(spots.count + withoutLocation.count))")
+                Text(verbatim: "\(CountText.photos(request.photos.count)) = \(CountText.spots(spots.count + withoutLocation.count))")
                     .font(.headline.weight(.heavy))
             }
-            Text("Fotky do 30 m od sebe jsou jeden spot. Typ vybereš u každého spotu, nic dalšího není potřeba.")
+            Text("Photos within 30 m of each other are one spot. Just pick a type for each spot, nothing else is needed.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -149,13 +149,13 @@ struct BatchAddView: View {
 
     private var noLocationSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Bez polohy: \(CzechCount.photos(withoutLocation.count))", systemImage: "location.slash.fill")
+            Label("No location: \(CountText.photos(withoutLocation.count))", systemImage: "location.slash.fill")
                 .font(.headline)
             PhotoStrip(photos: withoutLocation, size: 56) { i in
                 viewer = StripViewer(files: withoutLocation.map(\.file), index: i)
             }
             Toggle(isOn: $placeWithoutLocation) {
-                Text("Po uložení je dám na mapu ručně, jednu po druhé")
+                Text("After saving, I'll place them on the map by hand, one by one")
                     .font(.subheadline)
             }
         }
@@ -194,10 +194,10 @@ struct BatchAddView: View {
 
     static func saveTitle(adding: Int, merging: Int) -> String {
         switch (adding, merging) {
-        case (0, 0): return "Pokračovat"
-        case (_, 0): return "Uložit \(CzechCount.spots(adding))"
-        case (0, _): return "Doplnit fotky k \(CzechCount.of(merging, "spotu", "spotům", "spotům"))"
-        default: return "Uložit \(CzechCount.spots(adding)), doplnit \(merging)"
+        case (0, 0): return Loc.string("Continue")
+        case (_, 0): return Loc.string("Save \(CountText.spots(adding))")
+        case (0, _): return Loc.string("Add photos to \(merging) spots")
+        default: return Loc.string("Save \(CountText.spots(adding)), add photos to \(merging)")
         }
     }
 
@@ -310,7 +310,7 @@ private struct BatchSpotRow: View {
                         .foregroundStyle(spot.isIncluded ? Color.accentColor : .secondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(spot.isIncluded ? "Přidat tenhle spot, ťukni pro vynechání" : "Vynechaný, ťukni pro přidání")
+                .accessibilityLabel(spot.isIncluded ? Text("Adding this spot, tap to leave it out") : Text("Left out, tap to add it"))
             }
             if spot.isIncluded {
                 if let match = spot.match {
@@ -319,19 +319,19 @@ private struct BatchSpotRow: View {
                 if !spot.mergesIntoExisting {
                     HStack(spacing: 10) {
                         typeMenu
-                        TextField("Název", text: $spot.name, prompt: Text(spot.suggestedName))
+                        TextField("Name", text: $spot.name, prompt: Text(spot.suggestedName))
                             .font(.headline)
                             .submitLabel(.done)
                     }
                 }
                 if spot.photos.count > 1 {
                     Button(action: onSplit) {
-                        Label("Jsou to různé spoty? Rozdělit na \(CzechCount.spots(spot.photos.count))", systemImage: "square.split.2x1")
+                        Label("Different spots? Split into \(CountText.spots(spot.photos.count))", systemImage: "square.split.2x1")
                             .font(.footnote.weight(.semibold))
                     }
                 }
             } else {
-                Text("Vynechaný, fotky se neuloží")
+                Text("Left out, the photos won't be saved")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -344,11 +344,11 @@ private struct BatchSpotRow: View {
     /// Ulozeny spot do 25 m: pridat fotky k nemu, nebo zalozit novy.
     private func existingChoice(_ match: DuplicateFinder.Match) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Blízko je tvůj spot \(match.existingName) (\(Int(match.meters.rounded())) m)", systemImage: "mappin.circle.fill")
+            Label("Your spot \(match.existingName) is close (\(Int(match.meters.rounded())) m)", systemImage: "mappin.circle.fill")
                 .font(.subheadline.weight(.semibold))
-            Picker("Co s fotkami", selection: $spot.addToExisting) {
-                Text("Přidat fotky k němu").tag(true)
-                Text("Nový spot").tag(false)
+            Picker("What to do with the photos", selection: $spot.addToExisting) {
+                Text("Add the photos to it").tag(true)
+                Text("New spot").tag(false)
             }
             .pickerStyle(.segmented)
         }
@@ -369,7 +369,7 @@ private struct BatchSpotRow: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 26, height: 30)
-                Text(spot.type?.shortName ?? "Typ")
+                Text(spot.type?.shortName ?? String(localized: "Type"))
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(spot.type == nil ? Color.accentColor : .primary)
                 Image(systemName: "chevron.down")
@@ -380,7 +380,7 @@ private struct BatchSpotRow: View {
             .padding(.vertical, 6)
             .background((spot.type?.color ?? Color.accentColor).opacity(0.14), in: Capsule())
         }
-        .accessibilityLabel("Typ spotu")
+        .accessibilityLabel("Spot type")
     }
 }
 
@@ -396,7 +396,7 @@ private struct PhotoStrip: View {
             ForEach(Array(photos.prefix(4).enumerated()), id: \.offset) { index, photo in
                 Button { onTap(index) } label: { tile(index, photo) }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Fotka \(index + 1), ťukni pro zvětšení")
+                    .accessibilityLabel("Photo \(index + 1), tap to enlarge")
             }
         }
     }

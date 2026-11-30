@@ -21,7 +21,7 @@ struct ImportSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Odkaz na Google mapu", text: $link, axis: .vertical)
+                    TextField("Link to a Google map", text: $link, axis: .vertical)
                         .lineLimit(1...3)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
@@ -38,28 +38,28 @@ struct ImportSheet: View {
                         .labelStyle(.titleAndIcon)
                         .buttonBorderShape(.capsule)
                         Spacer()
-                        Button("Načíst", action: loadLink)
+                        Button("Load", action: loadLink)
                             .buttonStyle(.borderedProminent)
                             .buttonBorderShape(.capsule)
                             .disabled(link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isLoading)
                     }
                 } header: {
-                    Text("Odkaz")
+                    Text("Link")
                 } footer: {
-                    Text("**Google My Maps:** odkaz na mapu (Sdílet > kopírovat odkaz). Mapa musí být sdílená pro kohokoli s odkazem.\n**Seznam uložených míst z Google Map:** Uložené > seznam > Sdílet. *Experimentální:* Google na to nemá oficiální cestu a může ji kdykoli zavřít.")
+                    Text("**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time.")
                 }
 
                 Section {
                     Button {
                         isPickingFile = true
                     } label: {
-                        Label("Vybrat soubor", systemImage: "folder")
+                        Label("Choose a file", systemImage: "folder")
                     }
                     .disabled(isLoading)
                 } header: {
-                    Text("Soubor")
+                    Text("File")
                 } footer: {
-                    Text("KML a KMZ (export z My Maps: tři tečky u mapy > Exportovat do KML/KMZ), GPX, GeoJSON a CSV se souřadnicemi. Soubor jde otevřít ve Spotr i rovnou z appky Soubory.")
+                    Text("KML and KMZ (export from My Maps: three dots next to the map > Export to KML/KMZ), GPX, GeoJSON and CSV with coordinates. You can also open a file in Spotr straight from the Files app.")
                 }
 
                 if let errorText {
@@ -72,16 +72,16 @@ struct ImportSheet: View {
             .disabled(isLoading)
             .overlay {
                 if isLoading {
-                    ProgressView("Načítám mapu…")
+                    ProgressView("Loading the map…")
                         .padding(24)
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                 }
             }
-            .navigationTitle("Import spotů")
+            .navigationTitle("Import spots")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Zavřít") { dismiss() }
+                    Button("Close") { dismiss() }
                 }
             }
             .navigationDestination(item: $review) { item in

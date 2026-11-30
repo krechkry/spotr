@@ -14,7 +14,7 @@ struct StreetLookSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let scene {
-                Text("Pohled z ulice")
+                Text("From the street")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 // Tuk na nahled otevre Look Around pres celou obrazovku.
@@ -27,7 +27,7 @@ struct StreetLookSection: View {
             Button {
                 UIApplication.shared.open(StreetView.googleURL(latitude: latitude, longitude: longitude))
             } label: {
-                Label("Otevřít ve Street View", systemImage: "binoculars.fill")
+                Label("Open in Street View", systemImage: "binoculars.fill")
                     .font(.subheadline.weight(.bold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 11)

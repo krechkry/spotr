@@ -108,8 +108,8 @@ struct SpotSource: Identifiable, Equatable {
 
     var name: String {
         switch key {
-        case Self.appKey: "Přidané v appce"
-        case Self.sampleKey: "Ukázkové spoty"
+        case Self.appKey: String(localized: "Added in the app")
+        case Self.sampleKey: String(localized: "Sample spots")
         default: key
         }
     }

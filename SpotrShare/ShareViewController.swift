@@ -86,7 +86,7 @@ final class ShareModel: ObservableObject {
             .filter { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }
             .prefix(Self.maxPhotos)
         guard !providers.isEmpty else {
-            state = .failed("Tohle není fotka. Spotr umí přijmout jen fotky.")
+            state = .failed(String(localized: "That's not a photo. Spotr only accepts photos."))
             return
         }
         count = providers.count
@@ -127,13 +127,13 @@ final class ShareModel: ObservableObject {
     private func received(_ files: [URL]) {
         defer { for file in files { try? FileManager.default.removeItem(at: file) } }
         guard let first = files.first else {
-            state = .failed(count > 1 ? "Fotky se nepodařilo načíst." : "Fotku se nepodařilo načíst.")
+            state = .failed(count > 1 ? String(localized: "Couldn't load the photos.") : String(localized: "Couldn't load the photo."))
             return
         }
         thumbnail = PhotoLocation.thumbnail(of: first, maxPixels: 600)
         let withLocation = files.filter { PhotoLocation.coordinate(in: $0) != nil }.count
         guard SharedInbox.put(files) else {
-            state = .failed("Fotky se nepodařilo předat appce Spotr. Otevři Spotr a přidej spot přes tlačítko +.")
+            state = .failed(String(localized: "Couldn't hand the photos over to Spotr. Open Spotr and add the spot with the + button."))
             return
         }
         count = files.count
@@ -157,7 +157,7 @@ struct ShareView: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Text("Spotr")
+            Text(verbatim: "Spotr")
                 .font(.title2.weight(.heavy))
             if let image = model.thumbnail {
                 Image(uiImage: image)
@@ -167,7 +167,7 @@ struct ShareView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .overlay(alignment: .bottomTrailing) {
                         if model.count > 1 {
-                            Text(CzechCount.photos(model.count))
+                            Text(CountText.photos(model.count))
                                 .font(.subheadline.weight(.heavy))
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 5)
@@ -189,7 +189,7 @@ struct ShareView: View {
     private var status: some View {
         switch model.state {
         case .loading:
-            ProgressView(model.count > 1 ? "Načítám \(CzechCount.photos(model.count))" : "Načítám fotku")
+            ProgressView(model.count > 1 ? String(localized: "Loading \(CountText.photos(model.count))") : String(localized: "Loading the photo"))
         case .ready(let count, let withLocation):
             Label(readyText(count: count, withLocation: withLocation),
                   systemImage: withLocation > 0 ? "location.fill" : "location.slash.fill")
@@ -197,8 +197,8 @@ struct ShareView: View {
             .multilineTextAlignment(.center)
         case .openManually:
             Text(model.count > 1
-                 ? "Fotky jsou připravené. Otevři appku Spotr, pokračování se ukáže samo."
-                 : "Fotka je připravená. Otevři appku Spotr, dolaďování pinu se ukáže samo.")
+                 ? "The photos are ready. Open the Spotr app and it will pick up from there."
+                 : "The photo is ready. Open the Spotr app and pin placing will show up by itself.")
                 .font(.headline)
                 .multilineTextAlignment(.center)
         case .failed(let message):
@@ -210,11 +210,13 @@ struct ShareView: View {
 
     private func readyText(count: Int, withLocation: Int) -> String {
         if count == 1 {
-            return withLocation == 1 ? "Poloha z fotky je, otevírám Spotr" : "Fotka nemá polohu, pin dáš na mapě ručně"
+            return withLocation == 1
+                ? String(localized: "The photo has a location, opening Spotr")
+                : String(localized: "The photo has no location, you'll place the pin on the map")
         }
-        if withLocation == count { return "Všechny fotky mají polohu, otevírám Spotr" }
-        if withLocation == 0 { return "Fotky nemají polohu, piny dáš na mapě ručně" }
-        return "Polohu má \(withLocation) z \(count) fotek, otevírám Spotr"
+        if withLocation == count { return String(localized: "All photos have a location, opening Spotr") }
+        if withLocation == 0 { return String(localized: "The photos have no location, you'll place the pins on the map") }
+        return String(localized: "\(withLocation) of \(count) photos have a location, opening Spotr")
     }
 
     @ViewBuilder
@@ -224,7 +226,7 @@ struct ShareView: View {
                 Button {
                     model.onOpenApp()
                 } label: {
-                    Text("Otevřít Spotr")
+                    Text("Open Spotr")
                         .font(.headline.weight(.heavy))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
@@ -233,7 +235,7 @@ struct ShareView: View {
                 }
                 .buttonStyle(.plain)
             }
-            Button(model.state == .loading ? "Zrušit" : "Zavřít") { model.onCancel() }
+            Button(model.state == .loading ? "Cancel" : "Close") { model.onCancel() }
                 .font(.headline)
         }
     }

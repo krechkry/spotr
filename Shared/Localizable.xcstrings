@@ -1,0 +1,2579 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld"
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@. One spot or several?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Je to jeden spot, nebo víc spotů?"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld / %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "%lld m from “%@”" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld m od „%2$@“"
+          }
+        }
+      }
+    },
+    "%lld of %lld filled in" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyplněno %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld photos have a location, opening Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polohu má %1$lld z %2$lld fotek, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "%lld photos" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotky"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotky"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotka"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fotek"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld spots" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spoty"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spotu"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spotů"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld spots"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Google My Maps:** odkaz na mapu (Sdílet > kopírovat odkaz). Mapa musí být sdílená pro kohokoli s odkazem.\n**Seznam uložených míst z Google Map:** Uložené > seznam > Sdílet. *Experimentální:* Google na to nemá oficiální cestu a může ji kdykoli zavřít."
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot do 25 m od spotu, který už máš. Sloučení nechá původní spot na místě a doplní do něj popis, fotky a chybějící typ."
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat"
+          }
+        }
+      }
+    },
+    "Add a photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat fotku"
+          }
+        }
+      }
+    },
+    "Add a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat spot"
+          }
+        }
+      }
+    },
+    "Add more info" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat víc informací"
+          }
+        }
+      }
+    },
+    "Add photos to %lld spots" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doplnit fotky k %lld spotům"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doplnit fotky k %lld spotu"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doplnit fotky k %lld spotu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Doplnit fotky k %lld spotům"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add photos to %lld spot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add photos to %lld spots"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add separately" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat zvlášť"
+          }
+        }
+      }
+    },
+    "Add the photos to it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat fotky k němu"
+          }
+        }
+      }
+    },
+    "Added %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidáno %lld"
+          }
+        }
+      }
+    },
+    "Added in the app" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidané v appce"
+          }
+        }
+      }
+    },
+    "Adding this spot, tap to leave it out" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat tenhle spot, ťukni pro vynechání"
+          }
+        }
+      }
+    },
+    "After saving, I'll place them on the map by hand, one by one" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po uložení je dám na mapu ručně, jednu po druhé"
+          }
+        }
+      }
+    },
+    "All photos have a location, opening Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny fotky mají polohu, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "Apple Maps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Maps"
+          }
+        }
+      }
+    },
+    "Bank" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank"
+          }
+        }
+      }
+    },
+    "Banked slab, you can ride it from both sides." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrnutá rovina, dá se jet z obou stran."
+          }
+        }
+      }
+    },
+    "Best time" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejlepší doba"
+          }
+        }
+      }
+    },
+    "Bust" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyhazování"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        }
+      }
+    },
+    "Chill" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V pohodě"
+          }
+        }
+      }
+    },
+    "Chill, no bust" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V pohodě, nevyhazují"
+          }
+        }
+      }
+    },
+    "Choose a file" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat soubor"
+          }
+        }
+      }
+    },
+    "Clear filter" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit filtr"
+          }
+        }
+      }
+    },
+    "Clear search" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat hledání"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavřít"
+          }
+        }
+      }
+    },
+    "Close photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavřít fotku"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračovat"
+          }
+        }
+      }
+    },
+    "Couldn't download the map: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapu se nepodařilo stáhnout: %@"
+          }
+        }
+      }
+    },
+    "Couldn't hand the photos over to Spotr. Open Spotr and add the spot with the + button." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky se nepodařilo předat appce Spotr. Otevři Spotr a přidej spot přes tlačítko +."
+          }
+        }
+      }
+    },
+    "Couldn't load the Google Maps list. This route is experimental and Google can shut it down at any time. Google My Maps works reliably: create a map at mymaps.google.com, import your list into it and paste its link here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznam z Google Map se nepodařilo načíst. Tahle cesta je experimentální a Google ji může kdykoli zavřít. Spolehlivě funguje Google My Maps: vytvoř mapu na mymaps.google.com, importuj do ní svůj seznam a vlož sem odkaz na ni."
+          }
+        }
+      }
+    },
+    "Couldn't load the photo." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotku se nepodařilo načíst."
+          }
+        }
+      }
+    },
+    "Couldn't load the photos." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky se nepodařilo načíst."
+          }
+        }
+      }
+    },
+    "Curved wall, smooth concrete." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakřivená stěna, hladký beton."
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat"
+          }
+        }
+      }
+    },
+    "Delete spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat spot"
+          }
+        }
+      }
+    },
+    "Delete the sample spots (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat ukázkové spoty (%lld)"
+          }
+        }
+      }
+    },
+    "Delete the spot %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat spot %@?"
+          }
+        }
+      }
+    },
+    "Description" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popis"
+          }
+        }
+      }
+    },
+    "Description (optional)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popis (nepovinné)"
+          }
+        }
+      }
+    },
+    "Deselect" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        }
+      }
+    },
+    "Different spots? Split into %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsou to různé spoty? Rozdělit na %@"
+          }
+        }
+      }
+    },
+    "Directions" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigovat"
+          }
+        }
+      }
+    },
+    "Directions to the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navigovat na spot"
+          }
+        }
+      }
+    },
+    "Don't import" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neimportovat"
+          }
+        }
+      }
+    },
+    "Don't import skateparks (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skateparky neimportovat (%lld)"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotovo"
+          }
+        }
+      }
+    },
+    "Download photos (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout fotky (%lld)"
+          }
+        }
+      }
+    },
+    "Downloading photos %lld / %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahuju fotky %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Duplicates: %lld within 25 m" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicity: %lld do 25 m"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit"
+          }
+        }
+      }
+    },
+    "Edit spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit spot"
+          }
+        }
+      }
+    },
+    "Enlarge photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zvětšit fotku"
+          }
+        }
+      }
+    },
+    "Experimental" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimentální"
+          }
+        }
+      }
+    },
+    "File" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor"
+          }
+        }
+      }
+    },
+    "Filter" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtr"
+          }
+        }
+      }
+    },
+    "Filter, %lld on" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtr, zapnuto %lld"
+          }
+        }
+      }
+    },
+    "Flat rail by the sidewalk, good run-up." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rovný rail u chodníku, dobrý nájezd."
+          }
+        }
+      }
+    },
+    "From photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z fotek"
+          }
+        }
+      }
+    },
+    "From the street" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pohled z ulice"
+          }
+        }
+      }
+    },
+    "Gap" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gap"
+          }
+        }
+      }
+    },
+    "Gap between two platforms." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezera mezi dvěma plošinami."
+          }
+        }
+      }
+    },
+    "Going by the photo locations, that looks like %@. Photos within 30 m of each other count as one spot, you can check them before saving." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle polohy z fotek to vypadá na %@. Fotky do 30 m od sebe beru jako jeden spot, před uložením to zkontroluješ."
+          }
+        }
+      }
+    },
+    "Going by the photo locations, that looks like one spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle polohy z fotek to vypadá na jeden spot."
+          }
+        }
+      }
+    },
+    "Google Maps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Maps"
+          }
+        }
+      }
+    },
+    "Google Maps list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznam z Google Map"
+          }
+        }
+      }
+    },
+    "Google Maps list: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznam z Google Map: %@"
+          }
+        }
+      }
+    },
+    "Guess the type from the name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poznat typ z názvu"
+          }
+        }
+      }
+    },
+    "Handrail" : {
+      "comment" : "Short spot type name under the icon",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downrail"
+          }
+        }
+      }
+    },
+    "Handrail down an 8 stair." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zábradlí podél schodů, 8 schodů."
+          }
+        }
+      }
+    },
+    "Hubba" : {
+      "comment" : "Short spot type name under the icon",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downledge"
+          }
+        }
+      }
+    },
+    "I can't read this file. I can read KML, KMZ, GPX, GeoJSON and CSV with coordinates." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle soubor neumím přečíst. Umím KML, KMZ, GPX, GeoJSON a CSV se souřadnicemi."
+          }
+        }
+      }
+    },
+    "I couldn't find coordinates in the table. I need lat and lon columns (or latitude and longitude), or one column with coordinates. List exports from Google Takeout have no coordinates, paste a shared link to the list instead." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V tabulce jsem nenašel souřadnice. Potřebuju sloupce lat a lon (nebo šířka a délka), případně jeden sloupec se souřadnicemi. Export seznamů z Google Takeout souřadnice nemá, vlož radši sdílený odkaz na seznam."
+          }
+        }
+      }
+    },
+    "Import" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importovat"
+          }
+        }
+      }
+    },
+    "Import %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importovat %@"
+          }
+        }
+      }
+    },
+    "Import %lld and merge %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importovat %1$lld a sloučit %2$lld"
+          }
+        }
+      }
+    },
+    "Import a map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import mapy"
+          }
+        }
+      }
+    },
+    "Import spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import spotů"
+          }
+        }
+      }
+    },
+    "Imported" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importováno"
+          }
+        }
+      }
+    },
+    "Instant" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hned"
+          }
+        }
+      }
+    },
+    "Instant bust" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyhazují hned"
+          }
+        }
+      }
+    },
+    "KML and KMZ (export from My Maps: three dots next to the map > Export to KML/KMZ), GPX, GeoJSON and CSV with coordinates. You can also open a file in Spotr straight from the Files app." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KML a KMZ (export z My Maps: tři tečky u mapy > Exportovat do KML/KMZ), GPX, GeoJSON a CSV se souřadnicemi. Soubor jde otevřít ve Spotr i rovnou z appky Soubory."
+          }
+        }
+      }
+    },
+    "Layers and colors to types" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrstvy a barvy na typy"
+          }
+        }
+      }
+    },
+    "Ledge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedna"
+          }
+        }
+      }
+    },
+    "Left out, tap to add it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechaný, ťukni pro přidání"
+          }
+        }
+      }
+    },
+    "Left out, the photos won't be saved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechaný, fotky se neuloží"
+          }
+        }
+      }
+    },
+    "Like rail, stairs, ledge, gap. %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Třeba rail, schody, ledge, gap. %@"
+          }
+        }
+      }
+    },
+    "Link" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz"
+          }
+        }
+      }
+    },
+    "Link to a Google map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz na Google mapu"
+          }
+        }
+      }
+    },
+    "Load" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načíst"
+          }
+        }
+      }
+    },
+    "Loading %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítám %@"
+          }
+        }
+      }
+    },
+    "Loading the map…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítám mapu…"
+          }
+        }
+      }
+    },
+    "Loading the photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítám fotku"
+          }
+        }
+      }
+    },
+    "Location is off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha je vypnutá"
+          }
+        }
+      }
+    },
+    "Made-up spots from the first launch, so they don't get mixed up with yours." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vymyšlené spoty z prvního spuštění, ať se nepletou s tvými."
+          }
+        }
+      }
+    },
+    "Main type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlavní typ"
+          }
+        }
+      }
+    },
+    "Manual" : {
+      "comment" : "Short spot type name under the icon",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
+        }
+      }
+    },
+    "Manual pad" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual pad"
+          }
+        }
+      }
+    },
+    "Marble ledge, the edges grind well." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mramorová bedna, hrany drží."
+          }
+        }
+      }
+    },
+    "Merge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sloučit"
+          }
+        }
+      }
+    },
+    "Merge %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sloučit %@"
+          }
+        }
+      }
+    },
+    "Missing: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chybí: %@"
+          }
+        }
+      }
+    },
+    "More types" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další typy"
+          }
+        }
+      }
+    },
+    "Move the map so the pin sits right on the obstacle." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posuň mapu, ať pin sedí přesně na překážce."
+          }
+        }
+      }
+    },
+    "Move the map to the spot or search for an address." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posuň mapu na spot nebo vyhledej adresu."
+          }
+        }
+      }
+    },
+    "My location" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje poloha"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Název"
+          }
+        }
+      }
+    },
+    "New spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový spot"
+          }
+        }
+      }
+    },
+    "New spots: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové spoty: %lld"
+          }
+        }
+      }
+    },
+    "No layer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez vrstvy"
+          }
+        }
+      }
+    },
+    "No location: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez polohy: %@"
+          }
+        }
+      }
+    },
+    "No location: %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez polohy: %@."
+          }
+        }
+      }
+    },
+    "No name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez názvu"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné"
+          }
+        }
+      }
+    },
+    "Not sure" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevím"
+          }
+        }
+      }
+    },
+    "Nothing found. Try another address." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic jsme nenašli. Zkus jinou adresu."
+          }
+        }
+      }
+    },
+    "Nothing new" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nového"
+          }
+        }
+      }
+    },
+    "Nothing selected = all sources." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nevybráno = všechny zdroje."
+          }
+        }
+      }
+    },
+    "One spot with all the photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden spot se všemi fotkami"
+          }
+        }
+      }
+    },
+    "Only mine" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen moje"
+          }
+        }
+      }
+    },
+    "Open Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Spotr"
+          }
+        }
+      }
+    },
+    "Open in Street View" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít ve Street View"
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld, tap to enlarge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka %1$lld z %2$lld, ťukni pro zvětšení"
+          }
+        }
+      }
+    },
+    "Photo %lld, tap to enlarge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka %lld, ťukni pro zvětšení"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky"
+          }
+        }
+      }
+    },
+    "Photos downloading (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky se stahují (%lld)"
+          }
+        }
+      }
+    },
+    "Photos within 30 m of each other are one spot. Just pick a type for each spot, nothing else is needed." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky do 30 m od sebe jsou jeden spot. Typ vybereš u každého spotu, nic dalšího není potřeba."
+          }
+        }
+      }
+    },
+    "Pin on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin na mapě"
+          }
+        }
+      }
+    },
+    "Place" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místo"
+          }
+        }
+      }
+    },
+    "Rail" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rail"
+          }
+        }
+      }
+    },
+    "Random jib" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Random jib"
+          }
+        }
+      }
+    },
+    "Recognized for %lld spots." : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pozná se u %lld spotů."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pozná se u %lld spotu."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pozná se u %lld spotu."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pozná se u %lld spotů."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recognized for %lld spot."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Recognized for %lld spots."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Remove photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat fotku"
+          }
+        }
+      }
+    },
+    "Review import" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrola importu"
+          }
+        }
+      }
+    },
+    "Sample spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukázkový spot."
+          }
+        }
+      }
+    },
+    "Sample spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukázkové spoty"
+          }
+        }
+      }
+    },
+    "Satellite map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letecká mapa"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit"
+          }
+        }
+      }
+    },
+    "Save %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit %@"
+          }
+        }
+      }
+    },
+    "Save %@, add photos to %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit %1$@, doplnit %2$lld"
+          }
+        }
+      }
+    },
+    "Save spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit spot"
+          }
+        }
+      }
+    },
+    "Saving spots…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukládám spoty…"
+          }
+        }
+      }
+    },
+    "Saving…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukládám…"
+          }
+        }
+      }
+    },
+    "Search for an address" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat adresu"
+          }
+        }
+      }
+    },
+    "Select all" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat vše"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení"
+          }
+        }
+      }
+    },
+    "Several spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Víc spotů"
+          }
+        }
+      }
+    },
+    "Several spots (%@ by location)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Víc spotů (podle polohy %@)"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílet"
+          }
+        }
+      }
+    },
+    "Show %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukázat %@"
+          }
+        }
+      }
+    },
+    "Showing %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazeno %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "Skateparks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skateparky"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočit"
+          }
+        }
+      }
+    },
+    "Skipped, no location: %lld (lines, routes, rows without coordinates)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeskočeno bez polohy: %lld (čáry, trasy, řádky bez souřadnic)."
+          }
+        }
+      }
+    },
+    "Sloped ledge along a ramp." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šikmá bedna podél rampy."
+          }
+        }
+      }
+    },
+    "Sloped wall by the underpass." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šikmá zeď u podchodu."
+          }
+        }
+      }
+    },
+    "Sometimes" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Občas"
+          }
+        }
+      }
+    },
+    "Sometimes get kicked out" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Občas vyhazují"
+          }
+        }
+      }
+    },
+    "Source" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkud"
+          }
+        }
+      }
+    },
+    "Spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot"
+          }
+        }
+      }
+    },
+    "Spot name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Název spotu"
+          }
+        }
+      }
+    },
+    "Spot photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka spotu"
+          }
+        }
+      }
+    },
+    "Spot photo, tap to enlarge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka spotu, ťukni pro zvětšení"
+          }
+        }
+      }
+    },
+    "Spot type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ spotu"
+          }
+        }
+      }
+    },
+    "Spotr is street only. The app spots skateparks and indoor parks by name, description or layer (skatepark, indoor, DIY park)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr je jen street. Skatepark a halu appka pozná podle názvu, popisu nebo vrstvy (skatepark, hala, indoor, DIY park)."
+          }
+        }
+      }
+    },
+    "Spotr only uses your location to move the map and never saves it. You can turn it on in Settings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr tvoji polohu použije jen k posunutí mapy a nikam ji neukládá. Zapnout ji můžeš v Nastavení."
+          }
+        }
+      }
+    },
+    "Spots in one place" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty na jednom místě"
+          }
+        }
+      }
+    },
+    "Spots you added yourself, in the app or by import. Hides the sample spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty, které jsi přidal ty, v appce i importem. Skryje ukázkové spoty."
+          }
+        }
+      }
+    },
+    "Spots you already have" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty, které už máš"
+          }
+        }
+      }
+    },
+    "Stairs" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schody"
+          }
+        }
+      }
+    },
+    "Stairs & gaps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schody a gap"
+          }
+        }
+      }
+    },
+    "Standard map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obyčejná mapa"
+          }
+        }
+      }
+    },
+    "Stone sculpture you can ride." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamenná socha, dá se na ní jezdit."
+          }
+        }
+      }
+    },
+    "That's not a photo. Spotr only accepts photos." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle není fotka. Spotr umí přijmout jen fotky."
+          }
+        }
+      }
+    },
+    "The file has no places with coordinates." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V souboru nejsou žádná místa se souřadnicemi."
+          }
+        }
+      }
+    },
+    "The first photo is the cover. Photos stay on your phone and their location is never saved." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První fotka je titulní. Fotky zůstávají jen v telefonu, poloha z nich se neukládá."
+          }
+        }
+      }
+    },
+    "The group %@ is almost all skateparks, so it's set to Don't import. You can change that above." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skupina %@ je skoro celá ze skateparků, proto je nastavená na Neimportovat. Jde to změnit nahoře."
+          }
+        }
+      }
+    },
+    "The groups %@ are almost all skateparks, so they're set to Don't import. You can change that above." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skupiny %@ jsou skoro celé ze skateparků, proto jsou nastavené na Neimportovat. Jde to změnit nahoře."
+          }
+        }
+      }
+    },
+    "The map isn't public. In My Maps, share it with \"Anyone with the link\", or export it as KMZ and open the file." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa není veřejná. V My Maps ji nasdílej jako \"Kdokoli s odkazem\", nebo ji exportuj jako KMZ a otevři soubor."
+          }
+        }
+      }
+    },
+    "The map shows the main type. More types show up on the spot card." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na mapě je vidět hlavní typ. Další typy se ukážou na kartě spotu."
+          }
+        }
+      }
+    },
+    "The photo has a location, opening Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha z fotky je, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "The photo has no location, you'll place the pin on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka nemá polohu, pin dáš na mapě ručně"
+          }
+        }
+      }
+    },
+    "The photo has no location. Find the spot on the map or search for an address." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka nemá polohu. Najdi spot na mapě nebo vyhledej adresu."
+          }
+        }
+      }
+    },
+    "The photo is ready. Open the Spotr app and pin placing will show up by itself." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka je připravená. Otevři appku Spotr, dolaďování pinu se ukáže samo."
+          }
+        }
+      }
+    },
+    "The photos are ready. Open the Spotr app and it will pick up from there." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky jsou připravené. Otevři appku Spotr, pokračování se ukáže samo."
+          }
+        }
+      }
+    },
+    "The photos have no location, you'll place the pins on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky nemají polohu, piny dáš na mapě ručně"
+          }
+        }
+      }
+    },
+    "The rows in the table have no coordinates (%lld rows). List exports from Google Takeout have no coordinates, paste a shared link to the list instead." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řádky v tabulce nemají souřadnice (%lld řádků). Export seznamů z Google Takeout souřadnice nemá, vlož radši sdílený odkaz na seznam."
+          }
+        }
+      }
+    },
+    "The spot and its photos will be removed from your phone. This can't be undone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot i jeho fotky zmizí z telefonu. Nejde to vrátit."
+          }
+        }
+      }
+    },
+    "They download in the background after the import, the spots are on the map right away. Photos from someone else's map are just for you, don't publish them without the author's permission." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stahují se na pozadí po importu, spoty jsou na mapě hned. Fotky z cizí mapy jsou jen pro tebe, bez souhlasu autora je nezveřejňuj."
+          }
+        }
+      }
+    },
+    "This doesn't look like a link to a Google map. Paste a link to My Maps (google.com/maps/d/...) or a shared list from Google Maps." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle nevypadá jako odkaz na Google mapu. Vlož odkaz na My Maps (google.com/maps/d/...) nebo sdílený seznam z Google Map."
+          }
+        }
+      }
+    },
+    "Transition" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transition"
+          }
+        }
+      }
+    },
+    "Type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ"
+          }
+        }
+      }
+    },
+    "Unknown" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevíme"
+          }
+        }
+      }
+    },
+    "Up / down ledge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upledge / downledge"
+          }
+        }
+      }
+    },
+    "Up / down rail" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uprail / downrail"
+          }
+        }
+      }
+    },
+    "Wallride" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallride"
+          }
+        }
+      }
+    },
+    "What to do with the photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co s fotkami"
+          }
+        }
+      }
+    },
+    "What's there, what to watch out for" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tam je, na co si dát pozor"
+          }
+        }
+      }
+    },
+    "Wide stairs, smooth tiles at the bottom." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Široké schody, dopad na hladké dlaždice."
+          }
+        }
+      }
+    },
+    "You can give each group from the original map a spot type, like \"red = rail\", or not import it at all (like skateparks). A group set to Random jib gets its type from each spot's name, and if that doesn't work it stays Random jib. You can change the type of any spot later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Random jib dostane typ podle názvu spotu, a když ho nepozná, zůstane Random jib. Typ jde později změnit u každého spotu."
+          }
+        }
+      }
+    },
+    "Your spot %@ is close (%lld m)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blízko je tvůj spot %1$@ (%2$lld m)"
+          }
+        }
+      }
+    },
+    "Zoom in on the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přibliž mapu na spot"
+          }
+        }
+      }
+    },
+    "best time" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nejlepší doba"
+          }
+        }
+      }
+    },
+    "black" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "černá"
+          }
+        }
+      }
+    },
+    "blue" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modrá"
+          }
+        }
+      }
+    },
+    "brown" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hnědá"
+          }
+        }
+      }
+    },
+    "bust" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vyhazování"
+          }
+        }
+      }
+    },
+    "check your internet connection." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zkontroluj připojení k internetu."
+          }
+        }
+      }
+    },
+    "dark %@" : {
+      "comment" : "Pin color, e.g. dark blue",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tmavě %@"
+          }
+        }
+      }
+    },
+    "description" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "popis"
+          }
+        }
+      }
+    },
+    "e.g. Sunday evening after 7 pm" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "třeba neděle večer po 19:00"
+          }
+        }
+      }
+    },
+    "gray" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "šedá"
+          }
+        }
+      }
+    },
+    "green" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zelená"
+          }
+        }
+      }
+    },
+    "merged %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sloučeno %lld"
+          }
+        }
+      }
+    },
+    "name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "název"
+          }
+        }
+      }
+    },
+    "no color" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bez barvy"
+          }
+        }
+      }
+    },
+    "orange" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oranžová"
+          }
+        }
+      }
+    },
+    "photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fotka"
+          }
+        }
+      }
+    },
+    "photos added to %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "doplněné fotky: %@"
+          }
+        }
+      }
+    },
+    "pink" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "růžová"
+          }
+        }
+      }
+    },
+    "purple" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fialová"
+          }
+        }
+      }
+    },
+    "red" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "červená"
+          }
+        }
+      }
+    },
+    "skipped %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "přeskočeno %lld"
+          }
+        }
+      }
+    },
+    "the server returned error %lld." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "server vrátil chybu %lld."
+          }
+        }
+      }
+    },
+    "turquoise" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tyrkysová"
+          }
+        }
+      }
+    },
+    "type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "typ"
+          }
+        }
+      }
+    },
+    "white" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bílá"
+          }
+        }
+      }
+    },
+    "yellow" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "žlutá"
+          }
+        }
+      }
+    },
+    "“%@”" : {
+      "comment" : "Quotation marks around a name",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -56,12 +56,12 @@ enum ImportParser {
         if trimmed.hasPrefix("<") { throw ImportError.notRecognized }
         guard let r = CSVParser.parse(data) else {
             throw ImportError.noCoordinates(
-                "V tabulce jsem nenašel souřadnice. Potřebuju sloupce lat a lon (nebo šířka a délka), případně jeden sloupec se souřadnicemi. Export seznamů z Google Takeout souřadnice nemá, vlož radši sdílený odkaz na seznam."
+                String(localized: "I couldn't find coordinates in the table. I need lat and lon columns (or latitude and longitude), or one column with coordinates. List exports from Google Takeout have no coordinates, paste a shared link to the list instead.")
             )
         }
         if r.places.isEmpty, r.skipped > 0 {
             throw ImportError.noCoordinates(
-                "Řádky v tabulce nemají souřadnice (\(r.skipped) řádků). Export seznamů z Google Takeout souřadnice nemá, vlož radši sdílený odkaz na seznam."
+                String(localized: "The rows in the table have no coordinates (\(r.skipped) rows). List exports from Google Takeout have no coordinates, paste a shared link to the list instead.")
             )
         }
         return try checked(ImportBatch(title: baseName, format: .csv, places: r.places, skipped: r.skipped))

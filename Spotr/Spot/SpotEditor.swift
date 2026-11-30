@@ -31,11 +31,11 @@ struct SpotEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Název spotu", text: $draft.name)
+                    TextField("Spot name", text: $draft.name)
                         .font(.headline)
                 }
-                Section("Typ") {
-                    Picker("Hlavní typ", selection: $draft.type) {
+                Section("Type") {
+                    Picker("Main type", selection: $draft.type) {
                         ForEach(SpotType.allCases) { type in
                             TypeRow(type: type).tag(type)
                         }
@@ -44,22 +44,22 @@ struct SpotEditor: View {
                     NavigationLink {
                         ExtraTypesPicker(mainType: draft.type, selection: $draft.extraTypes)
                     } label: {
-                        LabeledContent("Další typy", value: extraTypesSummary)
+                        LabeledContent("More types", value: extraTypesSummary)
                     }
                 }
                 Section {
                     PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos)
                 } header: {
-                    Text("Fotky")
+                    Text("Photos")
                 } footer: {
-                    Text("První fotka je titulní. Fotky zůstávají jen v telefonu, poloha z nich se neukládá.")
+                    Text("The first photo is the cover. Photos stay on your phone and their location is never saved.")
                 }
-                Section("Popis") {
-                    TextField("Co tam je, na co si dát pozor", text: $draft.note, axis: .vertical)
+                Section("Description") {
+                    TextField("What's there, what to watch out for", text: $draft.note, axis: .vertical)
                         .lineLimit(3...8)
                 }
-                Section("Vyhazování") {
-                    Picker("Vyhazování", selection: $draft.bust) {
+                Section("Bust") {
+                    Picker("Bust", selection: $draft.bust) {
                         ForEach(BustLevel.allCases) { level in
                             Text(level.shortName).tag(level)
                         }
@@ -67,33 +67,33 @@ struct SpotEditor: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
-                Section("Nejlepší doba") {
-                    TextField("třeba neděle večer po 19:00", text: $draft.bestTime)
+                Section("Best time") {
+                    TextField("e.g. Sunday evening after 7 pm", text: $draft.bestTime)
                 }
                 Section {
-                    Button("Smazat spot", role: .destructive) {
+                    Button("Delete spot", role: .destructive) {
                         isConfirmingDelete = true
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
-            .navigationTitle("Upravit spot")
+            .navigationTitle("Edit spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Zrušit") { dismiss() }
+                    Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Uložit") { save() }
+                    Button("Save") { save() }
                         .fontWeight(.bold)
                         .disabled(trimmedName.isEmpty || isSavingPhotos)
                 }
             }
-            .alert("Smazat spot \(spot.name)?", isPresented: $isConfirmingDelete) {
-                Button("Smazat", role: .destructive) { delete() }
-                Button("Zrušit", role: .cancel) {}
+            .alert("Delete the spot \(spot.name)?", isPresented: $isConfirmingDelete) {
+                Button("Delete", role: .destructive) { delete() }
+                Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Spot i jeho fotky zmizí z telefonu. Nejde to vrátit.")
+                Text("The spot and its photos will be removed from your phone. This can't be undone.")
             }
         }
         .fontDesign(.rounded)
@@ -119,7 +119,7 @@ struct SpotEditor: View {
 
     private var extraTypesSummary: String {
         let names = draft.extraTypes.filter { $0 != draft.type }.map(\.name)
-        return names.isEmpty ? "Žádné" : names.joined(separator: ", ")
+        return names.isEmpty ? String(localized: "None") : names.joined(separator: ", ")
     }
 
     private func save() {
@@ -207,10 +207,10 @@ private struct ExtraTypesPicker: View {
                     .buttonStyle(.plain)
                 }
             } footer: {
-                Text("Na mapě je vidět hlavní typ. Další typy se ukážou na kartě spotu.")
+                Text("The map shows the main type. More types show up on the spot card.")
             }
         }
-        .navigationTitle("Další typy")
+        .navigationTitle("More types")
         .navigationBarTitleDisplayMode(.inline)
         .fontDesign(.rounded)
     }
@@ -249,7 +249,7 @@ private struct PhotoStrip: View {
                             }
                             .buttonStyle(.plain)
                             .padding(4)
-                            .accessibilityLabel("Odebrat fotku")
+                            .accessibilityLabel("Remove photo")
                         }
                 }
                 PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
@@ -260,7 +260,7 @@ private struct PhotoStrip: View {
                             Image(systemName: "plus")
                                 .font(.system(size: 22, weight: .bold))
                         }
-                        Text("Přidat")
+                        Text("Add")
                             .font(.footnote.weight(.bold))
                     }
                     .foregroundStyle(Color.accentColor)

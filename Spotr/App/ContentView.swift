@@ -93,14 +93,14 @@ struct ContentView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .confirmationDialog("Spoty na jednom místě", isPresented: isChoosingStacked, titleVisibility: .visible) {
+        .confirmationDialog("Spots in one place", isPresented: isChoosingStacked, titleVisibility: .visible) {
             ForEach(stackedSpots) { spot in
                 Button("\(spot.name) (\(spot.type.name))") {
                     detent = .medium
                     selectedID = spot.id
                 }
             }
-            Button("Zrušit", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
         .sheet(item: $importRequest) { request in
@@ -157,13 +157,13 @@ struct ContentView: View {
             presenting: choosingBatch
         ) { photos in
             let groups = Self.spotCount(photos)
-            Button(groups > 1 ? "Víc spotů (podle polohy \(CzechCount.spots(groups)))" : "Víc spotů") {
+            Button(groups > 1 ? String(localized: "Several spots (\(CountText.spots(groups)) by location)") : String(localized: "Several spots")) {
                 startBatch(photos)
             }
-            Button("Jeden spot se všemi fotkami") {
+            Button("One spot with all the photos") {
                 startAdding(photos: photos)
             }
-            Button("Zrušit", role: .cancel) {
+            Button("Cancel", role: .cancel) {
                 for photo in photos { photo.discard() }
             }
         } message: { photos in
@@ -348,16 +348,16 @@ struct ContentView: View {
     }
 
     private var batchQuestion: String {
-        "\(CzechCount.photos(choosingBatch?.count ?? 0)). Je to jeden spot, nebo víc spotů?"
+        String(localized: "\(CountText.photos(choosingBatch?.count ?? 0)). One spot or several?")
     }
 
     private func batchMessage(_ photos: [NewSpotPhoto]) -> String {
         let groups = Self.spotCount(photos)
         let missing = photos.filter { $0.coordinate == nil }.count
         var text = groups > 1
-            ? "Podle polohy z fotek to vypadá na \(CzechCount.spots(groups)). Fotky do 30 m od sebe beru jako jeden spot, před uložením to zkontroluješ."
-            : "Podle polohy z fotek to vypadá na jeden spot."
-        if missing > 0 { text += " Bez polohy: \(CzechCount.photos(missing))." }
+            ? String(localized: "Going by the photo locations, that looks like \(CountText.spots(groups)). Photos within 30 m of each other count as one spot, you can check them before saving.")
+            : String(localized: "Going by the photo locations, that looks like one spot.")
+        if missing > 0 { text += " " + String(localized: "No location: \(CountText.photos(missing)).") }
         return text
     }
 
@@ -391,8 +391,8 @@ struct ContentView: View {
             mapFocus = MapFocus(region: Self.region(around: touched.map(\.coordinate)))
         }
         var parts: [String] = []
-        if !result.added.isEmpty { parts.append("Nové spoty: \(result.added.count)") }
-        if !result.merged.isEmpty { parts.append("doplněné fotky: \(CzechCount.spots(result.merged.count))") }
+        if !result.added.isEmpty { parts.append(String(localized: "New spots: \(result.added.count)")) }
+        if !result.merged.isEmpty { parts.append(String(localized: "photos added to \(CountText.spots(result.merged.count))")) }
         if !parts.isEmpty {
             let text = parts.joined(separator: ", ")
             showToast(text.prefix(1).uppercased() + text.dropFirst())
@@ -471,11 +471,11 @@ struct ContentView: View {
         filter = SpotFilter()
         if let region = summary.region { mapFocus = MapFocus(region: region) }
         var parts: [String] = []
-        if summary.added > 0 { parts.append("Přidáno \(summary.added)") }
-        if summary.merged > 0 { parts.append("sloučeno \(summary.merged)") }
-        if summary.skipped > 0 { parts.append("přeskočeno \(summary.skipped)") }
+        if summary.added > 0 { parts.append(String(localized: "Added \(summary.added)")) }
+        if summary.merged > 0 { parts.append(String(localized: "merged \(summary.merged)")) }
+        if summary.skipped > 0 { parts.append(String(localized: "skipped \(summary.skipped)")) }
         let text = parts.joined(separator: ", ")
-        showToast(text.isEmpty ? "Nic nového" : text.prefix(1).uppercased() + text.dropFirst())
+        showToast(text.isEmpty ? String(localized: "Nothing new") : text.prefix(1).uppercased() + text.dropFirst())
         photoDownloader.start(context: context)
     }
 
@@ -522,7 +522,7 @@ private struct ImportBanner: View {
             if downloader.isRunning, downloader.total > 0 {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Stahuju fotky \(downloader.done) / \(downloader.total)")
+                    Text("Downloading photos \(downloader.done) / \(downloader.total)")
                 }
                 .modifier(BannerStyle())
                 .transition(.opacity)
@@ -563,7 +563,7 @@ private struct MapStyleButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isAerial ? "Obyčejná mapa" : "Letecká mapa")
+        .accessibilityLabel(isAerial ? Text("Standard map") : Text("Satellite map"))
     }
 }
 
@@ -577,14 +577,14 @@ private struct AddSpotButton: View {
     var body: some View {
         Menu {
             Button(action: fromMap) {
-                Label("Pin na mapě", systemImage: "mappin.and.ellipse")
+                Label("Pin on the map", systemImage: "mappin.and.ellipse")
             }
             Button(action: fromPhoto) {
-                Label("Z fotek", systemImage: "photo.on.rectangle.angled")
+                Label("From photos", systemImage: "photo.on.rectangle.angled")
             }
             Section {
                 Button(action: importMap) {
-                    Label("Import mapy", systemImage: "square.and.arrow.down.on.square")
+                    Label("Import a map", systemImage: "square.and.arrow.down.on.square")
                 }
             }
         } label: {
@@ -604,6 +604,6 @@ private struct AddSpotButton: View {
             .contentShape(Circle())
         }
         .disabled(isLoading)
-        .accessibilityLabel("Přidat spot")
+        .accessibilityLabel("Add a spot")
     }
 }

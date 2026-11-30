@@ -51,16 +51,64 @@ final class PhotoGrouperTests: XCTestCase {
         XCTAssertEqual(result.groups, [[1], [0]])
     }
 
+    // MARK: Pocty a texty v obou jazycich (plural varianty v Shared/Localizable.xcstrings)
+
+    override func tearDown() {
+        Loc.testLanguage = nil
+        super.tearDown()
+    }
+
     func testCzechCount() {
-        XCTAssertEqual(CzechCount.photos(1), "1 fotka")
-        XCTAssertEqual(CzechCount.photos(3), "3 fotky")
-        XCTAssertEqual(CzechCount.photos(32), "32 fotek")
-        XCTAssertEqual(CzechCount.spots(25), "25 spotů")
+        Loc.testLanguage = "cs"
+        XCTAssertEqual(CountText.photos(1), "1 fotka")
+        XCTAssertEqual(CountText.photos(3), "3 fotky")
+        XCTAssertEqual(CountText.photos(32), "32 fotek")
+        XCTAssertEqual(CountText.spots(1), "1 spot")
+        XCTAssertEqual(CountText.spots(4), "4 spoty")
+        XCTAssertEqual(CountText.spots(25), "25 spotů")
+    }
+
+    func testEnglishCount() {
+        Loc.testLanguage = "en"
+        XCTAssertEqual(CountText.photos(1), "1 photo")
+        XCTAssertEqual(CountText.photos(3), "3 photos")
+        XCTAssertEqual(CountText.spots(1), "1 spot")
+        XCTAssertEqual(CountText.spots(25), "25 spots")
     }
 
     func testSaveTitle() {
+        Loc.testLanguage = "cs"
         XCTAssertEqual(BatchAddView.saveTitle(adding: 25, merging: 0), "Uložit 25 spotů")
         XCTAssertEqual(BatchAddView.saveTitle(adding: 0, merging: 2), "Doplnit fotky k 2 spotům")
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 0, merging: 1), "Doplnit fotky k 1 spotu")
         XCTAssertEqual(BatchAddView.saveTitle(adding: 1, merging: 2), "Uložit 1 spot, doplnit 2")
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 0, merging: 0), "Pokračovat")
+    }
+
+    func testEnglishSaveTitle() {
+        Loc.testLanguage = "en"
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 25, merging: 0), "Save 25 spots")
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 0, merging: 1), "Add photos to 1 spot")
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 0, merging: 2), "Add photos to 2 spots")
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 1, merging: 2), "Save 1 spot, add photos to 2")
+        XCTAssertEqual(BatchAddView.saveTitle(adding: 0, merging: 0), "Continue")
+    }
+
+    /// Kazdy cesky preklad v katalogu ma stejne zastupne znaky (%lld, %@) jako anglicky klic
+    /// a v textech neni dlouha pomlcka.
+    func testCatalogPlaceholders() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "cs", withExtension: "lproj"))
+        let strings = try XCTUnwrap(NSDictionary(contentsOf: url.appendingPathComponent("Localizable.strings")) as? [String: String])
+        XCTAssertGreaterThan(strings.count, 150)
+        func placeholders(_ s: String) -> [String] {
+            let regex = try! NSRegularExpression(pattern: "%(?:\\d+\\$)?(lld|@)")
+            return regex.matches(in: s, range: NSRange(s.startIndex..., in: s))
+                .map { String(s[Range($0.range(at: 1), in: s)!]) }
+                .sorted()
+        }
+        for (key, value) in strings {
+            XCTAssertEqual(placeholders(key), placeholders(value), "\(key) -> \(value)")
+            XCTAssertFalse(value.contains("\u{2014}"), value)
+        }
     }
 }

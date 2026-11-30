@@ -32,7 +32,8 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `SpotrShare` Share Extension "Sdílet > Spotr": převezme fotku a předá ji appce přes App Group
 - `Spotr/Import` import: `Core` parsery (KML, KMZ přes vlastní čtení ZIPu, GPX, GeoJSON, CSV), duplicity do 25 m (`DuplicateFinder`), odhad typu z názvu (`TypeGuess`) a vyhazování z popisu (`BustGuess`), skateparky (`SkateparkGuess`); `Online` odkaz na My Maps (`LinkImporter`) a experimentální seznam z Google Map (`GoogleSavedList`, schválně oddělený); `UI` okno importu a kontrola (`ImportSheet`, `ImportReview`); ukládání (`ImportCommitter`) a stahování fotek na pozadí (`ImportPhotoDownloader`)
 - `SpotrTests` unit testy importu, vymyšlené testovací soubory v `SpotrTests/Fixtures` (žádná skutečná data)
-- `Shared` kód pro appku i extension: čtení GPS z fotky (`PhotoLocation`) a předávací složka (`SharedInbox`)
+- `Shared` kód pro appku i extension: čtení GPS z fotky (`PhotoLocation`) a předávací složka (`SharedInbox`), jazyky (`Localization.swift`: `CountText` pro tvary 1 / 2 až 4 / 5+, `Loc` pro testy)
+- Jazyky: vývojový jazyk je angličtina (texty v kódu anglicky), čeština je překlad v `Shared/Localizable.xcstrings` (appka i extension) a `Spotr/InfoPlist.xcstrings` (poloha, typy souborů). Telefon v češtině = česky, jinak anglicky. Nový text: v kódu anglicky (`Text("...")` se přeloží sám, jinde `String(localized:)`), český překlad do katalogu (v Xcode, nebo ručně v JSONu). Počty jen přes `CountText` nebo plural varianty v katalogu.
 - `Spotr/Info.plist` a `SpotrShare/Info.plist` jen doplňky (odkaz `spotr://`, typy souborů pro "Otevřít ve Spotr", nastavení extension), zbytek generuje Xcode z `project.yml`
 - `Config/*.entitlements` App Group `group.cz.krechler.spotr` pro appku i extension (generuje XcodeGen z `project.yml`)
 - `Spotr/Assets.xcassets/Pins` ikonky typů, generuje je `design/generate_icons.py` (needitovat ručně)
@@ -52,6 +53,7 @@ Swift + SwiftUI, iOS 17+, jen iPhone. Bez externích knihoven. Xcode projekt se 
 - Spuštění v simulátoru: `xcrun simctl install booted build/dd/Build/Products/Debug-iphonesimulator/Spotr.app && xcrun simctl launch booted cz.krechler.spotr`
 - Přehled všech ikonek (jen Debug): spustit s argumentem `-iconSheet`.
 - Rovnou otevřená karta spotu (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFirstSpot`.
+- Jazyk v simulátoru: `xcrun simctl launch booted cz.krechler.spotr -AppleLanguages "(en)"` (nebo `"(cs)"`), jde kombinovat s ostatními argumenty.
 - Rovnou otevřený filtr (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFilter`.
 - Rovnou otevřené přidání spotu bez fotky (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -addSpot`.
 - Import (jen Debug): `-importSpots` otevře import, `-importURL <odkaz>` rovnou načte odkaz, `-importFile <cesta>` soubor (cesta uvnitř kontejneru appky, třeba `$(xcrun simctl get_app_container booted cz.krechler.spotr data)/tmp/...`).

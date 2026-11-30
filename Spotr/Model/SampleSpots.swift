@@ -29,16 +29,16 @@ enum SampleSpots {
     ]
 
     private static let notes: [SpotType: String] = [
-        .railFlat: "Rovný rail u chodníku, dobrý nájezd.",
-        .railDown: "Zábradlí podél schodů, 8 schodů.",
-        .boxFlat: "Mramorová bedna, hrany drží.",
-        .boxDown: "Šikmá bedna podél rampy.",
-        .stairs: "Široké schody, dopad na hladké dlaždice.",
-        .gap: "Mezera mezi dvěma plošinami.",
-        .quarter: "Zakřivená stěna, hladký beton.",
-        .bank: "Nahrnutá rovina, dá se jet z obou stran.",
-        .wallride: "Šikmá zeď u podchodu.",
-        .other: "Kamenná socha, dá se na ní jezdit.",
+        .railFlat: String(localized: "Flat rail by the sidewalk, good run-up."),
+        .railDown: String(localized: "Handrail down an 8 stair."),
+        .boxFlat: String(localized: "Marble ledge, the edges grind well."),
+        .boxDown: String(localized: "Sloped ledge along a ramp."),
+        .stairs: String(localized: "Wide stairs, smooth tiles at the bottom."),
+        .gap: String(localized: "Gap between two platforms."),
+        .quarter: String(localized: "Curved wall, smooth concrete."),
+        .bank: String(localized: "Banked slab, you can ride it from both sides."),
+        .wallride: String(localized: "Sloped wall by the underpass."),
+        .other: String(localized: "Stone sculpture you can ride."),
     ]
 
     static func make() -> [Spot] {
@@ -53,7 +53,7 @@ enum SampleSpots {
                 spots.append(Spot(
                     name: "\(type.name) \(spots.count + 1)",
                     type: type,
-                    note: (notes[type] ?? "") + " Ukázkový spot.",
+                    note: (notes[type] ?? "") + " " + String(localized: "Sample spot."),
                     latitude: lat,
                     longitude: lon,
                     isSample: true
