@@ -70,7 +70,15 @@ final class CloudSync: CKSyncEngineDelegate {
         static let nickname = "account.nickname"
         static let nicknameDate = "account.nicknameDate"
         static let mainZoneReady = "sync.mainZoneReady"
+        /// Systemova data zaznamu Profile (znacka verze ze serveru), jinak by zmena prezdivky koncila konfliktem.
+        static let profileRecord = CloudSync.profileRecordKey
     }
+
+    nonisolated static let profileRecordKey = "sync.profileRecord"
+
+    /// Kolikrat po sobe narazil zaznam na konflikt. Pojistka proti nekonecnemu posilani dokola.
+    @ObservationIgnored private var conflictCounts: [CKRecord.ID: Int] = [:]
+    private static let maxConflictRetries = 3
 
     private static let folder: URL = {
         let url = URL.applicationSupportDirectory.appending(path: "Sync", directoryHint: .isDirectory)
@@ -188,6 +196,7 @@ final class CloudSync: CKSyncEngineDelegate {
         try? FileManager.default.removeItem(at: Self.stateURL(shared: false))
         try? FileManager.default.removeItem(at: Self.stateURL(shared: true))
         UserDefaults.standard.removeObject(forKey: Keys.mainZoneReady)
+        UserDefaults.standard.removeObject(forKey: Keys.profileRecord)
         guard let context else { return }
         let lists = (try? context.fetch(FetchDescriptor<SpotList>())) ?? []
         for list in lists where list.isCrew {
@@ -594,6 +603,7 @@ final class CloudSync: CKSyncEngineDelegate {
             UserDefaults.standard.set(remote, forKey: Keys.nickname)
             UserDefaults.standard.set(remoteDate, forKey: Keys.nicknameDate)
         }
+        UserDefaults.standard.set(RecordArchive.encode(record), forKey: Keys.profileRecord)
         ledger[SyncRef(record.recordID).key] = SyncHash.of(nickname)
     }
 
@@ -653,6 +663,7 @@ final class CloudSync: CKSyncEngineDelegate {
             ledger.removeZone(.main)
             ledger.save(to: Self.ledgerURL)
             UserDefaults.standard.removeObject(forKey: Keys.mainZoneReady)
+            UserDefaults.standard.removeObject(forKey: Keys.profileRecord)
             privateEngine?.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: SyncZone.main.zoneID))])
             for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] where spot.zone == .main { spot.recordData = nil }
             try? context.save()
@@ -694,6 +705,7 @@ final class CloudSync: CKSyncEngineDelegate {
         var cache = LocalCache(context: context)
         for record in sent.savedRecords {
             storeSystemFields(record, cache: &cache)
+            conflictCounts[record.recordID] = nil
         }
         var retry: [CKSyncEngine.PendingRecordZoneChange] = []
         var zonesToCreate: [CKRecordZone] = []
@@ -703,7 +715,15 @@ final class CloudSync: CKSyncEngineDelegate {
             switch failure.error.code {
             case .serverRecordChanged:
                 guard let server = failure.error.serverRecord else { continue }
-                if resolveConflict(server, cache: &cache) { retry.append(.saveRecord(id)) }
+                let count = (conflictCounts[id] ?? 0) + 1
+                conflictCounts[id] = count
+                if count > Self.maxConflictRetries {
+                    // Porad konflikt: neposilat dokola. Zmena zustane v telefonu, sync se nezasekne.
+                    conflictCounts[id] = nil
+                    lastError = Self.message(for: failure.error)
+                } else if resolveConflict(server, cache: &cache) {
+                    retry.append(.saveRecord(id))
+                }
             case .zoneNotFound:
                 if zone.isMine {
                     zonesToCreate.append(CKRecordZone(zoneID: id.zoneID))
@@ -758,6 +778,8 @@ final class CloudSync: CKSyncEngineDelegate {
             if let rating = cache.ratings.values.first(where: { Self.ratingRecordID($0.spotID, $0.authorID) == id && $0.zone == zone }) {
                 rating.recordData = RecordArchive.encode(record)
             }
+        case .profile:
+            UserDefaults.standard.set(RecordArchive.encode(record), forKey: Keys.profileRecord)
         default:
             break
         }
@@ -769,6 +791,7 @@ final class CloudSync: CKSyncEngineDelegate {
         case .spot: if let uuid = UUID(uuidString: name) { cache.spots[uuid]?.recordData = nil }
         case .list: if let uuid = UUID(uuidString: name) { cache.lists[uuid]?.recordData = nil }
         case .rating: cache.ratings.values.first { Self.ratingRecordID($0.spotID, $0.authorID) == name }?.recordData = nil
+        case .profile: UserDefaults.standard.removeObject(forKey: Keys.profileRecord)
         default: break
         }
     }
@@ -785,8 +808,8 @@ final class CloudSync: CKSyncEngineDelegate {
             spot.photoIDs = SpotFields.mergedPhotos(server: serverPhotos, local: spot.photoIDs)
             return true
         case .list, .rating, .profile:
+            // Vzit znacku verze ze serveru a poslat moje hodnoty znovu (u prezdivky i hodnoceni vyhrava moje zmena).
             storeSystemFields(server, cache: &cache)
-            if kind == .profile { return true }
             return true
         case .photo, .entry:
             // Fotka a clenstvi se nemeni: uz tam jsou, hotovo.
@@ -1063,7 +1086,8 @@ private struct RecordBuilder {
             return record
         case .profile:
             guard !nickname.isEmpty else { return nil }
-            let record = CKRecord(recordType: kind.recordType, recordID: id)
+            let saved = UserDefaults.standard.data(forKey: CloudSync.profileRecordKey)
+            let record = RecordArchive.record(type: kind.recordType, id: id, data: saved)
             record["nickname"] = nickname
             return record
         }

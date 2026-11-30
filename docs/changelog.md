@@ -12,6 +12,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Body za spoty, fotky, popisy a updaty stavu, sedm odznaků a žebříček v menu. Jen pro radost, žádné odměny.
 
 ## Opravy po buildu 5 (2026-12-01)
+- Po změně přezdívky se synchronizace zasekla na "Zbývá nahrát: 1 změna". Opraveno, po aktualizaci se změna sama dorovná. Když iCloud nějakou změnu opakovaně odmítne, appka to ukáže v menu > Účet a nezasekne se.
 - Sdílet s crew v buildu 5 hlásilo chybu "Cannot create new type cloudkit.share". Opraveno v iCloudu (schéma), funguje i v buildu 5 bez aktualizace. Seznam, u kterého sdílení selhalo, stačí sdílet znovu.
 - Chyby iCloudu se ukazují srozumitelně (třeba "iCloud teď není dostupný"), s krátkým kódem na konci pro nás.
 

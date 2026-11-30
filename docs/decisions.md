@@ -3,6 +3,7 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-12-01
+- **Každý záznam, který se může změnit, si pamatuje značku verze ze serveru** (systémová pole), i přezdívka (`Profile`, v UserDefaults). Bez ní iCloud další změnu odmítne jako konflikt a appka ji posílala dokola (zaseknutý sync po změně přezdívky v buildu 5). Pojistka pro všechny záznamy: po 3 konfliktech za sebou se záznam přestane posílat a Účet ukáže hlášku, změna zůstane v telefonu.
 - **Typ `cloudkit.share` patří do `Config/CloudKitSchema.ckdb`:** sdílení (`CKShare`) je v iCloudu vlastní typ záznamu. Ve vývojovém prostředí vzniká sám při prvním sdílení, v produkci ne, takže build 5 hlásil "Cannot create new type cloudkit.share in production schema". Typ je teď v souboru se schématem (jméno v uvozovkách, pole `cloudkit.title`, `cloudkit.type` a `cloudkit.thumbnailImageData` doplní CloudKit sám) a nahrává se s ostatními.
 - **Chyby iCloudu přes `CloudSync.message(for:)`:** místo surového textu z CloudKitu lidská hláška podle druhu chyby a na konci kód chyby (třeba "iCloud 15"), aby šlo ze screenshotu poznat, co se stalo.
 
