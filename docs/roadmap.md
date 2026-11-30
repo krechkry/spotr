@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, druhá dávka z inboxu hotová, letecká mapa a pohled z ulice hotové). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, druhá dávka z inboxu hotová, letecká mapa a pohled z ulice hotové, anglická verze hotová). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -91,6 +91,15 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - [x] Karta spotu: náhled Apple Look Around (jen kde je pokrytí) a tlačítko "Otevřít ve Street View" (Google). Test odkazu (2 nové, celkem 36).
 - Ověřeno v simulátoru (iPhone 17): letecká mapa ve světlém i tmavém režimu (shluky, tečky i ikonky čitelné), přepnutí zpět a zapamatování po restartu, karta spotu na Pankráci s Look Around (náhled i přes celou obrazovku), Street View otevřel Google na webu s panoramatem, spot v lese na Boubíně bez náhledu, jen s tlačítkem Street View.
 - V simulátoru se náhled Look Around poprvé jednou ukázal černý a vykreslil se až po otevření přes celou obrazovku. U druhého spotu (Modrava) naskočil hned. **Na telefonu vyzkoušet (Krystof):** ukáže se náhled v kartě hned? Otevře tlačítko Street View appku Google Maps?
+
+## Anglická verze (2026-11-30, z inboxu)
+- [x] Celá appka i Sdílet > Spotr anglicky, čeština zůstává. Telefon v češtině = česky, jinak anglicky (Spotr je celoevropský). Texty jsou v `Shared/Localizable.xcstrings`, hláška k poloze a typy souborů v `Spotr/InfoPlist.xcstrings`. Počty se skloňují v obou jazycích (1 photo / 2 photos, 1 fotka / 2 fotky / 5 fotek).
+- [x] Import: typ a vyhazování z poznámky dál česky, přibyla anglická slova. Testy na češtinu i angličtinu (7 nových, celkem 40).
+- [x] Anglické texty pro TestFlight a obchod v [app-store.md](app-store.md) (popis bety, co testovat, subtitle, popis, klíčová slova).
+- Ověřeno v simulátoru (iPhone 17) anglicky i česky: mapa a filtr, přidání spotu, víc fotek najednou (otázka, kontrola, tlačítko s počtem), karta spotu a úprava, import a kontrola importu, Sdílet > Spotr z appky Fotky (i s telefonem přepnutým do češtiny).
+- **Na telefonu vyzkoušet (Krystof):** Nastavení > Spotr > Jazyk (iOS umí přepnout jazyk jen pro jednu appku) > English. Zní ti anglické názvy typů dobře (Ledge, Hubba, Handrail, Bust)?
+- Co appka sama pojmenuje (návrh názvu spotu, ukázkové spoty, zdroj importu), zůstane v jazyce, ve kterém to vzniklo. Přepnutím jazyka se to nepřeloží.
+- Zbývá: zásady soukromí (`docs/privacy.md`) jsou jen česky, pro App Store v angličtině budou potřeba anglicky (stačí před externí betou).
 
 ## Odpovědi od Krystofa (2026-11-30)
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.

@@ -3,6 +3,11 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Anglická verze appky (inbox):** vývojový jazyk je angličtina (texty v kódu), čeština je překlad ve String Catalogu (`Shared/Localizable.xcstrings`, `Spotr/InfoPlist.xcstrings`). Telefon v češtině = česky, v jakémkoli jiném jazyce anglicky, protože Spotr je celoevropský. Další jazyk = jen další sloupec v katalogu.
+  - Anglické názvy, jak mluví jezdci: Bedna = Ledge, Uprail / downrail = Up / down rail (pod ikonkou Handrail), Upledge / downledge = Up / down ledge (pod ikonkou Hubba), Schody a gap = Stairs & gaps, Vyhazování = Bust. Rail, Gap, Bank, Wallride, Transition, Manual pad a Random jib zůstávají.
+  - Počty přes plural varianty v katalogu (1 photo / 2 photos, 1 fotka / 2 fotky / 5 fotek), ne skládáním slov v kódu.
+  - Co appka sama vymyslí a uloží (návrh názvu spotu "Handrail, Main St", ukázkové spoty, zdroj importu "Google Maps list: ..."), zůstane v jazyce, ve kterém vzniklo. Přepnutí jazyka to nepřeloží, jsou to data spotu.
+  - Odhad typu a vyhazování při importu dál rozumí češtině, přibyla anglická slova (manny, planter, wedge, kicker, banister, bollard, kicked out, guards, cops).
 - **Appka v App Store Connect založená (Krystof):** jméno v obchodě **"Spotr: Street Spots"**, hlavní jazyk **English (UK)**, Bundle ID `cz.krechler.spotr`. Čeština jde přidat jako další jazyk, anglickou lokalizaci appky dělá paralelní session. Na ploše telefonu zůstává "Spotr".
 - **Příprava bety (TestFlight):**
   - **Jméno v App Storu nebude jen "Spotr"**: přesně tohle jméno už má jiná appka (The 4th Principle Ltd, US obchod) a App Store Connect chce jméno, které nikdo nemá. Na ploše telefonu zůstává "Spotr" (`CFBundleDisplayName`). Vybere Krystof při založení appky.

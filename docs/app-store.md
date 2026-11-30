@@ -85,3 +85,32 @@ Popis appky (návrh, do App Storu až ve fázi 3):
 > Spotr je mapa street spotů pro BMX, skate, scoot a inline. Spot uložíš z fotky na pár ťuků, appka pozná polohu z fotky a ty jen doladíš pin. Railům, bednám, schodům a transitionům dává barvy a ikonky, takže na mapě hned vidíš, co kde je. Import map z Google My Maps i souborů. Zdarma, bez reklam, bez předplatného.
 
 Export compliance: appka nepoužívá vlastní šifrování (`ITSAppUsesNonExemptEncryption = NO` v `project.yml`).
+
+### Texty v angličtině (App Store Connect, hlavní jazyk English UK)
+Jméno v obchodě: **Spotr: Street Spots**. Na ploše telefonu zůstává "Spotr". Appka sama je od 2026-11-30 anglicky i česky (podle jazyka telefonu).
+
+Beta App Description (TestFlight > Test Information):
+
+> Spotr is a map of street spots for BMX, skate, scoot and inline. Save a spot from a photo in a few taps, and the app gives rails, ledges, stairs and transitions their own colors and icons. Free, no ads, non-commercial.
+
+What to Test (0.1):
+
+> Spotr 0.1, the first test version. For now your spots live only on your phone and disappear if you delete the app. Try importing your own map from Google My Maps (+ > Import a map), adding a spot from a photo (+ > From photos, or Share > Spotr in Photos, a whole album works too), the spot card with photos, directions and street view, the satellite map (button above +) and the category filter at the top. If something breaks or feels off, send a screenshot and a few words.
+
+Subtitle (návrh, nejvíc 30 znaků):
+
+> Street spots for BMX & skate
+
+Promotional Text (návrh, nejvíc 170 znaků):
+
+> Find, save and share street spots. Rails, ledges, stairs and gaps on one map, free and without ads.
+
+Description (návrh, do App Storu až ve fázi 3):
+
+> Spotr is a map of street spots for BMX, skate, scoot and inline. Save a spot from a photo in a few taps: the app reads the location from the photo and you just fine-tune the pin. Rails, ledges, stairs and transitions get their own colors and icons, so you can see what's where at a glance. Import maps from Google My Maps and files. Free, no ads, no subscription.
+
+Keywords (nejvíc 100 znaků):
+
+> bmx,skate,skateboarding,scooter,scoot,inline,street,spots,map,rail,ledge,stairs,gap,manual pad,diy
+
+Čeština jde v App Store Connect přidat jako další jazyk (vpravo nahoře u verze appky), české texty jsou výš.

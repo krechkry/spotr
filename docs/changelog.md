@@ -3,6 +3,8 @@
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
 ## 0.1 (rozpracováno, simulátor a build z Xcode na vlastní iPhone)
+- Spotr mluví anglicky i česky: na telefonu v češtině česky, v jakémkoli jiném jazyce anglicky. Platí i pro Sdílet > Spotr a hlášku k poloze.
+- Import pozná typ spotu a vyhazování i z víc anglických slov (manny pad, planter, wedge, kicker, banister, kicked out, guards).
 - Appka se jmenuje Spotr.
 - Mapa spotů na ztlumené Apple mapě bez obchodů a restaurací, ať vyniknou spoty.
 - Z dálky se spoty slučují do koleček s počtem. Kolečko je rozdělené barvami podle toho, kolik je v něm railů, beden, schodů a transitionů.
