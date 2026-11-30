@@ -205,61 +205,64 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 takeSharedPhoto()
-                Task { await CloudSync.shared.syncNow() }
+                CloudSync.shared.syncOnForeground()
                 photoDownloader.start(context: context)
             }
         }
-        .onAppear {
-            NewSpotPhoto.cleanTempFolder()
-            photoDownloader.start(context: context)
-            #if DEBUG
-            // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
-            // `-openFilter` otevre filtr, `-openMenu` burger menu, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
-            // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
-            let args = ProcessInfo.processInfo.arguments
-            // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
-            if args.contains("-demoLists") { DemoLists.make(in: context) }
-            if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
-                // `-menuPage account|lists|list` otevre menu na dane strance (list = prvni seznam).
-                switch args[i + 1] {
-                case "account": menuStartPage = .account
-                case "lists": menuStartPage = .lists
-                default: menuStartPage = lists.first.map { .list($0.id) }
-                }
-                setMenu(open: true)
-            } else if let i = args.firstIndex(of: "-showList"), i + 1 < args.count {
-                // `-showList <cislo>`: seznam na mape (0 = prvni).
-                let index = Int(args[i + 1]) ?? 0
-                if index < lists.count { showList(lists[index].id) }
-            }
-            if args.contains("-openFirstSpot") {
-                selectedID = spots.sorted { $0.name < $1.name }.first?.id
-            } else if let i = args.firstIndex(of: "-openSpot"), i + 1 < args.count {
-                // `-openSpot <cislo>`: karta n-teho spotu podle jmena (0 = prvni).
-                let sorted = spots.sorted { $0.name < $1.name }
-                let index = Int(args[i + 1]) ?? 0
-                if index < sorted.count { selectedID = sorted[index].id }
-                if args.contains("-cardLarge") { detent = .large }
-            } else if args.contains("-openFilter") {
-                isFilterOpen = true
-            } else if args.contains("-openMenu") {
-                setMenu(open: true)
-            } else if args.contains("-addSpot") {
-                startAdding(photo: nil)
-            } else if args.contains("-importSpots") {
-                startImport(file: nil)
-            } else if let i = args.firstIndex(of: "-importURL"), i + 1 < args.count {
-                importRequest = ImportRequest(file: nil, link: args[i + 1])
-            } else if let i = args.firstIndex(of: "-importFile"), i + 1 < args.count {
-                importRequest = ImportRequest(file: URL(fileURLWithPath: args[i + 1]))
-            } else if let i = args.firstIndex(of: "-addPhotos"), i + 1 < args.count {
-                // Vsechny fotky ze slozky na Macu, jako by se vybraly najednou.
-                addPhotos(fromFolder: URL(fileURLWithPath: args[i + 1]))
-            }
-            #endif
-        }
+        .onAppear(perform: appeared)
     }
 
+
+    /// Po spusteni: uklid docasnych fotek, stahovani fotek z importu a testovaci argumenty (jen Debug).
+    private func appeared() {
+        NewSpotPhoto.cleanTempFolder()
+        photoDownloader.start(context: context)
+        #if DEBUG
+        // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
+        // `-openFilter` otevre filtr, `-openMenu` burger menu, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
+        // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
+        let args = ProcessInfo.processInfo.arguments
+        // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
+        if args.contains("-demoLists") { DemoLists.make(in: context) }
+        if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
+            // `-menuPage account|lists|list` otevre menu na dane strance (list = prvni seznam).
+            switch args[i + 1] {
+            case "account": menuStartPage = .account
+            case "lists": menuStartPage = .lists
+            default: menuStartPage = lists.first.map { .list($0.id) }
+            }
+            setMenu(open: true)
+        } else if let i = args.firstIndex(of: "-showList"), i + 1 < args.count {
+            // `-showList <cislo>`: seznam na mape (0 = prvni).
+            let index = Int(args[i + 1]) ?? 0
+            if index < lists.count { showList(lists[index].id) }
+        }
+        if args.contains("-openFirstSpot") {
+            selectedID = spots.sorted { $0.name < $1.name }.first?.id
+        } else if let i = args.firstIndex(of: "-openSpot"), i + 1 < args.count {
+            // `-openSpot <cislo>`: karta n-teho spotu podle jmena (0 = prvni).
+            let sorted = spots.sorted { $0.name < $1.name }
+            let index = Int(args[i + 1]) ?? 0
+            if index < sorted.count { selectedID = sorted[index].id }
+            if args.contains("-cardLarge") { detent = .large }
+        } else if args.contains("-openFilter") {
+            isFilterOpen = true
+        } else if args.contains("-openMenu") {
+            setMenu(open: true)
+        } else if args.contains("-addSpot") {
+            startAdding(photo: nil)
+        } else if args.contains("-importSpots") {
+            startImport(file: nil)
+        } else if let i = args.firstIndex(of: "-importURL"), i + 1 < args.count {
+            importRequest = ImportRequest(file: nil, link: args[i + 1])
+        } else if let i = args.firstIndex(of: "-importFile"), i + 1 < args.count {
+            importRequest = ImportRequest(file: URL(fileURLWithPath: args[i + 1]))
+        } else if let i = args.firstIndex(of: "-addPhotos"), i + 1 < args.count {
+            // Vsechny fotky ze slozky na Macu, jako by se vybraly najednou.
+            addPhotos(fromFolder: URL(fileURLWithPath: args[i + 1]))
+        }
+        #endif
+    }
 
     /// Burger menu (vrstva nad mapou).
     @ViewBuilder

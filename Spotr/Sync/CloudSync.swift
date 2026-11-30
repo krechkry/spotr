@@ -325,6 +325,12 @@ final class CloudSync: CKSyncEngineDelegate {
         pendingCount = (privateEngine?.state.pendingRecordZoneChanges.count ?? 0) + (sharedEngine?.state.pendingRecordZoneChanges.count ?? 0)
     }
 
+    /// Navrat do appky: stahnout, co se zmenilo (napr. od crew).
+    func syncOnForeground() {
+        guard privateEngine != nil else { return }
+        Task { await syncNow() }
+    }
+
     /// Rucni synchronizace (tazeni dolu v menu, navrat do appky).
     func syncNow() async {
         guard let privateEngine, let sharedEngine else {
