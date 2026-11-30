@@ -2,6 +2,19 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-11-30
+- **Krok 1.5 Filtry (rozhodl Claude v noci, Krystof spal, může změnit):**
+  - **Lišta nahoře** s tlačítkem filtru, "Jen moje" a pěti barevnými kategoriemi. Prázdný výběr = vše. Ťuk na kategorii ukáže jen ji, další ťuky přidávají. Kategorie vybraná jen zčásti (některé typy v celém filtru) má barevný okraj.
+  - **Spot projde, když aspoň jeden jeho typ (hlavní nebo další) je vybraný.** Kdo hledá schody, chce vidět i rail na schodech.
+  - **"Jen moje" zatím znamená bez ukázkových spotů.** Ve fázi 1 jsou všechna data tvoje, cizí spoty přijdou až s komunitou (fáze 3), pak bude "Jen moje" oddělovat tvoje od komunitních. Po smazání ukázkových spotů zatím nic nedělá.
+  - **Filtr podle zdroje** (přidané v appce, každá importovaná mapa, ukázkové) je v celém filtru, ukáže se jen když jsou aspoň dva zdroje.
+  - **Filtr se neukládá**, po zavření appky je zase vidět vše. Aby nikdo nehledal "zmizelé" spoty.
+  - **Nový spot a import filtr zruší**, když by nový spot schoval, aby bylo hned vidět, co přibylo.
+  - Číslo na tlačítku filtru počítá celou kategorii jako jednu volbu.
+- **Pracovní ikona appky:** modré pozadí (barva Bedny, stejná jako AccentColor), bílý pin a v něm červené kolečko s downrailem ze sady ikonek. Kreslí ji skript `design/generate_app_icon.swift` (bez dalších knihoven), dokud nepřijde finální art.
+- **Build na iPhone ověřený bez registrace:** `xcodebuild -sdk iphoneos` prošel bez podpisu i s podpisem. Profily pro `cz.krechler.spotr` a `cz.krechler.spotr.share` s App Group už v Xcode existují, nic nového se u Applu neregistrovalo. Postup pro Krystofa v `docs/app-store.md`.
+- **TestFlight zatím ne:** texty a checklist jsou připravené v `docs/app-store.md`, nahrání čeká na Krystofovo OK (appka musí být napřed založená v App Store Connect).
+
 ## 2026-11-29
 - **Krok 1.4 Import (rozhodl Claude, Krystof spal, může změnit):**
   - Import je v menu tlačítka + jako "Import mapy". Otevře okno s odkazem a výběrem souboru, po načtení kontrolu a pak uloží.

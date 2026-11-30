@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## 0.1 (rozpracováno, zatím jen v simulátoru)
+## 0.1 (rozpracováno, simulátor a build z Xcode na vlastní iPhone)
 - Appka se jmenuje Spotr.
 - Mapa spotů na ztlumené Apple mapě bez obchodů a restaurací, ať vyniknou spoty.
 - Z dálky se spoty slučují do koleček s počtem. Kolečko je rozdělené barvami podle toho, kolik je v něm railů, beden, schodů a transitionů.
@@ -28,6 +28,10 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Před uložením kontrola: vrstvy a barvy pinů z původní mapy převedeš na typy spotů (třeba "červená = rail"), nebo je vůbec neimportuješ (třeba skateparky). Appka umí poznat typ i z názvu spotu (rail, schody, ledge, gap, hubba...).
 - Spoty do 25 m od spotu, který už máš, appka nabídne sloučit, nebo přeskočit. Opakovaný import stejné mapy nic nezdvojí.
 - Fotky z mapy se stahují na pozadí, spoty jsou na mapě hned. U spotu je vidět, odkud a kdy byl naimportovaný.
+- Filtr nahoře na mapě: ťukni na kategorii (Rail, Bedna, Schody a gap, Transition, Ostatní) a uvidíš jen ji, další ťuky přidávají další kategorie. Pod lištou je vidět, kolik spotů se zobrazuje, a jde filtr jedním ťukem zrušit.
+- Tlačítko filtru vlevo otevře celý filtr: jednotlivé typy (třeba jen downraily), počet spotů u každého typu, "Jen moje" a odkud spoty jsou (přidané v appce, konkrétní importovaná mapa).
+- Filtr počítá i s dalšími typy spotu: "Schody" ukážou i rail, který má schody jako další typ.
+- Spotr má ikonu (zatím pracovní): bílý pin s railem na modrém pozadí.
 - Seznam uložených míst z Google Map přes sdílecí odkaz (experimentální, Google to může kdykoli zavřít).
 - Při importu jdou smazat ukázkové spoty.
 - Zblízka se ikonky, které by se překrývaly, spojí do kolečka. Ťuk na kolečko se spoty na jednom místě nabídne jejich seznam.

@@ -31,9 +31,13 @@ struct ContentView: View {
     /// Spoty na jednom miste, ze kterych se vybira (tuknuti na shluk zblizka).
     @State private var stackedIDs: [UUID] = []
 
+    // Filtr (krok 1.5)
+    @State private var filter = SpotFilter()
+    @State private var isFilterOpen = false
+
     var body: some View {
         SpotMapView(
-            spots: spots.map(SpotPin.init),
+            spots: visibleSpots.map(SpotPin.init),
             focus: mapFocus,
             onSelect: { id in
                 detent = .medium
@@ -55,9 +59,24 @@ struct ContentView: View {
             .padding(.bottom, 12)
         }
         .overlay(alignment: .top) {
-            ImportBanner(message: toast, downloader: photoDownloader)
-                .padding(.top, 6)
-                .allowsHitTesting(false)
+            VStack(spacing: 8) {
+                FilterBar(filter: $filter) { openFilter() }
+                if filter.isActive {
+                    FilterSummary(shown: visibleSpots.count, total: spots.count) {
+                        withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+                ImportBanner(message: toast, downloader: photoDownloader)
+                    .allowsHitTesting(false)
+            }
+            .padding(.top, 4)
+            .animation(.snappy(duration: 0.2), value: filter.isActive)
+        }
+        .sheet(isPresented: $isFilterOpen) {
+            FilterSheet(filter: $filter, spots: spots)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .confirmationDialog("Spoty na jednom místě", isPresented: isChoosingStacked, titleVisibility: .visible) {
             ForEach(stackedSpots) { spot in
@@ -139,11 +158,13 @@ struct ContentView: View {
             photoDownloader.start(context: context)
             #if DEBUG
             // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
-            // `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
+            // `-openFilter` otevre filtr, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
             // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor.
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-openFirstSpot") {
                 selectedID = spots.sorted { $0.name < $1.name }.first?.id
+            } else if args.contains("-openFilter") {
+                isFilterOpen = true
             } else if args.contains("-addSpot") {
                 startAdding(photo: nil)
             } else if args.contains("-importSpots") {
@@ -154,6 +175,21 @@ struct ContentView: View {
                 importRequest = ImportRequest(file: URL(fileURLWithPath: args[i + 1]))
             }
             #endif
+        }
+    }
+
+    /// Spoty, ktere projdou filtrem.
+    private var visibleSpots: [Spot] {
+        filter.isActive ? spots.filter(filter.matches) : spots
+    }
+
+    private func openFilter() {
+        // Karta spotu je taky okno, musi napred zmizet.
+        if selectedID != nil {
+            selectedID = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { isFilterOpen = true }
+        } else {
+            isFilterOpen = true
         }
     }
 
@@ -216,6 +252,8 @@ struct ContentView: View {
 
     /// Po ulozeni: mapa se posune na novy spot a otevre se jeho karta.
     private func showNewSpot(_ spot: Spot) {
+        // Novy spot musi byt videt, i kdyz ho filtr schovava.
+        if !filter.matches(spot) { filter = SpotFilter() }
         mapFocus = .onSpot(spot.coordinate)
         let id = spot.id
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
@@ -239,6 +277,8 @@ struct ContentView: View {
     }
 
     private func finishImport(_ summary: ImportCommitter.Summary) {
+        // Naimportovane spoty maji byt videt.
+        filter = SpotFilter()
         if let region = summary.region { mapFocus = MapFocus(region: region) }
         var parts: [String] = []
         if summary.added > 0 { parts.append("Přidáno \(summary.added)") }
