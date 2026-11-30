@@ -174,6 +174,35 @@ final class ImportTests: XCTestCase {
         XCTAssertFalse(GoogleSavedList.isPlaceholder("Gogolův altář"))
     }
 
+    func testSkateparks() throws {
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "Smíchov skatepark"))
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "skatepark Kobylisy"))
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "Skejtpark u školy"))
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "Old skate park"))
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "Plechová hala"))
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "DIY park pod mostem"))
+        XCTAssertTrue(SkateparkGuess.isSkatepark(text: "Indoor"))
+        // Street spot kousek od parku neni park.
+        XCTAssertFalse(SkateparkGuess.isSkatepark(text: "concrete bank next to skatepark"))
+        XCTAssertFalse(SkateparkGuess.isSkatepark(text: "Ledge u skateparku"))
+        XCTAssertFalse(SkateparkGuess.isSkatepark(text: "Rail u parku"))
+        XCTAssertFalse(SkateparkGuess.isSkatepark(text: "Hubba 8 stairs"))
+
+        // Skupina skoro cela ze skateparku dostane vychozi "Neimportovat", street skupina ne.
+        func place(_ name: String, _ color: String) -> ImportedPlace {
+            ImportedPlace(name: name, latitude: 50.08, longitude: 14.42, layer: "Spots", colorHex: color)
+        }
+        let places = [
+            place("Smíchov skatepark", "FFD600"), place("Braník skatepark", "FFD600"), place("Vysoplaza", "FFD600"),
+            place("Hubba 8 stairs", "006064"), place("Ledge u skateparku", "006064"), place("Kobylisy skatepark", "006064"),
+        ]
+        let parks = Set(places.filter(SkateparkGuess.isSkatepark).map(\.id))
+        XCTAssertEqual(parks.count, 3)
+        XCTAssertEqual(SkateparkGuess.groupsToSkip(places, skateparks: parks), ["Spots|FFD600"])
+        // Jedna skupina = cely soubor, ten se nevypina.
+        XCTAssertEqual(SkateparkGuess.groupsToSkip(Array(places.prefix(3)), skateparks: parks), [])
+    }
+
     func testCoordinateInText() throws {
         let a = try XCTUnwrap(ImportText.coordinate(in: "https://www.google.com/maps/place/X/@50.1,14.2,17z/data=!3d50.0812!4d14.4213"))
         XCTAssertEqual(a.lat, 50.0812, accuracy: 1e-6)

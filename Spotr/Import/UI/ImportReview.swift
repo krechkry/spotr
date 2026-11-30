@@ -31,6 +31,13 @@ struct ImportReview: View {
     @State private var groupTypes: [String: SpotType] = [:]
     /// Skupiny, ktere se nemaji importovat (treba skateparky, Spotr je jen street).
     @State private var skippedGroups: Set<String> = []
+    /// Skupiny, ktere appka sama nastavila na "Neimportovat", protoze jsou skoro cele ze skateparku.
+    @State private var autoSkippedGroups: Set<String> = []
+    /// Spoty, ktere vypadaji jako skatepark nebo hala.
+    @State private var skateparkIDs: Set<UUID> = []
+    @State private var skipSkateparks = true
+    /// Skateparky, ktere chce uzivatel presto importovat.
+    @State private var keptSkateparks: Set<UUID> = []
     @State private var guesses: [UUID: [SpotType]] = [:]
     @State private var guessFromNames = true
     @State private var existing: [DuplicateFinder.Existing] = []
@@ -53,7 +60,8 @@ struct ImportReview: View {
             summarySection
             if isPrepared {
                 typesSection
-                if !duplicates.isEmpty { duplicatesSection }
+                if !skateparkPlaces.isEmpty || !autoSkippedGroups.isEmpty { skateparksSection }
+                if !duplicatePlaces.isEmpty { duplicatesSection }
                 if !sampleIDs.isEmpty { samplesSection }
                 if remotePhotoCount > 0 { photosSection }
             }
@@ -136,6 +144,49 @@ struct ImportReview: View {
         }
     }
 
+    private var skateparksSection: some View {
+        Section {
+            if !skateparkPlaces.isEmpty {
+                Toggle("Skateparky neimportovat (\(skateparkPlaces.count))", isOn: $skipSkateparks)
+                if skipSkateparks {
+                    DisclosureGroup("Ukázat \(skateparkPlaces.count) \(Self.spotWord(skateparkPlaces.count))") {
+                        ForEach(skateparkPlaces) { place in
+                            Button {
+                                if keptSkateparks.contains(place.id) { keptSkateparks.remove(place.id) } else { keptSkateparks.insert(place.id) }
+                            } label: {
+                                HStack {
+                                    Text(place.name.isEmpty ? "Bez názvu" : place.name).lineLimit(1).foregroundStyle(.primary)
+                                    Spacer()
+                                    Text(keptSkateparks.contains(place.id) ? "Importovat" : "Neimportovat")
+                                        .font(.callout.weight(.semibold))
+                                        .foregroundStyle(keptSkateparks.contains(place.id) ? Color.accentColor : .red)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+        } header: {
+            Text("Skateparky")
+        } footer: {
+            Text(skateparksFooter)
+        }
+    }
+
+    private var skateparksFooter: String {
+        var text = "Spotr je jen street. Skatepark a halu appka pozná podle názvu, popisu nebo vrstvy (skatepark, hala, indoor, DIY park)."
+        let still = groups.filter { autoSkippedGroups.contains($0.id) && skippedGroups.contains($0.id) }
+        if !still.isEmpty {
+            let names = still.map { "„" + ($0.layer.isEmpty ? ColorName.czech($0.colorHex) : "\($0.layer), \(ColorName.czech($0.colorHex))") + "“" }
+            text += still.count == 1
+                ? " Skupina \(names[0]) je skoro celá ze skateparků, proto je nastavená na Neimportovat. Jde to změnit nahoře."
+                : " Skupiny \(names.joined(separator: ", ")) jsou skoro celé ze skateparků, proto jsou nastavené na Neimportovat. Jde to změnit nahoře."
+        }
+        return text
+    }
+
     private var duplicatesSection: some View {
         Section {
             Picker("Spoty, které už máš", selection: $defaultDuplicateAction) {
@@ -144,7 +195,7 @@ struct ImportReview: View {
             }
             .pickerStyle(.segmented)
             .onChange(of: defaultDuplicateAction) { _, _ in duplicateOverrides = [:] }
-            DisclosureGroup("Ukázat \(duplicates.count) \(Self.spotWord(duplicates.count))") {
+            DisclosureGroup("Ukázat \(duplicatePlaces.count) \(Self.spotWord(duplicatePlaces.count))") {
                 ForEach(duplicatePlaces) { place in
                     if let match = duplicates[place.id] {
                         HStack {
@@ -165,7 +216,7 @@ struct ImportReview: View {
                 }
             }
         } header: {
-            Text("Duplicity: \(duplicates.count) do 25 m")
+            Text("Duplicity: \(duplicatePlaces.count) do 25 m")
         } footer: {
             Text("Spot do 25 m od spotu, který už máš. Sloučení nechá původní spot na místě a doplní do něj popis, fotky a chybějící typ.")
         }
@@ -238,6 +289,10 @@ struct ImportReview: View {
             g[p.id] = TypeGuess.types(for: [p.name, p.typeHint, p.layer].joined(separator: " "))
         }
         guesses = g
+        // Skateparky (Spotr je jen street)
+        skateparkIDs = Set(batch.places.filter(SkateparkGuess.isSkatepark).map(\.id))
+        autoSkippedGroups = SkateparkGuess.groupsToSkip(batch.places, skateparks: skateparkIDs)
+        skippedGroups.formUnion(autoSkippedGroups)
         // Spoty v telefonu
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         existing = all.map { DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude) }
@@ -253,7 +308,7 @@ struct ImportReview: View {
     }
 
     private var duplicatePlaces: [ImportedPlace] {
-        batch.places.filter { duplicates[$0.id] != nil }
+        batch.places.filter { duplicates[$0.id] != nil && !isExcluded($0) }
     }
 
     private func action(for id: UUID) -> DuplicateAction {
@@ -275,11 +330,22 @@ struct ImportReview: View {
         return guessed.isEmpty ? [.other] : guessed
     }
 
+    /// Skateparky mimo skupiny, ktere se neimportuji celé.
+    private var skateparkPlaces: [ImportedPlace] {
+        batch.places.filter { skateparkIDs.contains($0.id) && !skippedGroups.contains($0.groupKey) }
+    }
+
+    /// Spot se neimportuje: jeho skupina je vypnuta, nebo je to skatepark.
+    private func isExcluded(_ p: ImportedPlace) -> Bool {
+        if skippedGroups.contains(p.groupKey) { return true }
+        return skipSkateparks && skateparkIDs.contains(p.id) && !keptSkateparks.contains(p.id)
+    }
+
     private var planned: (items: [ImportCommitter.Item], skipped: Int) {
         var items: [ImportCommitter.Item] = []
         var skipped = 0
         for p in batch.places {
-            if skippedGroups.contains(p.groupKey) {
+            if isExcluded(p) {
                 skipped += 1
                 continue
             }
@@ -300,7 +366,7 @@ struct ImportReview: View {
 
     private var categoryCounts: [(SpotCategory, Int)] {
         var c: [SpotCategory: Int] = [:]
-        for p in batch.places where !skippedGroups.contains(p.groupKey) {
+        for p in batch.places where !isExcluded(p) {
             c[(types(for: p).first ?? .other).category, default: 0] += 1
         }
         return SpotCategory.allCases.compactMap { cat in c[cat].map { (cat, $0) } }

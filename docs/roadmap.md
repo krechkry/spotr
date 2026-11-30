@@ -71,7 +71,7 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.
 - Filtr si appka pamatuje i po zavření: hotovo.
 - Pracovní ikona zatím dobrá. Karta na půl obrazovky s fotkou nahoře je dobrá.
-- [ ] Skateparky při importu ignorovat (dělá session importu).
+- [x] Skateparky při importu ignorovat (2026-11-30): poznají se podle názvu, popisu a vrstvy, ve výchozím stavu se neimportují, skupina skoro celá ze skateparků má výchozí Neimportovat.
 - [ ] **Duplicity mezi lidmi:** když spot přidává víc lidí, appka podle polohy nabídne okolní už přidané spoty s otázkou "Není to jeden z těchhle?" a možností přidat fotku k existujícímu spotu. Nápad, zatím nestavět. Hodí se už při přidávání ve fázi 1 (Pin na mapě, Z fotky, Sdílet > Spotr) a hlavně ve fázi 3 s komunitou.
 
 ## Otevřené otázky
