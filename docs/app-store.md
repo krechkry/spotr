@@ -150,3 +150,59 @@ Testovací scénář navíc (Krystof sám, dvě zařízení se stejným iCloudem
 - Smaž appku, nainstaluj znovu z TestFlightu: spoty a fotky se vrátí.
 - Úprava spotu na jednom zařízení se objeví na druhém.
 - Odhlášení z iCloudu: spoty v telefonu zůstanou, zmizí jen cizí crew seznamy.
+
+## Komunita (fáze 3)
+Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve vývojovém prostředí (`Config/CloudKitSchema.ckdb`, nahrané `cktool import-schema`). **Bez nasazení do produkce TestFlight komunitu neuvidí** (zveřejnění spadne, na mapě nebudou cizí spoty). Všechno ostatní (moje spoty, crew) funguje dál.
+
+### Krystof: nasadit schéma do produkce (5 minut, z prohlížeče)
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **`iCloud.cz.krechler.spotr`** (POZOR, v nabídce je i Bombocut, ten ne).
+4. Nahoře musí být prostředí **Development**.
+5. Vlevo dole **Deploy Schema Changes...**
+6. V okně zkontroluj, že se nasazuje: nové typy **PublicSpot, PublicPhoto, PublicRating, SpotUpdate, Report, Moderation, PublicProfile**, role **Moderator** a nová pole u typu **Spot** (status, statusAt, statusBy, publishedAt, publishedAnonymously, publishedPhotoIDs, privatePhotoIDs, rejectedPhotoIDs). Nic se nemaže.
+7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+### Krystof: role moderátora (až bude build 6 v telefonu)
+Moderátor může skrýt nebo smazat cizí spot a fotku. Role se dává iCloud účtu v CloudKit Console.
+1. V telefonu: Menu > O appce > 7× ťukni na řádek s verzí. V menu přibude **Moderace**.
+2. Menu > Moderace: nahoře je **Tvoje iCloud id** (začíná podtržítkem). Podrž ho a zkopíruj, pošli si ho třeba do poznámek.
+3. [CloudKit Console](https://icloud.developer.apple.com) > CloudKit Database > kontejner `iCloud.cz.krechler.spotr` > nahoře prostředí **Production** > vlevo **Records** > databáze **Public Database** > typ záznamu **Users** > Query Records.
+4. Najdi záznam se svým id (Record Name), otevři ho a u pole **Roles** přidej **Moderator** > Save.
+5. Hotovo: v Moderaci teď fungují Skrýt, Vrátit a Smazat spot. Bez role appka napíše "Nejde to. Tvůj iCloud účet potřebuje roli Moderator."
+
+Nahlášený obsah se 3 nahlášeními od různých lidí se skryje sám, dokud ho moderátor nevrátí. App Store chce, aby se nahlášení řešila do 24 hodin, stačí koukat do Moderace.
+
+### Co testovat (komunita)
+Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba s buildem 6 z TestFlightu. Schéma musí být v produkci (viz výš).
+
+Česky (pro testery):
+
+> Spotr má komunitu: spoty jde zveřejnit pro všechny. Vyzkoušej: 1) Na kartě svého spotu dole Zveřejnit pro komunitu (poprvé odsouhlasíš pravidla). Vyber přezdívku nebo anonymně. 2) Kámoš si posune mapu na stejné místo: objeví se mu tvůj spot do minuty? Má štítek Nové? 3) Kámoš na kartě tvého spotu ťukne Přidat fotky a pošle fotku. Přijde ti upozornění? V menu > Fotky ke schválení ji schval. Objeví se mu u spotu? 4) Kámoš změní stav spotu (Stav > Změnit, třeba Zmetalovaný). Vidíš to u sebe i s jeho přezdívkou? 5) Oba ohodnoťte spot. 6) Kámoš spot nahlásí (Nahlásit nebo zablokovat): u něj zmizí. 7) Menu > Žebříček a odznaky: máš body? 8) Zruš zveřejnění: zmizí spot kámošovi? Co nefunguje, pošli screenshot.
+
+Anglicky (What to Test):
+
+> Spotr now has a community: you can share spots with everyone. Try this: 1) On one of your spot cards, tap Share with the community (agree to the rules the first time). Pick a nickname or share anonymously. 2) Your friend moves the map to the same place: does your spot show up within a minute? Does it have the New badge? 3) Your friend taps Add photos on your spot and sends a photo. Do you get a notification? Approve it in Menu > Photos to approve. Does your friend see it on the spot? 4) Your friend updates the status (Status > Update, e.g. Skatestopped). Do you see it with their nickname? 5) Both rate the spot. 6) Your friend reports the spot (Report or block): it disappears for them. 7) Menu > Leaderboard and badges: do you have points? 8) Stop sharing: does the spot disappear for your friend? If something breaks, send a screenshot.
+
+## Checklist: App Store (veřejné vydání), krok 3.7
+Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01.
+
+### Hotovo v appce (Claude)
+- [x] Nahlašování spotů a fotek, blokování jezdců, skrytí po 3 nahlášeních, moderátorský pohled (App Review pravidlo 1.2 pro obsah od lidí).
+- [x] Pravidla komunity (podmínky pro obsah od lidí, nulová tolerance) se odsouhlasí před prvním příspěvkem, jdou si přečíst v menu.
+- [x] Zásady soukromí česky i anglicky s komunitou: [docs/privacy.md](privacy.md).
+- [x] Privacy manifest (`Spotr/PrivacyInfo.xcprivacy`): id uživatele, fotky a obsah od uživatele, jen pro funkci appky, žádné sledování.
+- [x] Appka je celá anglicky i česky.
+
+### Chybí (Krystof, nebo Krystof s Claudem)
+- [ ] **Finální ikona a art** (teď pracovní ikona). Jméno, ikona a art jsou vyhrazené (`TRADEMARK.md`).
+- [ ] **Screenshoty** pro iPhone 6,9" (1320 × 2868) a 6,5" (1284 × 2778), aspoň 3, nejlépe 5: mapa se spoty, karta spotu, přidání z fotky, crew seznam, komunita a žebříček. Claude je umí udělat ze simulátoru s ukázkovými daty (`-sampleSpots -demoCommunity`), stačí říct.
+- [ ] **Popis, podtitul a klíčová slova** pro obchod: návrh výš v "Texty v angličtině", doplnit větu o komunitě. Čeština jako druhý jazyk.
+- [ ] **Štítky soukromí v App Store Connect** (App Privacy): Data Linked to You > Identifiers (User ID), User Content (Photos, Other User Content), účel App Functionality, Tracking: No. Odpovídá privacy manifestu.
+- [ ] **Věková kategorie** (Age Rating): otázka na obsah od uživatelů = ano (spoty, fotky, přezdívky), bez filtrování webu. Nejspíš vyjde 12+ nebo podle nového dotazníku 13+.
+- [ ] **EULA:** stačí standardní Apple EULA, pravidla komunity jsou v appce. Volitelně odkaz na pravidla do popisu.
+- [ ] **Kontakt pro App Review:** jméno, telefon a e-mail se vyplňují jen v App Store Connect (ne do repa). Do poznámky pro App Review: "Content is user-generated. Report: spot card > Report or block. Block: same menu. Moderation: hidden view for the developer. Sign in to iCloud on the device to contribute."
+- [ ] **Support URL a Privacy Policy URL:** GitHub repo a `docs/privacy.md` (odkaz na GitHub stačí).
+- [ ] Schéma v produkci a role moderátora (výš).
+- [ ] Rozhodnout licenci veřejných dat (návrh ODbL jako OpenStreetMap) a doplnit ji do pravidel a zásad.
+- [ ] Share Extension otevírá appku neoficiální cestou (krok 1.3), kdyby to App Review vadilo, stačí záloha (fotka počká).
