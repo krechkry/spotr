@@ -3,33 +3,24 @@ import SwiftUI
 /// Ucet v burger menu: zadna registrace, ucet = iCloud v telefonu. Jen prezdivka pro crew
 /// a stav zalohy do iCloudu.
 struct AccountView: View {
-    @State private var nickname = CloudSync.shared.nickname
-    @State private var sports = CloudSync.shared.sports
-    @FocusState private var isEditing: Bool
     private var sync: CloudSync { .shared }
 
     var body: some View {
         List {
+            // Prezdivka a sporty se nastavi pri prvnim spusteni, tady jen radek, ktery se otevre k uprave.
             Section {
-                TextField("Nickname", text: $nickname)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .focused($isEditing)
-                    .onSubmit { sync.setNickname(nickname) }
-            } header: {
-                Text("Nickname")
+                NavigationLink {
+                    NicknameEditor()
+                } label: {
+                    LabeledContent("Nickname", value: sync.nickname.isEmpty ? String(localized: "Not set") : sync.nickname)
+                }
+                NavigationLink {
+                    SportsEditor()
+                } label: {
+                    LabeledContent("I ride", value: sync.sports.isEmpty ? String(localized: "Not set") : sync.sports.map(\.name).joined(separator: ", "))
+                }
             } footer: {
-                Text("Your crew sees this name next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone.")
-            }
-
-            Section {
-                SportPicker(selection: $sports)
-                    .padding(.vertical, 6)
-            } header: {
-                Text("What do you ride?")
-            } footer: {
-                Text("Spotr shows things for your sport first, like tricks already done on a spot and video parts.")
+                Text("Your crew sees your nickname next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone.")
             }
 
             Section {
@@ -47,11 +38,6 @@ struct AccountView: View {
         }
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: isEditing) { _, editing in
-            if !editing { sync.setNickname(nickname) }
-        }
-        .onDisappear { sync.setNickname(nickname) }
-        .onChange(of: sports) { _, value in sync.setSports(value) }
         .refreshable { await sync.syncNow() }
     }
 
@@ -64,6 +50,50 @@ struct AccountView: View {
         default:
             String(localized: "Spots, photos, lists and ratings are saved in your private iCloud and appear on your other devices. Deleting the app doesn't delete them. Only the crew lists you share are visible to others.")
         }
+    }
+}
+
+/// Uprava prezdivky (z menu > Ucet).
+private struct NicknameEditor: View {
+    @State private var nickname = CloudSync.shared.nickname
+    @FocusState private var isFocused: Bool
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("Nickname", text: $nickname)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .focused($isFocused)
+                    .onSubmit { CloudSync.shared.setNickname(nickname) }
+            } footer: {
+                Text("Your crew sees it next to the spots, photos and ratings you add. No registration.")
+            }
+        }
+        .navigationTitle("Nickname")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { isFocused = true }
+        .onDisappear { CloudSync.shared.setNickname(nickname) }
+    }
+}
+
+/// Na cem jezdim (z menu > Ucet).
+private struct SportsEditor: View {
+    @State private var sports = CloudSync.shared.sports
+
+    var body: some View {
+        Form {
+            Section {
+                SportPicker(selection: $sports)
+                    .padding(.vertical, 6)
+            } footer: {
+                Text("Spotr shows things for your sport first, like tricks already done on a spot and video parts.")
+            }
+        }
+        .navigationTitle("What do you ride?")
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: sports) { _, value in CloudSync.shared.setSports(value) }
     }
 }
 

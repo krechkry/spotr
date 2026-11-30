@@ -2194,6 +2194,16 @@
         }
       }
     },
+    "I ride" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdím na"
+          }
+        }
+      }
+    },
     "Ideas and bugs" : {
       "localizations" : {
         "cs" : {
@@ -3031,6 +3041,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejde to. Tvůj iCloud účet potřebuje roli Moderator."
+          }
+        }
+      }
+    },
+    "Not set" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenastaveno"
           }
         }
       }
@@ -5467,12 +5487,12 @@
         }
       }
     },
-    "Your crew sees this name next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone." : {
+    "Your crew sees your nickname next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tohle jméno uvidí tvoje crew u spotů, fotek a hodnocení, které přidáš. Žádná registrace: tvůj účet je iCloud v tomhle iPhonu."
+            "value" : "Crew uvidí tvou přezdívku u spotů, fotek a hodnocení, které přidáš. Žádná registrace: tvůj účet je iCloud v tomhle iPhonu."
           }
         }
       }
