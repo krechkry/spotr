@@ -22,12 +22,17 @@ enum TypeGuess {
                     .phrase("up ledge"), .phrase("ledge down"), .prefix("downbox"), .phrase("down box")]),
         (.railFlat, [.prefix("rail"), .word("flatbar"), .phrase("flat bar"), .word("bar"), .word("bars"), .word("tyc"),
                      .prefix("trubk")]),
-        (.gap, [.prefix("gap"), .prefix("mezer"), .word("drop"), .word("drops"), .prefix("dropp"), .word("sraz")]),
+        (.gap, [.prefix("gap"), .prefix("mezer")]),
+        (.drop, [.word("drop"), .word("drops"), .prefix("dropp"), .phrase("drop off"), .word("dropoff"), .word("dropoffs"),
+                 .phrase("drop in"), .prefix("dropin"), .word("sraz"), .prefix("seskok"), .prefix("dropik")]),
         (.manualPad, [.prefix("manual"), .word("manny"), .word("mannys"), .word("pad"), .word("pads")]),
         (.boxFlat, [.prefix("ledge"), .word("box"), .word("boxes"), .prefix("bedn"), .prefix("curb"), .prefix("bench"),
                     .prefix("lavic"), .prefix("lavick"), .prefix("obrubn"), .word("hrana"), .word("hrany"),
                     .prefix("zidk"), .word("block"), .word("blocks"), .prefix("planter"), .phrase("picnic table")]),
         (.stairs, [.prefix("stair"), .prefix("schod"), .word("steps"), .word("set"), .word("sety"), .word("stufen")]),
+        (.curvedWallride, [.phrase("curved wall"), .phrase("curved wallride"), .phrase("curved wallrides"), .phrase("curve wall"),
+                           .phrase("round wall"), .phrase("curved wall ride"), .phrase("kulata zed"), .phrase("zakrivena zed"),
+                           .phrase("oblouk zed"), .phrase("zed oblouk")]),
         (.wallride, [.prefix("wallride"), .phrase("wall ride"), .word("wall"), .word("walls"), .prefix("zed"), .word("zdi")]),
         (.bank, [.prefix("bank"), .prefix("sikmin"), .prefix("nahrn"), .word("slope"), .word("slopes"), .prefix("wedge"),
                  .word("embankment")]),
@@ -61,6 +66,8 @@ enum TypeGuess {
         // "downrail" obsahuje i rail: nedavat oboji.
         if found.contains(.railDown) { found.removeAll { $0 == .railFlat } }
         if found.contains(.boxDown) { found.removeAll { $0 == .boxFlat } }
+        // "curved wallride" obsahuje i wallride.
+        if found.contains(.curvedWallride) { found.removeAll { $0 == .wallride } }
         return found
     }
 }

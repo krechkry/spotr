@@ -258,11 +258,28 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(TypeGuess.types(for: "manny pad and planters"), [.manualPad, .boxFlat])
         XCTAssertEqual(TypeGuess.types(for: "Concrete wedge"), [.bank])
         XCTAssertEqual(TypeGuess.types(for: "Halfpipe under the bridge"), [.quarter])
-        XCTAssertEqual(TypeGuess.types(for: "Big drops off the loading dock"), [.gap])
+        XCTAssertEqual(TypeGuess.types(for: "Big drops off the loading dock"), [.drop])
         XCTAssertEqual(TypeGuess.types(for: "Bollard jumps"), [.other])
         // Ceske poznamky dal funguji stejne.
         XCTAssertEqual(TypeGuess.types(for: "Zábradlí na schodech"), [.railDown, .stairs])
         XCTAssertEqual(TypeGuess.types(for: "Obrubník a lavička"), [.boxFlat])
+    }
+
+    /// Nove typy Curved wallride a Drop (2026-11-30).
+    func testCurvedWallrideAndDropGuess() {
+        XCTAssertEqual(TypeGuess.types(for: "Curved wallride by the river"), [.curvedWallride])
+        XCTAssertEqual(TypeGuess.types(for: "curved wall"), [.curvedWallride])
+        XCTAssertEqual(TypeGuess.types(for: "Zakřivená zeď u garáží"), [.curvedWallride])
+        // Obycejny wallride zustava wallride.
+        XCTAssertEqual(TypeGuess.types(for: "wallride"), [.wallride])
+        XCTAssertEqual(TypeGuess.types(for: "Drop off the bank"), [.drop, .bank])
+        XCTAssertEqual(TypeGuess.types(for: "dropin from the roof"), [.drop])
+        XCTAssertEqual(TypeGuess.types(for: "drop in"), [.drop])
+        XCTAssertEqual(TypeGuess.types(for: "Seskok z rampy"), [.drop, .quarter])
+        // Gap s dropem: hlavni je gap.
+        XCTAssertEqual(TypeGuess.types(for: "gap to drop"), [.gap, .drop])
+        XCTAssertEqual(SpotType(rawValue: "curved-wallride"), .curvedWallride)
+        XCTAssertEqual(SpotType(rawValue: "drop"), .drop)
     }
 
     func testDuplicates() {

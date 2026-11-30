@@ -32,9 +32,13 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     case manualPad = "manual-pad"
     case stairs
     case gap
+    /// Drop: vysoka hrana, ze ktere se seskakuje dolu (pridany 2026-11-30).
+    case drop
     case quarter
     case bank
     case wallride
+    /// Zakrivena zed (pridany 2026-11-30).
+    case curvedWallride = "curved-wallride"
     /// Random jib: cokoli divneho na jizdu (socha, kameny, pneumatika). Driv "Ostatni",
     /// id zustava "other", aby ulozene spoty a importy dal fungovaly. Nepoznany typ z importu je taky tady.
     case other
@@ -50,9 +54,11 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .manualPad: String(localized: "Manual pad")
         case .stairs: String(localized: "Stairs")
         case .gap: String(localized: "Gap")
+        case .drop: String(localized: "Drop")
         case .quarter: String(localized: "Transition")
         case .bank: String(localized: "Bank")
         case .wallride: String(localized: "Wallride")
+        case .curvedWallride: String(localized: "Curved wallride")
         case .other: String(localized: "Random jib")
         }
     }
@@ -63,6 +69,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .railDown: String(localized: "Handrail", comment: "Short spot type name under the icon")
         case .boxDown: String(localized: "Hubba", comment: "Short spot type name under the icon")
         case .manualPad: String(localized: "Manual", comment: "Short spot type name under the icon")
+        case .curvedWallride: String(localized: "Curved wall", comment: "Short spot type name under the icon")
         default: name
         }
     }
@@ -71,8 +78,8 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .railFlat, .railDown: .rail
         case .boxFlat, .boxDown, .manualPad: .box
-        case .stairs, .gap: .drop
-        case .quarter, .bank, .wallride: .trans
+        case .stairs, .gap, .drop: .drop
+        case .quarter, .bank, .wallride, .curvedWallride: .trans
         case .other: .other
         }
     }
@@ -87,9 +94,11 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .manualPad: UIColor(hex: 0x5B9DF0)
         case .stairs: UIColor(hex: 0xF5C518)
         case .gap: UIColor(hex: 0xE0A100)
+        case .drop: UIColor(hex: 0xFFD84A)
         case .quarter: UIColor(hex: 0x9B4DDB)
         case .bank: UIColor(hex: 0xA562E3)
         case .wallride: UIColor(hex: 0x6E2FB0)
+        case .curvedWallride: UIColor(hex: 0xC45BD9)
         case .other: UIColor(hex: 0x7D8794)
         }
     }

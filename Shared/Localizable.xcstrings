@@ -577,12 +577,33 @@
         }
       }
     },
+    "Curved wall" : {
+      "comment" : "Short spot type name under the icon",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curved wall"
+          }
+        }
+      }
+    },
     "Curved wall, smooth concrete." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zakřivená stěna, hladký beton."
+          }
+        }
+      }
+    },
+    "Curved wallride" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curved wallride"
           }
         }
       }
@@ -723,6 +744,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stahuju fotky %1$lld / %2$lld"
+          }
+        }
+      }
+    },
+    "Drop" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop"
           }
         }
       }

@@ -48,12 +48,22 @@ TYPES = [
 <path d="M4 38 H18 M30 38 H44" {CTX}/>
 <rect x="7" y="22" width="11" height="14" rx="1" {SOLID}/><rect x="30" y="28" width="11" height="8" rx="1" {SOLID}/>
 <path d="M12 17 Q24 3 36 22" {MOVE}/><path d="M30.4 19.8 L36 22 L36.2 15.9" {HEAD}/>"""},
+    # Drop (2026-11-30): vysoka hrana, ze ktere se seskakuje dolu (sipka dolu, na rozdil od gapu jen jedna plocha).
+    {"id": "drop", "name": "Drop", "cat": "drop", "color": "#FFD84A", "glyph": f"""
+<path d="M4 38 H44" {CTX}/>
+<rect x="5" y="14" width="15" height="22" rx="1" {SOLID}/>
+<path d="M23 11 Q36 10 38 27" {MOVE}/><path d="M33.6 23.6 L38 28.5 L41.6 22.9" {HEAD}/>"""},
     {"id": "quarter", "name": "Transition", "cat": "trans", "color": "#9B4DDB", "glyph": f"""
 {GROUND}<path d="M8 36 Q34 36 34 12 H40 V36 Z" {SOLID}/>"""},
     {"id": "bank", "name": "Bank", "cat": "trans", "color": "#A562E3", "glyph": f"""
 {GROUND}<path d="M8 36 L40 12 V36 Z" {SOLID}/>"""},
     {"id": "wallride", "name": "Wallride", "cat": "trans", "color": "#6E2FB0", "glyph": f"""
 {GROUND}<path d="M20 36 L34 12 H40 V36 Z" {SOLID}/>"""},
+    # Curved wallride (2026-11-30): zakrivena zed, kus valce videny zevnitr (horni i dolni hrana se prohybaji),
+    # carkovana jizda po zdi v barve pinu.
+    {"id": "curved-wallride", "name": "Curved wallride", "cat": "trans", "color": "#C45BD9", "glyph": f"""
+{GROUND}<path d="M8 31 Q24 41 40 31 V11 Q24 21 8 11 Z" {SOLID}/>
+<path d="M12.5 21.5 Q24 31 35.5 21.5" stroke="{{c}}" {MOVE}/>"""},
     # Random jib: cokoli divneho na jizdu (socha, kameny, pneumatiky). Id zustava "other" kvuli ulozenym spotum.
     {"id": "other", "name": "Random jib", "cat": "other", "color": "#7D8794", "glyph": f"""
 {GROUND}<circle cx="16" cy="27" r="8"/><path d="M27 36 L26 29 L30 20 L35.5 22 L40 30 V36 Z" {SOLID}/>"""},
@@ -66,7 +76,7 @@ def glyph_color(t):
 
 def pin_svg(t):
     c, g = t["color"], glyph_color(t)
-    glyph = t["glyph"].replace("{g}", g).strip()
+    glyph = t["glyph"].replace("{g}", g).replace("{c}", c).strip()
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 84">'
         '<ellipse cx="36" cy="79" rx="11" ry="3.2" fill="#000" fill-opacity=".22"/>'
