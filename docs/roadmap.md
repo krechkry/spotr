@@ -67,18 +67,18 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Fáze 3, "Komunita":** veřejná databáze, hodnocení, zvýraznění Nové a Top, přezdívky, anonymní přidání, body, žebříčky přispěvatelů a odznaky, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store.
 - **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
 
+## Odpovědi od Krystofa (2026-11-30)
+- "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.
+- Filtr si appka pamatuje i po zavření: hotovo.
+- Pracovní ikona zatím dobrá. Karta na půl obrazovky s fotkou nahoře je dobrá.
+- [ ] Skateparky při importu ignorovat (dělá session importu).
+- [ ] **Duplicity mezi lidmi:** když spot přidává víc lidí, appka podle polohy nabídne okolní už přidané spoty s otázkou "Není to jeden z těchhle?" a možností přidat fotku k existujícímu spotu. Nápad, zatím nestavět. Hodí se už při přidávání ve fázi 1 (Pin na mapě, Z fotky, Sdílet > Spotr) a hlavně ve fázi 3 s komunitou.
+
 ## Otevřené otázky
-- Krok 1.5: "Jen moje" teď jen skryje ukázkové spoty (jiné cizí spoty ve fázi 1 nejsou). Stačí, nebo má znamenat "jen spoty, které jsem přidal v appce" (bez importu)? To jde i teď přes celý filtr > Odkud.
-- Krok 1.5: má si appka filtr pamatovat i po zavření? Teď se po spuštění ukáže vše.
-- Krok 1.5: líbí se ti pracovní ikona (bílý pin s railem na modrém), nebo máš vlastní nápad nebo skicu?
 - Krok 1.4: hodí se ti, že appka typ pozná z názvu spotu (rail, ledge, stairs...)? Na tvé mapě to vyšlo u 400 ze 430.
-- Krok 1.4: duplicity jsou výchozí "Sloučit". Chceš radši výchozí "Přeskočit"?
-- Krok 1.4: žlutá barva ve tvé mapě jsou skateparky a haly (14). Spotr je jen street, proto jde u skupiny zvolit "Neimportovat". Mají se skateparky v appce úplně ignorovat, nebo je chceš mít jako Ostatní?
 - Krok 1.3: stačí "Pin na mapě" a "Z fotky" pod jedním tlačítkem +, nebo chceš "Z fotky" na jeden ťuk (a pin bez fotky schovat jinam)?
 - Krok 1.3: když nevybereš typ, spot se uloží jako "Ostatní". Chceš radši, aby výběr typu byl povinný?
-- Krok 1.3: na mapě dolaďování jsou vidět i ostatní spoty (barevné tečky), ať nevznikají duplicity. Chceš i upozornění "kousek odsud už spot je"?
 - Krok 1.2: stačí jako "štítky" typy spotu, nebo chceš i vlastní štítky (třeba "krytý", "osvětlený", "hladký povrch")? Zatím jsou jen typy, povrch, krytý a osvětlený jsou v backlogu.
-- Krok 1.2: líbí se ti karta na půl obrazovky s fotkou nahoře, nebo radši menší kartu, která ukáže jen název a typ a fotku až po vytažení?
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
 - Před vydáním ověřit, že jméno Spotr není v App Storu obsazené.
 

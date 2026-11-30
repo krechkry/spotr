@@ -30,6 +30,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Fotky z mapy se stahují na pozadí, spoty jsou na mapě hned. U spotu je vidět, odkud a kdy byl naimportovaný.
 - Filtr nahoře na mapě: ťukni na kategorii (Rail, Bedna, Schody a gap, Transition, Ostatní) a uvidíš jen ji, další ťuky přidávají další kategorie. Pod lištou je vidět, kolik spotů se zobrazuje, a jde filtr jedním ťukem zrušit.
 - Tlačítko filtru vlevo otevře celý filtr: jednotlivé typy (třeba jen downraily), počet spotů u každého typu, "Jen moje" a odkud spoty jsou (přidané v appce, konkrétní importovaná mapa).
+- Appka si filtr pamatuje i po zavření.
 - Filtr počítá i s dalšími typy spotu: "Schody" ukážou i rail, který má schody jako další typ.
 - Spotr má ikonu (zatím pracovní): bílý pin s railem na modrém pozadí.
 - Seznam uložených míst z Google Map přes sdílecí odkaz (experimentální, Google to může kdykoli zavřít).

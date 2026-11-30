@@ -32,7 +32,8 @@ struct ContentView: View {
     @State private var stackedIDs: [UUID] = []
 
     // Filtr (krok 1.5)
-    @State private var filter = SpotFilter()
+    /// Filtr si appka pamatuje i po zavreni.
+    @State private var filter = SpotFilter.load()
     @State private var isFilterOpen = false
 
     var body: some View {
@@ -73,6 +74,7 @@ struct ContentView: View {
             .padding(.top, 4)
             .animation(.snappy(duration: 0.2), value: filter.isActive)
         }
+        .onChange(of: filter) { _, newValue in newValue.save() }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
                 .presentationDetents([.medium, .large])

@@ -15,7 +15,7 @@ struct FilterSheet: View {
                         Label("Jen moje", systemImage: "person.fill")
                     }
                 } footer: {
-                    Text("Skryje ukázkové spoty z prvního spuštění.")
+                    Text("Spoty, které jsi přidal ty, v appce i importem. Skryje ukázkové spoty.")
                 }
 
                 ForEach(SpotCategory.allCases) { category in

@@ -3,13 +3,14 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Odpovědi Krystofa na otázky z noci:** pracovní ikona zatím zůstává, karta spotu na půl obrazovky s fotkou zůstává, skateparky se při importu mají ignorovat (Spotr je jen street). Nápad na duplicity mezi lidmi ("Není to jeden z těchhle?" a přidání fotky k existujícímu spotu) je v roadmap, stavět až na požádání.
 - **Seznam z Google Map: název z poznámky.** Na Krystofově skutečném seznamu (47 míst) je většina míst připnutý špendlík, který Google pojmenuje "Umístěný špendlík" nebo jen souřadnicemi, a popis spotu je v poznámce. Takový název appka zahodí a vezme poznámku (do 60 znaků celou, delší zkrácenou a celou nechá v popisu). Bez poznámky dostane spot název podle typu jako u jiných importů. Typ se v seznamu pozná i z poznámky. Ověřeno v simulátoru, odkaz ani data nejsou v repu.
 - **Krok 1.5 Filtry (rozhodl Claude v noci, Krystof spal, může změnit):**
   - **Lišta nahoře** s tlačítkem filtru, "Jen moje" a pěti barevnými kategoriemi. Prázdný výběr = vše. Ťuk na kategorii ukáže jen ji, další ťuky přidávají. Kategorie vybraná jen zčásti (některé typy v celém filtru) má barevný okraj.
   - **Spot projde, když aspoň jeden jeho typ (hlavní nebo další) je vybraný.** Kdo hledá schody, chce vidět i rail na schodech.
-  - **"Jen moje" zatím znamená bez ukázkových spotů.** Ve fázi 1 jsou všechna data tvoje, cizí spoty přijdou až s komunitou (fáze 3), pak bude "Jen moje" oddělovat tvoje od komunitních. Po smazání ukázkových spotů zatím nic nedělá.
+  - **"Jen moje" = spoty, které jsi přidal ty jakýmkoli způsobem** (v appce i importem), tedy bez ukázkových. Potvrdil Krystof 2026-11-30. Ve fázi 3 bude navíc oddělovat tvoje spoty od komunitních.
   - **Filtr podle zdroje** (přidané v appce, každá importovaná mapa, ukázkové) je v celém filtru, ukáže se jen když jsou aspoň dva zdroje.
-  - **Filtr se neukládá**, po zavření appky je zase vidět vše. Aby nikdo nehledal "zmizelé" spoty.
+  - **Filtr si appka pamatuje i po zavření** (Krystof 2026-11-30, původně se neukládal). Že je filtr zapnutý, ukazuje lišta "Zobrazeno X z Y" se zrušením, takže spoty nezmizí nenápadně. Když uložený filtr nejde přečíst, ukáže se vše.
   - **Nový spot a import filtr zruší**, když by nový spot schoval, aby bylo hned vidět, co přibylo.
   - Číslo na tlačítku filtru počítá celou kategorii jako jednu volbu.
 - **Pracovní ikona appky:** modré pozadí (barva Bedny, stejná jako AccentColor), bílý pin a v něm červené kolečko s downrailem ze sady ikonek. Kreslí ji skript `design/generate_app_icon.swift` (bez dalších knihoven), dokud nepřijde finální art.

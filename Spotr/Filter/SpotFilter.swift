@@ -1,13 +1,15 @@
 import Foundation
 
 /// Co je na mape videt (krok 1.5). Prazdny vyber typu nebo zdroju = vsechno.
+/// Appka si filtr pamatuje i po zavreni (`load` / `save`).
 ///
 /// Spot projde filtrem, kdyz aspon jeden jeho typ (hlavni nebo dalsi) je ve vyberu,
 /// takze "Schody" ukazou i rail, ktery ma schody jako dalsi typ.
-struct SpotFilter: Equatable {
+struct SpotFilter: Equatable, Codable {
     /// Vybrane typy. Prazdne = vsechny typy.
     var types: Set<SpotType> = []
-    /// Jen moje: bez ukazkovych spotu z prvniho spusteni.
+    /// Jen moje: spoty, ktere jsem pridal ja (v appce i importem), tedy bez ukazkovych.
+    /// Ve fazi 3 navic bez spotu od komunity.
     var onlyMine = false
     /// Vybrane zdroje (`SpotSource.key`). Prazdne = vsechny zdroje.
     var sources: Set<String> = []
@@ -36,6 +38,26 @@ struct SpotFilter: Equatable {
         if !sources.isEmpty && !sources.contains(source) { return false }
         if !types.isEmpty && !spotTypes.contains(where: types.contains) { return false }
         return true
+    }
+
+    // MARK: Pamatovani
+
+    private static let storageKey = "mapFilter"
+
+    /// Posledni filtr. Kdyz ulozeny nejde precist (treba zmizel typ), vrati prazdny filtr.
+    static func load(from defaults: UserDefaults = .standard) -> SpotFilter {
+        guard let data = defaults.data(forKey: storageKey),
+              let filter = try? JSONDecoder().decode(SpotFilter.self, from: data)
+        else { return SpotFilter() }
+        return filter
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        if isActive, let data = try? JSONEncoder().encode(self) {
+            defaults.set(data, forKey: Self.storageKey)
+        } else {
+            defaults.removeObject(forKey: Self.storageKey)
+        }
     }
 
     // MARK: Kategorie (cipy nahore)

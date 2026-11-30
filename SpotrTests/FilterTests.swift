@@ -52,6 +52,28 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(filter.isActive)
     }
 
+    func testFilterIsRemembered() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "FilterTests"))
+        defaults.removePersistentDomain(forName: "FilterTests")
+        XCTAssertEqual(SpotFilter.load(from: defaults), SpotFilter())
+
+        var filter = SpotFilter()
+        filter.toggle(.drop)
+        filter.onlyMine = true
+        filter.toggleSource("Google My Maps: Test")
+        filter.save(to: defaults)
+        XCTAssertEqual(SpotFilter.load(from: defaults), filter)
+
+        // Prazdny filtr se neuklada, po zruseni je zase videt vse.
+        SpotFilter().save(to: defaults)
+        XCTAssertEqual(SpotFilter.load(from: defaults), SpotFilter())
+
+        // Rozbita data = prazdny filtr, ne pad appky.
+        defaults.set(Data("nesmysl".utf8), forKey: "mapFilter")
+        XCTAssertEqual(SpotFilter.load(from: defaults), SpotFilter())
+        defaults.removePersistentDomain(forName: "FilterTests")
+    }
+
     func testEveryTypeHasCategory() {
         let all = SpotCategory.allCases.flatMap(\.types)
         XCTAssertEqual(Set(all), Set(SpotType.allCases))
