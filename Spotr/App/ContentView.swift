@@ -74,7 +74,7 @@ struct ContentView: View {
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
                 HStack(spacing: 10) {
-                    MenuButton { openSheet { isMenuOpen = true } }
+                    MenuButton { openSheet { setMenu(open: true) } }
                     Spacer()
                     MapStyleButton(isAerial: $isAerial)
                     FilterButton(filter: filter) { openFilter() }
@@ -95,14 +95,6 @@ struct ContentView: View {
         .onChange(of: filter) { _, newValue in newValue.save() }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $isMenuOpen) {
-            AppMenu {
-                // Menu se napred zavre, dve okna najednou nejdou.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { startImport(file: nil) }
-            }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -213,6 +205,18 @@ struct ContentView: View {
                 .transition(.move(edge: .bottom))
             }
         }
+        // Burger menu: vyjede zleva pres celou obrazovku, nad vsim ostatnim na mape.
+        .overlay {
+            if isMenuOpen {
+                AppMenu {
+                    setMenu(open: false)
+                } importMap: {
+                    // Import se otevre, az menu odjede.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startImport(file: nil) }
+                }
+                .transition(.move(edge: .leading))
+            }
+        }
         // Fotka ze "Sdilet > Spotr" (Share Extension) ceka ve sdilene slozce.
         .onOpenURL { url in
             if url.isFileURL {
@@ -241,7 +245,7 @@ struct ContentView: View {
             } else if args.contains("-openFilter") {
                 isFilterOpen = true
             } else if args.contains("-openMenu") {
-                isMenuOpen = true
+                setMenu(open: true)
             } else if args.contains("-addSpot") {
                 startAdding(photo: nil)
             } else if args.contains("-importSpots") {
@@ -261,6 +265,10 @@ struct ContentView: View {
     /// Spoty, ktere projdou filtrem.
     private var visibleSpots: [Spot] {
         filter.isActive ? spots.filter(filter.matches) : spots
+    }
+
+    private func setMenu(open: Bool) {
+        withAnimation(.smooth(duration: 0.3)) { isMenuOpen = open }
     }
 
     private func openFilter() {
@@ -329,6 +337,8 @@ struct ContentView: View {
     }
 
     private func present(_ request: AddRequest) {
+        // Fotka ze "Sdilet > Spotr" muze prijit i pri otevrenem menu.
+        if isMenuOpen { setMenu(open: false) }
         withAnimation(.smooth(duration: 0.35)) { addRequest = request }
     }
 
@@ -398,6 +408,7 @@ struct ContentView: View {
         let existing = spots.map {
             DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude)
         }
+        if isMenuOpen { setMenu(open: false) }
         withAnimation(.smooth(duration: 0.35)) {
             batchRequest = BatchRequest(photos: photos, existing: existing)
         }
@@ -476,6 +487,7 @@ struct ContentView: View {
     private func startImport(file: URL?) {
         let request = ImportRequest(file: file)
         addRequest = nil
+        if isMenuOpen { setMenu(open: false) }
         if selectedID != nil || importRequest != nil {
             selectedID = nil
             importRequest = nil

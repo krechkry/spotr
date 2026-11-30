@@ -1,28 +1,32 @@
 import SwiftUI
 
 /// Burger menu vlevo nahore: nastaveni a dalsi nabidky, ktere nepatri primo na mapu.
+/// Vyjede zleva pres celou obrazovku, zavira se krizkem vlevo nahore nebo tahem doleva.
 /// Faze 2 sem prida Ucet (iCloud) a Crew: patri jako prvni sekce nad "Spoty".
 /// Do te doby tu nejsou, ani jako "Brzy" (prazdne polozky bez funkce by jen mátly).
 struct AppMenu: View {
+    /// Zavre menu (s animaci doleva).
+    var close: () -> Void
     /// Otevre import mapy (menu se napred zavre).
     var importMap: () -> Void
-    @Environment(\.dismiss) private var dismiss
+
+    @State private var path = NavigationPath()
+    /// Jak daleko je menu prstem odtazene doleva.
+    @State private var dragOffset: CGFloat = 0
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Section("Spots") {
                     Button {
-                        dismiss()
+                        close()
                         importMap()
                     } label: {
                         MenuRow(title: "Import a map", subtitle: "Google My Maps, KML, KMZ, GPX, GeoJSON, CSV", systemImage: "square.and.arrow.down.on.square", tint: .accentColor)
                     }
                 }
                 Section("Spotr") {
-                    NavigationLink {
-                        AboutView()
-                    } label: {
+                    NavigationLink(value: MenuPage.about) {
                         MenuRow(title: "About Spotr", subtitle: AppInfo.versionText, systemImage: "info.circle.fill", tint: .gray)
                     }
                     Link(destination: AppInfo.privacyURL) {
@@ -32,15 +36,45 @@ struct AppMenu: View {
             }
             .navigationTitle("Menu")
             .navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(for: MenuPage.self) { page in
+                switch page {
+                case .about: AboutView()
+                }
+            }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .fontWeight(.semibold)
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: close) {
+                        Image(systemName: "xmark")
+                            .fontWeight(.semibold)
+                    }
+                    .accessibilityLabel("Close")
                 }
             }
         }
         .fontDesign(.rounded)
+        .offset(x: dragOffset)
+        // Tah doleva menu zavre (jen na hlavni strance, v O appce tah doprava vraci zpet).
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20)
+                .onChanged { value in
+                    guard path.isEmpty, abs(value.translation.width) > abs(value.translation.height) else { return }
+                    dragOffset = min(0, value.translation.width)
+                }
+                .onEnded { value in
+                    guard path.isEmpty, dragOffset < 0 else { return }
+                    if value.translation.width < -90 || value.predictedEndTranslation.width < -220 {
+                        close()
+                    } else {
+                        withAnimation(.snappy(duration: 0.25)) { dragOffset = 0 }
+                    }
+                }
+        )
+        .accessibilityAddTraits(.isModal)
     }
+}
+
+private enum MenuPage: Hashable {
+    case about
 }
 
 private struct MenuRow: View {
