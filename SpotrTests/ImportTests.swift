@@ -164,9 +164,14 @@ final class ImportTests: XCTestCase {
     func testGoogleListParsing() throws {
         let result = try XCTUnwrap(GoogleSavedList.parse(try fixture("google-list.json")))
         XCTAssertEqual(result.title, "Moje spoty")
-        XCTAssertEqual(result.places.map(\.name), ["Rail u parku", "Schody u řeky"])
+        // Pripnuty spendlik dostane nazev z poznamky, souradnice ani "Dropped pin" nazev nejsou.
+        XCTAssertEqual(result.places.map(\.name), ["Rail u parku", "Schody u řeky", "Steep bank gap", "", ""])
         XCTAssertEqual(result.places[0].latitude, 50.0911, accuracy: 1e-6)
         XCTAssertEqual(result.places[0].note, "Krátký rail")
+        XCTAssertEqual(result.places[2].note, "")
+        XCTAssertEqual(Set(TypeGuess.types(for: result.places[2].typeHint)), [.gap, .bank])
+        XCTAssertTrue(GoogleSavedList.isPlaceholder("50°06'22.0\"N 14°27'34.4\"E"))
+        XCTAssertFalse(GoogleSavedList.isPlaceholder("Gogolův altář"))
     }
 
     func testCoordinateInText() throws {

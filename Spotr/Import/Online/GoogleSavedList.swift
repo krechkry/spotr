@@ -73,8 +73,29 @@ enum GoogleSavedList {
     private static func placeEntry(_ a: [Any]) -> ImportedPlace? {
         guard a.count >= 3, let info = a[1] as? [Any], let name = a[2] as? String, !name.isEmpty else { return nil }
         guard let coords = info.lazy.compactMap({ quad($0) }).first else { return nil }
-        let note = (a.count > 3 ? a[3] as? String : nil) ?? ""
-        return ImportedPlace(name: name, note: note, latitude: coords.0, longitude: coords.1)
+        let note = ((a.count > 3 ? a[3] as? String : nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        var place = ImportedPlace(name: name.trimmingCharacters(in: .whitespacesAndNewlines), note: note, latitude: coords.0, longitude: coords.1)
+        // Typ se pozna i z poznamky (v seznamech byva popis spotu jen tam).
+        place.typeHint = note
+        if isPlaceholder(place.name) {
+            // "Umisteny spendlik" nebo souradnice nic nerikaji: nazvem bude poznamka, jinak nic (appka da jmeno podle typu).
+            place.name = ""
+            if !note.isEmpty {
+                let short = note.count <= 60 ? note : String(note.prefix(57)).trimmingCharacters(in: .whitespaces) + "…"
+                place.name = short.prefix(1).uppercased() + short.dropFirst()
+                if note.count <= 60 { place.note = "" }
+            }
+        }
+        return place
+    }
+
+    /// Nazvy, ktere Google dava mistum bez jmena: pripnuty spendlik nebo jen souradnice.
+    static func isPlaceholder(_ name: String) -> Bool {
+        let key = name.lowercased()
+        if ["umístěný špendlík", "umiestnený špendlík", "dropped pin", "označené místo"].contains(key) { return true }
+        if ImportText.firstGroups(#"^(\d{1,3})°\s*\d{1,2}'\s*[\d.]+\"\s*[NS]\s+\d{1,3}°\s*\d{1,2}'\s*[\d.]+\"\s*[EW]$"#, in: name) != nil { return true }
+        if ImportText.firstGroups(#"^(-?\d{1,3}\.\d+)\s*,\s*-?\d{1,3}\.\d+$"#, in: name) != nil { return true }
+        return false
     }
 
     /// `[null, null, lat, lon]`

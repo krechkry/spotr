@@ -33,5 +33,6 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Filtr počítá i s dalšími typy spotu: "Schody" ukážou i rail, který má schody jako další typ.
 - Spotr má ikonu (zatím pracovní): bílý pin s railem na modrém pozadí.
 - Seznam uložených míst z Google Map přes sdílecí odkaz (experimentální, Google to může kdykoli zavřít).
+- U seznamu z Google Map dostanou připnuté špendlíky bez jména název z poznámky (třeba "Steep bank gap") a typ se pozná i z poznámky.
 - Při importu jdou smazat ukázkové spoty.
 - Zblízka se ikonky, které by se překrývaly, spojí do kolečka. Ťuk na kolečko se spoty na jednom místě nabídne jejich seznam.
