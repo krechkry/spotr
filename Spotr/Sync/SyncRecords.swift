@@ -119,6 +119,8 @@ struct SpotFields: Codable, Equatable {
     var publishedPhotoIDs: [String]?
     var privatePhotoIDs: [String]?
     var rejectedPhotoIDs: [String]?
+    /// Nejlepsi doba jako bublinky (`BestTimeTag`). Nil = zadne, at se otisk starych spotu nezmeni.
+    var bestTimeTags: [String]?
 
     /// Otisk hodnot: kdyz se zmeni, spot se znovu nahraje.
     var fingerprint: String {
@@ -141,6 +143,7 @@ struct SpotFields: Codable, Equatable {
         static let status = "status", statusAt = "statusAt", statusBy = "statusBy", publishedAt = "publishedAt"
         static let publishedAnonymously = "publishedAnonymously", publishedPhotoIDs = "publishedPhotoIDs"
         static let privatePhotoIDs = "privatePhotoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
+        static let bestTimeTags = "bestTimeTags"
     }
 
     /// Zapise hodnoty do zaznamu. `isPrivate` = moje soukroma zona (jen tam jde odkaz na zdroj importu).
@@ -168,6 +171,7 @@ struct SpotFields: Codable, Equatable {
         record[Key.publishedPhotoIDs] = publishedPhotoIDs
         record[Key.privatePhotoIDs] = privatePhotoIDs
         record[Key.rejectedPhotoIDs] = rejectedPhotoIDs
+        record[Key.bestTimeTags] = bestTimeTags
     }
 
     init() {}
@@ -199,6 +203,7 @@ struct SpotFields: Codable, Equatable {
         publishedPhotoIDs = record[Key.publishedPhotoIDs] as? [String]
         privatePhotoIDs = record[Key.privatePhotoIDs] as? [String]
         rejectedPhotoIDs = record[Key.rejectedPhotoIDs] as? [String]
+        bestTimeTags = record[Key.bestTimeTags] as? [String]
     }
 
     /// Fotky po konfliktu: poradi ze serveru, za nim fotky, ktere mam jen ja (pridal je nekdo z crew

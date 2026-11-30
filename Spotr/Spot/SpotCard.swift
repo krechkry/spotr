@@ -75,6 +75,15 @@ struct SpotCard: View {
         .sheet(isPresented: $isEditing) {
             SpotEditor(spot: spot, onDelete: onDelete)
         }
+        #if DEBUG
+        // `-editSpot`: rovnou uprava otevrene karty (jen zkouseni v simulatoru).
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("-editSpot") {
+                try? await Task.sleep(for: .milliseconds(800))
+                isEditing = true
+            }
+        }
+        #endif
         .sheet(isPresented: $isChoosingLists) {
             AddToListSheet(spot: spot)
                 .presentationDetents([.medium, .large])
@@ -228,8 +237,21 @@ struct SpotCard: View {
                     .foregroundStyle(spot.bust == .unknown ? .secondary : .primary)
             }
             InfoRow(systemImage: "clock.fill", title: "Best time", tint: .secondary) {
-                Text(spot.bestTime.isEmpty ? String(localized: "Unknown") : spot.bestTime)
-                    .foregroundStyle(spot.bestTime.isEmpty ? .secondary : .primary)
+                if spot.hasBestTime {
+                    VStack(alignment: .leading, spacing: 6) {
+                        if !spot.bestTimeTags.isEmpty {
+                            FlowLayout(spacing: 6) {
+                                ForEach(spot.bestTimeTags) { BestTimeChip(tag: $0, isOn: true) }
+                            }
+                        }
+                        if !spot.bestTime.isEmpty {
+                            Text(spot.bestTime)
+                        }
+                    }
+                } else {
+                    Text("Unknown")
+                        .foregroundStyle(.secondary)
+                }
             }
             if let addedBy {
                 InfoRow(systemImage: "person.fill", title: "Added by", tint: .secondary) {

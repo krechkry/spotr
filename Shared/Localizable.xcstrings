@@ -971,6 +971,16 @@
         }
       }
     },
+    "After closing" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po zavíračce"
+          }
+        }
+      }
+    },
     "After saving, I'll place them on the map by hand, one by one" : {
       "localizations" : {
         "cs" : {
@@ -1562,6 +1572,16 @@
         }
       }
     },
+    "Daytime" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přes den"
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "cs" : {
@@ -1798,6 +1818,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zvětšit fotku"
+          }
+        }
+      }
+    },
+    "Evening" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Večer"
           }
         }
       }
@@ -2665,6 +2695,16 @@
         }
       }
     },
+    "Morning" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ráno"
+          }
+        }
+      }
+    },
     "Move the map so the pin sits right on the obstacle." : {
       "localizations" : {
         "cs" : {
@@ -2761,6 +2801,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přezdívka"
+          }
+        }
+      }
+    },
+    "Night" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V noci"
           }
         }
       }
@@ -4027,6 +4077,16 @@
         }
       }
     },
+    "Something else? e.g. after 7 pm" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Něco dalšího? Třeba po 19:00"
+          }
+        }
+      }
+    },
     "Something went wrong" : {
       "localizations" : {
         "cs" : {
@@ -4927,6 +4987,26 @@
         }
       }
     },
+    "Weekdays" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pracovní dny"
+          }
+        }
+      }
+    },
+    "Weekend" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Víkend"
+          }
+        }
+      }
+    },
     "Welcome to Spotr" : {
       "localizations" : {
         "cs" : {
@@ -4983,6 +5063,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Když jezdec přidá fotku k tvému zveřejněnému spotu, objeví se tady."
+          }
+        }
+      }
+    },
+    "When dry" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za sucha"
           }
         }
       }
@@ -5344,16 +5434,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "popis"
-          }
-        }
-      }
-    },
-    "e.g. Sunday evening after 7 pm" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "třeba neděle večer po 19:00"
           }
         }
       }

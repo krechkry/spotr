@@ -278,6 +278,11 @@ struct ContentView: View {
             let index = Int(args[i + 1]) ?? 0
             if index < sorted.count { selectedID = sorted[index].id }
             if args.contains("-cardLarge") { detent = .large }
+            // `-oldBestTime <text>`: spot dostane starou nejlepsi dobu jako volny text (zkouseni prevodu na bublinky).
+            if let j = args.firstIndex(of: "-oldBestTime"), j + 1 < args.count, index < sorted.count {
+                sorted[index].bestTime = args[j + 1]
+                sorted[index].bestTimeTagsRaw = []
+            }
         } else if let i = args.firstIndex(of: "-focusSpotNamed"), i + 1 < args.count {
             // `-focusSpotNamed <text> [metry]`: mapa zblizka na spotu (bez karty), napr. kvuli stitkum Novy a Top.
             if let spot = spots.first(where: { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }) {

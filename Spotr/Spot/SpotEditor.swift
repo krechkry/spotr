@@ -38,7 +38,7 @@ struct SpotEditor: View {
                             hasPhoto: !draft.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty,
                             note: draft.note,
                             bust: draft.bust,
-                            bestTime: draft.bestTime
+                            hasBestTime: !draft.bestTimeTags.isEmpty || !draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         ), compact: true)
                     }
                 }
@@ -80,7 +80,8 @@ struct SpotEditor: View {
                     .labelsHidden()
                 }
                 Section("Best time") {
-                    TextField("e.g. Sunday evening after 7 pm", text: $draft.bestTime)
+                    BestTimePicker(tags: $draft.bestTimeTags, text: $draft.bestTime)
+                        .padding(.vertical, 4)
                 }
                 Section {
                     Button("Delete spot", role: .destructive) {
@@ -141,6 +142,7 @@ struct SpotEditor: View {
         spot.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
         spot.bust = draft.bust
         spot.bestTime = draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.bestTimeTags = draft.bestTimeTags
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
         spot.photoIDs = draft.photoIDs
         try? context.save()
@@ -163,6 +165,7 @@ struct SpotEditor: View {
         var note: String
         var bust: BustLevel
         var bestTime: String
+        var bestTimeTags: [BestTimeTag]
         var photoIDs: [String]
 
         init(_ spot: Spot) {
@@ -171,7 +174,15 @@ struct SpotEditor: View {
             extraTypes = spot.extraTypes
             note = spot.note
             bust = spot.bust
-            bestTime = spot.bestTime
+            if spot.bestTimeTagsRaw.isEmpty {
+                // Stary volny text: co se shoduje s bublinkou, bude bublinka, zbytek zustane jako text.
+                let converted = BestTime.convert(spot.bestTime)
+                bestTimeTags = converted.tags
+                bestTime = converted.rest
+            } else {
+                bestTimeTags = spot.bestTimeTags
+                bestTime = spot.bestTime
+            }
             photoIDs = spot.photoIDs
         }
     }

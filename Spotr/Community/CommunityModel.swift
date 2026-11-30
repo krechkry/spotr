@@ -161,6 +161,8 @@ struct PublicSpotFields: Equatable, Codable {
     /// iCloud id autora v ramci appky. Prazdne = anonymne (bez prezdivky a bez bodu).
     var authorID = ""
     var authorName = ""
+    /// Nejlepsi doba jako bublinky (`BestTimeTag`). Nil = zadne, at se otisk drive zverejnenych spotu nezmeni.
+    var bestTimeTags: [String]?
 
     var geohash: String { Geohash.encode(latitude: latitude, longitude: longitude) }
     var isAnonymous: Bool { authorID.isEmpty }
@@ -179,7 +181,7 @@ struct PublicSpotFields: Equatable, Codable {
         static let name = "name", type = "type", extraTypes = "extraTypes", note = "note", bust = "bust"
         static let bestTime = "bestTime", photoIDs = "photoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
         static let location = "location", geohash = "geohash", createdAt = "createdAt", publishedAt = "publishedAt"
-        static let authorID = "authorID", authorName = "authorName"
+        static let authorID = "authorID", authorName = "authorName", bestTimeTags = "bestTimeTags"
     }
 
     func write(to record: CKRecord) {
@@ -197,6 +199,7 @@ struct PublicSpotFields: Equatable, Codable {
         record[Key.publishedAt] = publishedAt
         record[Key.authorID] = authorID
         record[Key.authorName] = authorName
+        record[Key.bestTimeTags] = bestTimeTags
     }
 
     init() {}
@@ -218,6 +221,7 @@ struct PublicSpotFields: Equatable, Codable {
         publishedAt = record[Key.publishedAt] as? Date ?? record.creationDate ?? Date()
         authorID = record[Key.authorID] as? String ?? ""
         authorName = record[Key.authorName] as? String ?? ""
+        bestTimeTags = record[Key.bestTimeTags] as? [String]
     }
 
     /// Verejna podoba mojeho spotu: jen zverejnene fotky (v poradi spotu), bez zdroje importu.
@@ -229,6 +233,7 @@ struct PublicSpotFields: Equatable, Codable {
         fields.note = spot.note
         fields.bustRaw = spot.bustRaw
         fields.bestTime = spot.bestTime
+        fields.bestTimeTags = spot.bestTimeTagsRaw.isEmpty ? nil : spot.bestTimeTagsRaw
         let published = Set(spot.publishedPhotoIDs)
         fields.photoIDs = spot.photoIDs.filter(published.contains)
         fields.rejectedPhotoIDs = spot.rejectedPhotoIDs

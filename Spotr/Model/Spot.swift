@@ -21,6 +21,8 @@ final class Spot {
     var bustRaw: String = ""
     /// Nejlepsi doba volnym textem, treba "nedele vecer po 19:00".
     var bestTime: String = ""
+    /// Nejlepsi doba jako bublinky (`BestTimeTag.rawValue`), od 2026-12-01. `bestTime` je vlastni text navic.
+    var bestTimeTagsRaw: [String] = []
     /// Jmena fotek v `PhotoStore` (soubory v telefonu, ne v databazi). Prvni je titulni.
     var photoIDs: [String] = []
     var latitude: Double = 0

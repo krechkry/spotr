@@ -279,6 +279,7 @@ final class Community {
         spot.note = fields.note
         spot.bustRaw = fields.bustRaw
         spot.bestTime = fields.bestTime
+        spot.bestTimeTagsRaw = fields.bestTimeTags ?? []
         let removed = spot.photoIDs.filter { !fields.photoIDs.contains($0) }
         if !removed.isEmpty { PhotoStore.delete(removed) }
         spot.photoIDs = fields.photoIDs

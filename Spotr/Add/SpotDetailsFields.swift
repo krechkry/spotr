@@ -8,6 +8,7 @@ struct SpotDetails: Equatable {
     var note = ""
     var bust: BustLevel = .unknown
     var bestTime = ""
+    var bestTimeTags: [BestTimeTag] = []
 
     /// Zapise podrobnosti do noveho spotu (hlavni typ a nazev uz spot ma).
     func apply(to spot: Spot) {
@@ -15,11 +16,13 @@ struct SpotDetails: Equatable {
         spot.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
         spot.bust = bust
         spot.bestTime = bestTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.bestTimeTags = bestTimeTags
     }
 
     /// Kolik je vyplneno (nazev se doplni sam, kdyz ho nikdo nenapise).
     func completeness(hasPhoto: Bool) -> SpotCompleteness {
-        SpotCompleteness(hasType: type != nil, name: "-", hasPhoto: hasPhoto, note: note, bust: bust, bestTime: bestTime)
+        SpotCompleteness(hasType: type != nil, name: "-", hasPhoto: hasPhoto, note: note, bust: bust,
+                         hasBestTime: !bestTimeTags.isEmpty || !bestTime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 }
 
@@ -59,10 +62,8 @@ struct SpotDetailsFields: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Best time", systemImage: "clock.fill")
-                TextField("e.g. Sunday evening after 7 pm", text: $details.bestTime)
+                BestTimePicker(tags: $details.bestTimeTags, text: $details.bestTime, boxed: true)
                     .focused($focus, equals: .bestTime)
-                    .submitLabel(.done)
-                    .modifier(FieldBox())
                     .id(Field.bestTime)
             }
         }

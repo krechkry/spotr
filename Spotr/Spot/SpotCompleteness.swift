@@ -20,19 +20,19 @@ struct SpotCompleteness {
             hasPhoto: !spot.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty,
             note: spot.note,
             bust: spot.bust,
-            bestTime: spot.bestTime
+            hasBestTime: spot.hasBestTime
         )
     }
 
     /// Pro spot, ktery se teprve pridava (jeste neni v databazi).
-    init(hasType: Bool, name: String, hasPhoto: Bool, note: String, bust: BustLevel, bestTime: String) {
+    init(hasType: Bool, name: String, hasPhoto: Bool, note: String, bust: BustLevel, hasBestTime: Bool) {
         items = [
             Item(id: "type", label: String(localized: "type"), isFilled: hasType),
             Item(id: "name", label: String(localized: "name"), isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
             Item(id: "photo", label: String(localized: "photo"), isFilled: hasPhoto),
             Item(id: "description", label: String(localized: "description"), isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
             Item(id: "bust", label: String(localized: "bust"), isFilled: bust != .unknown),
-            Item(id: "bestTime", label: String(localized: "best time"), isFilled: !bestTime.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "bestTime", label: String(localized: "best time"), isFilled: hasBestTime),
         ]
     }
 
