@@ -40,6 +40,8 @@ final class CloudSync: CKSyncEngineDelegate {
     private(set) var isJoining = false
     /// Hlaska pro uzivatele (pripojeni do crew apod.), zobrazi ji mapa.
     var notice: String?
+    /// Zona crew seznamu, do ktereho jsem se prave pridal (mapa ho ukaze).
+    var joinedZoneName: String?
 
     var isActive: Bool {
         switch status {
@@ -921,6 +923,7 @@ final class CloudSync: CKSyncEngineDelegate {
             do {
                 _ = try await ck.accept([metadata])
                 try? await sharedEngine?.fetchChanges()
+                joinedZoneName = metadata.share.recordID.zoneID.zoneName
                 notice = title.isEmpty
                     ? String(localized: "You joined the crew list.")
                     : String(localized: "You joined the crew list \(title).")

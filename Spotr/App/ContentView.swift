@@ -110,6 +110,12 @@ struct ContentView: View {
             CloudSync.shared.notice = nil
             showToast(notice)
         }
+        // Prave prijata pozvanka do crew: seznam rovnou na mape.
+        .onChange(of: CloudSync.shared.joinedZoneName) { _, zone in
+            guard let zone else { return }
+            CloudSync.shared.joinedZoneName = nil
+            if let list = lists.first(where: { $0.zoneName == zone }) { showList(list.id) }
+        }
         // Vybrany seznam zmizel (smazany, opusteny crew): filtr podle nej pryc.
         .onChange(of: lists.map(\.id)) { _, ids in
             if let id = filter.listID, !ids.contains(id) { filter.listID = nil }
