@@ -3,11 +3,12 @@ import SwiftUI
 import UniformTypeIdentifiers
 import CoreLocation
 
-/// "Sdilet > Spotr" z Galerie a jinych appek. Prevezme jednu fotku, precte z ni polohu,
-/// polozi ji do sdilene slozky (App Group) a otevre appku Spotr, ktera ukaze dolazovani pinu.
+/// "Sdilet > Spotr" z Galerie a jinych appek. Prevezme jednu nebo vic fotek, precte z nich polohu,
+/// polozi je do sdilene slozky (App Group) a otevre appku Spotr. U jedne fotky appka ukaze
+/// dolazovani pinu, u vic fotek se zepta, jestli je to jeden spot, nebo vic spotu.
 ///
-/// Extension sama nic neuklada do databaze spotu, jen predava fotku. Kdyz se appku otevrit
-/// nepodari, fotka pocka a Spotr si ji vezme pri dalsim otevreni.
+/// Extension sama nic neuklada do databaze spotu, jen predava fotky. Kdyz se appku otevrit
+/// nepodari, fotky pockaji a Spotr si je vezme pri dalsim otevreni.
 final class ShareViewController: UIViewController {
     private let model = ShareModel()
 
@@ -64,69 +65,79 @@ final class ShareViewController: UIViewController {
 final class ShareModel: ObservableObject {
     enum State: Equatable {
         case loading
-        case ready(hasLocation: Bool)
+        /// `count` fotek predano, `withLocation` z nich ma polohu.
+        case ready(count: Int, withLocation: Int)
         case openManually
         case failed(String)
     }
 
+    /// Nejvic fotek z jednoho sdileni (stejne cislo je v `Info.plist`).
+    static let maxPhotos = 100
+
     @Published var state: State = .loading
     @Published var thumbnail: UIImage?
+    @Published var count = 0
     var onOpenApp: () -> Void = {}
     var onCancel: () -> Void = {}
 
     func load(from context: NSExtensionContext?) {
         let providers = (context?.inputItems as? [NSExtensionItem] ?? [])
             .flatMap { $0.attachments ?? [] }
-        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }) else {
-            state = .failed("Tohle není fotka. Spotr umí přijmout jednu fotku.")
+            .filter { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }
+            .prefix(Self.maxPhotos)
+        guard !providers.isEmpty else {
+            state = .failed("Tohle není fotka. Spotr umí přijmout jen fotky.")
             return
         }
-        // Soubor (ne UIImage), aby zustala metadata vcetne polohy. Soubor plati jen v callbacku, proto kopie.
+        count = providers.count
+        let boxes = providers.map(ProviderBox.init)
+        Task {
+            var files: [URL] = []
+            // Postupne, ne vsechny naraz: extension ma malo pameti.
+            for box in boxes {
+                if let file = await Self.copy(box.provider) { files.append(file) }
+            }
+            received(files)
+        }
+    }
+
+    /// Zkopiruje fotku do docasne slozky. Soubor (ne UIImage), aby zustala metadata vcetne polohy.
+    /// Soubor od systemu plati jen v callbacku, proto kopie. Zaloha pro appky, ktere neposilaji soubor: data.
+    nonisolated private static func copy(_ provider: NSItemProvider) async -> URL? {
         let box = ProviderBox(provider)
-        provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, _ in
-            var copy: URL?
-            if let url {
+        let file: URL? = await withCheckedContinuation { continuation in
+            provider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, _ in
+                guard let url else { return continuation.resume(returning: nil) }
                 let target = FileManager.default.temporaryDirectory
                     .appendingPathComponent("\(UUID().uuidString).\(url.pathExtension.isEmpty ? "jpg" : url.pathExtension)")
-                if (try? FileManager.default.copyItem(at: url, to: target)) != nil { copy = target }
-            }
-            Task { @MainActor in
-                if let copy {
-                    self.received(copy)
-                } else {
-                    self.loadAsData(box.provider)
-                }
+                let ok = (try? FileManager.default.copyItem(at: url, to: target)) != nil
+                continuation.resume(returning: ok ? target : nil)
             }
         }
-    }
-
-    /// Zaloha pro appky, ktere fotku neposilaji jako soubor.
-    private func loadAsData(_ provider: NSItemProvider) {
-        _ = provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
-            var copy: URL?
-            if let data {
+        if let file { return file }
+        return await withCheckedContinuation { continuation in
+            _ = box.provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { data, _ in
+                guard let data else { return continuation.resume(returning: nil) }
                 let target = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
-                if (try? data.write(to: target)) != nil { copy = target }
-            }
-            Task { @MainActor in
-                if let copy {
-                    self.received(copy)
-                } else {
-                    self.state = .failed("Fotku se nepodařilo načíst.")
-                }
+                continuation.resume(returning: (try? data.write(to: target)) != nil ? target : nil)
             }
         }
     }
 
-    private func received(_ file: URL) {
-        defer { try? FileManager.default.removeItem(at: file) }
-        thumbnail = PhotoLocation.thumbnail(of: file, maxPixels: 600)
-        let hasLocation = PhotoLocation.coordinate(in: file) != nil
-        guard SharedInbox.put(file) else {
-            state = .failed("Fotku se nepodařilo předat appce Spotr. Otevři Spotr a přidej spot přes tlačítko +.")
+    private func received(_ files: [URL]) {
+        defer { for file in files { try? FileManager.default.removeItem(at: file) } }
+        guard let first = files.first else {
+            state = .failed(count > 1 ? "Fotky se nepodařilo načíst." : "Fotku se nepodařilo načíst.")
             return
         }
-        state = .ready(hasLocation: hasLocation)
+        thumbnail = PhotoLocation.thumbnail(of: first, maxPixels: 600)
+        let withLocation = files.filter { PhotoLocation.coordinate(in: $0) != nil }.count
+        guard SharedInbox.put(files) else {
+            state = .failed("Fotky se nepodařilo předat appce Spotr. Otevři Spotr a přidej spot přes tlačítko +.")
+            return
+        }
+        count = files.count
+        state = .ready(count: files.count, withLocation: withLocation)
         // Rovnou pokracovat do appky, at je to co nejrychlejsi. Tlacitko zustava jako zaloha.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
             guard let self, case .ready = self.state else { return }
@@ -154,6 +165,16 @@ struct ShareView: View {
                     .scaledToFill()
                     .frame(width: 180, height: 180)
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .overlay(alignment: .bottomTrailing) {
+                        if model.count > 1 {
+                            Text(CzechCount.photos(model.count))
+                                .font(.subheadline.weight(.heavy))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(.regularMaterial, in: Capsule())
+                                .padding(8)
+                        }
+                    }
             }
             status
             buttons
@@ -168,16 +189,16 @@ struct ShareView: View {
     private var status: some View {
         switch model.state {
         case .loading:
-            ProgressView("Načítám fotku")
-        case .ready(let hasLocation):
-            Label(
-                hasLocation ? "Poloha z fotky je, otevírám Spotr" : "Fotka nemá polohu, pin dáš na mapě ručně",
-                systemImage: hasLocation ? "location.fill" : "location.slash.fill"
-            )
+            ProgressView(model.count > 1 ? "Načítám \(CzechCount.photos(model.count))" : "Načítám fotku")
+        case .ready(let count, let withLocation):
+            Label(readyText(count: count, withLocation: withLocation),
+                  systemImage: withLocation > 0 ? "location.fill" : "location.slash.fill")
             .font(.headline)
             .multilineTextAlignment(.center)
         case .openManually:
-            Text("Fotka je připravená. Otevři appku Spotr, dolaďování pinu se ukáže samo.")
+            Text(model.count > 1
+                 ? "Fotky jsou připravené. Otevři appku Spotr, pokračování se ukáže samo."
+                 : "Fotka je připravená. Otevři appku Spotr, dolaďování pinu se ukáže samo.")
                 .font(.headline)
                 .multilineTextAlignment(.center)
         case .failed(let message):
@@ -185,6 +206,15 @@ struct ShareView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
         }
+    }
+
+    private func readyText(count: Int, withLocation: Int) -> String {
+        if count == 1 {
+            return withLocation == 1 ? "Poloha z fotky je, otevírám Spotr" : "Fotka nemá polohu, pin dáš na mapě ručně"
+        }
+        if withLocation == count { return "Všechny fotky mají polohu, otevírám Spotr" }
+        if withLocation == 0 { return "Fotky nemají polohu, piny dáš na mapě ručně" }
+        return "Polohu má \(withLocation) z \(count) fotek, otevírám Spotr"
     }
 
     @ViewBuilder

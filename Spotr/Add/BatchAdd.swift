@@ -1,0 +1,399 @@
+import SwiftUI
+import SwiftData
+import MapKit
+
+/// Vic fotek najednou (vyber v appce nebo "Sdilet > Spotr" z alba): fotky jsou uz rozdelene
+/// na spoty podle polohy (`PhotoGrouper`). Uzivatel jen zkontroluje, vybere typy a ulozi.
+struct BatchRequest: Identifiable {
+    let id = UUID()
+    let photos: [NewSpotPhoto]
+    /// Ulozene spoty, ke kterym se muzou fotky pridat (kdyz je spot do 25 m).
+    let existing: [DuplicateFinder.Existing]
+}
+
+/// Jeden budouci spot v seznamu.
+struct BatchSpot: Identifiable {
+    let id = UUID()
+    var photos: [NewSpotPhoto]
+    var type: SpotType?
+    var name = ""
+    var street: String?
+    var isIncluded = true
+    /// Ulozeny spot do 25 m. Kdyz `addToExisting`, fotky se pridaji k nemu misto noveho spotu.
+    var match: DuplicateFinder.Match?
+    var addToExisting = true
+
+    var center: CLLocationCoordinate2D {
+        let coords = photos.compactMap(\.coordinate)
+        guard !coords.isEmpty else { return CLLocationCoordinate2D(latitude: 0, longitude: 0) }
+        return CLLocationCoordinate2D(
+            latitude: coords.map(\.latitude).reduce(0, +) / Double(coords.count),
+            longitude: coords.map(\.longitude).reduce(0, +) / Double(coords.count)
+        )
+    }
+
+    var suggestedName: String {
+        let base = type?.shortName ?? "Spot"
+        guard let street, !street.isEmpty else { return base }
+        return "\(base), \(street)"
+    }
+
+    var mergesIntoExisting: Bool { match != nil && addToExisting }
+}
+
+/// Vysledek ulozeni: co pribylo a ktere fotky bez polohy se maji jeste umistit rucne.
+struct BatchResult {
+    var added: [Spot] = []
+    var merged: [Spot] = []
+    var toPlace: [NewSpotPhoto] = []
+}
+
+struct BatchAddView: View {
+    let request: BatchRequest
+    var onClose: () -> Void
+    var onSave: (BatchResult) -> Void
+
+    @Environment(\.modelContext) private var context
+    @State private var spots: [BatchSpot]
+    @State private var withoutLocation: [NewSpotPhoto]
+    @State private var placeWithoutLocation = true
+    @State private var isSaving = false
+
+    init(request: BatchRequest, onClose: @escaping () -> Void, onSave: @escaping (BatchResult) -> Void) {
+        self.request = request
+        self.onClose = onClose
+        self.onSave = onSave
+        let photos = request.photos
+        let result = PhotoGrouper.group(photos.map {
+            PhotoGrouper.Item(latitude: $0.coordinate?.latitude, longitude: $0.coordinate?.longitude, date: $0.date)
+        })
+        let finder = DuplicateFinder(existing: request.existing)
+        _spots = State(initialValue: result.groups.map { indexes in
+            var spot = BatchSpot(photos: indexes.map { photos[$0] })
+            let c = spot.center
+            spot.match = finder.nearest(c.latitude, c.longitude)
+            return spot
+        })
+        _withoutLocation = State(initialValue: result.withoutLocation.map { photos[$0] })
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            ScrollView {
+                LazyVStack(spacing: 12) {
+                    ForEach($spots) { $spot in
+                        BatchSpotRow(spot: $spot) { split(spot.id) }
+                    }
+                    if !withoutLocation.isEmpty { noLocationSection }
+                }
+                .padding(.horizontal, 14)
+                .padding(.top, 4)
+                .padding(.bottom, 100)
+            }
+            .scrollDismissesKeyboard(.interactively)
+        }
+        .overlay(alignment: .bottom) { saveButton }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .fontDesign(.rounded)
+        .task { await lookUpStreets() }
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Hotovo") { hideKeyboard() }.fontWeight(.bold)
+            }
+        }
+    }
+
+    // MARK: Casti
+
+    private var header: some View {
+        VStack(spacing: 6) {
+            HStack {
+                Button(action: cancel) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 17, weight: .bold))
+                        .frame(width: 44, height: 44)
+                        .background(.regularMaterial, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Zrušit")
+                Spacer()
+            }
+            .overlay {
+                Text("\(CzechCount.photos(request.photos.count)) = \(CzechCount.spots(spots.count + withoutLocation.count))")
+                    .font(.headline.weight(.heavy))
+            }
+            Text("Fotky do 30 m od sebe jsou jeden spot. Typ vybereš u každého spotu, nic dalšího není potřeba.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
+    }
+
+    private var noLocationSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Bez polohy: \(CzechCount.photos(withoutLocation.count))", systemImage: "location.slash.fill")
+                .font(.headline)
+            PhotoStrip(photos: withoutLocation, size: 56)
+            Toggle(isOn: $placeWithoutLocation) {
+                Text("Po uložení je dám na mapu ručně, jednu po druhé")
+                    .font(.subheadline)
+            }
+        }
+        .padding(14)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private var saveButton: some View {
+        let included = spots.filter(\.isIncluded)
+        let merging = included.filter(\.mergesIntoExisting).count
+        let adding = included.count - merging
+        let placing = placeWithoutLocation ? withoutLocation.count : 0
+        let enabled = included.count + placing > 0
+        return Button(action: save) {
+            HStack(spacing: 8) {
+                if isSaving {
+                    ProgressView().tint(.white)
+                } else {
+                    Image(systemName: "checkmark")
+                }
+                Text(Self.saveTitle(adding: adding, merging: merging))
+            }
+            .font(.headline.weight(.heavy))
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(enabled ? Color.accentColor : Color.gray, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled || isSaving)
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(.bar)
+    }
+
+    static func saveTitle(adding: Int, merging: Int) -> String {
+        switch (adding, merging) {
+        case (0, 0): return "Pokračovat"
+        case (_, 0): return "Uložit \(CzechCount.spots(adding))"
+        case (0, _): return "Doplnit fotky k \(CzechCount.of(merging, "spotu", "spotům", "spotům"))"
+        default: return "Uložit \(CzechCount.spots(adding)), doplnit \(merging)"
+        }
+    }
+
+    // MARK: Akce
+
+    /// Skupinu rozdeli na samostatne spoty (kdyz to seskupeni spojilo dva ruzne spoty).
+    private func split(_ id: UUID) {
+        guard let i = spots.firstIndex(where: { $0.id == id }), spots[i].photos.count > 1 else { return }
+        let original = spots[i]
+        let finder = DuplicateFinder(existing: request.existing)
+        let parts = original.photos.map { photo -> BatchSpot in
+            var spot = BatchSpot(photos: [photo], type: original.type, street: original.street)
+            let c = spot.center
+            spot.match = finder.nearest(c.latitude, c.longitude)
+            return spot
+        }
+        withAnimation(.snappy) { spots.replaceSubrange(i...i, with: parts) }
+    }
+
+    /// Ulice pro navrh nazvu, postupne (Apple omezuje pocet dotazu za minutu).
+    private func lookUpStreets() async {
+        let geocoder = CLGeocoder()
+        for id in spots.map(\.id) {
+            guard !Task.isCancelled, let spot = spots.first(where: { $0.id == id }), spot.street == nil else { continue }
+            let c = spot.center
+            let placemark = try? await geocoder.reverseGeocodeLocation(CLLocation(latitude: c.latitude, longitude: c.longitude)).first
+            if let i = spots.firstIndex(where: { $0.id == id }) {
+                spots[i].street = placemark?.thoroughfare ?? placemark?.name ?? ""
+            }
+        }
+    }
+
+    private func cancel() {
+        for photo in request.photos { photo.discard() }
+        onClose()
+    }
+
+    private func save() {
+        guard !isSaving else { return }
+        hideKeyboard()
+        isSaving = true
+        let chosen = spots
+        let leftOut = spots.filter { !$0.isIncluded }.flatMap(\.photos)
+        let toPlace = placeWithoutLocation ? withoutLocation : []
+        let dropped = placeWithoutLocation ? [] : withoutLocation
+        Task {
+            var result = BatchResult(toPlace: toPlace)
+            let existingByID = Dictionary(uniqueKeysWithValues: fetchExisting(chosen).map { ($0.id, $0) })
+            for item in chosen where item.isIncluded {
+                // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
+                let files = item.photos.map(\.file)
+                let ids = await Task.detached(priority: .userInitiated) {
+                    files.compactMap { PhotoStore.save(imageAt: $0) }
+                }.value
+                for photo in item.photos { photo.discard() }
+
+                if item.mergesIntoExisting, let id = item.match?.existingID, let spot = existingByID[id] {
+                    spot.photoIDs.append(contentsOf: ids)
+                    result.merged.append(spot)
+                } else {
+                    let typed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let c = item.center
+                    let spot = Spot(
+                        name: typed.isEmpty ? item.suggestedName : typed,
+                        type: item.type ?? .other,
+                        latitude: c.latitude,
+                        longitude: c.longitude
+                    )
+                    spot.photoIDs = ids
+                    context.insert(spot)
+                    result.added.append(spot)
+                }
+            }
+            for photo in leftOut + dropped { photo.discard() }
+            try? context.save()
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            onSave(result)
+        }
+    }
+
+    private func fetchExisting(_ items: [BatchSpot]) -> [Spot] {
+        let ids = Set(items.filter { $0.isIncluded && $0.mergesIntoExisting }.compactMap { $0.match?.existingID })
+        guard !ids.isEmpty else { return [] }
+        let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        return all.filter { ids.contains($0.id) }
+    }
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+}
+
+// MARK: - Radek jednoho spotu
+
+private struct BatchSpotRow: View {
+    @Binding var spot: BatchSpot
+    var onSplit: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                PhotoStrip(photos: spot.photos, size: 64)
+                Spacer(minLength: 0)
+                Button {
+                    withAnimation(.snappy(duration: 0.2)) { spot.isIncluded.toggle() }
+                } label: {
+                    Image(systemName: spot.isIncluded ? "checkmark.circle.fill" : "circle")
+                        .font(.system(size: 26, weight: .semibold))
+                        .foregroundStyle(spot.isIncluded ? Color.accentColor : .secondary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(spot.isIncluded ? "Přidat tenhle spot, ťukni pro vynechání" : "Vynechaný, ťukni pro přidání")
+            }
+            if spot.isIncluded {
+                if let match = spot.match {
+                    existingChoice(match)
+                }
+                if !spot.mergesIntoExisting {
+                    HStack(spacing: 10) {
+                        typeMenu
+                        TextField("Název", text: $spot.name, prompt: Text(spot.suggestedName))
+                            .font(.headline)
+                            .submitLabel(.done)
+                    }
+                }
+                if spot.photos.count > 1 {
+                    Button(action: onSplit) {
+                        Label("Jsou to různé spoty? Rozdělit na \(CzechCount.spots(spot.photos.count))", systemImage: "square.split.2x1")
+                            .font(.footnote.weight(.semibold))
+                    }
+                }
+            } else {
+                Text("Vynechaný, fotky se neuloží")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(14)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .opacity(spot.isIncluded ? 1 : 0.6)
+    }
+
+    /// Ulozeny spot do 25 m: pridat fotky k nemu, nebo zalozit novy.
+    private func existingChoice(_ match: DuplicateFinder.Match) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label("Blízko je tvůj spot \(match.existingName) (\(Int(match.meters.rounded())) m)", systemImage: "mappin.circle.fill")
+                .font(.subheadline.weight(.semibold))
+            Picker("Co s fotkami", selection: $spot.addToExisting) {
+                Text("Přidat fotky k němu").tag(true)
+                Text("Nový spot").tag(false)
+            }
+            .pickerStyle(.segmented)
+        }
+    }
+
+    private var typeMenu: some View {
+        Menu {
+            ForEach(SpotType.allCases) { t in
+                Button {
+                    spot.type = t
+                } label: {
+                    Label { Text(t.name) } icon: { Image(t.iconName) }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image((spot.type ?? .other).iconName)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 26, height: 30)
+                Text(spot.type?.shortName ?? "Typ")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(spot.type == nil ? Color.accentColor : .primary)
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background((spot.type?.color ?? Color.accentColor).opacity(0.14), in: Capsule())
+        }
+        .accessibilityLabel("Typ spotu")
+    }
+}
+
+/// Nahledy fotek vedle sebe, nejvic 4, zbytek jako "+N".
+private struct PhotoStrip: View {
+    let photos: [NewSpotPhoto]
+    let size: CGFloat
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Array(photos.prefix(4).enumerated()), id: \.offset) { index, photo in
+                ZStack {
+                    if let image = photo.thumbnail {
+                        Image(uiImage: image).resizable().scaledToFill()
+                    } else {
+                        Color(uiColor: .tertiarySystemFill)
+                    }
+                    if index == 3, photos.count > 4 {
+                        Color.black.opacity(0.45)
+                        Text("+\(photos.count - 3)")
+                            .font(.headline.weight(.heavy))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+        }
+        .accessibilityLabel(CzechCount.photos(photos.count))
+    }
+}

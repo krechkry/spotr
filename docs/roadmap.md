@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, přidání víc fotek najednou hotové). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -67,7 +67,12 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Fáze 3, "Komunita":** veřejná databáze, hodnocení, zvýraznění Nové a Top, přezdívky, anonymní přidání, body, žebříčky přispěvatelů a odznaky, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store.
 - **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
 
-## Odpovědi od Krystofa (2026-11-30)
+## Víc fotek najednou (2026-11-30, z inboxu)
+- [x] Sdílet > Spotr i + > Z fotek berou až 100 fotek. Otázka "Jeden spot, nebo víc spotů?", u víc spotů seskupení podle polohy do 30 m, kontrola (typ, název, vynechat, rozdělit), přidání fotek k uloženému spotu do 25 m, fotky bez polohy jedna po druhé na ruční umístění. Testy seskupení (8 nových, celkem 33).
+- Ověřeno v simulátoru (iPhone 17, iOS 27.2): 8 fotek přes testovací argument `-addPhotos <složka>` (5 spotů podle polohy, 2 druhé úhly, 1 bez polohy, rozdělení skupiny), 4 fotky přes Fotky > výběr > Sdílet > Spotr (2 se přidaly k uloženým spotům, 2 jsou nový spot), 3 fotky jako jeden spot.
+- **Na telefonu vyzkoušet (Krystof):** album se spoty > Vybrat > všechny > Sdílet > Spotr. Sedí počet spotů? Spojila appka něco, co nemá, nebo naopak? Kolik fotek najednou ještě projde bez zaseknutí (extension má na telefonu málo paměti, fotky ale jen kopíruje)?
+- Nápady na později: doladit pin u už uloženého spotu (teď u víc spotů leží ve středu fotek, tedy kde jsi stál při focení), typ pro všechny spoty v seznamu jedním ťukem, malá mapka u každého spotu v kontrole.
+
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.
 - Filtr si appka pamatuje i po zavření: hotovo.
 - Pracovní ikona zatím dobrá. Karta na půl obrazovky s fotkou nahoře je dobrá.
@@ -85,7 +90,6 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 ## Backlog nápadů
 - Úplně vlastní vzhled mapy (MapLibre + OpenFreeMap, zdarma), pokud ztlumené Apple Maps nebudou stačit
 - "Hot" spoty (hodně aktivity za týden)
-- Hromadné vytvoření spotů z výběru více fotek (spojení fotek do 30 m), i přes Sdílet s víc fotkami (teď Sdílet bere jednu fotku)
 - "Doplň fotky" k pinům bez fotky (fáze 2)
 - Import cizí mapy s fotkami (BCN apod.), u cizích fotek upozornit na autorská práva
 - Detail spotu: povrch, krytý, osvětlený (vyhazování a nejlepší doba jsou hotové v 1.2)

@@ -11,6 +11,8 @@ struct NewSpotPhoto {
     let file: URL
     let thumbnail: UIImage?
     let coordinate: CLLocationCoordinate2D?
+    /// Kdy byla fotka vyfocena (jen k serazeni vic fotek).
+    var date: Date? = nil
 
     /// Docasna slozka pro fotky, ze kterych se zrovna dela spot.
     static let tempFolder: URL = {
@@ -25,7 +27,8 @@ struct NewSpotPhoto {
             NewSpotPhoto(
                 file: file,
                 thumbnail: PhotoLocation.thumbnail(of: file),
-                coordinate: PhotoLocation.coordinate(in: file)
+                coordinate: PhotoLocation.coordinate(in: file),
+                date: PhotoLocation.captureDate(in: file)
             )
         }.value
     }

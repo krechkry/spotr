@@ -31,6 +31,19 @@ enum PhotoLocation {
         return coordinate(in: source)
     }
 
+    /// Kdy byla fotka vyfocena (EXIF DateTimeOriginal), nebo nil. Jen k serazeni fotek.
+    static func captureDate(in url: URL) -> Date? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any],
+              let text = exif[kCGImagePropertyExifDateTimeOriginal] as? String
+        else { return nil }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        return formatter.date(from: text)
+    }
+
     /// Maly nahled fotky (spravne otoceny), bez nacitani cele fotky do pameti.
     static func thumbnail(of url: URL, maxPixels: CGFloat = 360) -> UIImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
@@ -52,9 +65,9 @@ enum PhotoLocation {
 
 /// Predavani fotek ze Share Extension do appky pres sdilenou slozku App Group.
 ///
-/// Extension zkopiruje fotku do `Inbox/` a otevre appku odkazem `spotr://shared`.
-/// Appka si fotku vezme (presune k sobe) a otevre dolazovani pinu. Kdyz se appku otevrit
-/// nepodari, fotka v `Inbox/` pocka a appka si ji vezme pri dalsim otevreni.
+/// Extension polozi fotky do `Inbox/<cas>-<id>/` (jedna slozka = jedno sdileni, i kdyz je fotek vic)
+/// a otevre appku odkazem `spotr://shared`. Appka si slozku vezme (presune k sobe) a otevre
+/// pridani spotu. Kdyz se appku otevrit nepodari, fotky v `Inbox/` pockaji do dalsiho otevreni.
 enum SharedInbox {
     static let appGroup = "group.cz.krechler.spotr"
     static let openURL = URL(string: "spotr://shared")!
@@ -67,38 +80,69 @@ enum SharedInbox {
         return url
     }
 
-    /// Zkopiruje fotku do schranky. Vraci false, kdyz to nejde.
+    /// Zkopiruje fotky z jednoho sdileni do schranky (poradi zustava). Vraci false, kdyz to nejde.
     @discardableResult
-    static func put(_ file: URL) -> Bool {
-        guard let folder else { return false }
-        let ext = file.pathExtension.isEmpty ? "jpg" : file.pathExtension
-        let target = folder.appendingPathComponent("\(Date().timeIntervalSince1970)-\(UUID().uuidString).\(ext)")
+    static func put(_ files: [URL]) -> Bool {
+        guard let folder, !files.isEmpty else { return false }
+        let fm = FileManager.default
+        // Napred do docasne slozky a az pak prejmenovat, at si appka nevezme napul zkopirovane sdileni.
+        let name = "\(Date().timeIntervalSince1970)-\(UUID().uuidString)"
+        let temp = folder.appendingPathComponent(".\(name)", isDirectory: true)
         do {
-            try FileManager.default.copyItem(at: file, to: target)
+            try fm.createDirectory(at: temp, withIntermediateDirectories: true)
+            for (i, file) in files.enumerated() {
+                let ext = file.pathExtension.isEmpty ? "jpg" : file.pathExtension
+                try fm.copyItem(at: file, to: temp.appendingPathComponent(String(format: "%04d.%@", i, ext)))
+            }
+            try fm.moveItem(at: temp, to: folder.appendingPathComponent(name, isDirectory: true))
             return true
         } catch {
+            try? fm.removeItem(at: temp)
             return false
         }
     }
 
-    /// Vezme nejnovejsi fotku ze schranky: presune ji do `destination` slozky a vrati novou cestu.
-    /// Starsi fotky (treba z prerusenych pokusu) smaze, aby se schranka neplnila.
-    static func takeNewest(into destination: URL) -> URL? {
+    /// Vezme nejnovejsi sdileni ze schranky: presune jeho fotky do `destination` a vrati je v poradi.
+    /// Starsi sdileni (treba z prerusenych pokusu) smaze, aby se schranka neplnila.
+    static func takeNewest(into destination: URL) -> [URL] {
+        let fm = FileManager.default
         guard let folder,
-              let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil),
-              !files.isEmpty
-        else { return nil }
-        let sorted = files.sorted { $0.lastPathComponent > $1.lastPathComponent }
-        for old in sorted.dropFirst() { try? FileManager.default.removeItem(at: old) }
-        let newest = sorted[0]
-        let target = destination.appendingPathComponent(newest.lastPathComponent)
-        do {
-            try? FileManager.default.removeItem(at: target)
-            try FileManager.default.moveItem(at: newest, to: target)
-            return target
-        } catch {
-            try? FileManager.default.removeItem(at: newest)
-            return nil
+              let entries = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil),
+              !entries.isEmpty
+        else { return [] }
+        // Slozky zacinajici teckou se teprve kopiruji.
+        let ready = entries.filter { !$0.lastPathComponent.hasPrefix(".") }
+        let sorted = ready.sorted { $0.lastPathComponent > $1.lastPathComponent }
+        guard let newest = sorted.first else { return [] }
+        for old in sorted.dropFirst() { try? fm.removeItem(at: old) }
+
+        var isFolder: ObjCBool = false
+        fm.fileExists(atPath: newest.path, isDirectory: &isFolder)
+        // Starsi verze extension davala jednu fotku primo do `Inbox/`.
+        let files = isFolder.boolValue
+            ? ((try? fm.contentsOfDirectory(at: newest, includingPropertiesForKeys: nil)) ?? [])
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            : [newest]
+        var taken: [URL] = []
+        for file in files {
+            let target = destination.appendingPathComponent("\(UUID().uuidString).\(file.pathExtension)")
+            if (try? fm.moveItem(at: file, to: target)) != nil { taken.append(target) }
+        }
+        try? fm.removeItem(at: newest)
+        return taken
+    }
+}
+
+/// Cesky pocet se spravnym tvarem: 1 fotka, 2 fotky, 5 fotek.
+enum CzechCount {
+    static func of(_ n: Int, _ one: String, _ few: String, _ many: String) -> String {
+        switch n {
+        case 1: return "1 \(one)"
+        case 2...4: return "\(n) \(few)"
+        default: return "\(n) \(many)"
         }
     }
+
+    static func photos(_ n: Int) -> String { of(n, "fotka", "fotky", "fotek") }
+    static func spots(_ n: Int) -> String { of(n, "spot", "spoty", "spotů") }
 }

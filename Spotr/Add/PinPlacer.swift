@@ -6,10 +6,15 @@ import MapKit
 struct AddRequest: Identifiable {
     let id = UUID()
     var photo: NewSpotPhoto?
+    /// Dalsi fotky stejneho spotu (vybrano vic fotek a "Jeden spot").
+    var morePhotos: [NewSpotPhoto] = []
     /// Vyrez hlavni mapy, kdyz fotka polohu nema nebo se pridava bez fotky.
     var fallbackRegion: MKCoordinateRegion
     /// Spoty kolem, at je na satelitu videt, co uz na mape je.
     var nearby: [SpotPin]
+
+    /// Vsechny fotky spotu, titulni prvni.
+    var allPhotos: [NewSpotPhoto] { (photo.map { [$0] } ?? []) + morePhotos }
 }
 
 /// Dolazovani pinu: satelitni mapa, pin pevne uprostred, pod nim se posouva mapa.
@@ -313,7 +318,19 @@ struct PinPlacer: View {
                 .scaledToFill()
                 .frame(width: 64, height: 64)
                 .clipShape(shape)
-                .accessibilityLabel("Fotka spotu")
+                .overlay(alignment: .bottomTrailing) {
+                    if request.allPhotos.count > 1 {
+                        Text("\(request.allPhotos.count)")
+                            .font(.caption.weight(.heavy))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color.accentColor, in: Capsule())
+                            .overlay(Capsule().stroke(.white, lineWidth: 2))
+                            .offset(x: 6, y: 6)
+                    }
+                }
+                .accessibilityLabel(request.allPhotos.count > 1 ? CzechCount.photos(request.allPhotos.count) : "Fotka spotu")
         } else {
             Image((type ?? .other).iconName)
                 .resizable()
@@ -346,7 +363,7 @@ struct PinPlacer: View {
 
     private func cancel() {
         focus = nil
-        request.photo?.discard()
+        for photo in request.allPhotos { photo.discard() }
         onClose()
     }
 
@@ -371,13 +388,15 @@ struct PinPlacer: View {
             latitude: center.latitude,
             longitude: center.longitude
         )
-        let photo = request.photo
+        let photos = request.allPhotos
         Task {
-            if let photo {
-                // Ulozi se nove prekreslena kopie bez metadat, original (s GPS) se smaze.
-                let id = await Task.detached(priority: .userInitiated) { PhotoStore.save(imageAt: photo.file) }.value
-                if let id { spot.photoIDs = [id] }
-                photo.discard()
+            if !photos.isEmpty {
+                // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
+                let files = photos.map(\.file)
+                spot.photoIDs = await Task.detached(priority: .userInitiated) {
+                    files.compactMap { PhotoStore.save(imageAt: $0) }
+                }.value
+                for photo in photos { photo.discard() }
             }
             context.insert(spot)
             try? context.save()

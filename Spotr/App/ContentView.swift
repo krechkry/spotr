@@ -18,8 +18,14 @@ struct ContentView: View {
     // Pridani spotu (krok 1.3)
     @State private var addRequest: AddRequest?
     @State private var isPickingPhoto = false
-    @State private var pickedItem: PhotosPickerItem?
+    @State private var pickedItems: [PhotosPickerItem] = []
     @State private var isLoadingPhoto = false
+    /// Vybrano vic fotek: ceka se na odpoved "Jeden spot, nebo vic spotu?".
+    @State private var choosingBatch: [NewSpotPhoto]?
+    /// Vic spotu z vic fotek, kontrola pred ulozenim.
+    @State private var batchRequest: BatchRequest?
+    /// Fotky bez polohy z vic fotek: davaji se na mapu rucne, jedna po druhe.
+    @State private var placeQueue: [NewSpotPhoto] = []
     @State private var mapFocus: MapFocus?
     /// Posledni vyrez mapy. Obycejna trida, aby posouvani mapy neprekreslovalo celou obrazovku.
     @State private var regionKeeper = RegionKeeper()
@@ -114,17 +120,47 @@ struct ContentView: View {
             .presentationDragIndicator(.visible)
         }
         // Systemovy vyber fotek: appka nepotrebuje pristup ke galerii. `.current` = original bez prevodu,
-        // aby zustala poloha v EXIF.
-        .photosPicker(isPresented: $isPickingPhoto, selection: $pickedItem, matching: .images, preferredItemEncoding: .current)
-        .onChange(of: pickedItem) { _, item in
-            guard let item else { return }
-            pickedItem = nil
+        // aby zustala poloha v EXIF. Jde vybrat i vic fotek (cele album spotu).
+        .photosPicker(
+            isPresented: $isPickingPhoto,
+            selection: $pickedItems,
+            maxSelectionCount: 100,
+            selectionBehavior: .ordered,
+            matching: .images,
+            preferredItemEncoding: .current
+        )
+        .onChange(of: pickedItems) { _, items in
+            guard !items.isEmpty else { return }
+            pickedItems = []
             isLoadingPhoto = true
             Task {
-                let photo = await NewSpotPhoto.load(item)
+                var photos: [NewSpotPhoto] = []
+                for item in items {
+                    if let photo = await NewSpotPhoto.load(item) { photos.append(photo) }
+                }
                 isLoadingPhoto = false
-                if let photo { startAdding(photo: photo) }
+                receive(photos)
             }
+        }
+        // Vic fotek: jeden spot, nebo vic spotu?
+        .confirmationDialog(
+            batchQuestion,
+            isPresented: isChoosingBatch,
+            titleVisibility: .visible,
+            presenting: choosingBatch
+        ) { photos in
+            let groups = Self.spotCount(photos)
+            Button(groups > 1 ? "Víc spotů (podle polohy \(CzechCount.spots(groups)))" : "Víc spotů") {
+                startBatch(photos)
+            }
+            Button("Jeden spot se všemi fotkami") {
+                startAdding(photos: photos)
+            }
+            Button("Zrušit", role: .cancel) {
+                for photo in photos { photo.discard() }
+            }
+        } message: { photos in
+            Text(batchMessage(photos))
         }
         // Dolazovani pinu je vrstva nad mapou, ne samostatne okno: otevira se hned po zavreni
         // vyberu fotek a modalni okno by v te chvili dostalo spatne okraje displeje.
@@ -132,9 +168,26 @@ struct ContentView: View {
             if let request = addRequest {
                 PinPlacer(request: request) {
                     withAnimation(.smooth(duration: 0.3)) { addRequest = nil }
+                    placeNextFromQueue()
                 } onSave: { spot in
                     withAnimation(.smooth(duration: 0.3)) { addRequest = nil }
-                    showNewSpot(spot)
+                    if placeQueue.isEmpty {
+                        showNewSpot(spot)
+                    } else {
+                        placeNextFromQueue()
+                    }
+                }
+                .id(request.id)
+                .transition(.move(edge: .bottom))
+            }
+        }
+        .overlay {
+            if let request = batchRequest {
+                BatchAddView(request: request) {
+                    withAnimation(.smooth(duration: 0.3)) { batchRequest = nil }
+                } onSave: { result in
+                    withAnimation(.smooth(duration: 0.3)) { batchRequest = nil }
+                    finishBatch(result)
                 }
                 .id(request.id)
                 .transition(.move(edge: .bottom))
@@ -161,7 +214,7 @@ struct ContentView: View {
             #if DEBUG
             // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
             // `-openFilter` otevre filtr, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
-            // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor.
+            // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-openFirstSpot") {
                 selectedID = spots.sorted { $0.name < $1.name }.first?.id
@@ -175,6 +228,9 @@ struct ContentView: View {
                 importRequest = ImportRequest(file: nil, link: args[i + 1])
             } else if let i = args.firstIndex(of: "-importFile"), i + 1 < args.count {
                 importRequest = ImportRequest(file: URL(fileURLWithPath: args[i + 1]))
+            } else if let i = args.firstIndex(of: "-addPhotos"), i + 1 < args.count {
+                // Vsechny fotky ze slozky na Macu, jako by se vybraly najednou.
+                addPhotos(fromFolder: URL(fileURLWithPath: args[i + 1]))
             }
             #endif
         }
@@ -218,7 +274,17 @@ struct ContentView: View {
     // MARK: Pridani spotu
 
     private func startAdding(photo: NewSpotPhoto?) {
+        startAdding(photos: photo.map { [$0] } ?? [])
+    }
+
+    /// Jeden spot z jedne nebo vic fotek. Titulni je prvni fotka s polohou (podle ni se otevre mapa).
+    private func startAdding(photos: [NewSpotPhoto]) {
         let region = regionKeeper.region
+        var ordered = photos
+        if let i = ordered.firstIndex(where: { $0.coordinate != nil }), i > 0 {
+            ordered.insert(ordered.remove(at: i), at: 0)
+        }
+        let photo = ordered.first
         let around = photo?.coordinate ?? region.center
         // Spoty do zhruba 3 km kolem mista, at jsou na satelitu videt (a nevznikaji duplicity).
         let nearbyRegion = MKCoordinateRegion.around(around, meters: 6000)
@@ -226,7 +292,7 @@ struct ContentView: View {
             .filter { nearbyRegion.contains($0.coordinate) }
             .prefix(400)
             .map(SpotPin.init)
-        let request = AddRequest(photo: photo, fallbackRegion: region, nearby: Array(nearby))
+        let request = AddRequest(photo: photo, morePhotos: Array(ordered.dropFirst()), fallbackRegion: region, nearby: Array(nearby))
         if selectedID != nil {
             // Karta je nad vsim, musi napred zmizet.
             selectedID = nil
@@ -241,16 +307,131 @@ struct ContentView: View {
     }
 
     private func takeSharedPhoto() {
-        guard addRequest == nil, !isLoadingPhoto,
-              let file = SharedInbox.takeNewest(into: NewSpotPhoto.tempFolder)
-        else { return }
+        guard addRequest == nil, batchRequest == nil, choosingBatch == nil, !isLoadingPhoto else { return }
+        let files = SharedInbox.takeNewest(into: NewSpotPhoto.tempFolder)
+        guard !files.isEmpty else { return }
         isLoadingPhoto = true
         Task {
-            let photo = await NewSpotPhoto.read(file: file)
+            var photos: [NewSpotPhoto] = []
+            for file in files { photos.append(await NewSpotPhoto.read(file: file)) }
             isLoadingPhoto = false
-            startAdding(photo: photo)
+            receive(photos)
         }
     }
+
+    // MARK: Vic fotek najednou
+
+    /// Fotky z vyberu nebo ze sdileni: jedna rovnou na mapu, u vic se appka zepta.
+    private func receive(_ photos: [NewSpotPhoto]) {
+        switch photos.count {
+        case 0: return
+        case 1: startAdding(photo: photos[0])
+        default:
+            if selectedID != nil {
+                selectedID = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { choosingBatch = photos }
+            } else {
+                choosingBatch = photos
+            }
+        }
+    }
+
+    private var isChoosingBatch: Binding<Bool> {
+        Binding(get: { choosingBatch != nil }, set: { if !$0 { choosingBatch = nil } })
+    }
+
+    private var batchQuestion: String {
+        "\(CzechCount.photos(choosingBatch?.count ?? 0)). Je to jeden spot, nebo víc spotů?"
+    }
+
+    private func batchMessage(_ photos: [NewSpotPhoto]) -> String {
+        let groups = Self.spotCount(photos)
+        let missing = photos.filter { $0.coordinate == nil }.count
+        var text = groups > 1
+            ? "Podle polohy z fotek to vypadá na \(CzechCount.spots(groups)). Fotky do 30 m od sebe beru jako jeden spot, před uložením to zkontroluješ."
+            : "Podle polohy z fotek to vypadá na jeden spot."
+        if missing > 0 { text += " Bez polohy: \(CzechCount.photos(missing))." }
+        return text
+    }
+
+    /// Kolik spotu z fotek podle polohy vyjde (fotka bez polohy = vlastni spot).
+    private static func spotCount(_ photos: [NewSpotPhoto]) -> Int {
+        let result = PhotoGrouper.group(photos.map {
+            PhotoGrouper.Item(latitude: $0.coordinate?.latitude, longitude: $0.coordinate?.longitude, date: $0.date)
+        })
+        return result.groups.count + result.withoutLocation.count
+    }
+
+    private func startBatch(_ photos: [NewSpotPhoto]) {
+        // Jen fotky bez polohy: neni co seskupovat, rovnou na mapu jedna po druhe.
+        if photos.allSatisfy({ $0.coordinate == nil }) {
+            placeQueue = photos
+            placeNextFromQueue()
+            return
+        }
+        let existing = spots.map {
+            DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude)
+        }
+        withAnimation(.smooth(duration: 0.35)) {
+            batchRequest = BatchRequest(photos: photos, existing: existing)
+        }
+    }
+
+    private func finishBatch(_ result: BatchResult) {
+        let touched = result.added + result.merged
+        if !touched.isEmpty {
+            if result.added.contains(where: { !filter.matches($0) }) { filter = SpotFilter() }
+            mapFocus = MapFocus(region: Self.region(around: touched.map(\.coordinate)))
+        }
+        var parts: [String] = []
+        if !result.added.isEmpty { parts.append("Nové spoty: \(result.added.count)") }
+        if !result.merged.isEmpty { parts.append("doplněné fotky: \(CzechCount.spots(result.merged.count))") }
+        if !parts.isEmpty {
+            let text = parts.joined(separator: ", ")
+            showToast(text.prefix(1).uppercased() + text.dropFirst())
+        }
+        placeQueue = result.toPlace
+        if !placeQueue.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { placeNextFromQueue() }
+        }
+    }
+
+    /// Dalsi fotka bez polohy na rucni umisteni.
+    private func placeNextFromQueue() {
+        guard addRequest == nil, !placeQueue.isEmpty else { return }
+        let next = placeQueue.removeFirst()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startAdding(photo: next) }
+    }
+
+    private static func region(around coords: [CLLocationCoordinate2D]) -> MKCoordinateRegion {
+        let lats = coords.map(\.latitude), lons = coords.map(\.longitude)
+        let center = CLLocationCoordinate2D(
+            latitude: (lats.min()! + lats.max()!) / 2,
+            longitude: (lons.min()! + lons.max()!) / 2
+        )
+        let span = MKCoordinateSpan(
+            latitudeDelta: max((lats.max()! - lats.min()!) * 1.4, 0.006),
+            longitudeDelta: max((lons.max()! - lons.min()!) * 1.4, 0.006)
+        )
+        return MKCoordinateRegion(center: center, span: span)
+    }
+
+    #if DEBUG
+    private func addPhotos(fromFolder folder: URL) {
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .filter { ["jpg", "jpeg", "heic", "png"].contains($0.pathExtension.lowercased()) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        let copies = files.compactMap { file -> URL? in
+            let target = NewSpotPhoto.tempFolder.appendingPathComponent("\(UUID().uuidString).\(file.pathExtension)")
+            return (try? FileManager.default.copyItem(at: file, to: target)) != nil ? target : nil
+        }
+        Task {
+            var photos: [NewSpotPhoto] = []
+            for file in copies { photos.append(await NewSpotPhoto.read(file: file)) }
+            receive(photos)
+        }
+    }
+    #endif
 
     /// Po ulozeni: mapa se posune na novy spot a otevre se jeho karta.
     private func showNewSpot(_ spot: Spot) {
@@ -369,7 +550,7 @@ private struct AddSpotButton: View {
                 Label("Pin na mapě", systemImage: "mappin.and.ellipse")
             }
             Button(action: fromPhoto) {
-                Label("Z fotky", systemImage: "photo.on.rectangle.angled")
+                Label("Z fotek", systemImage: "photo.on.rectangle.angled")
             }
             Section {
                 Button(action: importMap) {

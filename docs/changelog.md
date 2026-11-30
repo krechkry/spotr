@@ -20,6 +20,11 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Nový spot přidáš tlačítkem + vpravo dole: z fotky, nebo rovnou pinem na mapě.
 - Spot z fotky: appka přečte z fotky polohu a otevře satelitní mapu přímo na tom místě. Posuneš mapu, ať pin sedí přesně na railu, vybereš typ a uložíš. Název a popis jsou nepovinné, appka sama navrhne jméno podle typu a ulice.
 - Spot jde přidat i přímo z Galerie: Sdílet > Spotr.
+- Víc fotek najednou: v Galerii vybereš celé album spotů (až 100 fotek) a dáš Sdílet > Spotr, nebo v appce + > Z fotek vybereš víc fotek. Appka se zeptá, jestli je to jeden spot, nebo víc spotů.
+- Víc spotů: appka rozdělí fotky podle polohy, fotky do 30 m od sebe jsou jeden spot (druhý úhel stejné překážky). Ze 32 fotek, kde 7 jsou druhé úhly, tak udělá 25 spotů. Před uložením je vidíš v seznamu, vybereš typy, můžeš spot vynechat, nebo rozdělit, když appka spojila dva různé.
+- Když je fotka do 25 m od spotu, který už máš, appka nabídne přidat fotky k němu místo nového spotu.
+- Fotky bez polohy se po uložení otevřou jedna po druhé na mapě, ať je umístíš ručně.
+- Jeden spot se všemi fotkami: otevře se doladění pinu jako u jedné fotky a ke spotu se uloží všechny fotky.
 - Fotka bez polohy (screenshot, fotka z Instagramu) nebo spot bez fotky: najdeš místo na mapě, vyhledáš adresu, nebo ťukneš na Moje poloha. Tvoje poloha se nikam neukládá.
 - Na mapě při přidávání vidíš i spoty, které už existují, ať nevznikají dvojice.
 - Po uložení se mapa posune na nový spot a otevře jeho kartu.
