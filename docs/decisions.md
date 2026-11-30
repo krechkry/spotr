@@ -3,6 +3,11 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Příprava bety (TestFlight):**
+  - **Jméno v App Storu nebude jen "Spotr"**: přesně tohle jméno už má jiná appka (The 4th Principle Ltd, US obchod) a App Store Connect chce jméno, které nikdo nemá. Na ploše telefonu zůstává "Spotr" (`CFBundleDisplayName`). Vybere Krystof při založení appky.
+  - **Privacy manifest** jen v appce: Spotr nic nesleduje ani nesbírá, jediné "API s důvodem" je UserDefaults pro nastavení (filtr, letecká mapa), důvod CA92.1. Extension žádné takové API nepoužívá.
+  - **Nahrání skriptem** `scripts/testflight.sh` místo klikání v Xcode: číslo buildu se zvyšuje samo, podpis automaticky, API klíč jen z `~/.appstoreconnect/private_keys/`, Issuer ID z proměnné prostředí. Bez klíče použije účet přihlášený v Xcode.
+  - **Zásady soukromí v repu** (`docs/privacy.md`, česky a anglicky), odkaz na GitHub stačí jako Privacy Policy URL. Kontakt přes GitHub Issues, žádný osobní e-mail v repu.
 - **Letecká mapa a pohled z ulice (inbox, Krystof: "Jo, postav to"):**
   - **Letecká mapa je hybrid** (satelit se jmény ulic), bez obchodů a restaurací, plochá (bez 3D). Samotný satelit bez ulic by se na streetu špatně hledal. Přepíná ji malé kulaté tlačítko nad +, ikonka ukazuje, na co se přepne (zeměkoule = satelit, mapa = obyčejná mapa). Volba se pamatuje (`@AppStorage`). Ikonky spotů mají bílý okraj a stín, na satelitu jsou čitelné ve světlém i tmavém režimu, nic se na nich neměnilo.
   - **Look Around od Applu přímo v kartě**, Street View jen jako odkaz ven. Look Around jde zobrazit v appce zdarma a bez klíče. Google Street View v appce by potřeboval jejich SDK nebo API klíč, odkaz `google.com/maps/@?api=1&map_action=pano&viewpoint=...` funguje bez obojího a otevře appku Google Maps, když je v telefonu.

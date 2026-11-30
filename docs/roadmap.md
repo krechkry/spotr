@@ -19,7 +19,7 @@ Každý krok zhruba na jednu session. Data jsou zatím jen v telefonu (SwiftData
 - [x] **1.3 Spot z fotky** (2026-11-29): tlačítko + vpravo dole (Z fotky / Pin na mapě), výběr fotky bez přístupu ke galerii, GPS z fotky, satelitní mapa s pinem uprostřed (posouvá se mapa), výběr typu, nepovinný název (návrh: typ + ulice) a popis, uložení. Bez GPS nebo bez fotky: mapa začne tam, kde byla hlavní mapa, hledání adresy, tlačítko Moje poloha. Share Extension "Sdílet > Spotr" z Galerie předá fotku appce a ta otevře stejné doladění pinu. Po uložení se mapa posune na nový spot a otevře se jeho karta.
 - [x] **1.4 Import** (2026-11-29): + > Import mapy. Odkaz na Google My Maps (appka stáhne KMZ export i s fotkami), soubory KML, KMZ, GPX, GeoJSON, CSV, "Otevřít ve Spotr" ze Souborů. Kontrola před uložením: vrstvy a barvy na typy (nebo neimportovat), typ z názvu, duplicity do 25 m (sloučit / přeskočit), smazání ukázkových spotů. Fotky se stahují na pozadí. Zdroj importu u spotu. Seznam uložených míst z Google Map experimentálně. Unit testy a testy v CI.
 - [x] **1.5 Filtry a příprava buildu** (2026-11-30): lišta filtru nahoře (kategorie na ťuk, "Jen moje"), celý filtr s typy, počty a zdroji, "Zobrazeno X z Y" se zrušením, pracovní ikona appky, ověřený build pro iPhone (s podpisem, bez registrace u Applu), postup a texty pro TestFlight v `docs/app-store.md`.
-- [ ] **1.5b První TestFlight:** Krystof založí appku v App Store Connect a řekne OK, pak archiv a nahrání podle `docs/app-store.md`.
+- [ ] **1.5b První TestFlight:** připraveno (archiv prošel, privacy manifest, skript `scripts/testflight.sh`, zásady soukromí, texty). Čeká na Krystofa: vybrat jméno do App Storu (přesně "Spotr" je obsazené) a založit appku v App Store Connect, pak nahraje Claude. Celý checklist v [app-store.md](app-store.md#checklist-beta-první-testflight).
 
 Poznámky z kroku 1.1:
 - Hranice přiblížení (shluky / tečky / ikonky) jsou odhad, doladit na Krystofových 800 pinech.
@@ -105,7 +105,7 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - Krok 1.3: když nevybereš typ, spot se uloží jako "Random jib" (dřív Ostatní). Chceš radši, aby výběr typu byl povinný?
 - Krok 1.2: stačí jako "štítky" typy spotu, nebo chceš i vlastní štítky (třeba "krytý", "osvětlený", "hladký povrch")? Zatím jsou jen typy, povrch, krytý a osvětlený jsou v backlogu.
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
-- Před vydáním ověřit, že jméno Spotr není v App Storu obsazené.
+- Jméno do App Storu: přesně "Spotr" je obsazené (ověřeno 2026-11-30), návrhy v `docs/app-store.md`.
 
 ## Backlog nápadů
 - Úplně vlastní vzhled mapy (MapLibre + OpenFreeMap, zdarma), pokud ztlumené Apple Maps nebudou stačit

@@ -1,6 +1,6 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-11-30): appka jde zbuildit a podepsat pro iPhone. Do TestFlightu zatím nic nahrané, čeká na Krystofovo OK.
+Stav (2026-11-30): archiv pro iPhone prošel, skript na nahrání je hotový. Do TestFlightu zatím nic nahrané: čeká na jméno a založení appky v App Store Connect (checklist níž).
 
 ## Build na vlastní iPhone (z Xcode)
 Jednou na začátku:
@@ -25,16 +25,60 @@ Appka z Xcode na osobním účtu vývojáře běží rok (placený účet), pak 
 - Karta spotu, úprava, fotky, Navigovat, Sdílet.
 - Seznam z kroku 1.3 v `docs/roadmap.md` (Share Extension a GPS).
 
-## TestFlight (připraveno, nenahráno)
-Nahrání do TestFlightu jde udělat z Macu (archiv + upload do App Store Connect s automatickým podpisem), postup podle Bombocutu. Před prvním nahráním je potřeba:
-- [ ] Krystof: v App Store Connect založit appku Spotr (bundle ID `cz.krechler.spotr`, jméno Spotr, jazyk čeština). Ověřit, že jméno Spotr v App Storu není obsazené.
-- [ ] API klíč pro upload je v `~/.appstoreconnect/private_keys/` (stejný jako u Bombocutu), nikdy v gitu.
-- [ ] Zvýšit `CURRENT_PROJECT_VERSION` v `Config/Base.xcconfig` při každém nahrání.
-- [ ] Interní testování (jen Krystof a jeho tým) jde hned, externí testování odesílá k Apple review Krystof.
+## Checklist: Beta (první TestFlight)
+Stav 2026-11-30. Beta = Spotr 0.1 v TestFlightu: nejdřív interně (jen Krystof, bez kontroly Applu), pak externě pro jezdce (první build projde Beta App Review, obvykle 1 až 2 dny).
 
-Texty pro TestFlight (Co testovat, verze 0.1):
+### Hotovo (Claude)
+- [x] Appka v simulátoru funguje (kroky 1.1 až 1.5, víc fotek, letecká mapa, pohled z ulice), 36 unit testů, CI zelené.
+- [x] Build pro iPhone s podpisem tvého týmu: archiv Spotr 0.1 (build 1) prošel, leží v `SPOTR/backups/` (mimo git).
+- [x] Privacy manifest (`Spotr/PrivacyInfo.xcprivacy`): nic nesledujeme, nic nesbíráme, nastavení v telefonu (důvod CA92.1). Bez něj by App Store Connect build vrátil.
+- [x] Export compliance (`ITSAppUsesNonExemptEncryption = NO`) a vysvětlení k poloze (zobrazí se při ťuknutí na tlačítko polohy).
+- [x] Skript `scripts/testflight.sh`: zvýší číslo buildu, udělá archiv a nahraje ho (podpis automaticky, klíče mimo git). `--jen-archiv` jen ověří archiv.
+- [x] Zásady ochrany soukromí česky a anglicky: [`docs/privacy.md`](privacy.md), adresa pro App Store Connect `https://github.com/krechkry/spotr/blob/main/docs/privacy.md`.
+- [x] Texty pro TestFlight níž (popis bety, Co testovat).
+- [x] Pracovní ikona (na betu stačí).
+- [x] Screenshoty aktuální verze v `SPOTR/assets/screens/2026-11-30/` (mimo git).
 
-> Spotr 0.1, první testovací verze. Mapa street spotů (rail, bedna, schody, gap, transition) jen v telefonu. Vyzkoušej: import vlastní mapy z Google My Maps (+ > Import mapy), přidání spotu z fotky (+ > Z fotky nebo v Galerii Sdílet > Spotr), kartu spotu s fotkami a navigací, filtr kategorií nahoře. Co nefunguje nebo je divné, pošli screenshot a pár slov.
+### Krystof (jde z prohlížeče, i z telefonu, Xcode není potřeba)
+- [ ] **1. Vybrat jméno do App Storu.** Přesně "Spotr" už v App Storu je (jiná appka, The 4th Principle Ltd), App Store Connect chce jméno, které nikdo nemá. Na ploše telefonu zůstane "Spotr", jde jen o jméno v obchodě a v TestFlightu. Návrhy: "Spotr: Street Spots", "Spotr: BMX & Skate Spots", "Spotr Street Map". Jméno jde později změnit.
+- [ ] **2. Založit appku** na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > + > Nová aplikace: platforma iOS, jméno z bodu 1, hlavní jazyk čeština, Bundle ID `cz.krechler.spotr` (v nabídce už je, Xcode ho zaregistroval), SKU třeba `spotr`, uživatelský přístup plný.
+- [ ] **3. Napsat Claudovi "appka založená".**
+
+### Claude (po bodu 2, z Mac Studia)
+- [ ] 4. `scripts/testflight.sh`: Spotr 0.1 (build 2) do App Store Connect. Při prvním nahrání si Xcode sám vytvoří distribuční profil pro `cz.krechler.spotr` a `cz.krechler.spotr.share`.
+- [ ] 5. Počkat na zpracování (10 až 30 minut) a ověřit, že build v TestFlightu je bez chyb.
+
+### Krystof v App Store Connect > TestFlight
+- [ ] 6. **Interní testování:** + u Interní testování > nová skupina (třeba "Krystof") > přidat sebe > přidat build. Do telefonu appka TestFlight z App Storu, pozvánka přijde mailem. Bez kontroly Applu, jde hned.
+- [ ] 7. **Informace o testu:** popis bety (text níž), e-mail pro zpětnou vazbu (tvůj), Privacy Policy URL (adresa nahoře).
+- [ ] 8. Vyzkoušet na telefonu (seznam níž). Co nesedí, do inboxu, opravím a nahraju další build.
+- [ ] 9. **Externí testování** (kamarádi, jezdci): + u Externí testování > nová skupina > přidat build > Co testovat (text níž) > kontakt pro review (jméno, e-mail, telefon, vyplníš ty, do gitu nepatří) > Odeslat ke kontrole. Po schválení zapnout veřejný odkaz a poslat ho lidem (až 10 000 testerů).
+
+### Na telefonu vyzkoušet před externí betou
+- Sdílet > Spotr z Galerie (dostane appka GPS z fotky? přepne se do appky sama?), i víc fotek najednou.
+- + > Z fotek, + > Pin na mapě, Moje poloha.
+- Import tvé My Maps mapy odkazem a seznamu z Google Map.
+- Karta spotu: fotka přes celou obrazovku, Navigovat, Sdílet, Upravit, Přidat víc informací.
+- Pohled z ulice: naskočí náhled Look Around hned? Otevře "Otevřít ve Street View" appku Google Maps?
+- Letecká mapa: čitelnost ikonek venku na slunci.
+- Filtr a jestli si ho appka pamatuje po zavření.
+
+### Rozhodnout před externí betou
+- Ukázkové spoty v Praze a Brně: nechat, ať tester hned něco vidí (smaže je import nebo filtr "Jen moje")? Návrh: nechat.
+- Spoty jsou jen v telefonu, smazáním appky zmizí. Testerům to napsat (je v textu Co testovat).
+- Riziko u kontroly: "Sdílet > Spotr" otevírá appku obejitím přes systém. Kdyby to Apple vrátil, fotka počká a appka si ji vezme při otevření (stačí malá změna).
+- Před App Storem (ne pro betu): finální ikona, screenshoty do obchodu, popis, štítky soukromí, věková kategorie.
+
+### Texty pro TestFlight
+Popis bety (Informace o testu):
+
+> Spotr je mapa street spotů pro BMX, skate, scoot a inline. Spot uložíš z fotky na pár ťuků, appka dá railům, bednám, schodům a transitionům barvy a ikonky. Zdarma, bez reklam, nekomerčně.
+
+Co testovat (verze 0.1):
+
+> Spotr 0.1, první testovací verze. Spoty jsou zatím jen v tvém telefonu, smazáním appky zmizí. Vyzkoušej: import vlastní mapy z Google My Maps (+ > Import mapy), přidání spotu z fotky (+ > Z fotek nebo v Galerii Sdílet > Spotr, jde i celé album), kartu spotu s fotkami, navigací a pohledem z ulice, leteckou mapu (tlačítko nad +) a filtr kategorií nahoře. Co nefunguje nebo je divné, pošli screenshot a pár slov.
+
+Před každým dalším nahráním: `scripts/testflight.sh` zvýší `CURRENT_PROJECT_VERSION` v `Config/Base.xcconfig` sám. Novou verzi (0.2) mění `MARKETING_VERSION`.
 
 Popis appky (návrh, do App Storu až ve fázi 3):
 

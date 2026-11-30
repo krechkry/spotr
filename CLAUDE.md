@@ -38,7 +38,7 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `Spotr/Assets.xcassets/Pins` ikonky typů, generuje je `design/generate_icons.py` (needitovat ručně)
 - `design/` ikonky a náhled mapy, `.github/workflows/build.yml` CI
 - `docs/decisions.md` rozhodnutí s datem
-- `docs/app-store.md` build na vlastní iPhone, TestFlight (checklist a texty)
+- `docs/app-store.md` build na vlastní iPhone, TestFlight (checklist na betu a texty), `scripts/testflight.sh` archiv a nahrání, `docs/privacy.md` zásady soukromí
 - `docs/changelog.md` co uvidí uživatelé, pro What's New
 
 Mimo git, vedle repa v `SPOTR/`: `assets/` (ikony, art, store obrázky), `backups/` (buildy, zálohy), `inbox/` (nápady, bugy, screenshoty, `inbox.md`).
