@@ -15,7 +15,7 @@ CATS = [
     {"id": "box", "name": "Bedna", "color": "#2F7DE1"},
     {"id": "drop", "name": "Schody a gap", "color": "#F5C518"},
     {"id": "trans", "name": "Transition", "color": "#9B4DDB"},
-    {"id": "other", "name": "Ostatní", "color": "#7D8794"},
+    {"id": "other", "name": "Random jib", "color": "#7D8794"},
 ]
 
 DARK_GLYPH = "#2A2100"  # na zlute je bila necitelna
@@ -54,8 +54,9 @@ TYPES = [
 {GROUND}<path d="M8 36 L40 12 V36 Z" {SOLID}/>"""},
     {"id": "wallride", "name": "Wallride", "cat": "trans", "color": "#6E2FB0", "glyph": f"""
 {GROUND}<path d="M20 36 L34 12 H40 V36 Z" {SOLID}/>"""},
-    {"id": "other", "name": "Ostatní", "cat": "other", "color": "#7D8794", "glyph": f"""
-{GROUND}<circle cx="13" cy="28" r="3.5" fill="{{g}}" stroke="none"/><circle cx="24" cy="28" r="3.5" fill="{{g}}" stroke="none"/><circle cx="35" cy="28" r="3.5" fill="{{g}}" stroke="none"/>"""},
+    # Random jib: cokoli divneho na jizdu (socha, kameny, pneumatiky). Id zustava "other" kvuli ulozenym spotum.
+    {"id": "other", "name": "Random jib", "cat": "other", "color": "#7D8794", "glyph": f"""
+{GROUND}<circle cx="16" cy="27" r="8"/><path d="M27 36 L26 29 L30 20 L35.5 22 L40 30 V36 Z" {SOLID}/>"""},
 ]
 
 

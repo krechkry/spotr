@@ -224,6 +224,9 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(TypeGuess.types(for: "QP u garáží"), [.quarter])
         XCTAssertEqual(TypeGuess.types(for: "manual pad with cool wallrides"), [.manualPad, .wallride])
         XCTAssertEqual(TypeGuess.types(for: "ledge to manual"), [.manualPad, .boxFlat])
+        XCTAssertEqual(TypeGuess.types(for: "all kinds of jibby stuff"), [.other])
+        XCTAssertEqual(TypeGuess.types(for: "crazy wallride sculpture, instant bust"), [.wallride, .other])
+        XCTAssertEqual(SpotType.other.name, "Random jib")
     }
 
     func testDuplicates() {

@@ -14,7 +14,7 @@ enum SpotCategory: String, CaseIterable, Identifiable {
         case .box: "Bedna"
         case .drop: "Schody a gap"
         case .trans: "Transition"
-        case .other: "Ostatní"
+        case .other: "Random jib"
         }
     }
 
@@ -44,6 +44,8 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     case quarter
     case bank
     case wallride
+    /// Random jib: cokoli divneho na jizdu (socha, kameny, pneumatika). Driv "Ostatni",
+    /// id zustava "other", aby ulozene spoty a importy dal fungovaly. Nepoznany typ z importu je taky tady.
     case other
 
     var id: String { rawValue }
@@ -60,7 +62,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .quarter: "Transition"
         case .bank: "Bank"
         case .wallride: "Wallride"
-        case .other: "Ostatní"
+        case .other: "Random jib"
         }
     }
 

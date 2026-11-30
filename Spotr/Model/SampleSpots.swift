@@ -38,7 +38,7 @@ enum SampleSpots {
         .quarter: "Zakřivená stěna, hladký beton.",
         .bank: "Nahrnutá rovina, dá se jet z obou stran.",
         .wallride: "Šikmá zeď u podchodu.",
-        .other: "Něco, co se nevejde jinam.",
+        .other: "Kamenná socha, dá se na ní jezdit.",
     ]
 
     static func make() -> [Spot] {

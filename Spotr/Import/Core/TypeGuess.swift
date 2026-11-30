@@ -30,6 +30,8 @@ enum TypeGuess {
         (.bank, [.prefix("bank"), .prefix("sikmin"), .prefix("nahrn"), .word("slope")]),
         (.quarter, [.word("quarter"), .word("qp"), .prefix("transition"), .word("tranny"), .prefix("bowl"), .prefix("radius"),
                     .prefix("ramp"), .word("pool"), .word("vert"), .prefix("pipe")]),
+        (.other, [.prefix("jib"), .prefix("sculpt"), .prefix("soch"), .prefix("sousos"), .prefix("tire"),
+                  .prefix("pneumat")]),
     ]
 
     static func types(for text: String) -> [SpotType] {

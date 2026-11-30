@@ -140,7 +140,7 @@ struct ImportReview: View {
         } header: {
             Text("Vrstvy a barvy na typy")
         } footer: {
-            Text("Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Ostatní dostane typ podle názvu spotu, a když ho nepozná, zůstane Ostatní. Typ jde později změnit u každého spotu.")
+            Text("Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Random jib dostane typ podle názvu spotu, a když ho nepozná, zůstane Random jib. Typ jde později změnit u každého spotu.")
         }
     }
 
