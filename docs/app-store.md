@@ -1,6 +1,6 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 3) nahraný do TestFlightu a zpracovaný (VALID). Build 3 má angličtinu a úpravy z prvního testu (lišta, filtr, menu, nové typy, přidání spotu). Dál interní testování (checklist níž, bod 6).
+Stav (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
 
 ## Build na vlastní iPhone (z Xcode)
 Jednou na začátku:
@@ -48,6 +48,7 @@ Stav 2026-11-30. Beta = Spotr 0.1 v TestFlightu: nejdřív interně (jen Krystof
 - [x] 4. Spotr 0.1 (build 2) nahraný do App Store Connect (2026-11-30). Nahrává se přes API klíč a ruční podpis: certifikát Apple Distribution z Klíčenky a App Store profily "Spotr App Store" a "Spotr Share App Store" (založené přes API, platí do 2027-10-22, pak je založit znovu). Issuer ID je v `~/.appstoreconnect/spotr.env` (mimo git), další build stačí `scripts/testflight.sh`.
 - [x] 5. Build 2 zpracovaný (2026-11-30, stav VALID), v TestFlightu připravený k přidání do skupiny.
 - [x] Build 3 nahraný a zpracovaný (2026-11-30, stav VALID): angličtina, lišta bez posouvání, jednodušší filtr, burger menu, Curved wallride a Drop, celý formulář při přidávání spotu. V TestFlightu ho stačí přidat do skupiny místo buildu 2.
+- [x] Build 4 nahraný a zpracovaný (2026-11-30, stav VALID): bez řádku ikonek typů, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy bez modré, Jazyk v menu. V TestFlightu ho stačí přidat do skupiny místo buildu 3.
 
 ### Krystof v App Store Connect > TestFlight
 - [ ] 6. **Interní testování:** + u Interní testování > nová skupina (třeba "Krystof") > přidat sebe > přidat build. Do telefonu appka TestFlight z App Storu, pozvánka přijde mailem. Bez kontroly Applu, jde hned.

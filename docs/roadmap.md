@@ -8,7 +8,7 @@ Poslední aktualizace: 2026-11-30 (inbox z buildu 3 hotový: bez řádku ikonek,
 - [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
 - [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovanou dráhou skoku u gapu, skica v `SPOTR/assets/skici/` (2026-11-29)
 - [x] Směr schválen: Apple Maps + CloudKit, napřed iPhone (2026-11-29)
-- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.5 a úpravy z prvního testu na telefonu. Spotr 0.1 (build 3) je v TestFlightu, zbývá test na telefonu (Krystof).
+- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.5 a úpravy z prvního testu na telefonu. Spotr 0.1 (build 4) je v TestFlightu, zbývá test na telefonu (Krystof).
 - [x] Testovací data (2026-11-29): Krystofova Google My Maps mapa, odkaz je v soukromém `SPOTR/inbox/inbox.md` (mimo git). Nic dalšího nepřijde, BCN mapa nebude.
 
 ## Fáze 1 "Moje mapa" po krocích
@@ -119,6 +119,7 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - [x] Burger menu vyjede zleva přes celou obrazovku, zavírá se křížkem nebo tahem doleva. Import, O appce a Zásady soukromí fungují dál.
 - [x] Přepínač mapy: složená mapa ve stejné barvě jako trychtýř, při letecké mapě plná ikonka, žádná modrá.
 - [x] Menu: Jazyk (ukazuje aktuální jazyk) otevře Spotr v Nastavení iPhonu, popisek kde volba je.
+- [x] Build 4 v TestFlightu (zpracovaný, VALID).
 - Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky, světlý i tmavý režim: mapa bez řádku ikonek, menu (otevření, O appce a zpět, zavření křížkem i tahem, import z menu), přepínač mapy v obou stavech, Jazyk otevře Nastavení. Mazání ukázkových spotů u staré instalace na druhém simulátoru (60 ukázkových, po spuštění 0). Čistá instalace a import tvé mapy a seznamu streetovinek bez nabídky mazání ukázkových spotů.
 - Simulátor po ťuku na Jazyk otevře jen hlavní stránku Nastavení, ne rovnou Spotr (zkoušeno i s vlastní stránkou appky v Nastavení, beze změny). **Na telefonu vyzkoušet (Krystof):** menu > Jazyk. Otevře se rovnou Spotr s volbou Jazyk? Když jen hlavní Nastavení, napiš do inboxu.
 - **Na telefonu vyzkoušet (Krystof):** zmizely ukázkové spoty a zůstaly tvoje? Jde menu zavřít tahem doleva pohodlně?

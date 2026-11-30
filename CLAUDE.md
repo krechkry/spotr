@@ -4,7 +4,7 @@ iPhone appka postavená na mapě pro freestyle sporty (BMX, skate, scoot, inline
 
 Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo je `krechkry/spotr`, složka `CLAUDE AI/SPOTR/spotr`. Staré cesty `SPOTY/spoty` zatím fungují jako odkazy (symlinky) kvůli starším sessions.
 
-Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr), 1.4 (import map a souborů) a 1.5 (filtry, pracovní ikona, build na iPhone). Spotr 0.1 (build 3) je v TestFlightu, čeká na test na telefonu. Další je fáze 2 (iCloud, sdílení, crew). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
+Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr), 1.4 (import map a souborů) a 1.5 (filtry, pracovní ikona, build na iPhone). Spotr 0.1 (build 4) je v TestFlightu, čeká na test na telefonu. Další je fáze 2 (iCloud, sdílení, crew). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
 
 ## Pravidla
 - Krystof neprogramuje: vysvětluj jednoduše, česky. Nikdy nepoužívej em dash (dlouhou pomlčku), ani v kódu, commitech a textech.
