@@ -40,6 +40,8 @@ TYPES = [
 {GROUND}<rect x="8" y="22" width="32" height="14" rx="1" {SOLID}/>"""},
     {"id": "box-down", "name": "Upledge / downledge", "cat": "box", "color": "#1A4FA8", "glyph": f"""
 {GROUND}<path d="M8 36 V31 L40 20 V36 Z" {SOLID}/>"""},
+    {"id": "manual-pad", "name": "Manual pad", "cat": "box", "color": "#5B9DF0", "glyph": f"""
+{GROUND}<path d="M12 36 V29 H25 V22 H40 V36 Z" {SOLID}/>"""},
     {"id": "stairs", "name": "Schody", "cat": "drop", "color": "#F5C518", "glyph": f"""
 {GROUND}<path d="M8 36 V30 H16 V24 H24 V18 H32 V12 H40"/>"""},
     {"id": "gap", "name": "Gap", "cat": "drop", "color": "#E0A100", "glyph": f"""

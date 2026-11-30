@@ -38,6 +38,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     case railDown = "rail-down"
     case boxFlat = "box-flat"
     case boxDown = "box-down"
+    case manualPad = "manual-pad"
     case stairs
     case gap
     case quarter
@@ -53,6 +54,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .railDown: "Uprail / downrail"
         case .boxFlat: "Bedna"
         case .boxDown: "Upledge / downledge"
+        case .manualPad: "Manual pad"
         case .stairs: "Schody"
         case .gap: "Gap"
         case .quarter: "Transition"
@@ -67,6 +69,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .railDown: "Downrail"
         case .boxDown: "Downledge"
+        case .manualPad: "Manual"
         default: name
         }
     }
@@ -74,7 +77,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     var category: SpotCategory {
         switch self {
         case .railFlat, .railDown: .rail
-        case .boxFlat, .boxDown: .box
+        case .boxFlat, .boxDown, .manualPad: .box
         case .stairs, .gap: .drop
         case .quarter, .bank, .wallride: .trans
         case .other: .other
@@ -88,6 +91,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .railDown: UIColor(hex: 0xB3261E)
         case .boxFlat: UIColor(hex: 0x2F7DE1)
         case .boxDown: UIColor(hex: 0x1A4FA8)
+        case .manualPad: UIColor(hex: 0x5B9DF0)
         case .stairs: UIColor(hex: 0xF5C518)
         case .gap: UIColor(hex: 0xE0A100)
         case .quarter: UIColor(hex: 0x9B4DDB)

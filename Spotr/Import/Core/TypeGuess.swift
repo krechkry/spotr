@@ -1,7 +1,7 @@
 import Foundation
 
 /// Odhad typu spotu z nazvu (a z vrstvy nebo typu v souboru), cesky i anglicky.
-/// Treba "habba 8 stairs" = upledge/downledge + schody, "Gap over the ledge" = gap + bedna.
+/// Treba "manual pad with cool wallrides" = manual pad + wallride, "habba 8 stairs" = upledge/downledge + schody, "Gap over the ledge" = gap + bedna.
 /// Vraci typy od hlavniho, prazdne pole = nepoznano.
 enum TypeGuess {
     private enum Match {
@@ -21,9 +21,10 @@ enum TypeGuess {
                     .phrase("up ledge"), .phrase("ledge down"), .prefix("downbox"), .phrase("down box")]),
         (.railFlat, [.prefix("rail"), .word("flatbar"), .phrase("flat bar"), .word("bar"), .word("tyc"), .prefix("trubk")]),
         (.gap, [.prefix("gap"), .prefix("mezer"), .word("drop"), .prefix("dropp"), .word("sraz")]),
-        (.boxFlat, [.prefix("ledge"), .word("box"), .prefix("bedn"), .prefix("curb"), .prefix("manual"), .prefix("bench"),
-                    .prefix("lavic"), .prefix("lavick"), .prefix("obrubn"), .word("hrana"), .word("hrany"), .word("pad"),
-                    .word("pads"), .prefix("zidk"), .word("block")]),
+        (.manualPad, [.prefix("manual"), .word("pad"), .word("pads")]),
+        (.boxFlat, [.prefix("ledge"), .word("box"), .prefix("bedn"), .prefix("curb"), .prefix("bench"),
+                    .prefix("lavic"), .prefix("lavick"), .prefix("obrubn"), .word("hrana"), .word("hrany"),
+                    .prefix("zidk"), .word("block")]),
         (.stairs, [.prefix("stair"), .prefix("schod"), .word("steps"), .word("set"), .word("sety"), .word("stufen")]),
         (.wallride, [.prefix("wallride"), .phrase("wall ride"), .word("wall"), .prefix("zed"), .word("zdi")]),
         (.bank, [.prefix("bank"), .prefix("sikmin"), .prefix("nahrn"), .word("slope")]),

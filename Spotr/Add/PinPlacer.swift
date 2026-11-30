@@ -285,7 +285,7 @@ struct PinPlacer: View {
                 }
                 .padding(.top, 4)
             }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 5), spacing: 6) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 6) {
                 ForEach(SpotType.allCases) { t in
                     TypeButton(type: t, isSelected: type == t) {
                         withAnimation(.spring(duration: 0.25)) { type = t }

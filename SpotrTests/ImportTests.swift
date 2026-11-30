@@ -222,6 +222,8 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(TypeGuess.types(for: "Mramorová bedna"), [.boxFlat])
         XCTAssertEqual(TypeGuess.types(for: "Kobylisy old skatepark"), [])
         XCTAssertEqual(TypeGuess.types(for: "QP u garáží"), [.quarter])
+        XCTAssertEqual(TypeGuess.types(for: "manual pad with cool wallrides"), [.manualPad, .wallride])
+        XCTAssertEqual(TypeGuess.types(for: "ledge to manual"), [.manualPad, .boxFlat])
     }
 
     func testDuplicates() {
