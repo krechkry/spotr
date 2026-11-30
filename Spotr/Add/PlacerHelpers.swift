@@ -3,12 +3,56 @@ import MapKit
 import CoreLocation
 
 /// Hledani adresy nebo mista pres Apple (MKLocalSearch). Hleda se kolem toho, co je zrovna videt na mape.
+/// Uz pri psani nabizi navrhy (`MKLocalSearchCompleter`), Enter hleda cely text.
 @MainActor
-final class AddressSearch: ObservableObject {
+final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDelegate {
     @Published var results: [MKMapItem] = []
+    /// Navrhy pri psani: misto nebo adresa, po vyberu se dohleda poloha.
+    @Published var suggestions: [MKLocalSearchCompletion] = []
     @Published var isSearching = false
     @Published var didFindNothing = false
     private var search: MKLocalSearch?
+    private let completer: MKLocalSearchCompleter = {
+        let completer = MKLocalSearchCompleter()
+        completer.resultTypes = [.address, .pointOfInterest]
+        return completer
+    }()
+
+    override init() {
+        super.init()
+        completer.delegate = self
+    }
+
+    /// Text v poli hledani se zmenil: obnovit navrhy.
+    func type(_ text: String, near region: MKCoordinateRegion) {
+        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        results = []
+        didFindNothing = false
+        guard !query.isEmpty else {
+            suggestions = []
+            completer.cancel()
+            return
+        }
+        completer.region = region
+        completer.queryFragment = query
+    }
+
+    /// Vybrany navrh: dohleda polohu mista.
+    func place(for suggestion: MKLocalSearchCompletion) async -> MKMapItem? {
+        isSearching = true
+        defer { isSearching = false }
+        let response = try? await MKLocalSearch(request: MKLocalSearch.Request(completion: suggestion)).start()
+        return response?.mapItems.first
+    }
+
+    nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
+        let results = Array(completer.results.prefix(6))
+        Task { @MainActor in self.suggestions = results }
+    }
+
+    nonisolated func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
+        Task { @MainActor in self.suggestions = [] }
+    }
 
     func run(_ text: String, near region: MKCoordinateRegion) {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -22,6 +66,7 @@ final class AddressSearch: ObservableObject {
         self.search = search
         isSearching = true
         didFindNothing = false
+        suggestions = []
         search.start { [weak self] response, _ in
             Task { @MainActor in
                 guard let self, self.search === search else { return }
@@ -35,6 +80,8 @@ final class AddressSearch: ObservableObject {
     func clear() {
         search?.cancel()
         search = nil
+        completer.cancel()
+        suggestions = []
         results = []
         isSearching = false
         didFindNothing = false

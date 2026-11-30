@@ -1803,12 +1803,12 @@
         }
       }
     },
-    "Search for an address" : {
+    "Search for a place or address" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hledat adresu"
+            "value" : "Hledat místo nebo adresu"
           }
         }
       }
@@ -1859,6 +1859,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukázat %@"
+          }
+        }
+      }
+    },
+    "Show details" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit podrobnosti"
+          }
+        }
+      }
+    },
+    "Show more map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit víc mapy"
           }
         }
       }
@@ -2109,6 +2129,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamenná socha, dá se na ní jezdit."
+          }
+        }
+      }
+    },
+    "Tap to fill in the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni a popiš spot"
           }
         }
       }

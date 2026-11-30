@@ -44,6 +44,11 @@ struct PinPlacer: View {
     /// Fotka otevrena pres celou obrazovku.
     @State private var viewer: ViewerRequest?
 
+    /// Panel dole zmenseny na jeden radek, at je videt mapa. Zmensi ho tuk nebo posun mapy, zvetsi tuk na panel.
+    @State private var isCollapsed: Bool
+    /// Misto se naslo hledanim: napoveda uz rika jen "doladit pin".
+    @State private var didFindPlace = false
+
     @State private var searchText = ""
     @StateObject private var search = AddressSearch()
     @StateObject private var locator = LocateMe()
@@ -68,7 +73,11 @@ struct PinPlacer: View {
         _camera = State(initialValue: .region(region))
         _center = State(initialValue: region.center)
         _visibleRegion = State(initialValue: region)
+        // Bez polohy je napred potreba najit misto: velka mapa a hledani, panel jen jako radek.
+        _isCollapsed = State(initialValue: request.photo?.coordinate == nil)
     }
+
+    private var hasLocation: Bool { request.photo?.coordinate != nil }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -101,6 +110,15 @@ struct PinPlacer: View {
             }
         }
         .task { await loadPreviews() }
+        .task {
+            // Fotka bez polohy: rovnou psat, kde spot je.
+            guard request.photo != nil, !hasLocation else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            focus = .search
+        }
+        .onChange(of: searchText) { _, text in
+            if focus == .search { search.type(text, near: visibleRegion) }
+        }
     }
 
     // MARK: Mapa s pinem
@@ -146,6 +164,9 @@ struct PinPlacer: View {
                 street.clear()
             }
         }
+        // Tuk nebo posun mapy zmensi panel dole, at je videt vic mapy.
+        .simultaneousGesture(DragGesture(minimumDistance: 6).onChanged { _ in mapTouched() })
+        .simultaneousGesture(TapGesture().onEnded { mapTouched() })
         // Mapa jde az pod hodiny nahore, pin je presne ve stredu cele mapy.
         .ignoresSafeArea(edges: .top)
         .overlay { centerPin }
@@ -185,7 +206,9 @@ struct PinPlacer: View {
                     }
                 }
             }
-            if !search.results.isEmpty {
+            if focus == .search && !search.suggestions.isEmpty {
+                suggestionList
+            } else if !search.results.isEmpty {
                 searchResults
             } else if search.didFindNothing {
                 HintChip(text: "Nothing found. Try another address.", systemImage: "magnifyingglass")
@@ -204,7 +227,7 @@ struct PinPlacer: View {
             } else {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             }
-            TextField("Search for an address", text: $searchText)
+            TextField("Search for a place or address", text: $searchText)
                 .focused($focus, equals: .search)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
@@ -230,9 +253,7 @@ struct PinPlacer: View {
         VStack(spacing: 0) {
             ForEach(Array(search.results.enumerated()), id: \.offset) { index, item in
                 Button {
-                    focus = nil
-                    search.clear()
-                    withAnimation { camera = .region(.around(item.placemark.coordinate, meters: 200)) }
+                    go(to: item)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.name ?? String(localized: "Place")).font(.body.weight(.semibold))
@@ -252,14 +273,41 @@ struct PinPlacer: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
+    /// Navrhy pri psani (misto nebo adresa). Po vyberu se mapa priblizi na misto.
+    private var suggestionList: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(search.suggestions.enumerated()), id: \.offset) { index, suggestion in
+                Button {
+                    Task {
+                        if let item = await search.place(for: suggestion) { go(to: item) }
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(suggestion.title).font(.body.weight(.semibold))
+                        if !suggestion.subtitle.isEmpty {
+                            Text(suggestion.subtitle).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if index < search.suggestions.count - 1 { Divider().padding(.leading, 16) }
+            }
+        }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
     private var hintText: LocalizedStringKey {
-        if request.photo?.coordinate != nil { return "Move the map so the pin sits right on the obstacle." }
+        if hasLocation || didFindPlace { return "Move the map so the pin sits right on the obstacle." }
         if request.photo != nil { return "The photo has no location. Find the spot on the map or search for an address." }
         return "Move the map to the spot or search for an address."
     }
 
     private var hintIcon: String {
-        if request.photo?.coordinate != nil { return "hand.draw.fill" }
+        if hasLocation || didFindPlace { return "hand.draw.fill" }
         if request.photo != nil { return "location.slash.fill" }
         return "mappin.and.ellipse"
     }
@@ -267,6 +315,83 @@ struct PinPlacer: View {
     // MARK: Panel dole
 
     private var panel: some View {
+        Group {
+            if isCollapsed {
+                collapsedPanel
+            } else {
+                fullPanel
+            }
+        }
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
+                .fill(Color(uiColor: .systemBackground))
+                .shadow(color: .black.opacity(0.18), radius: 10, y: -2)
+                .ignoresSafeArea(edges: .bottom)
+        }
+        .overlay(alignment: .top) {
+            // Uchyt: tuk nebo tah prepne velikost panelu.
+            Capsule()
+                .fill(Color(uiColor: .tertiaryLabel))
+                .frame(width: 38, height: 5)
+                .padding(.top, 7)
+                .frame(maxWidth: .infinity, minHeight: 20, alignment: .top)
+                .contentShape(Rectangle())
+                .onTapGesture { setCollapsed(!isCollapsed) }
+                .accessibilityLabel(isCollapsed ? Text("Show details") : Text("Show more map"))
+                .accessibilityAddTraits(.isButton)
+        }
+        .gesture(
+            DragGesture(minimumDistance: 12).onEnded { value in
+                if value.translation.height > 40 { setCollapsed(true) }
+                if value.translation.height < -40 { setCollapsed(false) }
+            }
+        )
+        .padding(.top, -22)
+    }
+
+    /// Zmenseny panel: jeden radek s fotkou, nazvem a ulozenim. Tuk ho zvetsi.
+    private var collapsedPanel: some View {
+        HStack(spacing: 12) {
+            thumbnail
+                .scaleEffect(0.8)
+                .frame(width: 52, height: 52)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name.isEmpty ? suggestedName : name)
+                    .font(.headline)
+                    .lineLimit(1)
+                Text("Tap to fill in the spot")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+            }
+            Spacer(minLength: 4)
+            Button(action: canSave ? save : zoomCloser) {
+                Group {
+                    if isSaving {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: canSave ? "checkmark" : "plus.magnifyingglass")
+                    }
+                }
+                .font(.headline.weight(.heavy))
+                .foregroundStyle(canSave ? Color.white : Color.accentColor)
+                .frame(width: 52, height: 52)
+                .background(
+                    canSave ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
+                    in: Circle()
+                )
+            }
+            .buttonStyle(.plain)
+            .disabled(isSaving)
+            .accessibilityLabel(canSave ? Text("Save spot") : Text("Zoom in on the spot"))
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 20)
+        .padding(.bottom, 8)
+        .contentShape(Rectangle())
+        .onTapGesture { setCollapsed(false) }
+    }
+
+    private var fullPanel: some View {
         VStack(spacing: 14) {
             // Pri psani (klavesnice zabere pul obrazovky) se velka fotka zmensi, at zbyde misto na mapu.
             if !request.allPhotos.isEmpty && !isTyping { photoBanner }
@@ -314,16 +439,9 @@ struct PinPlacer: View {
             .disabled(isSaving)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 16)
+        .padding(.top, 20)
         .padding(.bottom, 8)
         .animation(.snappy(duration: 0.25), value: isTyping)
-        .background {
-            UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
-                .fill(Color(uiColor: .systemBackground))
-                .shadow(color: .black.opacity(0.18), radius: 10, y: -2)
-                .ignoresSafeArea(edges: .bottom)
-        }
-        .padding(.top, -22)
     }
 
     private var isTyping: Bool { focus == .name || focus == .note }
@@ -427,6 +545,26 @@ struct PinPlacer: View {
     }
 
     // MARK: Akce
+
+    private func setCollapsed(_ collapsed: Bool) {
+        guard collapsed != isCollapsed else { return }
+        if collapsed && (focus == .name || focus == .note) { focus = nil }
+        withAnimation(.snappy(duration: 0.3)) { isCollapsed = collapsed }
+    }
+
+    /// Tuk nebo posun mapy: schovat klavesnici a zmensit panel.
+    private func mapTouched() {
+        if focus != nil { focus = nil }
+        setCollapsed(true)
+    }
+
+    /// Vybrane misto z hledani: mapa se na nej priblizi (tak blizko, ze jde rovnou ulozit).
+    private func go(to item: MKMapItem) {
+        focus = nil
+        search.clear()
+        didFindPlace = true
+        withAnimation { camera = .region(.around(item.placemark.coordinate, meters: 200)) }
+    }
 
     private func cancel() {
         focus = nil
