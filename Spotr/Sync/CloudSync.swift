@@ -721,7 +721,7 @@ final class CloudSync: CKSyncEngineDelegate {
             case .permissionFailure:
                 lastError = String(localized: "You can't change this crew list.")
             default:
-                lastError = failure.error.localizedDescription
+                lastError = Self.message(for: failure.error)
             }
         }
         if !zonesToCreate.isEmpty {
@@ -937,6 +937,30 @@ final class CloudSync: CKSyncEngineDelegate {
                 notice = String(localized: "Couldn't join the crew list. Check your internet and iCloud.")
             }
         }
+    }
+
+    /// Lidska hlaska misto surove chyby z iCloudu. Na konci kratky kod, at jde ze screenshotu poznat, co se stalo.
+    nonisolated static func message(for error: Error) -> String {
+        if let crew = error as? CrewError { return crew.localizedDescription }
+        guard var ck = error as? CKError else { return error.localizedDescription }
+        // Chyba jednoho zaznamu uvnitr davky: vzit tu prvni.
+        if ck.code == .partialFailure, let inner = ck.partialErrorsByItemID?.values.first as? CKError { ck = inner }
+        let text: String
+        switch ck.code {
+        case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy:
+            text = String(localized: "iCloud can't be reached right now. Check your internet connection and try again.")
+        case .notAuthenticated:
+            text = String(localized: "Sign in to iCloud in Settings to share lists with your crew.")
+        case .quotaExceeded:
+            text = String(localized: "Your iCloud storage is full. Spots stay on this phone.")
+        case .permissionFailure:
+            text = String(localized: "You can't change this crew list.")
+        case .serverRejectedRequest, .invalidArguments, .badContainer, .missingEntitlement:
+            text = String(localized: "iCloud refused the request. This is a problem on our side, not yours. Try again later and send us a screenshot if it keeps happening.")
+        default:
+            text = String(localized: "Something went wrong with iCloud. Try again in a moment.")
+        }
+        return text + " (iCloud \(ck.code.rawValue))"
     }
 
     enum CrewError: LocalizedError {

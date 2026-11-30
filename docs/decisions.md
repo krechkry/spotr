@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01
+- **Typ `cloudkit.share` patří do `Config/CloudKitSchema.ckdb`:** sdílení (`CKShare`) je v iCloudu vlastní typ záznamu. Ve vývojovém prostředí vzniká sám při prvním sdílení, v produkci ne, takže build 5 hlásil "Cannot create new type cloudkit.share in production schema". Typ je teď v souboru se schématem (jméno v uvozovkách, pole `cloudkit.title`, `cloudkit.type` a `cloudkit.thumbnailImageData` doplní CloudKit sám) a nahrává se s ostatními.
+- **Chyby iCloudu přes `CloudSync.message(for:)`:** místo surového textu z CloudKitu lidská hláška podle druhu chyby a na konci kód chyby (třeba "iCloud 15"), aby šlo ze screenshotu poznat, co se stalo.
+
 ## 2026-11-30
 - **iCloud zapnutý a TestFlight podepisuje automaticky přes účet v Xcode:** kontejner `iCloud.cz.krechler.spotr` a push zaregistroval přihlášený Xcode (`-allowProvisioningUpdates`). Ruční App Store profily z API by po přidání iCloudu musely vzniknout znovu a API klíč na automatický podpis nemá práva, proto export (`Config/ExportOptions.plist`) přešel na automatický podpis s účtem z Xcode, iCloud v exportu = Production. API klíč jde v `scripts/testflight.sh` zapnout přes `SPOTR_API_KEY=1`.
 - **Fáze 2 Crew: technika synchronizace (iCloud, seznamy, crew, hodnocení):**

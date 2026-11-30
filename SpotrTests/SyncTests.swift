@@ -219,4 +219,18 @@ final class SyncTests: XCTestCase {
         let filter = SpotFilter.load(from: defaults)
         XCTAssertNil(filter.listID)
     }
+
+    // MARK: Hlasky chyb
+
+    func testICloudErrorsGetHumanMessages() {
+        let rejected = CloudSync.message(for: CKError(.serverRejectedRequest))
+        XCTAssertFalse(rejected.contains("Error saving record"))
+        XCTAssertTrue(rejected.hasSuffix("(iCloud \(CKError.Code.serverRejectedRequest.rawValue))"))
+        let offline = CloudSync.message(for: CKError(.networkUnavailable))
+        XCTAssertNotEqual(offline, rejected)
+        // Chyba uvnitr davky se rozbali.
+        let id = CKRecord.ID(recordName: "x")
+        let partial = CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(.quotaExceeded)]])
+        XCTAssertEqual(CloudSync.message(for: partial), CloudSync.message(for: CKError(.quotaExceeded)))
+    }
 }

@@ -367,7 +367,7 @@ struct ListDetailView: View {
                 _ = try await sync.share(list)
                 members = await sync.participants(of: list)
             } catch {
-                errorText = error.localizedDescription
+                errorText = CloudSync.message(for: error)
             }
         }
     }
@@ -380,7 +380,7 @@ struct ListDetailView: View {
                 try await sync.stopSharing(list)
                 members = []
             } catch {
-                errorText = error.localizedDescription
+                errorText = CloudSync.message(for: error)
             }
         }
     }
@@ -402,7 +402,7 @@ struct ListDetailView: View {
                 }
                 dismiss()
             } catch {
-                errorText = error.localizedDescription
+                errorText = CloudSync.message(for: error)
             }
         }
     }

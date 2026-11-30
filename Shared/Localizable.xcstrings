@@ -2853,6 +2853,16 @@
         }
       }
     },
+    "Something went wrong with iCloud. Try again in a moment." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S iCloudem se něco pokazilo. Zkus to za chvíli znovu."
+          }
+        }
+      }
+    },
     "Sometimes" : {
       "localizations" : {
         "cs" : {
@@ -3764,6 +3774,16 @@
         }
       }
     },
+    "iCloud can't be reached right now. Check your internet connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud teď není dostupný. Zkontroluj připojení k internetu a zkus to znovu."
+          }
+        }
+      }
+    },
     "iCloud didn't return a link. Try again." : {
       "localizations" : {
         "cs" : {
@@ -3790,6 +3810,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "V této verzi appky iCloud není."
+          }
+        }
+      }
+    },
+    "iCloud refused the request. This is a problem on our side, not yours. Try again later and send us a screenshot if it keeps happening." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud požadavek odmítl. Chyba je na naší straně, ne na tvojí. Zkus to později, a když to bude pořád, pošli nám screenshot."
           }
         }
       }

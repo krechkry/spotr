@@ -65,7 +65,7 @@ Technika a důvody v [decisions.md](decisions.md) (2026-11-30, Fáze 2). Krátce
 - [x] **2.3 Crew (kód)** (2026-11-30): Sdílet s crew = odkaz (CKShare na zónu seznamu, kdo má odkaz, může přidávat), přijetí odkazu otevře Spotr a seznam se objeví, "Přidal" u cizích spotů, členové, zrušení sdílení, odchod z crew, smazání crew seznamu. Přezdívka v menu > Účet.
 - [x] **2.4 Hodnocení** (2026-11-30): 1 až 5 hvězd na člověka, průměr, počet a kdo jak hodnotil na kartě spotu.
 - [x] **2.5 Zapnutí iCloudu** (2026-11-30): Xcode přihlášený, kontejner `iCloud.cz.krechler.spotr` a push zaregistrované, iCloud zapnutý, schéma `Config/CloudKitSchema.ckdb` nahrané do Development (`cktool import-schema`) a Krystof ho nasadil do Production (ověřeno, shodné). Build 5 v TestFlightu. Postup v [app-store.md](app-store.md#icloud-faze-2).
-- [ ] **2.6 Test s kamarády přes TestFlight (build 5, na řadě):** testovací scénář v [app-store.md](app-store.md#co-testovat-crew). Ověřit synchronizaci mezi dvěma telefony a crew se dvěma různými iCloud účty (v simulátoru bez přihlášeného iCloudu nejde).
+- [ ] **2.6 Test s kamarády přes TestFlight (build 5, na řadě):** 2026-12-01 první pokus: Sdílet s crew selhalo, v produkčním schématu chyběl typ `cloudkit.share`. Doplněný do Development, čeká na nové Deploy Schema Changes (Krystof). testovací scénář v [app-store.md](app-store.md#co-testovat-crew). Ověřit synchronizaci mezi dvěma telefony a crew se dvěma různými iCloud účty (v simulátoru bez přihlášeného iCloudu nejde).
 - [ ] **2.7 "Doplň fotky" z galerie** k pinům bez fotky (z původního plánu fáze 2, zatím nezačaté).
 
 Poznámky z kroků 2.1 až 2.4:

@@ -2,6 +2,10 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Opravy po buildu 5 (2026-12-01)
+- Sdílet s crew v buildu 5 hlásilo chybu "Cannot create new type cloudkit.share". Opraveno v iCloudu (schéma), funguje i v buildu 5 bez aktualizace. Seznam, u kterého sdílení selhalo, stačí sdílet znovu.
+- Chyby iCloudu se ukazují srozumitelně (třeba "iCloud teď není dostupný"), s krátkým kódem na konci pro nás.
+
 ## Fáze 2 "Crew" (build 5, iCloud zapnutý)
 - Seznamy spotů: v menu Seznamy a crew, nový seznam, přejmenování, smazání. Z karty spotu tlačítkem Seznamy dáš spot do jednoho nebo víc seznamů.
 - Seznam jde ukázat na mapě: nahoře je pak kapsle s názvem seznamu a křížkem, filtr ukazuje "Zobrazeno X z Y". Seznam jde vybrat i v trychtýři.
