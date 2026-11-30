@@ -375,7 +375,9 @@ final class Community {
                 spot.publishedPhotoIDs.removeAll { removed.contains($0) }
                 changed = true
             }
-            spot.geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+            // Prirazeni jen pri zmene: kazda zmena by vyvolala dalsi ulozeni a dalsi kolo synchronizace.
+            let tile = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+            if spot.geohash != tile { spot.geohash = tile; changed = true }
             let fields = PublicSpotFields.make(from: spot, authorID: me, authorName: nickname)
             if fields.fingerprint != spot.publicFingerprint {
                 let record = CKRecord(recordType: PublicRecord.spot, recordID: CKRecord.ID(recordName: PublicRecord.spotName(spot.id)))
