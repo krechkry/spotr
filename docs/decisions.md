@@ -3,6 +3,7 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Appka v App Store Connect založená (Krystof):** jméno v obchodě **"Spotr: Street Spots"**, hlavní jazyk **English (UK)**, Bundle ID `cz.krechler.spotr`. Čeština jde přidat jako další jazyk, anglickou lokalizaci appky dělá paralelní session. Na ploše telefonu zůstává "Spotr".
 - **Příprava bety (TestFlight):**
   - **Jméno v App Storu nebude jen "Spotr"**: přesně tohle jméno už má jiná appka (The 4th Principle Ltd, US obchod) a App Store Connect chce jméno, které nikdo nemá. Na ploše telefonu zůstává "Spotr" (`CFBundleDisplayName`). Vybere Krystof při založení appky.
   - **Privacy manifest** jen v appce: Spotr nic nesleduje ani nesbírá, jediné "API s důvodem" je UserDefaults pro nastavení (filtr, letecká mapa), důvod CA92.1. Extension žádné takové API nepoužívá.

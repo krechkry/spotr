@@ -1,6 +1,6 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-11-30): archiv pro iPhone prošel, skript na nahrání je hotový. Do TestFlightu zatím nic nahrané: čeká na jméno a založení appky v App Store Connect (checklist níž).
+Stav (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"). Archiv Spotr 0.1 (build 2) je hotový v `SPOTR/backups/`, nahrání čeká na přihlášení k App Store Connect na Macu (checklist níž, bod 4).
 
 ## Build na vlastní iPhone (z Xcode)
 Jednou na začátku:
@@ -40,12 +40,12 @@ Stav 2026-11-30. Beta = Spotr 0.1 v TestFlightu: nejdřív interně (jen Krystof
 - [x] Screenshoty aktuální verze v `SPOTR/assets/screens/2026-11-30/` (mimo git).
 
 ### Krystof (jde z prohlížeče, i z telefonu, Xcode není potřeba)
-- [ ] **1. Vybrat jméno do App Storu.** Přesně "Spotr" už v App Storu je (jiná appka, The 4th Principle Ltd), App Store Connect chce jméno, které nikdo nemá. Na ploše telefonu zůstane "Spotr", jde jen o jméno v obchodě a v TestFlightu. Návrhy: "Spotr: Street Spots", "Spotr: BMX & Skate Spots", "Spotr Street Map". Jméno jde později změnit.
-- [ ] **2. Založit appku** na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > + > Nová aplikace: platforma iOS, jméno z bodu 1, hlavní jazyk čeština, Bundle ID `cz.krechler.spotr` (v nabídce už je, Xcode ho zaregistroval), SKU třeba `spotr`, uživatelský přístup plný.
-- [ ] **3. Napsat Claudovi "appka založená".**
+- [x] **1. Jméno do App Storu: "Spotr: Street Spots"** (2026-11-30). Přesně "Spotr" už v App Storu je (jiná appka), na ploše telefonu zůstává "Spotr".
+- [x] **2. Appka založená** (2026-11-30) na [appstoreconnect.apple.com](https://appstoreconnect.apple.com): platforma iOS, jméno "Spotr: Street Spots", hlavní jazyk English (UK), Bundle ID `cz.krechler.spotr` (v nabídce už je, Xcode ho zaregistroval), SKU třeba `spotr`, uživatelský přístup plný.
+- [x] **3. Napsat Claudovi "appka založená".**
 
 ### Claude (po bodu 2, z Mac Studia)
-- [ ] 4. `scripts/testflight.sh`: Spotr 0.1 (build 2) do App Store Connect. Při prvním nahrání si Xcode sám vytvoří distribuční profil pro `cz.krechler.spotr` a `cz.krechler.spotr.share`.
+- [ ] 4. `scripts/testflight.sh`: Spotr 0.1 (build 2) do App Store Connect. Archiv je hotový, první pokus o nahrání (2026-11-30) neprošel: Xcode na Macu není přihlášený k Apple účtu a skript nemá Issuer ID k API klíči. Stačí jedno z toho: přihlásit se v Xcode > Settings > Accounts, nebo dát Issuer ID (App Store Connect > Uživatelé a přístup > Integrace > Klíče) do proměnné `ASC_ISSUER_ID`. Při prvním nahrání si Xcode sám vytvoří distribuční profil pro `cz.krechler.spotr` a `cz.krechler.spotr.share`.
 - [ ] 5. Počkat na zpracování (10 až 30 minut) a ověřit, že build v TestFlightu je bez chyb.
 
 ### Krystof v App Store Connect > TestFlight
