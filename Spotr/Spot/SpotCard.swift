@@ -29,8 +29,10 @@ struct SpotCard: View {
                         }
                     }
                 }
+                if spot.isJustAdded { CompletenessPrompt(spot: spot) { isEditing = true } }
                 actions
                 details
+                if !spot.isJustAdded { CompletenessPrompt(spot: spot) { isEditing = true } }
             }
             .padding(.horizontal, 20)
             .padding(.top, 22)
