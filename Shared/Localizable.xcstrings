@@ -285,6 +285,26 @@
         }
       }
     },
+    "Add more photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat další fotky"
+          }
+        }
+      }
+    },
+    "Add photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat fotky"
+          }
+        }
+      }
+    },
     "Add photos to %lld spots" : {
       "localizations" : {
         "cs" : {
@@ -678,16 +698,6 @@
         }
       }
     },
-    "Description (optional)" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Popis (nepovinné)"
-          }
-        }
-      }
-    },
     "Different spots? Split into %@" : {
       "localizations" : {
         "cs" : {
@@ -834,6 +844,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soubor"
+          }
+        }
+      }
+    },
+    "Fill in the details" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyplnit podrobnosti"
           }
         }
       }
@@ -985,6 +1005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zábradlí podél schodů, 8 schodů."
+          }
+        }
+      }
+    },
+    "Hide details" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrýt podrobnosti"
           }
         }
       }
@@ -1581,12 +1611,12 @@
         }
       }
     },
-    "Photos within 30 m of each other are one spot. Just pick a type for each spot, nothing else is needed." : {
+    "Photos within 30 m of each other are one spot. Pick a type for each spot and fill in the details, so everyone knows what to expect." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotky do 30 m od sebe jsou jeden spot. Typ vybereš u každého spotu, nic dalšího není potřeba."
+            "value" : "Fotky do 30 m od sebe jsou jeden spot. U každého spotu vyber typ a vyplň podrobnosti, ať každý ví, co ho čeká."
           }
         }
       }

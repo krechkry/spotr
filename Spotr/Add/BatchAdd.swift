@@ -15,13 +15,22 @@ struct BatchRequest: Identifiable {
 struct BatchSpot: Identifiable {
     let id = UUID()
     var photos: [NewSpotPhoto]
-    var type: SpotType?
+    /// Typ a podrobnosti (dalsi typy, popis, vyhazovani, nejlepsi doba), stejne jako u jednoho spotu.
+    var details = SpotDetails()
     var name = ""
     var street: String?
     var isIncluded = true
     /// Ulozeny spot do 25 m. Kdyz `addToExisting`, fotky se pridaji k nemu misto noveho spotu.
     var match: DuplicateFinder.Match?
     var addToExisting = true
+
+    var type: SpotType? {
+        get { details.type }
+        set { details.type = newValue }
+    }
+
+    /// Rozbalene podrobnosti v seznamu.
+    var isExpanded = false
 
     var center: CLLocationCoordinate2D {
         let coords = photos.compactMap(\.coordinate)
@@ -136,7 +145,7 @@ struct BatchAddView: View {
                 Text(verbatim: "\(CountText.photos(request.photos.count)) = \(CountText.spots(spots.count + withoutLocation.count))")
                     .font(.headline.weight(.heavy))
             }
-            Text("Photos within 30 m of each other are one spot. Just pick a type for each spot, nothing else is needed.")
+            Text("Photos within 30 m of each other are one spot. Pick a type for each spot and fill in the details, so everyone knows what to expect.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -209,7 +218,7 @@ struct BatchAddView: View {
         let original = spots[i]
         let finder = DuplicateFinder(existing: request.existing)
         let parts = original.photos.map { photo -> BatchSpot in
-            var spot = BatchSpot(photos: [photo], type: original.type, street: original.street)
+            var spot = BatchSpot(photos: [photo], details: original.details, street: original.street)
             let c = spot.center
             spot.match = finder.nearest(c.latitude, c.longitude)
             return spot
@@ -266,6 +275,7 @@ struct BatchAddView: View {
                         latitude: c.latitude,
                         longitude: c.longitude
                     )
+                    item.details.apply(to: spot)
                     spot.photoIDs = ids
                     context.insert(spot)
                     result.added.append(spot)
@@ -296,6 +306,7 @@ private struct BatchSpotRow: View {
     @Binding var spot: BatchSpot
     var onSplit: () -> Void
     var onPhoto: (Int) -> Void
+    @State private var isTyping = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -324,6 +335,9 @@ private struct BatchSpotRow: View {
                             .submitLabel(.done)
                     }
                 }
+                if !spot.mergesIntoExisting {
+                    detailsSection
+                }
                 if spot.photos.count > 1 {
                     Button(action: onSplit) {
                         Label("Different spots? Split into \(CountText.spots(spot.photos.count))", systemImage: "square.split.2x1")
@@ -339,6 +353,42 @@ private struct BatchSpotRow: View {
         .padding(14)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .opacity(spot.isIncluded ? 1 : 0.6)
+    }
+
+    /// Podrobnosti spotu: zavrene ukazuji, kolik je vyplneno, po rozbaleni dalsi typy, popis, vyhazovani a nejlepsi doba.
+    private var detailsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                withAnimation(.snappy(duration: 0.25)) { spot.isExpanded.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    CompletenessMeter(state: spot.details.completeness(hasPhoto: true), compact: true)
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Color.accentColor)
+                        .rotationEffect(.degrees(spot.isExpanded ? 180 : 0))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(spot.isExpanded ? Text("Hide details") : Text("Fill in the details"))
+            if spot.isExpanded {
+                SpotDetailsFields(details: $spot.details, isTyping: $isTyping)
+                    .transition(.opacity)
+            } else {
+                Button {
+                    withAnimation(.snappy(duration: 0.25)) { spot.isExpanded = true }
+                } label: {
+                    Label("Fill in the details", systemImage: "square.and.pencil")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .foregroundStyle(Color.accentColor)
+                        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
     }
 
     /// Ulozeny spot do 25 m: pridat fotky k nemu, nebo zalozit novy.
@@ -359,6 +409,7 @@ private struct BatchSpotRow: View {
             ForEach(SpotType.allCases) { t in
                 Button {
                     spot.type = t
+                    spot.details.extraTypes.removeAll { $0 == t }
                 } label: {
                     Label { Text(t.name) } icon: { Image(t.iconName) }
                 }

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import MapKit
+import PhotosUI
 
 /// Co se ma pridat: fotka (nebo nic) a kde zacit, kdyz fotka nema polohu.
 struct AddRequest: Identifiable {
@@ -18,7 +19,8 @@ struct AddRequest: Identifiable {
 }
 
 /// Dolazovani pinu: satelitni mapa, pin pevne uprostred, pod nim se posouva mapa.
-/// Dole vyber typu, nepovinny nazev a popis a Ulozit. Cil: cele do 10 vterin.
+/// Dole cely formular spotu (fotky, nazev, typ, dalsi typy, popis, vyhazovani, nejlepsi doba) a Ulozit.
+/// Ulozit jde kdykoli, formular ale ukazuje, kolik je vyplneno, at jsou spoty dobre popsane.
 struct PinPlacer: View {
     let request: AddRequest
     /// Zavrit bez ulozeni.
@@ -34,10 +36,16 @@ struct PinPlacer: View {
     @State private var isMoving = false
     @State private var drops = 0
 
-    @State private var type: SpotType?
     @State private var name = ""
-    @State private var note = ""
+    /// Typ a dalsi podrobnosti (stejne jako v uprave spotu).
+    @State private var details = SpotDetails()
     @State private var isSaving = false
+    /// Fotky spotu, titulni prvni. Daji se pridat i tady.
+    @State private var photos: [NewSpotPhoto]
+    @State private var pickerItems: [PhotosPickerItem] = []
+    @State private var isLoadingPhotos = false
+    /// Pise se do popisu nebo nejlepsi doby.
+    @State private var isTypingDetails = false
 
     /// Vetsi nahledy fotek do panelu (male z `NewSpotPhoto` by byly rozmazane).
     @State private var previews: [Int: UIImage] = [:]
@@ -55,7 +63,7 @@ struct PinPlacer: View {
     @StateObject private var street = StreetName()
     @FocusState private var focus: Field?
 
-    private enum Field { case search, name, note }
+    private enum Field { case search, name }
 
     /// Vyska vyrezu pri otevreni na poloze z fotky: GPS byva mimo i 15 m, musi byt videt okoli.
     static let photoSpanMeters: CLLocationDistance = 140
@@ -75,14 +83,19 @@ struct PinPlacer: View {
         _visibleRegion = State(initialValue: region)
         // Bez polohy je napred potreba najit misto: velka mapa a hledani, panel jen jako radek.
         _isCollapsed = State(initialValue: request.photo?.coordinate == nil)
+        _photos = State(initialValue: request.allPhotos)
     }
+
+    private var type: SpotType? { details.type }
 
     private var hasLocation: Bool { request.photo?.coordinate != nil }
 
     var body: some View {
-        VStack(spacing: 0) {
-            mapArea
-            panel
+        GeometryReader { geo in
+            VStack(spacing: 0) {
+                mapArea
+                panel(formHeight: geo.size.height * 0.43)
+            }
         }
         .fontDesign(.rounded)
         .sensoryFeedback(.selection, trigger: type)
@@ -102,7 +115,7 @@ struct PinPlacer: View {
             }
         }
         .fullScreenCover(item: $viewer) { request in
-            let files = self.request.allPhotos.map(\.file)
+            let files = photos.map(\.file)
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
                 PhotoLocation.thumbnail(of: files[i], maxPixels: 3000)
             }) {
@@ -118,6 +131,18 @@ struct PinPlacer: View {
         }
         .onChange(of: searchText) { _, text in
             if focus == .search { search.type(text, near: visibleRegion) }
+        }
+        .onChange(of: pickerItems) { _, items in
+            guard !items.isEmpty else { return }
+            pickerItems = []
+            isLoadingPhotos = true
+            Task {
+                for item in items {
+                    if let photo = await NewSpotPhoto.load(item) { photos.append(photo) }
+                }
+                isLoadingPhotos = false
+                await loadPreviews()
+            }
         }
     }
 
@@ -314,12 +339,12 @@ struct PinPlacer: View {
 
     // MARK: Panel dole
 
-    private var panel: some View {
+    private func panel(formHeight: CGFloat) -> some View {
         Group {
             if isCollapsed {
                 collapsedPanel
             } else {
-                fullPanel
+                fullPanel(formHeight: formHeight)
             }
         }
         .background {
@@ -337,16 +362,19 @@ struct PinPlacer: View {
                 .frame(maxWidth: .infinity, minHeight: 20, alignment: .top)
                 .contentShape(Rectangle())
                 .onTapGesture { setCollapsed(!isCollapsed) }
+                .gesture(panelDrag)
                 .accessibilityLabel(isCollapsed ? Text("Show details") : Text("Show more map"))
                 .accessibilityAddTraits(.isButton)
         }
-        .gesture(
-            DragGesture(minimumDistance: 12).onEnded { value in
-                if value.translation.height > 40 { setCollapsed(true) }
-                if value.translation.height < -40 { setCollapsed(false) }
-            }
-        )
         .padding(.top, -22)
+    }
+
+    /// Tah za uchyt (nebo za zmenseny panel): dolu zmensi, nahoru zvetsi.
+    private var panelDrag: some Gesture {
+        DragGesture(minimumDistance: 12).onEnded { value in
+            if value.translation.height > 40 { setCollapsed(true) }
+            if value.translation.height < -40 { setCollapsed(false) }
+        }
     }
 
     /// Zmenseny panel: jeden radek s fotkou, nazvem a ulozenim. Tuk ho zvetsi.
@@ -389,67 +417,123 @@ struct PinPlacer: View {
         .padding(.bottom, 8)
         .contentShape(Rectangle())
         .onTapGesture { setCollapsed(false) }
+        .gesture(panelDrag)
     }
 
-    private var fullPanel: some View {
-        VStack(spacing: 14) {
-            // Pri psani (klavesnice zabere pul obrazovky) se velka fotka zmensi, at zbyde misto na mapu.
-            if !request.allPhotos.isEmpty && !isTyping { photoBanner }
-            HStack(alignment: .top, spacing: 12) {
-                if request.allPhotos.isEmpty || isTyping { thumbnail }
-                VStack(alignment: .leading, spacing: 6) {
-                    TextField("Name", text: $name, prompt: Text(suggestedName))
-                        .font(.headline)
-                        .focused($focus, equals: .name)
-                        .submitLabel(.done)
-                    Divider()
-                    TextField("Description (optional)", text: $note, axis: .vertical)
-                        .font(.subheadline)
-                        .lineLimit(1...3)
-                        .focused($focus, equals: .note)
+    /// Cely formular: posouva se, Ulozit zustava dole.
+    private func fullPanel(formHeight: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    form
+                        .padding(.horizontal, 16)
+                        .padding(.top, 8)
+                        .padding(.bottom, 14)
                 }
-                .padding(.top, 4)
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 6), spacing: 6) {
-                ForEach(SpotType.allCases) { t in
-                    TypeButton(type: t, isSelected: type == t) {
-                        withAnimation(.spring(duration: 0.25)) { type = t }
-                    }
+                .scrollDismissesKeyboard(.interactively)
+                // Obsah nesmi pri posouvani lezt pres zaobleny vrsek panelu a uchyt.
+                .clipShape(Rectangle())
+                .padding(.top, 14)
+                .onChange(of: isTyping) { _, typing in
+                    // Pole, do ktereho se pise, ma byt nad klavesnici.
+                    if typing && focus == .name { withAnimation { proxy.scrollTo(FormRow.name, anchor: .top) } }
                 }
             }
-            Button(action: canSave ? save : zoomCloser) {
-                HStack(spacing: 8) {
-                    if isSaving {
-                        ProgressView().tint(.white)
-                    } else {
-                        Image(systemName: canSave ? "checkmark" : "plus.magnifyingglass")
-                    }
-                    Text(canSave ? "Save spot" : "Zoom in on the spot")
-                }
-                .font(.headline.weight(.heavy))
-                .foregroundStyle(canSave ? Color.white : Color.accentColor)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(
-                    canSave ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
-                    in: RoundedRectangle(cornerRadius: 18, style: .continuous)
-                )
+            .frame(height: formHeight)
+            VStack(spacing: 10) {
+                // Ukazatel vyplneni je porad videt, at to lidi vede k vyplneni vseho.
+                CompletenessMeter(state: details.completeness(hasPhoto: !photos.isEmpty), compact: true)
+                saveButton
             }
-            .buttonStyle(.plain)
-            .disabled(isSaving)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+                .background(alignment: .top) { Divider().opacity(0.6) }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 20)
-        .padding(.bottom, 8)
         .animation(.snappy(duration: 0.25), value: isTyping)
     }
 
-    private var isTyping: Bool { focus == .name || focus == .note }
+    private enum FormRow: Hashable { case name }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            // Pri psani (klavesnice zabere pul obrazovky) se velka fotka schova, at zbyde misto.
+            if !photos.isEmpty && !isTyping { photoBanner }
+            VStack(alignment: .leading, spacing: 8) {
+                FieldTitle(title: "Type", systemImage: "mappin.circle.fill")
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
+                    ForEach(SpotType.allCases) { t in
+                        TypeButton(type: t, isSelected: type == t) {
+                            withAnimation(.spring(duration: 0.25)) {
+                                details.type = t
+                                details.extraTypes.removeAll { $0 == t }
+                            }
+                        }
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                FieldTitle(title: "Name", systemImage: "character.cursor.ibeam")
+                TextField("Name", text: $name, prompt: Text(suggestedName))
+                    .font(.headline)
+                    .focused($focus, equals: .name)
+                    .submitLabel(.done)
+                    .modifier(FieldBox())
+            }
+            .id(FormRow.name)
+            SpotDetailsFields(details: $details, isTyping: $isTypingDetails)
+            VStack(alignment: .leading, spacing: 8) {
+                FieldTitle(title: "Photos", systemImage: "photo.on.rectangle.angled")
+                PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images, preferredItemEncoding: .current) {
+                    HStack(spacing: 8) {
+                        if isLoadingPhotos {
+                            ProgressView()
+                        } else {
+                            Image(systemName: "plus")
+                        }
+                        Text(photos.isEmpty ? "Add photos" : "Add more photos")
+                    }
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .disabled(isLoadingPhotos)
+            }
+        }
+    }
+
+    private var saveButton: some View {
+        Button(action: canSave ? save : zoomCloser) {
+            HStack(spacing: 8) {
+                if isSaving {
+                    ProgressView().tint(.white)
+                } else {
+                    Image(systemName: canSave ? "checkmark" : "plus.magnifyingglass")
+                }
+                Text(canSave ? "Save spot" : "Zoom in on the spot")
+            }
+            .font(.headline.weight(.heavy))
+            .foregroundStyle(canSave ? Color.white : Color.accentColor)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background(
+                canSave ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+            )
+        }
+        .buttonStyle(.plain)
+        .disabled(isSaving || isLoadingPhotos)
+    }
+
+    private var isTyping: Bool { focus == .name || isTypingDetails }
 
     /// Mala fotka (pri psani), nebo u spotu bez fotky ikonka typu.
     @ViewBuilder
     private var thumbnail: some View {
-        if let image = previews[0] ?? request.photo?.thumbnail {
+        if let image = previews[0] ?? photos.first?.thumbnail {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -474,8 +558,8 @@ struct PinPlacer: View {
     /// Velka fotka nahore v panelu, at je videt, co je to za prekazku. Tuk ji otevre pres celou
     /// obrazovku se zoomem. Vic fotek se posouva do stran.
     private var photoBanner: some View {
-        let photos = request.allPhotos
-        let height: CGFloat = 170
+        let photos = self.photos
+        let height: CGFloat = 112
         return GeometryReader { geo in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -516,9 +600,9 @@ struct PinPlacer: View {
         }
     }
 
-    /// Nahledy do panelu postupne mimo hlavni vlakno.
+    /// Nahledy do panelu postupne mimo hlavni vlakno (jen ty, ktere jeste nejsou).
     private func loadPreviews() async {
-        for (i, photo) in request.allPhotos.enumerated() {
+        for (i, photo) in photos.enumerated() where previews[i] == nil {
             let file = photo.file
             let image = await Task.detached(priority: .userInitiated) {
                 PhotoLocation.thumbnail(of: file, maxPixels: 1200)
@@ -548,13 +632,13 @@ struct PinPlacer: View {
 
     private func setCollapsed(_ collapsed: Bool) {
         guard collapsed != isCollapsed else { return }
-        if collapsed && (focus == .name || focus == .note) { focus = nil }
+        if collapsed && isTyping { hideKeyboard() }
         withAnimation(.snappy(duration: 0.3)) { isCollapsed = collapsed }
     }
 
     /// Tuk nebo posun mapy: schovat klavesnici a zmensit panel.
     private func mapTouched() {
-        if focus != nil { focus = nil }
+        if focus != nil || isTypingDetails { hideKeyboard() }
         setCollapsed(true)
     }
 
@@ -567,9 +651,14 @@ struct PinPlacer: View {
     }
 
     private func cancel() {
-        focus = nil
-        for photo in request.allPhotos { photo.discard() }
+        hideKeyboard()
+        for photo in photos { photo.discard() }
         onClose()
+    }
+
+    private func hideKeyboard() {
+        focus = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     /// Z dalky tlacitko misto ulozeni priblizi mapu o kus bliz ke stredu.
@@ -583,17 +672,17 @@ struct PinPlacer: View {
 
     private func save() {
         guard !isSaving else { return }
-        focus = nil
+        hideKeyboard()
         isSaving = true
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let spot = Spot(
             name: typed.isEmpty ? suggestedName : typed,
             type: type ?? .other,
-            note: note.trimmingCharacters(in: .whitespacesAndNewlines),
             latitude: center.latitude,
             longitude: center.longitude
         )
-        let photos = request.allPhotos
+        details.apply(to: spot)
+        let photos = self.photos
         Task {
             if !photos.isEmpty {
                 // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.

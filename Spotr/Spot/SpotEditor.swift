@@ -30,6 +30,18 @@ struct SpotEditor: View {
     var body: some View {
         NavigationStack {
             Form {
+                if !spot.isSample {
+                    Section {
+                        CompletenessMeter(state: SpotCompleteness(
+                            hasType: true,
+                            name: draft.name,
+                            hasPhoto: !draft.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty,
+                            note: draft.note,
+                            bust: draft.bust,
+                            bestTime: draft.bestTime
+                        ), compact: true)
+                    }
+                }
                 Section {
                     TextField("Spot name", text: $draft.name)
                         .font(.headline)

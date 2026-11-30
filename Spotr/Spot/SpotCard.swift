@@ -33,11 +33,10 @@ struct SpotCard: View {
                         }
                     }
                 }
-                if spot.isJustAdded { CompletenessPrompt(spot: spot) { isEditing = true } }
                 actions
                 details
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
-                if !spot.isJustAdded { CompletenessPrompt(spot: spot) { isEditing = true } }
+                CompletenessPrompt(spot: spot) { isEditing = true }
             }
             .padding(.horizontal, 20)
             .padding(.top, 22)

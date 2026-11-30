@@ -14,13 +14,25 @@ struct SpotCompleteness {
     let items: [Item]
 
     init(spot: Spot) {
+        self.init(
+            hasType: true,
+            name: spot.name,
+            hasPhoto: !spot.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty,
+            note: spot.note,
+            bust: spot.bust,
+            bestTime: spot.bestTime
+        )
+    }
+
+    /// Pro spot, ktery se teprve pridava (jeste neni v databazi).
+    init(hasType: Bool, name: String, hasPhoto: Bool, note: String, bust: BustLevel, bestTime: String) {
         items = [
-            Item(id: "type", label: String(localized: "type"), isFilled: true),
-            Item(id: "name", label: String(localized: "name"), isFilled: !spot.name.trimmingCharacters(in: .whitespaces).isEmpty),
-            Item(id: "photo", label: String(localized: "photo"), isFilled: !spot.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty),
-            Item(id: "description", label: String(localized: "description"), isFilled: !spot.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
-            Item(id: "bust", label: String(localized: "bust"), isFilled: spot.bust != .unknown),
-            Item(id: "bestTime", label: String(localized: "best time"), isFilled: !spot.bestTime.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "type", label: String(localized: "type"), isFilled: hasType),
+            Item(id: "name", label: String(localized: "name"), isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "photo", label: String(localized: "photo"), isFilled: hasPhoto),
+            Item(id: "description", label: String(localized: "description"), isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
+            Item(id: "bust", label: String(localized: "bust"), isFilled: bust != .unknown),
+            Item(id: "bestTime", label: String(localized: "best time"), isFilled: !bestTime.trimmingCharacters(in: .whitespaces).isEmpty),
         ]
     }
 
@@ -31,7 +43,8 @@ struct SpotCompleteness {
 }
 
 /// Ukazatel vyplneni na karte spotu a tlacitko "Pridat vic informaci" (otevre upravu).
-/// U ukazkovych a uplne vyplnenych spotu neni videt.
+/// U ukazkovych a uplne vyplnenych spotu neni videt. Novy spot se vyplnuje uz pri pridavani,
+/// tady se to hodi hlavne u importovanych spotu.
 struct CompletenessPrompt: View {
     let spot: Spot
     var addMore: () -> Void
@@ -40,22 +53,7 @@ struct CompletenessPrompt: View {
         let state = SpotCompleteness(spot: spot)
         if !spot.isSample && !state.isComplete {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("\(state.filled) of \(state.total) filled in")
-                        .font(.subheadline.weight(.heavy))
-                    Spacer()
-                }
-                HStack(spacing: 4) {
-                    ForEach(state.items) { item in
-                        Capsule()
-                            .fill(item.isFilled ? Color.accentColor : Color(uiColor: .tertiarySystemFill))
-                            .frame(height: 6)
-                    }
-                }
-                .accessibilityHidden(true)
-                Text("Missing: \(state.missing.joined(separator: ", "))")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                CompletenessMeter(state: state)
                 Button(action: addMore) {
                     Label("Add more info", systemImage: "square.and.pencil")
                         .font(.subheadline.weight(.bold))
@@ -70,12 +68,5 @@ struct CompletenessPrompt: View {
             .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .accessibilityElement(children: .contain)
         }
-    }
-}
-
-extension Spot {
-    /// Spot pridany pred chvili v appce (ne importem): karta mu nabidne doplneni hned nahore.
-    var isJustAdded: Bool {
-        importSource.isEmpty && !isSample && Date().timeIntervalSince(createdAt) < 15 * 60
     }
 }
