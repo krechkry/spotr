@@ -595,7 +595,7 @@ private struct MenuButton: View {
 }
 
 /// Kulate tlacitko vpravo nahore vedle filtru: prepina obycejnou a leteckou mapu.
-/// Ukazuje, na co se prepne (na obycejne mape satelit, na letecke mapu).
+/// Slozena mapa ve stejne barve jako trychtyr, bez modre. Zapnuta letecka mapa = plna (vyplnena) ikonka.
 private struct MapStyleButton: View {
     @Binding var isAerial: Bool
 
@@ -603,9 +603,9 @@ private struct MapStyleButton: View {
         Button {
             withAnimation(.snappy(duration: 0.2)) { isAerial.toggle() }
         } label: {
-            Image(systemName: isAerial ? "map.fill" : "globe.europe.africa.fill")
+            Image(systemName: isAerial ? "map.fill" : "map")
                 .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.primary)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: 44, height: 44)
                 .background(.regularMaterial, in: Circle())
@@ -613,7 +613,8 @@ private struct MapStyleButton: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isAerial ? Text("Standard map") : Text("Satellite map"))
+        .accessibilityLabel("Satellite map")
+        .accessibilityAddTraits(isAerial ? .isSelected : [])
     }
 }
 
