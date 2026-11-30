@@ -8,6 +8,8 @@ final class SpotAnnotationView: MKAnnotationView {
 
     private let dot = UIView()
     private let icon = UIImageView()
+    /// Stitek Novy / Top vpravo nahore u ikonky.
+    private let badgeView = UIImageView()
     private(set) var level: MapZoomLevel = .mid
 
     /// Ikonka spotu: 40 bodu siroka, hrot pinu je v 75/84 vysky (viz `design/generate_icons.py`).
@@ -33,6 +35,8 @@ final class SpotAnnotationView: MKAnnotationView {
 
         icon.contentMode = .scaleAspectFit
         addSubview(icon)
+        badgeView.contentMode = .center
+        addSubview(badgeView)
         isAccessibilityElement = true
     }
 
@@ -41,22 +45,30 @@ final class SpotAnnotationView: MKAnnotationView {
     func configure(level: MapZoomLevel) {
         self.level = level
         guard let spot = annotation as? SpotAnnotation else { return }
-        accessibilityLabel = "\(spot.type.name), \(spot.name)"
+        var label = "\(spot.type.name), \(spot.name)"
+        if spot.badge == .new { label += ", " + String(localized: "New") }
+        if spot.badge == .top { label += ", " + String(localized: "Top") }
+        accessibilityLabel = label
         // Z dalky se slucuji spoty blizko sebe, zblizka jen ikonky, ktere by se prekryvaly (husta mista jako
         // okoli Kongresoveho centra). Tecky stredne se neslucuji, jsou male a prekryv nevadi.
         clusteringIdentifier = level.clusters ? Self.clusterID : nil
 
+        alpha = spot.isGone ? 0.45 : 1
         if level == .close {
             dot.isHidden = true
             icon.isHidden = false
             icon.image = PinImages.icon(for: spot.type)
             frame.size = Self.pinSize
             icon.frame = bounds
+            badgeView.image = PinImages.badge(spot.badge)
+            badgeView.isHidden = badgeView.image == nil
+            badgeView.frame = CGRect(x: bounds.width - 16, y: -4, width: 20, height: 20)
             // Hrot pinu ma byt presne na souradnici spotu.
             centerOffset = CGPoint(x: 0, y: Self.pinSize.height / 2 - Self.pinTipY)
             collisionMode = .rectangle
         } else {
             icon.isHidden = true
+            badgeView.isHidden = true
             dot.isHidden = false
             dot.backgroundColor = spot.type.category.uiColor
             let side = level == .far ? Self.farCollisionSize : Self.dotSize
@@ -115,6 +127,29 @@ enum PinImages {
             source.draw(in: CGRect(origin: .zero, size: SpotAnnotationView.pinSize))
         }
         icons[type] = image
+        return image
+    }
+
+    private static var badges: [PinBadge: UIImage] = [:]
+
+    /// Kulaty stitek: modra jiskra = Novy, oranzova hvezda = Top.
+    static func badge(_ badge: PinBadge) -> UIImage? {
+        guard badge != .none else { return nil }
+        if let cached = badges[badge] { return cached }
+        let (symbol, color): (String, UIColor) = badge == .top ? ("star.fill", .systemOrange) : ("sparkles", .systemBlue)
+        let side: CGFloat = 20
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { ctx in
+            let rect = CGRect(x: 0, y: 0, width: side, height: side)
+            UIColor.white.setFill()
+            ctx.cgContext.fillEllipse(in: rect)
+            color.setFill()
+            ctx.cgContext.fillEllipse(in: rect.insetBy(dx: 2, dy: 2))
+            let config = UIImage.SymbolConfiguration(pointSize: 9, weight: .heavy)
+            if let glyph = UIImage(systemName: symbol, withConfiguration: config)?.withTintColor(.white, renderingMode: .alwaysOriginal) {
+                glyph.draw(at: CGPoint(x: (side - glyph.size.width) / 2, y: (side - glyph.size.height) / 2))
+            }
+        }
+        badges[badge] = image
         return image
     }
 

@@ -77,11 +77,16 @@ final class FilterTests: XCTestCase {
         filter.save(to: defaults)
         XCTAssertEqual(SpotFilter.load(from: defaults), filter)
 
-        // "Jen moje" zatim v UI neni, po spusteni se vypne (jinak by zustalo zapnute naslepo).
+        // Od faze 3 je "Jen moje" zase v UI a pamatuje se (spolu s Nove a Top).
         var mine = filter
         mine.onlyMine = true
+        mine.onlyTop = true
         mine.save(to: defaults)
-        XCTAssertEqual(SpotFilter.load(from: defaults), filter)
+        XCTAssertEqual(SpotFilter.load(from: defaults), mine)
+
+        // Filtr ulozeny starsi verzi (bez novych voleb) jde porad nacist.
+        defaults.set(Data(#"{"types":["gap"],"onlyMine":false,"sources":[]}"#.utf8), forKey: "mapFilter")
+        XCTAssertEqual(SpotFilter.load(from: defaults).types, [.gap])
 
         // Prazdny filtr se neuklada, po zruseni je zase videt vse.
         SpotFilter().save(to: defaults)

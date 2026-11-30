@@ -1,0 +1,85 @@
+#if DEBUG
+import UIKit
+import SwiftData
+
+/// Jen pro zkouseni v simulatoru (`-demoCommunity`): verejne spoty od "ostatnich" (stav, hodnoceni,
+/// Novy a Top), jeden muj zverejneny spot a fotka ke schvaleni. Nic se nenahrava, je to jen mezipamet.
+@MainActor
+enum DemoCommunity {
+    static func make(in context: ModelContext) {
+        let existing = (try? context.fetchCount(FetchDescriptor<Spot>(predicate: #Predicate { $0.isCommunity }))) ?? 0
+        guard existing == 0 else { return }
+        let now = Date()
+        let day: TimeInterval = 86_400
+        let demo: [(String, SpotType, Double, Double, String, String, TimeInterval, SpotStatus?, [Int])] = [
+            ("Letná handrail", .railDown, 50.0985, 14.4230, "Kuba", "Long kinked rail by the stairs, smooth run up. Security comes at night.", 3, .standing, [5, 5, 4]),
+            ("Stalin ledges", .boxFlat, 50.0960, 14.4170, "Ema", "Marble ledges under the monument, waxed most days.", 40, .standing, [5, 4, 5, 5]),
+            ("Karlín bank", .bank, 50.0925, 14.4500, "", "Smooth bank to wall.", 5, nil, [4]),
+            ("Old gap Holešovice", .gap, 50.1010, 14.4300, "Petr", "", 90, .demolished, []),
+            ("Vinohrady hubba", .boxDown, 50.0765, 14.4390, "Kuba", "Hubba next to the school, only weekends.", 60, .skatestopped, [3, 4]),
+            ("Smíchov wallride", .wallride, 50.0705, 14.4050, "Ema", "Brick wall, quick spot.", 20, nil, []),
+        ]
+        for (index, item) in demo.enumerated() {
+            let spot = Spot(name: item.0, type: item.1, note: item.5, latitude: item.2, longitude: item.3)
+            spot.isCommunity = true
+            spot.zone = .community
+            spot.addedByID = "_demoRider\(index % 3)"
+            spot.addedByName = item.4
+            spot.publishedAnonymously = item.4.isEmpty
+            spot.publishedAt = now.addingTimeInterval(-item.6 * day)
+            spot.createdAt = spot.publishedAt ?? now
+            spot.geohash = Geohash.encode(latitude: item.2, longitude: item.3)
+            if let status = item.7 {
+                spot.status = status
+                spot.statusAt = now.addingTimeInterval(-2 * day)
+                spot.statusBy = "Petr"
+            }
+            if index < 2, let photo = makePhoto(hue: CGFloat(index) * 0.3) { spot.photoIDs = [photo] }
+            context.insert(spot)
+            for (n, stars) in item.8.enumerated() {
+                context.insert(SpotRating(spotID: spot.id, authorID: "_demoRater\(n)", authorName: ["Kuba", "Ema", "Petr", "Lucka"][n % 4], stars: stars, zone: .community))
+            }
+        }
+
+        // Muj spot zverejneny a fotka od nekoho jineho ke schvaleni.
+        let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isCommunity && !$0.isSample }
+        var pending: [PendingPhoto] = []
+        if let spot = mine.first ?? ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).first(where: { !$0.isCommunity }) {
+            spot.isSample = false
+            spot.publishedAt = now.addingTimeInterval(-day)
+            if let photo = makePhoto(hue: 0.55) {
+                pending.append(PendingPhoto(id: photo, spotID: spot.id, authorID: "_demoRider1", authorName: "Ema", date: now))
+            }
+        }
+        try? context.save()
+        Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4))
+    }
+
+    /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.
+    private static func makePhoto(hue: CGFloat) -> String? {
+        let size = CGSize(width: 1200, height: 900)
+        let image = UIGraphicsImageRenderer(size: size).image { ctx in
+            let colors = [UIColor(hue: hue, saturation: 0.5, brightness: 0.85, alpha: 1).cgColor,
+                          UIColor(hue: hue + 0.1, saturation: 0.6, brightness: 0.45, alpha: 1).cgColor]
+            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 1])!
+            ctx.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+            UIColor.white.withAlphaComponent(0.85).setStroke()
+            let rail = UIBezierPath()
+            rail.move(to: CGPoint(x: 150, y: 380))
+            rail.addLine(to: CGPoint(x: 1050, y: 640))
+            rail.lineWidth = 22
+            rail.stroke()
+            for x in stride(from: 250.0, through: 950.0, by: 350.0) {
+                let post = UIBezierPath()
+                let y = 380 + (x - 150) * 260 / 900
+                post.move(to: CGPoint(x: x, y: y))
+                post.addLine(to: CGPoint(x: x, y: 860))
+                post.lineWidth = 16
+                post.stroke()
+            }
+        }
+        guard let data = image.jpegData(compressionQuality: 0.8) else { return nil }
+        return PhotoStore.save(imageData: data)
+    }
+}
+#endif

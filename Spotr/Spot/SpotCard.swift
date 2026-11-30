@@ -19,12 +19,30 @@ struct SpotCard: View {
     @State private var photoIndex = 0
     /// Fotky otevrene pres celou obrazovku.
     @State private var viewer: ViewerRequest?
+    /// Fotky k cizimu spotu cekaji na odsouhlaseni pravidel komunity.
+    @State private var waitingForRules: [PhotosPickerItem]?
+    @Query private var ratings: [SpotRating]
+
+    init(spot: Spot, onDelete: @escaping () -> Void) {
+        self.spot = spot
+        self.onDelete = onDelete
+        let id = spot.id
+        _ratings = Query(filter: #Predicate<SpotRating> { $0.spotID == id })
+    }
+
+    /// Fotky bez nahlasenych (u verejnych spotu).
+    private var photos: [String] { Community.shared.visiblePhotos(of: spot) }
+    private var isNew: Bool { spot.isPublic && Highlight.isNew(publishedAt: spot.publishedAt) }
+    private var isTop: Bool { spot.isPublic && Highlight.isTop(RatingSummary.make(ratings.map(\.stars))) }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 VStack(alignment: .leading, spacing: 10) {
+                    if isNew || isTop {
+                        HighlightBadges(isNew: isNew, isTop: isTop)
+                    }
                     Text(spot.name)
                         .font(.title2.weight(.heavy))
                         .lineLimit(3)
@@ -37,8 +55,11 @@ struct SpotCard: View {
                 actions
                 details
                 RatingSection(spot: spot)
+                CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
-                CompletenessPrompt(spot: spot) { isEditing = true }
+                if spot.canEdit {
+                    CompletenessPrompt(spot: spot) { isEditing = true }
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 22)
@@ -60,7 +81,7 @@ struct SpotCard: View {
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $viewer) { request in
-            let ids = spot.photoIDs
+            let ids = photos
             PhotoViewer(count: ids.count, startIndex: request.index, load: { i in
                 PhotoStore.load(ids[i], .full)
             }) {
@@ -70,13 +91,33 @@ struct SpotCard: View {
         .onChange(of: quickPick) { _, items in
             guard !items.isEmpty else { return }
             quickPick = []
-            isSavingPhotos = true
-            Task {
-                let ids = await PhotoImport.save(items)
+            if spot.isCommunity && !Community.shared.rulesAccepted {
+                waitingForRules = items
+            } else {
+                savePhotos(items)
+            }
+        }
+        .sheet(isPresented: Binding(get: { waitingForRules != nil }, set: { if !$0 { waitingForRules = nil } })) {
+            CommunityRulesSheet {
+                let items = waitingForRules ?? []
+                waitingForRules = nil
+                savePhotos(items)
+            }
+        }
+    }
+
+    /// Fotky k mojemu spotu se rovnou pridaji, k cizimu verejnemu spotu jdou autorovi ke schvaleni.
+    private func savePhotos(_ items: [PhotosPickerItem]) {
+        isSavingPhotos = true
+        Task {
+            let ids = await PhotoImport.save(items)
+            if spot.isCommunity {
+                await Community.shared.suggestPhotos(ids, for: spot)
+            } else {
                 spot.photoIDs.append(contentsOf: ids)
                 try? context.save()
-                isSavingPhotos = false
             }
+            isSavingPhotos = false
         }
     }
 
@@ -84,24 +125,24 @@ struct SpotCard: View {
 
     @ViewBuilder
     private var header: some View {
-        if spot.photoIDs.isEmpty {
+        if photos.isEmpty {
             NoPhotoHeader(type: spot.type, isSaving: isSavingPhotos, selection: $quickPick)
         } else {
             // Vic fotek se posouva do stran, tuk otevre fotku pres celou obrazovku se zoomem.
             TabView(selection: $photoIndex) {
-                ForEach(Array(spot.photoIDs.enumerated()), id: \.element) { index, id in
+                ForEach(Array(photos.enumerated()), id: \.element) { index, id in
                     StoredPhoto(id: id)
                         .contentShape(Rectangle())
                         .onTapGesture { viewer = ViewerRequest(index: index) }
                         .tag(index)
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: spot.photoIDs.count > 1 ? .always : .never))
+            .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .always : .never))
             .frame(height: 210)
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(alignment: .topLeading) {
-                if spot.photoIDs.count > 1 {
-                    Text("\(min(photoIndex, spot.photoIDs.count - 1) + 1) / \(spot.photoIDs.count)")
+                if photos.count > 1 {
+                    Text("\(min(photoIndex, photos.count - 1) + 1) / \(photos.count)")
                         .font(.caption.weight(.heavy))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
@@ -141,10 +182,18 @@ struct SpotCard: View {
             } label: {
                 ActionLabel(title: "Lists", systemImage: spot.zoneName.isEmpty ? "bookmark" : "person.2.fill")
             }
-            Button {
-                isEditing = true
-            } label: {
-                ActionLabel(title: "Edit", systemImage: "pencil")
+            if spot.canEdit {
+                Button {
+                    isEditing = true
+                } label: {
+                    ActionLabel(title: "Edit", systemImage: "pencil")
+                }
+            } else {
+                // Cizi verejny spot: jen pridat fotky, autor je schvali.
+                PhotosPicker(selection: $quickPick, maxSelectionCount: 10, matching: .images) {
+                    ActionLabel(title: "Add photos", systemImage: isSavingPhotos ? "hourglass" : "camera.fill")
+                }
+                .disabled(isSavingPhotos)
             }
         }
         .buttonStyle(.plain)
@@ -162,7 +211,7 @@ struct SpotCard: View {
 
     /// Kdo spot pridal: jen u spotu od nekoho jineho z crew (u mych spotu by to bylo zbytecne).
     private var addedBy: String? {
-        guard spot.isAddedByOther(myID: CloudSync.shared.myID) else { return nil }
+        guard !spot.isCommunity, spot.isAddedByOther(myID: CloudSync.shared.myID) else { return nil }
         return spot.addedByName.isEmpty ? String(localized: "Someone from your crew") : spot.addedByName
     }
 

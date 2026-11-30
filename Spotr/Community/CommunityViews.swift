@@ -1,0 +1,490 @@
+import SwiftUI
+import SwiftData
+
+// MARK: - Karta spotu: stav a komunita
+
+/// Cast karty spotu pro fazi 3: stav spotu (stoji / zmetalovany / zbourany), zverejneni mojeho spotu,
+/// autor ciziho spotu a nahlaseni nebo zablokovani.
+struct CommunityCardSection: View {
+    let spot: Spot
+    /// Fotka, na ktere karta zrovna je (kvuli nahlaseni fotky).
+    var currentPhotoID: String?
+
+    @State private var isPublishing = false
+    @State private var isReporting = false
+    @State private var isConfirmingUnpublish = false
+    @State private var isConfirmingBlock = false
+    @State private var rulesThen: RulesAction?
+
+    private var community: Community { Community.shared }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            statusRow
+            if spot.isCommunity {
+                authorRow
+            } else {
+                publishRow
+            }
+            let waiting = community.waitingSuggestions(for: spot)
+            if !waiting.isEmpty {
+                Label {
+                    Text("Your photos waiting for approval: \(waiting.count)")
+                } icon: {
+                    Image(systemName: "hourglass")
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            }
+            if spot.isCommunity {
+                reportMenu
+            }
+        }
+        .sheet(isPresented: $isPublishing) {
+            PublishSheet(spot: spot)
+                .presentationDetents([.large])
+        }
+        .sheet(isPresented: $isReporting) {
+            ReportSheet(spot: spot, photoID: currentPhotoID)
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(item: $rulesThen) { action in
+            CommunityRulesSheet {
+                rulesThen = nil
+                run(action)
+            }
+        }
+        .confirmationDialog("Stop sharing this spot?", isPresented: $isConfirmingUnpublish, titleVisibility: .visible) {
+            Button("Stop sharing", role: .destructive) { community.unpublish(spot) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The spot stays on your map. Other riders won't see it anymore.")
+        }
+        .confirmationDialog("Block this rider?", isPresented: $isConfirmingBlock, titleVisibility: .visible) {
+            Button("Block", role: .destructive) { community.block(userID: spot.addedByID, name: spot.addedByName) }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("You won't see their spots, photos and ratings. You can unblock them in the menu.")
+        }
+    }
+
+    // MARK: Stav
+
+    private var statusRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: spot.status?.systemImage ?? "questionmark.circle.fill")
+                .foregroundStyle(spot.status?.color ?? Color.secondary)
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Status")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                if let status = spot.status {
+                    Text(status.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(status.color)
+                    Text(statusLine)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Nobody reported yet")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 8)
+            Menu {
+                ForEach(SpotStatus.allCases) { status in
+                    Button {
+                        guarded(.status(status))
+                    } label: {
+                        Label(status.name, systemImage: status.systemImage)
+                    }
+                }
+            } label: {
+                Text("Update")
+                    .font(.subheadline.weight(.bold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(Color(uiColor: .secondarySystemFill), in: Capsule())
+            }
+            .accessibilityLabel("Update status")
+        }
+    }
+
+    /// "1. 12. 2026, Honza"
+    private var statusLine: String {
+        var parts: [String] = []
+        if let date = spot.statusAt { parts.append(date.formatted(date: .numeric, time: .omitted)) }
+        if !spot.statusBy.isEmpty { parts.append(spot.statusBy) }
+        return parts.joined(separator: ", ")
+    }
+
+    // MARK: Muj spot: zverejneni
+
+    @ViewBuilder
+    private var publishRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: spot.isPublished ? "globe.europe.africa.fill" : "lock.fill")
+                .foregroundStyle(spot.isPublished ? Color.green : Color.secondary)
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Community")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                if let date = spot.publishedAt, spot.isPublished {
+                    Text(spot.publishedAnonymously ? "Shared anonymously" : "Shared with the community")
+                        .font(.body.weight(.medium))
+                    Text(date.formatted(date: .numeric, time: .omitted))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Only you can see this spot")
+                        .font(.body.weight(.medium))
+                }
+            }
+            Spacer(minLength: 8)
+            if spot.isPublished {
+                Button("Stop") { isConfirmingUnpublish = true }
+                    .font(.subheadline.weight(.bold))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.red)
+                    .accessibilityLabel("Stop sharing")
+            }
+        }
+        if !spot.isPublished && spot.zone.isMine {
+            Button {
+                guarded(.publish)
+            } label: {
+                Label("Share with the community", systemImage: "globe.europe.africa.fill")
+                    .font(.body.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .foregroundStyle(.white)
+                    .background(Color.green, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    // MARK: Cizi spot
+
+    private var authorRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Image(systemName: "person.2.fill")
+                .foregroundStyle(.secondary)
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Community spot")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(spot.addedByName.isEmpty ? String(localized: "Shared anonymously") : String(localized: "Shared by \(spot.addedByName)"))
+                    .font(.body.weight(.medium))
+                if let date = spot.publishedAt {
+                    Text(date.formatted(date: .numeric, time: .omitted))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    private var reportMenu: some View {
+        Menu {
+            Button {
+                isReporting = true
+            } label: {
+                Label("Report", systemImage: "flag.fill")
+            }
+            if !spot.addedByID.isEmpty && spot.addedByID != CloudSync.shared.myID {
+                Button(role: .destructive) {
+                    isConfirmingBlock = true
+                } label: {
+                    Label("Block this rider", systemImage: "hand.raised.slash.fill")
+                }
+            }
+        } label: {
+            Label("Report or block", systemImage: "flag")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: Pravidla napred
+
+    /// Prispevek do komunity jen po odsouhlaseni pravidel (jednou).
+    private func guarded(_ action: RulesAction) {
+        if community.rulesAccepted { run(action) } else { rulesThen = action }
+    }
+
+    private func run(_ action: RulesAction) {
+        switch action {
+        case .publish: isPublishing = true
+        case .status(let status): community.setStatus(status, for: spot)
+        }
+    }
+}
+
+private enum RulesAction: Identifiable {
+    case publish
+    case status(SpotStatus)
+
+    var id: String {
+        switch self {
+        case .publish: "publish"
+        case .status(let s): "status-\(s.rawValue)"
+        }
+    }
+}
+
+/// Stitky Novy a Top na karte spotu.
+struct HighlightBadges: View {
+    let isNew: Bool
+    let isTop: Bool
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if isNew {
+                badge("New", systemImage: "sparkles", color: .blue)
+            }
+            if isTop {
+                badge("Top", systemImage: "star.fill", color: .orange)
+            }
+        }
+    }
+
+    private func badge(_ title: LocalizedStringKey, systemImage: String, color: Color) -> some View {
+        Label(title, systemImage: systemImage)
+            .font(.caption.weight(.heavy))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(color, in: Capsule())
+    }
+}
+
+// MARK: - Zverejneni
+
+/// Zverejneni mojeho spotu: pod prezdivkou nebo anonymne, s fotkami nebo bez.
+struct PublishSheet: View {
+    let spot: Spot
+    @Environment(\.dismiss) private var dismiss
+    @State private var anonymous = false
+    @State private var includePhotos = true
+    @State private var nickname = CloudSync.shared.nickname
+
+    private var community: Community { Community.shared }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(spot.name)
+                            .font(.headline)
+                        Text("Everyone with Spotr will see this spot on the map: name, types, description, bust, best time and photos. Your exact location is never shared, only the spot.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 4)
+                }
+
+                Section {
+                    Toggle("Share anonymously", isOn: $anonymous)
+                    if !anonymous {
+                        TextField("Nickname", text: $nickname)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+                } header: {
+                    Text("Who shared it")
+                } footer: {
+                    Text(anonymous
+                         ? "No nickname on the spot. Anonymous spots don't earn points."
+                         : "Your nickname is shown on the spot and in the leaderboard.")
+                }
+
+                if !spot.photoIDs.isEmpty {
+                    Section {
+                        Toggle(isOn: $includePhotos) {
+                            Text("Photos (\(spot.photoIDs.count))")
+                        }
+                    } footer: {
+                        Text(spot.importSource.isEmpty
+                             ? "Photos are shared smaller and without location data."
+                             : "This spot comes from an imported map. Share only photos you took yourself.")
+                    }
+                }
+
+                if !community.canContribute {
+                    Section {
+                        Label("Sign in to iCloud in iPhone Settings to share spots.", systemImage: "icloud.slash")
+                            .foregroundStyle(.orange)
+                    }
+                }
+            }
+            .navigationTitle("Share spot")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Share") {
+                        if !anonymous, nickname.trimmingCharacters(in: .whitespaces) != CloudSync.shared.nickname {
+                            CloudSync.shared.setNickname(nickname)
+                        }
+                        community.publish(spot, anonymous: anonymous || nickname.trimmingCharacters(in: .whitespaces).isEmpty, includePhotos: includePhotos)
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(!community.canContribute)
+                }
+            }
+            .onAppear {
+                // Fotky z importu ciziho mapy se ve vychozim stavu nezverejnuji (autorska prava).
+                includePhotos = spot.importSource.isEmpty
+            }
+        }
+        .fontDesign(.rounded)
+    }
+}
+
+// MARK: - Nahlaseni
+
+/// Nahlaseni spotu nebo fotky: duvod a odeslani. U me se skryje hned.
+struct ReportSheet: View {
+    let spot: Spot
+    /// Fotka, na ktere karta byla (jde nahlasit jen ji).
+    var photoID: String?
+    @Environment(\.dismiss) private var dismiss
+    @State private var reason: ReportReason?
+    @State private var onlyPhoto = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if photoID != nil {
+                    Section {
+                        Picker("What", selection: $onlyPhoto) {
+                            Text("The spot").tag(false)
+                            Text("This photo").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+                }
+                Section {
+                    ForEach(ReportReason.allCases) { item in
+                        Button {
+                            reason = item
+                        } label: {
+                            HStack {
+                                Text(item.name)
+                                    .foregroundStyle(Color.primary)
+                                Spacer()
+                                if reason == item {
+                                    Image(systemName: "checkmark")
+                                        .fontWeight(.bold)
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Why")
+                } footer: {
+                    Text("It's hidden for you right away. After 3 reports it's hidden for everyone until a moderator checks it. Reports are checked within 24 hours.")
+                }
+            }
+            .navigationTitle("Report")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Send") {
+                        guard let reason else { return }
+                        if onlyPhoto, let photoID {
+                            Community.shared.report(kind: "photo", targetID: photoID, spot: spot, targetUserID: "", reason: reason)
+                        } else {
+                            Community.shared.report(kind: "spot", targetID: spot.id.uuidString, spot: spot, targetUserID: spot.addedByID, reason: reason)
+                        }
+                        dismiss()
+                    }
+                    .fontWeight(.bold)
+                    .disabled(reason == nil)
+                }
+            }
+        }
+        .fontDesign(.rounded)
+    }
+}
+
+// MARK: - Pravidla komunity
+
+/// Pravidla komunity (podminky pouziti pro obsah od lidi). App Store je chce odsouhlasit pred prvnim prispevkem.
+struct CommunityRulesSheet: View {
+    /// Nil = jen ke cteni (z menu).
+    var onAccept: (() -> Void)?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Spotr is a free map made by riders for riders. No ads, no paywall. Keep it good for everyone:")
+                        .font(.body)
+                    RulesList()
+                }
+                .padding(20)
+            }
+            .navigationTitle("Community rules")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                if let onAccept {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("I agree") {
+                            Community.shared.rulesAccepted = true
+                            onAccept()
+                        }
+                        .fontWeight(.bold)
+                    }
+                }
+            }
+        }
+        .fontDesign(.rounded)
+    }
+}
+
+/// Stranka pravidel v menu (jen ke cteni).
+struct CommunityRulesPage: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Spotr is a free map made by riders for riders. No ads, no paywall. Keep it good for everyone:")
+                RulesList()
+            }
+            .padding(20)
+        }
+        .navigationTitle("Community rules")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct RulesList: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("1. Share real street spots. No skateparks, no fake spots, no spam.")
+            Text("2. Only your own photos. No faces of people who didn't agree, no license plates.")
+            Text("3. No hate, harassment, violence or sexual content. Zero tolerance: content is removed and the account is blocked.")
+            Text("4. Respect locals and property. Don't share spots inside private homes or places that put people in danger.")
+            Text("5. Spot info belongs to the community. What you share can be shown to everyone and exported as open data.")
+            Text("Anyone can report a spot or photo, or block a rider. Reported content is checked within 24 hours.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+}

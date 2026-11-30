@@ -33,6 +33,7 @@ struct SpotrApp: App {
         SampleSpots.removeAll(from: container.mainContext)
         #endif
         CloudSync.shared.start(container: container)
+        Community.shared.start(container: container)
     }
 
     var body: some Scene {
@@ -53,6 +54,12 @@ struct SpotrApp: App {
 
 /// Push od iCloudu (zmeny od crew) a otevreni odkazu na crew seznam.
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    /// Push o nove fotce k mym verejnym spotum (komunita). Ostatni pushe si bere CKSyncEngine sam.
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
+        let handled = await MainActor.run { Community.shared.handlePush(userInfo) }
+        return handled ? .newData : .noData
+    }
+
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         configuration.delegateClass = SceneDelegate.self

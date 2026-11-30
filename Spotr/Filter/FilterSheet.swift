@@ -57,8 +57,22 @@ struct FilterSheet: View {
                     Text("Nothing selected = all types. A spot shows up when it has any of the selected types.")
                 }
 
-                // "Jen moje" je schovane: bez ukazkovych spotu jsou zatim vsechny spoty tvoje.
-                // Vrati se, az budou v appce spoty od crew nebo komunity (faze 2 a 3).
+                // Komunita (faze 3): jen moje, nove a Top spoty.
+                Section {
+                    Toggle(isOn: $filter.onlyMine) {
+                        Label("Only mine", systemImage: "person.fill")
+                    }
+                    Toggle(isOn: $filter.onlyNew) {
+                        Label("New", systemImage: "sparkles")
+                    }
+                    Toggle(isOn: $filter.onlyTop) {
+                        Label("Top rated", systemImage: "star.fill")
+                    }
+                } header: {
+                    Text("Community")
+                } footer: {
+                    Text("Only mine = spots you added (in the app or by import). New = shared with the community in the last 2 weeks. Top = rated 4.5 or more by at least 3 riders.")
+                }
 
                 if sources.count > 1 {
                     Section {

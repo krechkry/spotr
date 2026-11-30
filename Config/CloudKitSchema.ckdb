@@ -33,6 +33,14 @@ DEFINE SCHEMA
         name                STRING,
         note                STRING,
         photoIDs            LIST<STRING>,
+        privatePhotoIDs     LIST<STRING>,
+        publishedAnonymously INT64,
+        publishedAt         TIMESTAMP,
+        publishedPhotoIDs   LIST<STRING>,
+        rejectedPhotoIDs    LIST<STRING>,
+        status              STRING,
+        statusAt            TIMESTAMP,
+        statusBy            STRING,
         type                STRING,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
@@ -114,6 +122,7 @@ DEFINE SCHEMA
         GRANT READ TO "_world"
     );
 
+    // Systemovy typ pro sdileni crew seznamu (CKShare), vznikne sam pri prvnim sdileni.
     RECORD TYPE "cloudkit.share" (
         "___createTime"               TIMESTAMP,
         "___createdBy"                REFERENCE,
@@ -124,6 +133,151 @@ DEFINE SCHEMA
         "cloudkit.thumbnailImageData" BYTES,
         "cloudkit.title"              STRING,
         "cloudkit.type"               STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    // Faze 3 Komunita: verejna databaze. Cist muze kazdy (i bez iCloudu), pridavat kdo ma iCloud,
+    // menit a mazat jen autor zaznamu. Moderator (role prirazena v CloudKit Console) muze skryvat a mazat.
+    CREATE ROLE Moderator;
+
+    RECORD TYPE PublicSpot (
+        "___createTime"  TIMESTAMP,
+        "___createdBy"   REFERENCE,
+        "___etag"        STRING,
+        "___modTime"     TIMESTAMP SORTABLE,
+        "___modifiedBy"  REFERENCE,
+        "___recordID"    REFERENCE QUERYABLE,
+        authorID         STRING QUERYABLE,
+        authorName       STRING,
+        bestTime         STRING,
+        bust             STRING,
+        createdAt        TIMESTAMP,
+        extraTypes       LIST<STRING>,
+        geohash          STRING QUERYABLE,
+        location         LOCATION QUERYABLE,
+        name             STRING,
+        note             STRING,
+        photoIDs         LIST<STRING>,
+        publishedAt      TIMESTAMP QUERYABLE SORTABLE,
+        rejectedPhotoIDs LIST<STRING>,
+        type             STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE PublicPhoto (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        authorID        STRING QUERYABLE,
+        authorName      STRING,
+        createdAt       TIMESTAMP SORTABLE,
+        full            ASSET,
+        spotID          STRING QUERYABLE,
+        spotOwnerID     STRING QUERYABLE,
+        thumb           ASSET,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE PublicRating (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        authorID        STRING,
+        authorName      STRING,
+        geohash         STRING QUERYABLE,
+        spotID          STRING QUERYABLE,
+        stars           INT64,
+        updatedAt       TIMESTAMP,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE SpotUpdate (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        authorID        STRING QUERYABLE,
+        authorName      STRING,
+        createdAt       TIMESTAMP SORTABLE,
+        geohash         STRING QUERYABLE,
+        spotID          STRING QUERYABLE,
+        status          STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Report (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        createdAt       TIMESTAMP QUERYABLE SORTABLE,
+        geohash         STRING QUERYABLE,
+        reason          STRING,
+        reporterID      STRING,
+        spotID          STRING,
+        targetID        STRING QUERYABLE,
+        targetKind      STRING,
+        targetUserID    STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE Moderation (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP QUERYABLE SORTABLE,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        action          STRING,
+        createdAt       TIMESTAMP SORTABLE,
+        targetID        STRING QUERYABLE,
+        targetKind      STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE, WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE PublicProfile (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        nickname        STRING,
+        notes           INT64,
+        photos          INT64,
+        points          INT64 QUERYABLE SORTABLE,
+        spots           INT64,
+        updatedAt       TIMESTAMP,
+        updates         INT64,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"

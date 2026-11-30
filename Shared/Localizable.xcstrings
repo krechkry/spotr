@@ -4024,6 +4024,1327 @@
           }
         }
       }
+    },
+    "%lld." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld."
+          }
+        }
+      }
+    },
+    "1. Share real street spots. No skateparks, no fake spots, no spam." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Sdílej skutečné street spoty. Žádné skateparky, vymyšlené spoty ani spam."
+          }
+        }
+      }
+    },
+    "2. Only your own photos. No faces of people who didn't agree, no license plates." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Jen vlastní fotky. Žádné obličeje lidí, kteří nesouhlasili, žádné SPZ."
+          }
+        }
+      }
+    },
+    "3. No hate, harassment, violence or sexual content. Zero tolerance: content is removed and the account is blocked." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Žádná nenávist, obtěžování, násilí ani sexuální obsah. Nulová tolerance: obsah zmizí a účet se zablokuje."
+          }
+        }
+      }
+    },
+    "4. Respect locals and property. Don't share spots inside private homes or places that put people in danger." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Respektuj místní a cizí majetek. Nesdílej spoty v soukromých domech ani místa, kde jde o život."
+          }
+        }
+      }
+    },
+    "5. Spot info belongs to the community. What you share can be shown to everyone and exported as open data." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Data o spotech patří komunitě. Co sdílíš, uvidí všichni a může se exportovat jako otevřená data."
+          }
+        }
+      }
+    },
+    "A rider" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdec"
+          }
+        }
+      }
+    },
+    "Add 20 photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej 20 fotek"
+          }
+        }
+      }
+    },
+    "Anyone can report a spot or photo, or block a rider. Reported content is checked within 24 hours." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdokoli může nahlásit spot nebo fotku, nebo zablokovat jezdce. Nahlášený obsah kontrolujeme do 24 hodin."
+          }
+        }
+      }
+    },
+    "Approve" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválit"
+          }
+        }
+      }
+    },
+    "Badges" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odznaky"
+          }
+        }
+      }
+    },
+    "Block" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokovat"
+          }
+        }
+      }
+    },
+    "Block a rider from a community spot card. You won't see their spots, photos and ratings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdce zablokuješ na kartě komunitního spotu. Neuvidíš jeho spoty, fotky ani hodnocení."
+          }
+        }
+      }
+    },
+    "Block this rider" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokovat jezdce"
+          }
+        }
+      }
+    },
+    "Block this rider?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokovat jezdce?"
+          }
+        }
+      }
+    },
+    "Blocked riders" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokovaní jezdci"
+          }
+        }
+      }
+    },
+    "Blocked. You won't see their spots and photos." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokováno. Jeho spoty a fotky už neuvidíš."
+          }
+        }
+      }
+    },
+    "Can't load reports right now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlášení teď nejde načíst."
+          }
+        }
+      }
+    },
+    "Can't load the leaderboard right now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žebříček teď nejde načíst."
+          }
+        }
+      }
+    },
+    "Community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komunita"
+          }
+        }
+      }
+    },
+    "Community rules" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravidla komunity"
+          }
+        }
+      }
+    },
+    "Community spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komunitní spot"
+          }
+        }
+      }
+    },
+    "Couldn't download the photo. Try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotku se nepodařilo stáhnout. Zkus to znovu."
+          }
+        }
+      }
+    },
+    "Couldn't send the photos. Check your connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu."
+          }
+        }
+      }
+    },
+    "Couldn't send the rating. Check your connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnocení se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu."
+          }
+        }
+      }
+    },
+    "Couldn't send the update. Check your connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stav se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu."
+          }
+        }
+      }
+    },
+    "Dangerous" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebezpečné"
+          }
+        }
+      }
+    },
+    "Demolished" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbouraný"
+          }
+        }
+      }
+    },
+    "Describe 10 spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popiš 10 spotů"
+          }
+        }
+      }
+    },
+    "Descriptions" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popisy"
+          }
+        }
+      }
+    },
+    "Everyone with Spotr will see this spot on the map: name, types, description, bust, best time and photos. Your exact location is never shared, only the spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot uvidí na mapě každý se Spotrem: název, typy, popis, vyhazování, nejlepší dobu a fotky. Tvoje přesná poloha se nikdy nesdílí, jen spot."
+          }
+        }
+      }
+    },
+    "First spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První spot"
+          }
+        }
+      }
+    },
+    "Hidden" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skryté"
+          }
+        }
+      }
+    },
+    "Hidden for you. Sign in to iCloud to report it to the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skryto u tebe. Pro nahlášení komunitě se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Hidden for you. The report couldn't be sent, try again later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skryto u tebe. Nahlášení se nepodařilo odeslat, zkus to později."
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrýt"
+          }
+        }
+      }
+    },
+    "Hiding and deleting needs the Moderator role for this ID in CloudKit Console (Public Database > Users). Content with 3 reports is hidden automatically until you decide." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrývat a mazat jde jen s rolí Moderator pro toto id v CloudKit Console (Public Database > Users). Obsah se 3 nahlášeními se skryje sám, dokud nerozhodneš."
+          }
+        }
+      }
+    },
+    "I agree" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souhlasím"
+          }
+        }
+      }
+    },
+    "Inappropriate content" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevhodný obsah"
+          }
+        }
+      }
+    },
+    "It's hidden for you right away. After 3 reports it's hidden for everyone until a moderator checks it. Reports are checked within 24 hours." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U tebe se skryje hned. Po 3 nahlášeních se skryje všem, dokud ho nezkontroluje moderátor. Nahlášení kontrolujeme do 24 hodin."
+          }
+        }
+      }
+    },
+    "Leaderboard" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žebříček"
+          }
+        }
+      }
+    },
+    "Leaderboard and badges" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žebříček a odznaky"
+          }
+        }
+      }
+    },
+    "Loading community spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítám komunitní spoty"
+          }
+        }
+      }
+    },
+    "Local legend" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místní legenda"
+          }
+        }
+      }
+    },
+    "Mapper" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapař"
+          }
+        }
+      }
+    },
+    "Moderation" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderace"
+          }
+        }
+      }
+    },
+    "New" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové"
+          }
+        }
+      }
+    },
+    "No nickname on the spot. Anonymous spots don't earn points." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot bude bez přezdívky. Za anonymní spoty nejsou body."
+          }
+        }
+      }
+    },
+    "No reports" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná nahlášení"
+          }
+        }
+      }
+    },
+    "Nobody blocked" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikdo zablokovaný"
+          }
+        }
+      }
+    },
+    "Nobody here yet. Share a spot and be the first." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím tu nikdo není. Zveřejni spot a buď první."
+          }
+        }
+      }
+    },
+    "Nobody reported yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nikdo nehlásil"
+          }
+        }
+      }
+    },
+    "Not allowed. Your iCloud account needs the Moderator role." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejde to. Tvůj iCloud účet potřebuje roli Moderator."
+          }
+        }
+      }
+    },
+    "Nothing to approve" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic ke schválení"
+          }
+        }
+      }
+    },
+    "Only mine = spots you added (in the app or by import). New = shared with the community in the last 2 weeks. Top = rated 4.5 or more by at least 3 riders." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen moje = spoty, které jsi přidal ty (v appce i importem). Nové = zveřejněné za poslední 2 týdny. Top = hodnocení 4,5 a víc aspoň od 3 jezdců."
+          }
+        }
+      }
+    },
+    "Only you can see this spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot vidíš jen ty"
+          }
+        }
+      }
+    },
+    "Photographer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotograf"
+          }
+        }
+      }
+    },
+    "Photos (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky (%lld)"
+          }
+        }
+      }
+    },
+    "Photos are shared smaller and without location data." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky se sdílí zmenšené a bez polohy."
+          }
+        }
+      }
+    },
+    "Photos riders add to your shared spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky, které jezdci přidají k tvým spotům"
+          }
+        }
+      }
+    },
+    "Photos to approve" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky ke schválení"
+          }
+        }
+      }
+    },
+    "Points for spots, photos and updates" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body za spoty, fotky a updaty"
+          }
+        }
+      }
+    },
+    "Points: spot %lld, photo %lld, description %lld, status update %lld. Just for fun, no rewards." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body: spot %lld, fotka %lld, popis %lld, update stavu %lld. Jen pro radost, žádné odměny."
+          }
+        }
+      }
+    },
+    "Post 10 status updates" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlas stav 10 spotů"
+          }
+        }
+      }
+    },
+    "Private property" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soukromý pozemek"
+          }
+        }
+      }
+    },
+    "Reach 500 points" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Získej 500 bodů"
+          }
+        }
+      }
+    },
+    "Reject" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odmítnout"
+          }
+        }
+      }
+    },
+    "Report" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásit"
+          }
+        }
+      }
+    },
+    "Report or block" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlásit nebo zablokovat"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrátit"
+          }
+        }
+      }
+    },
+    "Send" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odeslat"
+          }
+        }
+      }
+    },
+    "Sent. The spot's author will approve your photos." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odesláno. Autor spotu tvoje fotky schválí."
+          }
+        }
+      }
+    },
+    "Share 10 spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejni 10 spotů"
+          }
+        }
+      }
+    },
+    "Share 50 spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejni 50 spotů"
+          }
+        }
+      }
+    },
+    "Share anonymously" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit anonymně"
+          }
+        }
+      }
+    },
+    "Share spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit spot"
+          }
+        }
+      }
+    },
+    "Share with the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit pro komunitu"
+          }
+        }
+      }
+    },
+    "Share your first spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejni první spot"
+          }
+        }
+      }
+    },
+    "Shared anonymously" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejněno anonymně"
+          }
+        }
+      }
+    },
+    "Shared by %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnil(a) %@"
+          }
+        }
+      }
+    },
+    "Shared with the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejněno pro komunitu"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in iPhone Settings to share spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zveřejnění spotů se přihlas k iCloudu v Nastavení iPhonu."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to add photos to community spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro přidání fotek ke komunitním spotům se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to rate community spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro hodnocení komunitních spotů se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to share spots and earn points." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlas se k iCloudu, zveřejňuj spoty a sbírej body."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to update community spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro update komunitních spotů se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Skatestopped" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmetalovaný"
+          }
+        }
+      }
+    },
+    "Spam or fake" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spam nebo nesmysl"
+          }
+        }
+      }
+    },
+    "Spot hunter" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lovec spotů"
+          }
+        }
+      }
+    },
+    "Spotr is a free map made by riders for riders. No ads, no paywall. Keep it good for everyone:" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr je mapa zdarma od jezdců pro jezdce. Bez reklam a bez placení. Ať je dobrá pro všechny:"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stav"
+          }
+        }
+      }
+    },
+    "Still there" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stojí"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit"
+          }
+        }
+      }
+    },
+    "Stop sharing this spot?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit zveřejnění spotu?"
+          }
+        }
+      }
+    },
+    "Storyteller" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypravěč"
+          }
+        }
+      }
+    },
+    "Thanks. Reported and hidden for you." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Díky. Nahlášeno a u tebe skryto."
+          }
+        }
+      }
+    },
+    "The spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot"
+          }
+        }
+      }
+    },
+    "The spot stays on your map. Other riders won't see it anymore." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot ti na mapě zůstane. Ostatní jezdci ho už neuvidí."
+          }
+        }
+      }
+    },
+    "This photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuhle fotku"
+          }
+        }
+      }
+    },
+    "This spot comes from an imported map. Share only photos you took yourself." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot je z importované mapy. Zveřejni jen fotky, které jsi fotil sám."
+          }
+        }
+      }
+    },
+    "Top" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
+          }
+        }
+      }
+    },
+    "Top rated" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top hodnocené"
+          }
+        }
+      }
+    },
+    "Top riders" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejlepší jezdci"
+          }
+        }
+      }
+    },
+    "Unblock" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokovat"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit"
+          }
+        }
+      }
+    },
+    "Update status" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit stav"
+          }
+        }
+      }
+    },
+    "Updates" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updaty"
+          }
+        }
+      }
+    },
+    "Visible" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viditelné"
+          }
+        }
+      }
+    },
+    "Watchdog" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlídač"
+          }
+        }
+      }
+    },
+    "What" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co"
+          }
+        }
+      }
+    },
+    "When a rider adds a photo to one of your shared spots, it shows up here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když jezdec přidá fotku k tvému zveřejněnému spotu, objeví se tady."
+          }
+        }
+      }
+    },
+    "Who shared it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdo zveřejnil"
+          }
+        }
+      }
+    },
+    "Why" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proč"
+          }
+        }
+      }
+    },
+    "You won't see their spots, photos and ratings. You can unblock them in the menu." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuvidíš jeho spoty, fotky ani hodnocení. Odblokovat jde v menu."
+          }
+        }
+      }
+    },
+    "Your iCloud ID" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje iCloud id"
+          }
+        }
+      }
+    },
+    "Your nickname is shown on the spot and in the leaderboard." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přezdívka bude u spotu a v žebříčku."
+          }
+        }
+      }
+    },
+    "Your photos waiting for approval: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje fotky čekají na schválení: %lld"
+          }
+        }
+      }
+    },
+    "Your spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj spot"
+          }
+        }
+      }
+    },
+    "Zoom in to see community spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přibliž mapu pro komunitní spoty"
+          }
+        }
+      }
+    },
+    "points" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bodů"
+          }
+        }
+      }
+    },
+    "%lld points" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points"
+                }
+              }
+            }
+          }
+        },
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bod"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld body"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bodu"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bodů"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld reports" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld report"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reports"
+                }
+              }
+            }
+          }
+        },
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nahlášení"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nahlášení"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nahlášení"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld nahlášení"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "push.newPhoto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rider sent a photo of your spot. Open Spotr to approve it."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdec poslal fotku k tvému spotu. Otevři Spotr a schval ji."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

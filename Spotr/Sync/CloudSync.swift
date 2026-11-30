@@ -107,7 +107,7 @@ final class CloudSync: CKSyncEngineDelegate {
     /// Appka ma iCloud v entitlements. Zapina se spolu s nimi klicem `SpotrCloudSync` v `Spotr/Info.plist`
     /// (bez zaregistrovaneho iCloud kontejneru by CKContainer spadl). V simulatoru navic jen v podepsanem buildu,
     /// CI podepisovani vypina a entitlements pak v appce nejsou.
-    private static var hasEntitlement: Bool {
+    static var hasEntitlement: Bool {
         guard Bundle.main.object(forInfoDictionaryKey: "SpotrCloudSync") as? Bool == true else { return false }
         #if targetEnvironment(simulator)
         return FileManager.default.fileExists(atPath: Bundle.main.bundleURL.appending(path: "_CodeSignature").path)
@@ -242,10 +242,11 @@ final class CloudSync: CKSyncEngineDelegate {
     /// Najde, co se v telefonu zmenilo proti iCloudu, a zaradi to k odeslani.
     func scan() {
         guard let context, privateEngine != nil else { return }
-        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isSample }
+        // Cizi verejne spoty a hodnoceni ve verejne databazi resi `Community`, do mojeho iCloudu nepatri.
+        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isSample && !$0.isCommunity }
         let lists = (try? context.fetch(FetchDescriptor<SpotList>())) ?? []
         let entries = (try? context.fetch(FetchDescriptor<ListEntry>())) ?? []
-        let ratings = (try? context.fetch(FetchDescriptor<SpotRating>())) ?? []
+        let ratings = ((try? context.fetch(FetchDescriptor<SpotRating>())) ?? []).filter { $0.zone != .community }
 
         // Nove spoty z tohoto telefonu dostanou autora (me).
         var stamped = false
@@ -499,6 +500,8 @@ final class CloudSync: CKSyncEngineDelegate {
         }
         spot.apply(fields, keepImportURL: zone != .main)
         spot.zone = zone
+        // Spot z crew, ktery byl drive jen v mezipameti komunity, je ted muj nebo crew.
+        spot.isCommunity = false
         spot.recordData = RecordArchive.encode(record)
         ledger[ref.key] = spot.syncFields(isPrivate: zone == .main).fingerprint
         // Fotky ze serveru uz v iCloudu jsou.
@@ -1088,6 +1091,14 @@ extension Spot {
         fields.downloadedPhotoURLs = downloadedPhotoURLs
         fields.addedByID = addedByID
         fields.addedByName = addedByName
+        fields.status = statusRaw.isEmpty ? nil : statusRaw
+        fields.statusAt = statusRaw.isEmpty ? nil : statusAt
+        fields.statusBy = statusRaw.isEmpty || statusBy.isEmpty ? nil : statusBy
+        fields.publishedAt = publishedAt
+        fields.publishedAnonymously = publishedAt != nil && publishedAnonymously ? true : nil
+        fields.publishedPhotoIDs = publishedPhotoIDs.isEmpty ? nil : publishedPhotoIDs
+        fields.privatePhotoIDs = privatePhotoIDs.isEmpty ? nil : privatePhotoIDs
+        fields.rejectedPhotoIDs = rejectedPhotoIDs.isEmpty ? nil : rejectedPhotoIDs
         return fields
     }
 
@@ -1108,5 +1119,13 @@ extension Spot {
         downloadedPhotoURLs = fields.downloadedPhotoURLs
         addedByID = fields.addedByID
         addedByName = fields.addedByName
+        statusRaw = fields.status ?? ""
+        statusAt = fields.statusAt
+        statusBy = fields.statusBy ?? ""
+        publishedAt = fields.publishedAt
+        publishedAnonymously = fields.publishedAnonymously ?? false
+        publishedPhotoIDs = fields.publishedPhotoIDs ?? []
+        privatePhotoIDs = fields.privatePhotoIDs ?? []
+        rejectedPhotoIDs = fields.rejectedPhotoIDs ?? []
     }
 }

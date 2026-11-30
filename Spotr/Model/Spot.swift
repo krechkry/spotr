@@ -53,6 +53,29 @@ final class Spot {
     var addedByID: String = ""
     var addedByName: String = ""
 
+    // Komunita (faze 3)
+    /// Cizi spot z verejne databaze, v telefonu jen jako mezipamet (`Community`). Nesynchronizuje se do
+    /// mojeho iCloudu, nejde upravit, jen doplnit fotky (ke schvaleni autorem), stav a hodnoceni.
+    var isCommunity: Bool = false
+    /// Dlazdice mapy (geohash, 4 znaky), podle ktere se verejne spoty stahuji po oblastech.
+    var geohash: String = ""
+    /// Kdy byl spot zverejneny. U mych spotu nil = soukromy (zverejneni je vzdy vyslovna akce).
+    var publishedAt: Date? = nil
+    /// Zverejneny bez prezdivky.
+    var publishedAnonymously: Bool = false
+    /// Fotky, ktere uz jsou ve verejne databazi (moje nahrane a schvalene od ostatnich).
+    var publishedPhotoIDs: [String] = []
+    /// Moje fotky, ktere se nezverejnuji (napr. fotky z importu ciziho mapy).
+    var privatePhotoIDs: [String] = []
+    /// Fotky od ostatnich, ktere autor spotu odmitl.
+    var rejectedPhotoIDs: [String] = []
+    /// Otisk posledni verze nahrane do verejne databaze (zmena = nahrat znovu).
+    var publicFingerprint: String = ""
+    /// Stav spotu (`SpotStatus.rawValue`), prazdne = nikdo nehlasil. Kdy a kdo (prezdivka).
+    var statusRaw: String = ""
+    var statusAt: Date? = nil
+    var statusBy: String = ""
+
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()
         self.name = name
@@ -96,6 +119,20 @@ final class Spot {
     func isAddedByOther(myID: String) -> Bool {
         !addedByID.isEmpty && addedByID != myID
     }
+
+    /// Muj spot je ve verejne databazi.
+    var isPublished: Bool { !isCommunity && publishedAt != nil }
+
+    /// Spot je videt v komunite (muj zverejneny nebo cizi verejny).
+    var isPublic: Bool { isCommunity || publishedAt != nil }
+
+    var status: SpotStatus? {
+        get { SpotStatus(rawValue: statusRaw) }
+        set { statusRaw = newValue?.rawValue ?? "" }
+    }
+
+    /// Kdo spot vlastni: jen vlastnik muze upravovat. Cizi verejny spot nikdy, crew spoty ano (crew si veri).
+    var canEdit: Bool { !isCommunity }
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)

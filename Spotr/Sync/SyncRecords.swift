@@ -9,6 +9,8 @@ struct SyncZone: Hashable, Codable {
     var owner: String
 
     static let main = SyncZone(name: "", owner: "")
+    /// Verejna databaze (faze 3): hodnoceni verejnych spotu. Do soukromeho iCloudu se nesynchronizuje.
+    static let community = SyncZone(name: "_public", owner: "_public")
     static let mainZoneName = "Spots"
 
     /// Zona patri mne (lezi v moji soukrome databazi), jinak je to cizi crew ve sdilene databazi.
@@ -107,6 +109,16 @@ struct SpotFields: Codable, Equatable {
     var downloadedPhotoURLs: [String] = []
     var addedByID = ""
     var addedByName = ""
+    // Stav a komunita (faze 3). Volitelne hodnoty: u spotu bez nich se otisk nezmeni,
+    // takze se po aktualizaci appky vsechny spoty znovu nenahravaji.
+    var status: String?
+    var statusAt: Date?
+    var statusBy: String?
+    var publishedAt: Date?
+    var publishedAnonymously: Bool?
+    var publishedPhotoIDs: [String]?
+    var privatePhotoIDs: [String]?
+    var rejectedPhotoIDs: [String]?
 
     /// Otisk hodnot: kdyz se zmeni, spot se znovu nahraje.
     var fingerprint: String {
@@ -126,6 +138,9 @@ struct SpotFields: Codable, Equatable {
         static let bestTime = "bestTime", photoIDs = "photoIDs", location = "location", createdAt = "createdAt"
         static let importSource = "importSource", importSourceURL = "importSourceURL", importedAt = "importedAt"
         static let downloadedPhotoURLs = "downloadedPhotoURLs", addedByID = "addedByID", addedByName = "addedByName"
+        static let status = "status", statusAt = "statusAt", statusBy = "statusBy", publishedAt = "publishedAt"
+        static let publishedAnonymously = "publishedAnonymously", publishedPhotoIDs = "publishedPhotoIDs"
+        static let privatePhotoIDs = "privatePhotoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
     }
 
     /// Zapise hodnoty do zaznamu. `isPrivate` = moje soukroma zona (jen tam jde odkaz na zdroj importu).
@@ -145,6 +160,14 @@ struct SpotFields: Codable, Equatable {
         record[Key.downloadedPhotoURLs] = downloadedPhotoURLs
         record[Key.addedByID] = addedByID
         record[Key.addedByName] = addedByName
+        record[Key.status] = status
+        record[Key.statusAt] = statusAt
+        record[Key.statusBy] = statusBy
+        record[Key.publishedAt] = publishedAt
+        record[Key.publishedAnonymously] = publishedAnonymously.map { $0 ? 1 : 0 }
+        record[Key.publishedPhotoIDs] = publishedPhotoIDs
+        record[Key.privatePhotoIDs] = privatePhotoIDs
+        record[Key.rejectedPhotoIDs] = rejectedPhotoIDs
     }
 
     init() {}
@@ -168,6 +191,14 @@ struct SpotFields: Codable, Equatable {
         downloadedPhotoURLs = record[Key.downloadedPhotoURLs] as? [String] ?? []
         addedByID = record[Key.addedByID] as? String ?? ""
         addedByName = record[Key.addedByName] as? String ?? ""
+        status = record[Key.status] as? String
+        statusAt = record[Key.statusAt] as? Date
+        statusBy = record[Key.statusBy] as? String
+        publishedAt = record[Key.publishedAt] as? Date
+        publishedAnonymously = (record[Key.publishedAnonymously] as? Int64).map { $0 != 0 }
+        publishedPhotoIDs = record[Key.publishedPhotoIDs] as? [String]
+        privatePhotoIDs = record[Key.privatePhotoIDs] as? [String]
+        rejectedPhotoIDs = record[Key.rejectedPhotoIDs] as? [String]
     }
 
     /// Fotky po konfliktu: poradi ze serveru, za nim fotky, ktere mam jen ja (pridal je nekdo z crew

@@ -121,6 +121,12 @@ enum MenuPage: Hashable {
     case account
     case lists
     case list(UUID)
+    // Komunita (faze 3)
+    case pending
+    case leaderboard
+    case rules
+    case blocked
+    case moderation
 }
 
 /// Jeden seznam: spoty, prejmenovani, sdileni s crew, smazani.

@@ -52,6 +52,18 @@ enum PhotoStore {
         return id
     }
 
+    /// Fotky ve verejne databazi jsou mensi (kvuli limitum CloudKitu, asi 200 az 300 kB).
+    static let publicSize: CGFloat = 1200
+
+    /// Zmensena kopie ulozene fotky do souboru (bez metadat). Vraci false, kdyz fotka v telefonu neni.
+    static func writeCopy(_ id: String, maxPixels: CGFloat, quality: CGFloat, to target: URL) -> Bool {
+        guard let source = CGImageSourceCreateWithURL(url(for: id, .full) as CFURL, nil),
+              let image = downscaled(source, maxPixels: maxPixels),
+              let data = jpeg(image, quality: quality)
+        else { return false }
+        return (try? data.write(to: target, options: .atomic)) != nil
+    }
+
     static func delete(_ ids: [String]) {
         for id in ids {
             try? FileManager.default.removeItem(at: url(for: id, .full))

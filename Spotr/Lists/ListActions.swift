@@ -131,6 +131,12 @@ enum ListActions {
     /// Moje hodnoceni spotu (1 az 5), 0 = smazat.
     static func rate(_ spot: Spot, stars: Int, in context: ModelContext) {
         let sync = CloudSync.shared
+        // Verejny spot: hodnoceni jde do verejne databaze, jen s iCloudem (jeden clovek = jedno hodnoceni).
+        if spot.isPublic && !Community.shared.canContribute {
+            Community.shared.notice = String(localized: "Sign in to iCloud to rate community spots.")
+            return
+        }
+        let zone = spot.isPublic ? SyncZone.community : spot.zone
         let author = sync.authorID
         let key = SpotRating.key(spotID: spot.id, authorID: author)
         let existing = ((try? context.fetch(FetchDescriptor<SpotRating>(predicate: #Predicate { $0.key == key }))) ?? []).first
@@ -140,10 +146,11 @@ enum ListActions {
             existing.stars = min(stars, 5)
             existing.authorName = sync.nickname
             existing.updatedAt = Date()
-            existing.zone = spot.zone
+            existing.zone = zone
         } else {
-            context.insert(SpotRating(spotID: spot.id, authorID: author, authorName: sync.nickname, stars: min(stars, 5), zone: spot.zone))
+            context.insert(SpotRating(spotID: spot.id, authorID: author, authorName: sync.nickname, stars: min(stars, 5), zone: zone))
         }
         try? context.save()
+        if spot.isPublic { Community.shared.saveRating(spot, stars: min(stars, 5)) }
     }
 }

@@ -12,6 +12,7 @@ struct ContentView: View {
     /// Seznamy a clenstvi spotu v nich (filtr podle seznamu, faze 2).
     @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
     @Query private var entries: [ListEntry]
+    @Query private var ratings: [SpotRating]
     /// Stranka, na ktere se menu otevre (seznamy po prijeti pozvanky do crew).
     @State private var menuStartPage: MenuPage?
     @State private var selectedID: UUID?
@@ -54,7 +55,7 @@ struct ContentView: View {
 
     var body: some View {
         SpotMapView(
-            spots: visibleSpots.map(SpotPin.init),
+            spots: pins,
             isAerial: isAerial,
             focus: mapFocus,
             onSelect: { id in
@@ -62,9 +63,13 @@ struct ContentView: View {
                 selectedID = id
             },
             onSelectMany: { ids in stackedIDs = ids },
-            onRegionChange: { regionKeeper.region = $0 }
+            onRegionChange: { region in
+                regionKeeper.region = region
+                Community.shared.regionChanged(region)
+            }
         )
         .ignoresSafeArea()
+        .overlay(alignment: .bottomLeading) { CommunityHint().padding(.leading, 18).padding(.bottom, 20) }
         .overlay(alignment: .bottomTrailing) {
             AddSpotButton(isLoading: isLoadingPhoto) {
                 isPickingPhoto = true
@@ -206,10 +211,19 @@ struct ContentView: View {
             if phase == .active {
                 takeSharedPhoto()
                 CloudSync.shared.syncOnForeground()
+                Community.shared.refreshOnForeground()
                 photoDownloader.start(context: context)
             }
         }
         .onAppear(perform: appeared)
+        // Nahlaseny spot nebo zablokovany autor: karta se zavre, spot zmizi z mapy.
+        .onChange(of: Community.shared.hiddenIDs) { _, _ in closeHiddenCard() }
+        .onChange(of: Community.shared.blockedUsers) { _, _ in closeHiddenCard() }
+    }
+
+    private func closeHiddenCard() {
+        guard let id = selectedID, let spot = spots.first(where: { $0.id == id }), Community.shared.isHidden(spot) else { return }
+        selectedID = nil
     }
 
 
@@ -224,10 +238,17 @@ struct ContentView: View {
         let args = ProcessInfo.processInfo.arguments
         // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
         if args.contains("-demoLists") { DemoLists.make(in: context) }
+        // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
+        if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
         if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
-            // `-menuPage account|lists|list` otevre menu na dane strance (list = prvni seznam).
+            // `-menuPage account|lists|list|pending|leaderboard|rules|blocked|moderation` otevre menu na dane strance (list = prvni seznam).
             switch args[i + 1] {
             case "account": menuStartPage = .account
+            case "pending": menuStartPage = .pending
+            case "leaderboard": menuStartPage = .leaderboard
+            case "rules": menuStartPage = .rules
+            case "blocked": menuStartPage = .blocked
+            case "moderation": menuStartPage = .moderation
             case "lists": menuStartPage = .lists
             default: menuStartPage = lists.first.map { .list($0.id) }
             }
@@ -244,6 +265,16 @@ struct ContentView: View {
             let sorted = spots.sorted { $0.name < $1.name }
             let index = Int(args[i + 1]) ?? 0
             if index < sorted.count { selectedID = sorted[index].id }
+            if args.contains("-cardLarge") { detent = .large }
+        } else if let i = args.firstIndex(of: "-focusSpotNamed"), i + 1 < args.count {
+            // `-focusSpotNamed <text> [metry]`: mapa zblizka na spotu (bez karty), napr. kvuli stitkum Novy a Top.
+            if let spot = spots.first(where: { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }) {
+                let meters = i + 2 < args.count ? Double(args[i + 2]) ?? 1200 : 1200
+                mapFocus = MapFocus(region: MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: meters, longitudinalMeters: meters))
+            }
+        } else if let i = args.firstIndex(of: "-openSpotNamed"), i + 1 < args.count {
+            // `-openSpotNamed <text>`: karta prvniho spotu, jehoz jmeno obsahuje text (napr. komunitni spot z `-demoCommunity`).
+            selectedID = spots.first { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }?.id
             if args.contains("-cardLarge") { detent = .large }
         } else if args.contains("-openFilter") {
             isFilterOpen = true
@@ -316,9 +347,27 @@ struct ContentView: View {
 
     /// Spoty, ktere projdou filtrem.
     private var visibleSpots: [Spot] {
-        guard filter.isActive else { return spots }
+        let community = Community.shared
+        // Nahlasene, skryte moderatorem a od zablokovanych jezdcu se neukazuji.
+        let shown = spots.filter { !community.isHidden($0) }
+        guard filter.isActive else { return shown }
         let members = listMembers
-        return spots.filter { filter.matches($0, listMembers: members) }
+        let top = topIDs
+        let me = CloudSync.shared.myID
+        return shown.filter { filter.matches($0, listMembers: members, topIDs: top, myID: me) }
+    }
+
+    /// Piny na mapu (se stitkem Novy / Top a vybledle zbourane spoty).
+    private var pins: [SpotPin] {
+        let top = topIDs
+        return visibleSpots.map { SpotPin($0, isTop: top.contains($0.id)) }
+    }
+
+    /// Top verejne spoty podle hodnoceni (prumer 4,5 od aspon 3 lidi).
+    private var topIDs: Set<UUID> {
+        var stars: [UUID: [Int]] = [:]
+        for rating in ratings where rating.zone == .community { stars[rating.spotID, default: []].append(rating.stars) }
+        return Set(stars.compactMap { Highlight.isTop(RatingSummary.make($0.value)) ? $0.key : nil })
     }
 
     /// Seznam, podle ktereho se filtruje.
@@ -412,7 +461,7 @@ struct ContentView: View {
         let nearby = spots.lazy
             .filter { nearbyRegion.contains($0.coordinate) }
             .prefix(400)
-            .map(SpotPin.init)
+            .map { SpotPin($0) }
         let request = AddRequest(photo: photo, morePhotos: Array(ordered.dropFirst()), fallbackRegion: region, nearby: Array(nearby))
         if selectedID != nil {
             // Karta je nad vsim, musi napred zmizet.
@@ -789,6 +838,12 @@ private struct CrewEvents: ViewModifier {
             .onChange(of: CloudSync.shared.notice) { _, notice in
                 guard let notice else { return }
                 CloudSync.shared.notice = nil
+                showToast(notice)
+            }
+            // Hlasky komunity (odeslane fotky, nahlaseni, chybejici iCloud).
+            .onChange(of: Community.shared.notice) { _, notice in
+                guard let notice else { return }
+                Community.shared.notice = nil
                 showToast(notice)
             }
             // Prave prijata pozvanka do crew: seznam rovnou na mape.

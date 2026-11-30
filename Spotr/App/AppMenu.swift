@@ -33,6 +33,29 @@ struct AppMenu: View {
                 } header: {
                     Text("You and your crew")
                 }
+                Section {
+                    NavigationLink(value: MenuPage.pending) {
+                        MenuRow(title: "Photos to approve", subtitle: pendingSubtitle, systemImage: "photo.badge.checkmark.fill", tint: .green, badge: community.pending.count)
+                    }
+                    NavigationLink(value: MenuPage.leaderboard) {
+                        MenuRow(title: "Leaderboard and badges", subtitle: pointsSubtitle, systemImage: "trophy.fill", tint: .yellow)
+                    }
+                    NavigationLink(value: MenuPage.rules) {
+                        MenuRow(title: "Community rules", subtitle: nil, systemImage: "checkmark.shield.fill", tint: .teal)
+                    }
+                    if !community.blockedUsers.isEmpty {
+                        NavigationLink(value: MenuPage.blocked) {
+                            MenuRow(title: "Blocked riders", subtitle: "\(community.blockedUsers.count)", systemImage: "hand.raised.slash.fill", tint: .red)
+                        }
+                    }
+                    if community.isModerator {
+                        NavigationLink(value: MenuPage.moderation) {
+                            MenuRow(title: "Moderation", subtitle: nil, systemImage: "flag.fill", tint: .red)
+                        }
+                    }
+                } header: {
+                    Text("Community")
+                }
                 Section("Spots") {
                     Button {
                         close()
@@ -69,6 +92,11 @@ struct AppMenu: View {
                 case .account: AccountView()
                 case .lists: ListsView(showOnMap: showList)
                 case .list(let id): ListDetailView(listID: id, showOnMap: showList)
+                case .pending: PendingPhotosView()
+                case .leaderboard: LeaderboardView()
+                case .rules: CommunityRulesPage()
+                case .blocked: BlockedUsersView()
+                case .moderation: ModerationView()
                 }
             }
             .toolbar {
@@ -105,6 +133,19 @@ struct AppMenu: View {
         }
     }
 
+    private var community: Community { Community.shared }
+
+    private var pendingSubtitle: String {
+        community.pending.isEmpty
+            ? String(localized: "Photos riders add to your shared spots")
+            : CountText.photos(community.pending.count)
+    }
+
+    private var pointsSubtitle: String {
+        guard let points = community.contributions?.points, points > 0 else { return String(localized: "Points for spots, photos and updates") }
+        return String(localized: "\(points) points")
+    }
+
     private var accountSubtitle: String {
         let sync = CloudSync.shared
         let name = sync.nickname.isEmpty ? String(localized: "No nickname yet") : sync.nickname
@@ -129,6 +170,8 @@ private struct MenuRow: View {
     let systemImage: String
     let tint: Color
     var isExternal = false
+    /// Cerveny pocet vpravo (napr. fotky ke schvaleni).
+    var badge = 0
 
     var body: some View {
         HStack(spacing: 14) {
@@ -148,6 +191,14 @@ private struct MenuRow: View {
                 }
             }
             Spacer(minLength: 0)
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Color.red, in: Capsule())
+            }
             if isExternal {
                 Image(systemName: "arrow.up.right")
                     .font(.footnote.weight(.bold))
@@ -160,6 +211,8 @@ private struct MenuRow: View {
 
 /// O appce: co to je, verze, licence a odkazy.
 private struct AboutView: View {
+    @State private var versionTaps = 0
+
     var body: some View {
         List {
             Section {
@@ -174,6 +227,14 @@ private struct AboutView: View {
                     Text(AppInfo.versionText)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        // 7 tuknuti zapne (nebo vypne) moderatorsky pohled v menu.
+                        .onTapGesture {
+                            versionTaps += 1
+                            if versionTaps >= 7 {
+                                versionTaps = 0
+                                Community.shared.isModerator.toggle()
+                            }
+                        }
                     Text("A free community map of street spots for BMX, skate, scoot and inline. No ads, no subscriptions, nothing locked. Spot data belongs to the community.")
                         .font(.subheadline)
                         .multilineTextAlignment(.center)

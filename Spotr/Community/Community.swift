@@ -1,0 +1,930 @@
+import Foundation
+import SwiftData
+import CloudKit
+import MapKit
+import UserNotifications
+import UIKit
+
+/// Komunita (faze 3): verejna databaze CloudKitu. Cist muze kazdy i bez iCloudu, prispivat s iCloudem.
+///
+/// - Cizi verejne spoty se stahuji po dlazdicich mapy (`Geohash`) a ukladaji se do SwiftData jako
+///   mezipamet (`Spot.isCommunity`). Do mojeho iCloudu se nesynchronizuji (`CloudSync` je preskakuje).
+/// - Muj spot se zverejni jen vyslovnou akci (`publish`). Zmeny zverejneneho spotu se po kazdem ulozeni
+///   nahraji samy (`syncPublished`), smazany nebo skryty spot se z verejne databaze smaze.
+/// - U ciziho spotu jde jen pridat fotku: ulozi se jako `PublicPhoto` s vlastnikem spotu a ten ji schvali
+///   (prida do seznamu fotek spotu) nebo odmitne. O nove fotce se autor dozvi pushem (`CKQuerySubscription`).
+@MainActor
+@Observable
+final class Community {
+    static let shared = Community()
+
+    /// Verejna databaze je k dispozici (appka ma iCloud oprávneni). Bez iCloud uctu jde jen cist.
+    private(set) var isAvailable = false
+    private(set) var isLoading = false
+    /// Mapa je oddalena moc daleko, komunitni spoty se nestahuji (je potreba priblizit).
+    private(set) var isZoomedOutTooFar = false
+    /// Po kazde stazene fotce +1 (karta a nahledy se zkusi nacist znovu).
+    private(set) var photoRevision = 0
+    /// Fotky od ostatnich k mym verejnym spotum, cekaji na schvaleni.
+    private(set) var pending: [PendingPhoto] = []
+    /// Skryte spoty a fotky (id): nahlasene 3 lidmi, skryte moderatorem nebo nahlasene mnou.
+    private(set) var hiddenIDs: Set<String> = []
+    /// Zablokovani jezdci (iCloud id v ramci appky). Jejich spoty, fotky a hodnoceni nevidim.
+    private(set) var blockedUsers: [String: String]
+    /// Moje body a prispevky (posledni spocitane).
+    private(set) var contributions: Contributions?
+    /// Jednorazova hlaska pro uzivatele (toast na mape).
+    var notice: String?
+
+    /// Pravidla komunity odsouhlasena (nutne pred prvnim prispevkem, App Store to chce u obsahu od lidi).
+    var rulesAccepted: Bool {
+        didSet { UserDefaults.standard.set(rulesAccepted, forKey: Keys.rules) }
+    }
+    /// Moderatorsky pohled v menu (zapina se 7 tuknutimi na verzi v O appce). Psat jde jen s roli Moderator.
+    var isModerator: Bool {
+        didSet { UserDefaults.standard.set(isModerator, forKey: Keys.moderator) }
+    }
+
+    @ObservationIgnored private var container: ModelContainer?
+    @ObservationIgnored private var database: CKDatabase?
+    @ObservationIgnored private var tileFetched: [String: Date] = [:]
+    @ObservationIgnored private var reporters: [String: Set<String>] = [:]
+    @ObservationIgnored private var moderation: [String: ModerationAction] = [:]
+    @ObservationIgnored private var myReports: Set<String>
+    @ObservationIgnored private var knownPhotos: Set<String> = []
+    @ObservationIgnored private var photoRequests: Set<String> = []
+    @ObservationIgnored private var failedPhotos: Set<String> = []
+    @ObservationIgnored private var regionTask: Task<Void, Never>?
+    @ObservationIgnored private var publishTask: Task<Void, Never>?
+    @ObservationIgnored private var isPublishing = false
+    @ObservationIgnored private var publishAgain = false
+    @ObservationIgnored private var observer: NSObjectProtocol?
+    @ObservationIgnored private var lastRegion: MKCoordinateRegion?
+    @ObservationIgnored private var moderationFetched: Date?
+
+    /// Dlazdice se znovu stahuje nejdriv po teto dobe (nebo tahem v menu).
+    static let tileMaxAge: TimeInterval = 5 * 60
+
+    private enum Keys {
+        static let rules = "community.rulesAccepted"
+        static let moderator = "community.moderator"
+        static let blocked = "community.blocked"
+        static let reports = "community.myReports"
+        static let pushed = "community.pushedSpots"
+        static let suggestions = "community.suggestions"
+        static let subscribed = "community.subscribedFor"
+        static let contributions = "community.contributions"
+    }
+
+    static let subscriptionID = "photos-for-my-spots"
+
+    private init() {
+        let defaults = UserDefaults.standard
+        rulesAccepted = defaults.bool(forKey: Keys.rules)
+        isModerator = defaults.bool(forKey: Keys.moderator)
+        blockedUsers = defaults.dictionary(forKey: Keys.blocked) as? [String: String] ?? [:]
+        myReports = Set(defaults.stringArray(forKey: Keys.reports) ?? [])
+        if let data = defaults.data(forKey: Keys.contributions) {
+            contributions = try? JSONDecoder().decode(Contributions.self, from: data)
+        }
+        recomputeHidden()
+    }
+
+    private var context: ModelContext? { container?.mainContext }
+    private var myID: String { CloudSync.shared.myID }
+    private var nickname: String { CloudSync.shared.nickname }
+    /// Muzu prispivat (iCloud ucet je prihlaseny a znam svoje id).
+    var canContribute: Bool { database != nil && !myID.isEmpty }
+
+    // MARK: - Start
+
+    func start(container: ModelContainer) {
+        guard self.container == nil else { return }
+        self.container = container
+        let info = ProcessInfo.processInfo
+        if info.environment["XCTestConfigurationFilePath"] != nil || info.arguments.contains("-noSync") { return }
+        guard CloudSync.hasEntitlement else { return }
+        #if DEBUG
+        // Ukazkova data bez verejne databaze (stazeni by je jako "smazane" uklidilo).
+        if info.arguments.contains("-demoCommunity") { return }
+        #endif
+        database = CKContainer(identifier: CloudSync.containerID).publicCloudDatabase
+        isAvailable = true
+        print("Community: public database ready")
+        observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated { Community.shared.schedulePublishSync() }
+        }
+        Task {
+            await refreshModeration()
+            await refreshPending()
+            schedulePublishSync()
+        }
+    }
+
+    /// Navrat do appky: obnovit fotky ke schvaleni a zmeny v aktualnim vyrezu.
+    func refreshOnForeground() {
+        guard database != nil else { return }
+        Task {
+            await refreshPending()
+            if let lastRegion { await refresh(region: lastRegion, force: false) }
+        }
+    }
+
+    // MARK: - Spoty na mape po dlazdicich
+
+    /// Mapa se posunula: po chvilce klidu stahne dlazdice, ktere jeste nema (nebo jsou stare).
+    func regionChanged(_ region: MKCoordinateRegion) {
+        lastRegion = region
+        guard database != nil else { return }
+        regionTask?.cancel()
+        regionTask = Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            await refresh(region: region, force: false)
+        }
+    }
+
+    /// Stahne komunitni spoty v aktualnim vyrezu znovu (tah dolu, tlacitko).
+    func reloadVisible() async {
+        guard let lastRegion else { return }
+        await refresh(region: lastRegion, force: true)
+    }
+
+    private func refresh(region: MKCoordinateRegion, force: Bool) async {
+        guard let tiles = Geohash.tiles(for: region) else {
+            isZoomedOutTooFar = true
+            return
+        }
+        isZoomedOutTooFar = false
+        let now = Date()
+        let stale = tiles.filter { force || now.timeIntervalSince(tileFetched[$0] ?? .distantPast) > Self.tileMaxAge }
+        guard !stale.isEmpty else { return }
+        for tile in stale { tileFetched[tile] = now }
+        await fetch(tiles: stale)
+    }
+
+    private func fetch(tiles: [String]) async {
+        isLoading = true
+        defer { isLoading = false }
+        let predicate = NSPredicate(format: "geohash IN %@", tiles)
+        do {
+            async let spots = query(PublicRecord.spot, predicate)
+            async let ratings = query(PublicRecord.rating, predicate)
+            async let updates = query(PublicRecord.update, predicate)
+            async let reports = query(PublicRecord.report, predicate, desiredKeys: ["targetID", "reporterID"])
+            let result = try await (spots, ratings, updates, reports)
+            if moderationFetched.map({ Date().timeIntervalSince($0) > Self.tileMaxAge }) ?? true {
+                await refreshModeration()
+            }
+            print("Community: \(tiles.count) tiles, \(result.0.count) spots, \(result.1.count) ratings, \(result.2.count) updates")
+            merge(tiles: Set(tiles), spots: result.0, ratings: result.1, updates: result.2, reports: result.3)
+        } catch {
+            // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
+            for tile in tiles { tileFetched[tile] = nil }
+            print("Community fetch failed: \(error)")
+        }
+    }
+
+    /// Ulozi stazene zaznamy do mezipameti v telefonu.
+    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
+        guard let context else { return }
+        let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        var local: [UUID: Spot] = [:]
+        for spot in all { local[spot.id] = spot }
+        var seen = Set<UUID>()
+
+        for record in spotRecords {
+            guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { continue }
+            let fields = PublicSpotFields(record: record)
+            let creator = Self.creatorID(record, me: myID)
+            seen.insert(id)
+            if let existing = local[id], !existing.isCommunity { continue } // muj nebo crew spot, mam ho
+            if blockedUsers[creator] != nil { continue }
+            let spot: Spot
+            if let existing = local[id] {
+                spot = existing
+            } else {
+                spot = Spot(name: fields.name, type: SpotType(rawValue: fields.typeRaw) ?? .other, latitude: fields.latitude, longitude: fields.longitude)
+                spot.id = id
+                spot.isCommunity = true
+                context.insert(spot)
+                local[id] = spot
+            }
+            apply(fields, creator: creator, to: spot)
+            knownPhotos.formUnion(fields.photoIDs)
+        }
+        // Spoty, ktere ve stazenych dlazdicich uz nejsou (autor je smazal nebo zrusil zverejneni).
+        for spot in all where spot.isCommunity && tiles.contains(spot.geohash) && !seen.contains(spot.id) {
+            PhotoStore.delete(spot.photoIDs)
+            context.delete(spot)
+            local[spot.id] = nil
+        }
+
+        // Hodnoceni: jeden zaznam na cloveka a spot.
+        let ratings = (try? context.fetch(FetchDescriptor<SpotRating>())) ?? []
+        var ratingByKey: [String: SpotRating] = [:]
+        for rating in ratings { ratingByKey[rating.key] = rating }
+        var seenRatings = Set<String>()
+        for record in ratingRecords {
+            guard let spotText = record["spotID"] as? String, let spotID = UUID(uuidString: spotText),
+                  let author = record["authorID"] as? String, !author.isEmpty,
+                  local[spotID] != nil, blockedUsers[author] == nil else { continue }
+            let stars = Int(record["stars"] as? Int64 ?? 0)
+            let key = SpotRating.key(spotID: spotID, authorID: author)
+            seenRatings.insert(key)
+            if let existing = ratingByKey[key] {
+                existing.stars = stars
+                existing.authorName = record["authorName"] as? String ?? ""
+                existing.updatedAt = record["updatedAt"] as? Date ?? Date()
+                existing.zone = .community
+            } else {
+                let rating = SpotRating(spotID: spotID, authorID: author, authorName: record["authorName"] as? String ?? "", stars: stars, zone: .community)
+                rating.updatedAt = record["updatedAt"] as? Date ?? Date()
+                context.insert(rating)
+            }
+        }
+        let tileSpots = Set(local.values.filter { $0.isPublic && tiles.contains($0.geohash) }.map(\.id))
+        for rating in ratings where rating.zone == .community && tileSpots.contains(rating.spotID) && !seenRatings.contains(rating.key) {
+            context.delete(rating)
+        }
+
+        // Stav: posledni update u kazdeho spotu.
+        let updates = updateRecords.compactMap { record -> StatusUpdate? in
+            guard let spotID = record["spotID"] as? String, let raw = record["status"] as? String,
+                  let status = SpotStatus(rawValue: raw),
+                  blockedUsers[record["authorID"] as? String ?? ""] == nil else { return nil }
+            return StatusUpdate(spotID: spotID, status: status, date: record["createdAt"] as? Date ?? record.creationDate ?? Date(), authorName: record["authorName"] as? String ?? "")
+        }
+        for (spotID, update) in StatusUpdate.latest(updates) {
+            guard let uuid = UUID(uuidString: spotID), let spot = local[uuid] else { continue }
+            if (spot.statusAt ?? .distantPast) < update.date {
+                spot.status = update.status
+                spot.statusAt = update.date
+                spot.statusBy = update.authorName
+            }
+        }
+
+        for record in reportRecords {
+            guard let target = record["targetID"] as? String, let reporter = record["reporterID"] as? String else { continue }
+            reporters[target, default: []].insert(reporter)
+        }
+        recomputeHidden()
+        try? context.save()
+    }
+
+    private func apply(_ fields: PublicSpotFields, creator: String, to spot: Spot) {
+        spot.name = fields.name
+        spot.typeRaw = fields.typeRaw
+        spot.extraTypesRaw = fields.extraTypesRaw
+        spot.note = fields.note
+        spot.bustRaw = fields.bustRaw
+        spot.bestTime = fields.bestTime
+        let removed = spot.photoIDs.filter { !fields.photoIDs.contains($0) }
+        if !removed.isEmpty { PhotoStore.delete(removed) }
+        spot.photoIDs = fields.photoIDs
+        spot.rejectedPhotoIDs = fields.rejectedPhotoIDs
+        spot.latitude = fields.latitude
+        spot.longitude = fields.longitude
+        spot.createdAt = fields.createdAt
+        spot.publishedAt = fields.publishedAt
+        spot.publishedAnonymously = fields.isAnonymous
+        spot.addedByID = creator
+        spot.addedByName = fields.authorName
+        spot.geohash = fields.geohash
+        spot.zone = .community
+        spot.isCommunity = true
+    }
+
+    /// Kdo zaznam vytvoril. U mych zaznamu CloudKit vraci zastupne jmeno, nahradi se mym id.
+    private static func creatorID(_ record: CKRecord, me: String) -> String {
+        let name = record.creatorUserRecordID?.recordName ?? ""
+        return name == CKCurrentUserDefaultName ? me : name
+    }
+
+    // MARK: - Moje zverejnene spoty
+
+    /// Zverejni muj spot. Fotky z importu (cizi mapy) se ve vychozim stavu nezverejnuji.
+    func publish(_ spot: Spot, anonymous: Bool, includePhotos: Bool) {
+        guard let context, !spot.isCommunity else { return }
+        spot.publishedAt = Date()
+        spot.publishedAnonymously = anonymous
+        spot.privatePhotoIDs = includePhotos ? [] : spot.photoIDs
+        spot.publishedPhotoIDs = []
+        spot.publicFingerprint = ""
+        spot.geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        try? context.save()
+        ensureSubscription()
+        schedulePublishSync(delay: 0)
+    }
+
+    /// Zrusi zverejneni: spot zustane jen u me, z verejne databaze se smaze pri dalsi synchronizaci.
+    func unpublish(_ spot: Spot) {
+        guard let context, spot.isPublished else { return }
+        spot.publishedAt = nil
+        spot.publishedPhotoIDs = []
+        spot.privatePhotoIDs = []
+        spot.rejectedPhotoIDs = []
+        spot.publicFingerprint = ""
+        try? context.save()
+        schedulePublishSync(delay: 0)
+    }
+
+    func schedulePublishSync(delay: Double = 1.5) {
+        guard database != nil, !myID.isEmpty else { return }
+        publishTask?.cancel()
+        publishTask = Task {
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            await syncPublished()
+        }
+    }
+
+    /// Nahraje zmeny mych zverejnenych spotu a smaze ty, ktere uz verejne nejsou.
+    func syncPublished() async {
+        guard let database, let context, !myID.isEmpty else { return }
+        if isPublishing { publishAgain = true; return }
+        isPublishing = true
+        defer {
+            isPublishing = false
+            if publishAgain { publishAgain = false; schedulePublishSync() }
+        }
+        let me = myID
+        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
+        var pushed = UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:]
+        var changed = false
+        var failed = false
+
+        for spot in spots {
+            let key = spot.id.uuidString
+            // Nove fotky (moje) nahrat, odebrane smazat.
+            let toUpload = spot.photoIDs.filter {
+                !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0)
+            }
+            for photo in toUpload {
+                do {
+                    try await uploadPhoto(photo, spotID: spot.id, ownerID: "", anonymous: spot.publishedAnonymously, geohash: spot.geohash)
+                    spot.publishedPhotoIDs.append(photo)
+                    changed = true
+                } catch {
+                    failed = true
+                }
+            }
+            let removed = spot.publishedPhotoIDs.filter { !spot.photoIDs.contains($0) }
+            if !removed.isEmpty {
+                _ = try? await database.modifyRecords(saving: [], deleting: removed.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) })
+                spot.publishedPhotoIDs.removeAll { removed.contains($0) }
+                changed = true
+            }
+            spot.geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+            let fields = PublicSpotFields.make(from: spot, authorID: me, authorName: nickname)
+            if fields.fingerprint != spot.publicFingerprint {
+                let record = CKRecord(recordType: PublicRecord.spot, recordID: CKRecord.ID(recordName: PublicRecord.spotName(spot.id)))
+                fields.write(to: record)
+                do {
+                    try await save(record)
+                    spot.publicFingerprint = fields.fingerprint
+                    changed = true
+                } catch {
+                    failed = true
+                    print("Publish failed: \(error)")
+                }
+            }
+            pushed[key] = spot.publishedPhotoIDs
+        }
+
+        // Spoty, ktere uz nejsou verejne (zruseno zverejneni nebo smazane): pryc z verejne databaze.
+        let current = Set(spots.map(\.id.uuidString))
+        for (key, photos) in pushed where !current.contains(key) {
+            guard let id = UUID(uuidString: key) else { pushed[key] = nil; continue }
+            var ids = [CKRecord.ID(recordName: PublicRecord.spotName(id))]
+            ids += photos.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) }
+            do {
+                // Fotky od ostatnich smazat nejde (nejsou moje), zustanou bez spotu a nikde se neukazou.
+                _ = try await database.modifyRecords(saving: [], deleting: ids)
+                pushed[key] = nil
+            } catch {
+                failed = true
+            }
+        }
+        UserDefaults.standard.set(pushed, forKey: Keys.pushed)
+        if changed { try? context.save() }
+        if failed, !spots.isEmpty { print("Some public changes will retry later") }
+    }
+
+    /// Nahraje fotku do verejne databaze (mensi kopie 1200 px, bez GPS).
+    /// - Parameter ownerID: vlastnik spotu, kdyz jde o cizi spot (dostane ji ke schvaleni). Prazdne = muj spot.
+    private func uploadPhoto(_ id: String, spotID: UUID, ownerID: String, anonymous: Bool, geohash: String) async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "public-\(id)", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let full = folder.appending(path: "full.jpg"), thumb = folder.appending(path: "thumb.jpg")
+        guard PhotoStore.writeCopy(id, maxPixels: PhotoStore.publicSize, quality: 0.72, to: full) else { throw CKError(.assetFileNotFound) }
+        try? FileManager.default.copyItem(at: PhotoStore.url(for: id, .thumb), to: thumb)
+        let record = CKRecord(recordType: PublicRecord.photo, recordID: CKRecord.ID(recordName: PublicRecord.photoName(id)))
+        record["spotID"] = spotID.uuidString
+        record["spotOwnerID"] = ownerID
+        record["authorID"] = anonymous ? "" : myID
+        record["authorName"] = anonymous ? "" : nickname
+        record["createdAt"] = Date()
+        record["full"] = CKAsset(fileURL: full)
+        if FileManager.default.fileExists(atPath: thumb.path) { record["thumb"] = CKAsset(fileURL: thumb) }
+        try await save(record)
+        knownPhotos.insert(id)
+    }
+
+    private func save(_ record: CKRecord) async throws {
+        guard let database else { throw CKError(.notAuthenticated) }
+        let (results, _) = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+        if case .failure(let error) = results[record.recordID] { throw error }
+    }
+
+    // MARK: - Fotky k cizim spotum (ke schvaleni autorem)
+
+    /// Fotky, ktere jsem poslal k cizim spotum a cekaji na schvaleni (id spotu -> id fotek).
+    private(set) var suggestions: [String: [String]] = UserDefaults.standard.dictionary(forKey: "community.suggestions") as? [String: [String]] ?? [:]
+
+    /// Moje fotky k tomuto spotu, ktere autor jeste neschvalil ani neodmitl.
+    func waitingSuggestions(for spot: Spot) -> [String] {
+        (suggestions[spot.id.uuidString] ?? []).filter { !spot.photoIDs.contains($0) && !spot.rejectedPhotoIDs.contains($0) }
+    }
+
+    /// Posle fotky (uz ulozene v telefonu) autorovi ciziho spotu ke schvaleni.
+    func suggestPhotos(_ ids: [String], for spot: Spot) async {
+        guard spot.isCommunity, !ids.isEmpty else { return }
+        guard canContribute else {
+            PhotoStore.delete(ids)
+            notice = String(localized: "Sign in to iCloud to add photos to community spots.")
+            return
+        }
+        var sent: [String] = []
+        for id in ids {
+            do {
+                try await uploadPhoto(id, spotID: spot.id, ownerID: spot.addedByID, anonymous: false, geohash: spot.geohash)
+                sent.append(id)
+            } catch {
+                print("Suggest failed: \(error)")
+            }
+        }
+        if !sent.isEmpty {
+            suggestions[spot.id.uuidString, default: []] += sent
+            UserDefaults.standard.set(suggestions, forKey: Keys.suggestions)
+            notice = String(localized: "Sent. The spot's author will approve your photos.")
+        } else {
+            notice = String(localized: "Couldn't send the photos. Check your connection and try again.")
+        }
+    }
+
+    // MARK: - Fotky ke schvaleni (moje spoty)
+
+    func refreshPending() async {
+        guard database != nil, let context, !myID.isEmpty else { return }
+        do {
+            let records = try await query(PublicRecord.photo, NSPredicate(format: "spotOwnerID == %@", myID), desiredKeys: ["spotID", "authorID", "authorName", "createdAt"])
+            let photos = records.compactMap { record -> PendingPhoto? in
+                guard let spotText = record["spotID"] as? String, let spotID = UUID(uuidString: spotText) else { return nil }
+                let id = String(record.recordID.recordName.dropFirst("photo.".count))
+                return PendingPhoto(id: id, spotID: spotID, authorID: record["authorID"] as? String ?? "", authorName: record["authorName"] as? String ?? "", date: record["createdAt"] as? Date ?? record.creationDate ?? Date())
+            }
+            let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
+            var spots: [UUID: (photos: Set<String>, rejected: Set<String>)] = [:]
+            for spot in mine { spots[spot.id] = (Set(spot.photoIDs).union(spot.publishedPhotoIDs), Set(spot.rejectedPhotoIDs)) }
+            pending = PendingPhoto.filter(photos, spots: spots, blocked: Set(blockedUsers.keys))
+            knownPhotos.formUnion(pending.map(\.id))
+            updateBadge()
+        } catch {
+            print("Pending photos failed: \(error)")
+        }
+    }
+
+    /// Schvali fotku: stahne ji ke mne, prida ke spotu a spot se znovu zverejni s ni.
+    func approve(_ photo: PendingPhoto) async {
+        guard let context, let spot = spot(photo.spotID, in: context) else { return }
+        await downloadPhoto(photo.id, .full)
+        await downloadPhoto(photo.id, .thumb)
+        guard PhotoStore.exists(photo.id) else {
+            notice = String(localized: "Couldn't download the photo. Try again.")
+            return
+        }
+        if !spot.photoIDs.contains(photo.id) { spot.photoIDs.append(photo.id) }
+        if !spot.publishedPhotoIDs.contains(photo.id) { spot.publishedPhotoIDs.append(photo.id) }
+        pending.removeAll { $0.id == photo.id }
+        updateBadge()
+        try? context.save()
+    }
+
+    func reject(_ photo: PendingPhoto) {
+        guard let context, let spot = spot(photo.spotID, in: context) else { return }
+        if !spot.rejectedPhotoIDs.contains(photo.id) { spot.rejectedPhotoIDs.append(photo.id) }
+        pending.removeAll { $0.id == photo.id }
+        updateBadge()
+        try? context.save()
+    }
+
+    private func spot(_ id: UUID, in context: ModelContext) -> Spot? {
+        ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []).first
+    }
+
+    private func updateBadge() {
+        UNUserNotificationCenter.current().setBadgeCount(pending.count)
+    }
+
+    /// Push o nove fotce k mym spotum. Zalozi se po prvnim zverejneni a zepta se na upozorneni.
+    func ensureSubscription() {
+        guard let database, !myID.isEmpty else { return }
+        let me = myID
+        guard UserDefaults.standard.string(forKey: Keys.subscribed) != me else { return }
+        Task {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            if granted { UIApplication.shared.registerForRemoteNotifications() }
+            let subscription = CKQuerySubscription(
+                recordType: PublicRecord.photo,
+                predicate: NSPredicate(format: "spotOwnerID == %@", me),
+                subscriptionID: Self.subscriptionID,
+                options: [.firesOnRecordCreation]
+            )
+            let info = CKSubscription.NotificationInfo()
+            info.alertLocalizationKey = "push.newPhoto"
+            info.soundName = "default"
+            info.shouldSendContentAvailable = true
+            subscription.notificationInfo = info
+            do {
+                _ = try await database.save(subscription)
+                UserDefaults.standard.set(me, forKey: Keys.subscribed)
+            } catch {
+                print("Subscription failed: \(error)")
+            }
+        }
+    }
+
+    /// Push z iCloudu: kdyz je o fotce k mym spotum, obnovi seznam ke schvaleni.
+    func handlePush(_ userInfo: [AnyHashable: Any]) -> Bool {
+        guard let note = CKNotification(fromRemoteNotificationDictionary: userInfo), note.subscriptionID == Self.subscriptionID else { return false }
+        Task { await refreshPending() }
+        return true
+    }
+
+    // MARK: - Fotky verejnych spotu
+
+    /// Karta chce fotku, ktera jeste neni v telefonu: kdyz je z verejne databaze, stahne se.
+    func requestPhoto(_ id: String, _ variant: PhotoStore.Variant) {
+        guard database != nil, knownPhotos.contains(id) else { return }
+        let key = "\(id)|\(variant == .full ? "f" : "t")"
+        guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
+        photoRequests.insert(key)
+        Task {
+            await downloadPhoto(id, variant)
+            photoRequests.remove(key)
+        }
+    }
+
+    private func downloadPhoto(_ id: String, _ variant: PhotoStore.Variant) async {
+        guard let database else { return }
+        let key = variant == .full ? "full" : "thumb"
+        let recordID = CKRecord.ID(recordName: PublicRecord.photoName(id))
+        do {
+            let results = try await database.records(for: [recordID], desiredKeys: [key, "authorID"])
+            let record = try results[recordID]?.get()
+            if let author = record?["authorID"] as? String, blockedUsers[author] != nil {
+                hiddenIDs.insert(id)
+                return
+            }
+            if let url = (record?[key] as? CKAsset)?.fileURL {
+                PhotoStore.replace(id, variant, with: url)
+                photoRevision += 1
+            }
+        } catch {
+            failedPhotos.insert("\(id)|\(variant == .full ? "f" : "t")")
+        }
+    }
+
+    /// Fotky spotu bez skrytych (nahlasenych).
+    func visiblePhotos(of spot: Spot) -> [String] {
+        guard spot.isPublic else { return spot.photoIDs }
+        return spot.photoIDs.filter { !hiddenIDs.contains($0) }
+    }
+
+    // MARK: - Stav a hodnoceni
+
+    /// Novy stav spotu. U verejneho spotu se ulozi i do verejne databaze (s datem a prezdivkou).
+    func setStatus(_ status: SpotStatus, for spot: Spot) {
+        guard let context else { return }
+        if spot.isPublic && !canContribute {
+            notice = String(localized: "Sign in to iCloud to update community spots.")
+            return
+        }
+        spot.status = status
+        spot.statusAt = Date()
+        spot.statusBy = nickname
+        try? context.save()
+        guard spot.isPublic else { return }
+        let record = CKRecord(recordType: PublicRecord.update, recordID: CKRecord.ID(recordName: "update.\(UUID().uuidString)"))
+        record["spotID"] = spot.id.uuidString
+        record["status"] = status.rawValue
+        record["authorID"] = myID
+        record["authorName"] = nickname
+        record["createdAt"] = Date()
+        record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        Task {
+            do { try await save(record) } catch {
+                notice = String(localized: "Couldn't send the update. Check your connection and try again.")
+            }
+        }
+    }
+
+    /// Hodnoceni verejneho spotu (jedno na cloveka, 0 = smazat).
+    func saveRating(_ spot: Spot, stars: Int) {
+        guard database != nil, !myID.isEmpty else { return }
+        let id = CKRecord.ID(recordName: PublicRecord.ratingName(spot.id, myID))
+        Task {
+            do {
+                if stars <= 0 {
+                    _ = try await database?.modifyRecords(saving: [], deleting: [id])
+                } else {
+                    let record = CKRecord(recordType: PublicRecord.rating, recordID: id)
+                    record["spotID"] = spot.id.uuidString
+                    record["authorID"] = myID
+                    record["authorName"] = nickname
+                    record["stars"] = Int64(stars)
+                    record["updatedAt"] = Date()
+                    record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+                    try await save(record)
+                }
+            } catch {
+                notice = String(localized: "Couldn't send the rating. Check your connection and try again.")
+            }
+        }
+    }
+
+    // MARK: - Nahlaseni, blokovani, skryvani
+
+    func isHidden(_ spot: Spot) -> Bool {
+        guard spot.isCommunity else { return false }
+        return hiddenIDs.contains(spot.id.uuidString) || blockedUsers[spot.addedByID] != nil
+    }
+
+    private func recomputeHidden() {
+        var hidden = myReports
+        for target in Set(reporters.keys).union(moderation.keys) {
+            if Moderation.isHidden(reporters: reporters[target] ?? [], action: moderation[target]) { hidden.insert(target) }
+        }
+        hiddenIDs = hidden
+    }
+
+    /// Nahlasi spot nebo fotku. U me se skryje hned, pro ostatni po 3 nahlasenich nebo rozhodnutim moderatora.
+    func report(kind: String, targetID: String, spot: Spot, targetUserID: String, reason: ReportReason) {
+        myReports.insert(targetID)
+        UserDefaults.standard.set(Array(myReports), forKey: Keys.reports)
+        recomputeHidden()
+        guard canContribute else {
+            notice = String(localized: "Hidden for you. Sign in to iCloud to report it to the community.")
+            return
+        }
+        let record = CKRecord(recordType: PublicRecord.report, recordID: CKRecord.ID(recordName: PublicRecord.reportName(kind: kind, targetID: targetID, reporterID: myID)))
+        record["targetKind"] = kind
+        record["targetID"] = targetID
+        record["spotID"] = spot.id.uuidString
+        record["targetUserID"] = targetUserID
+        record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        record["reason"] = reason.rawValue
+        record["reporterID"] = myID
+        record["createdAt"] = Date()
+        Task {
+            do {
+                try await save(record)
+                notice = String(localized: "Thanks. Reported and hidden for you.")
+            } catch {
+                notice = String(localized: "Hidden for you. The report couldn't be sent, try again later.")
+            }
+        }
+    }
+
+    /// Zablokuje jezdce: jeho spoty, fotky a hodnoceni uz neuvidim. Jde vratit v menu.
+    func block(userID: String, name: String) {
+        guard !userID.isEmpty, userID != myID else { return }
+        blockedUsers[userID] = name
+        UserDefaults.standard.set(blockedUsers, forKey: Keys.blocked)
+        if let context {
+            let ratings = (try? context.fetch(FetchDescriptor<SpotRating>())) ?? []
+            for rating in ratings where rating.zone == .community && rating.authorID == userID { context.delete(rating) }
+            try? context.save()
+        }
+        pending.removeAll { $0.authorID == userID }
+        notice = String(localized: "Blocked. You won't see their spots and photos.")
+    }
+
+    func unblock(_ userID: String) {
+        blockedUsers[userID] = nil
+        UserDefaults.standard.set(blockedUsers, forKey: Keys.blocked)
+        tileFetched = [:]
+    }
+
+    // MARK: - Moderace
+
+    /// Rozhodnuti moderatora (skryt / vratit) pro vsechny.
+    func refreshModeration() async {
+        guard database != nil else { return }
+        do {
+            let records = try await query(PublicRecord.moderation, NSPredicate(value: true), desiredKeys: ["targetID", "action"])
+            var result: [String: ModerationAction] = [:]
+            for record in records {
+                guard let target = record["targetID"] as? String, let action = ModerationAction(rawValue: record["action"] as? String ?? "") else { continue }
+                result[target] = action
+            }
+            moderation = result
+            moderationFetched = Date()
+            recomputeHidden()
+        } catch {
+            print("Moderation fetch failed: \(error)")
+        }
+    }
+
+    /// Nahlaseny obsah pro moderatora: posledni nahlaseni, seskupena podle spotu nebo fotky.
+    func fetchReports() async throws -> [ReportGroup] {
+        let records = try await query(PublicRecord.report, NSPredicate(value: true), sort: [NSSortDescriptor(key: "createdAt", ascending: false)], limit: 400)
+        await refreshModeration()
+        var groups: [String: ReportGroup] = [:]
+        for record in records {
+            guard let target = record["targetID"] as? String else { continue }
+            var group = groups[target] ?? ReportGroup(
+                targetID: target,
+                kind: record["targetKind"] as? String ?? "spot",
+                spotID: record["spotID"] as? String ?? "",
+                targetUserID: record["targetUserID"] as? String ?? "",
+                reasons: [:],
+                reporters: [],
+                lastDate: .distantPast,
+                action: moderation[target]
+            )
+            if let reason = ReportReason(rawValue: record["reason"] as? String ?? "") { group.reasons[reason, default: 0] += 1 }
+            group.reporters.insert(record["reporterID"] as? String ?? "")
+            group.lastDate = max(group.lastDate, record["createdAt"] as? Date ?? .distantPast)
+            groups[target] = group
+        }
+        return groups.values.sorted { $0.lastDate > $1.lastDate }
+    }
+
+    /// Moderator skryje nebo vrati obsah. Vyzaduje roli Moderator v CloudKit Console.
+    func moderate(targetID: String, kind: String, action: ModerationAction) async -> Bool {
+        let record = CKRecord(recordType: PublicRecord.moderation, recordID: CKRecord.ID(recordName: PublicRecord.moderationName(targetID)))
+        record["targetID"] = targetID
+        record["targetKind"] = kind
+        record["action"] = action.rawValue
+        record["createdAt"] = Date()
+        do {
+            try await save(record)
+            moderation[targetID] = action
+            recomputeHidden()
+            return true
+        } catch {
+            notice = String(localized: "Not allowed. Your iCloud account needs the Moderator role.")
+            return false
+        }
+    }
+
+    /// Moderator smaze verejny spot (nevratne).
+    func deletePublicSpot(_ spotID: String) async -> Bool {
+        guard let database, let uuid = UUID(uuidString: spotID) else { return false }
+        do {
+            let (_, results) = try await database.modifyRecords(saving: [], deleting: [CKRecord.ID(recordName: PublicRecord.spotName(uuid))])
+            if case .failure(let error)? = results.values.first { throw error }
+            return true
+        } catch {
+            notice = String(localized: "Not allowed. Your iCloud account needs the Moderator role.")
+            return false
+        }
+    }
+
+    /// Nazev a fotky nahlaseneho spotu pro moderatora (i kdyz neni v mezipameti).
+    func fetchSpotSummary(_ spotID: String) async -> PublicSpotFields? {
+        guard let database, let uuid = UUID(uuidString: spotID) else { return nil }
+        let id = CKRecord.ID(recordName: PublicRecord.spotName(uuid))
+        guard let record = try? await database.record(for: id) else { return nil }
+        let fields = PublicSpotFields(record: record)
+        knownPhotos.formUnion(fields.photoIDs)
+        return fields
+    }
+
+    /// Fotku nahlasenou moderatorovi jde zobrazit.
+    func allowPhoto(_ id: String) { knownPhotos.insert(id) }
+
+    // MARK: - Body a zebricek
+
+    /// Spocita moje prispevky z verejne databaze a ulozi verejny profil se zebrickem.
+    func refreshContributions() async {
+        guard let database, !myID.isEmpty else { return }
+        let me = myID
+        do {
+            let spots = try await query(PublicRecord.spot, NSPredicate(format: "authorID == %@", me), desiredKeys: ["note", "photoIDs"])
+            let photos = try await query(PublicRecord.photo, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
+            let updates = try await query(PublicRecord.update, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
+            // Fotka se pocita, kdyz je u spotu (moje spoty, nebo schvalena u ciziho).
+            var spotPhotos: [String: Set<String>] = [:]
+            for record in spots {
+                if let id = PublicRecord.spotID(fromName: record.recordID.recordName) {
+                    spotPhotos[id.uuidString] = Set(record["photoIDs"] as? [String] ?? [])
+                }
+            }
+            let foreign = Set(photos.compactMap { $0["spotID"] as? String }).subtracting(spotPhotos.keys)
+            if !foreign.isEmpty {
+                let ids = foreign.compactMap(UUID.init(uuidString:)).map { CKRecord.ID(recordName: PublicRecord.spotName($0)) }
+                for chunk in stride(from: 0, to: ids.count, by: 100).map({ Array(ids[$0..<min($0 + 100, ids.count)]) }) {
+                    let results = try await database.records(for: chunk, desiredKeys: ["photoIDs"])
+                    for (id, result) in results {
+                        if let record = try? result.get(), let spotID = PublicRecord.spotID(fromName: id.recordName) {
+                            spotPhotos[spotID.uuidString] = Set(record["photoIDs"] as? [String] ?? [])
+                        }
+                    }
+                }
+            }
+            let approved = photos.filter { record in
+                let id = String(record.recordID.recordName.dropFirst("photo.".count))
+                return spotPhotos[record["spotID"] as? String ?? ""]?.contains(id) ?? false
+            }
+            var counts = Contributions()
+            counts.spots = spots.count
+            counts.notes = spots.filter { Contributions.countsAsNote($0["note"] as? String ?? "") }.count
+            counts.photos = approved.count
+            counts.updates = updates.count
+            contributions = counts
+            if let data = try? JSONEncoder().encode(counts) { UserDefaults.standard.set(data, forKey: Keys.contributions) }
+
+            let profile = CKRecord(recordType: PublicRecord.profile, recordID: CKRecord.ID(recordName: PublicRecord.profileName(me)))
+            profile["nickname"] = nickname
+            profile["points"] = Int64(counts.points)
+            profile["spots"] = Int64(counts.spots)
+            profile["photos"] = Int64(counts.photos)
+            profile["notes"] = Int64(counts.notes)
+            profile["updates"] = Int64(counts.updates)
+            profile["updatedAt"] = Date()
+            try await save(profile)
+        } catch {
+            print("Contributions failed: \(error)")
+        }
+    }
+
+    /// Nejlepsi prispevatele (jen s prezdivkou a aspon jednim bodem).
+    func leaderboard() async throws -> [LeaderEntry] {
+        let records = try await query(PublicRecord.profile, NSPredicate(format: "points > 0"), sort: [NSSortDescriptor(key: "points", ascending: false)], limit: 50)
+        return records.compactMap { record in
+            let id = String(record.recordID.recordName.dropFirst("profile.".count))
+            guard blockedUsers[id] == nil else { return nil }
+            var counts = Contributions()
+            counts.spots = Int(record["spots"] as? Int64 ?? 0)
+            counts.photos = Int(record["photos"] as? Int64 ?? 0)
+            counts.notes = Int(record["notes"] as? Int64 ?? 0)
+            counts.updates = Int(record["updates"] as? Int64 ?? 0)
+            return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, isMe: id == myID)
+        }
+        .sorted { $0.contributions.points > $1.contributions.points }
+    }
+
+    // MARK: - Dotazy
+
+    private func query(_ type: String, _ predicate: NSPredicate, desiredKeys: [String]? = nil, sort: [NSSortDescriptor] = [], limit: Int = 3000) async throws -> [CKRecord] {
+        guard let database else { return [] }
+        let query = CKQuery(recordType: type, predicate: predicate)
+        query.sortDescriptors = sort
+        var records: [CKRecord] = []
+        let pageSize = min(limit, 400)
+        var (results, cursor) = try await database.records(matching: query, desiredKeys: desiredKeys, resultsLimit: pageSize)
+        records += results.compactMap { try? $0.1.get() }
+        while let next = cursor, records.count < limit {
+            (results, cursor) = try await database.records(continuingMatchFrom: next, desiredKeys: desiredKeys, resultsLimit: pageSize)
+            records += results.compactMap { try? $0.1.get() }
+        }
+        return records
+    }
+
+    #if DEBUG
+    /// Jen simulator (`-demoCommunity`): ukazkova data bez verejne databaze.
+    func setDemo(pending: [PendingPhoto], reports: [String: Set<String>], contributions: Contributions) {
+        self.pending = pending
+        reporters = reports
+        self.contributions = contributions
+        recomputeHidden()
+    }
+    #endif
+}
+
+/// Nahlaseny spot nebo fotka pro moderatora.
+struct ReportGroup: Identifiable {
+    let targetID: String
+    let kind: String
+    let spotID: String
+    let targetUserID: String
+    var reasons: [ReportReason: Int]
+    var reporters: Set<String>
+    var lastDate: Date
+    var action: ModerationAction?
+
+    var id: String { targetID }
+    var isHidden: Bool { Moderation.isHidden(reporters: reporters, action: action) }
+}
+
+/// Radek zebricku.
+struct LeaderEntry: Identifiable, Equatable {
+    let id: String
+    let nickname: String
+    let contributions: Contributions
+    let isMe: Bool
+}

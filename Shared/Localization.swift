@@ -37,4 +37,5 @@ enum CountText {
     static func people(_ n: Int) -> String { Loc.string("\(n) people") }
     static func ratings(_ n: Int) -> String { Loc.string("\(n) ratings") }
     static func changes(_ n: Int) -> String { Loc.string("\(n) changes") }
+    static func reports(_ n: Int) -> String { Loc.string("\(n) reports") }
 }
