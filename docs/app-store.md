@@ -151,6 +151,16 @@ Testovací scénář navíc (Krystof sám, dvě zařízení se stejným iCloudem
 - Úprava spotu na jednom zařízení se objeví na druhém.
 - Odhlášení z iCloudu: spoty v telefonu zůstanou, zmizí jen cizí crew seznamy.
 
+## Inbox z buildu 5: schéma
+Build 7 posílá do iCloudu nové věci: typ **Knowledge** (ABD a video party), pole **sports** u typu Profile a pole **bestTimeTags** u typů Spot a PublicSpot. Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-01). Než se build 7 začne testovat, je musí Krystof nasadit do produkce, jinak iCloud odmítne uložit spot s bublinkami, sporty i street knowledge (v telefonu zůstanou, nahrají se po nasazení).
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
+4. Nahoře musí být prostředí **Development**.
+5. Vlevo dole **Deploy Schema Changes...**
+6. V okně zkontroluj: nový typ **Knowledge**, nové pole **sports** u Profile a **bestTimeTags** u Spot a PublicSpot. Nic se nemaže.
+7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
 ## Komunita (fáze 3)
 Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve vývojovém i produkčním prostředí: Krystof ho nasadil spolu s opravou sdílení crew (Deploy Schema Changes nasadí celé Development), ověřeno `cktool export-schema`, obě prostředí jsou shodná. Build 6 z TestFlightu tak komunitu rovnou vidí.
 

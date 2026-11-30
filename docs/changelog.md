@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Inbox z buildu 5 (build 7, 2026-12-01)
+- Víc spotů najednou do seznamu: nahoře na mapě nové tlačítko se seznamem (Vybrat spoty), spoty na mapě nebo všechny podle filtru, hledání, Vybrat vše, pak do seznamu nebo do nového seznamu. Při zapnutém filtru i "Do seznamu" vedle "Zobrazeno X z Y". V detailu seznamu Přidat spoty.
+- Import seznamu z Google Map nebo mapy z My Maps nabídne "Vytvořit z toho seznam" se stejným názvem, naimportované spoty jsou pak pohromadě. Stejná mapa podruhé přidá spoty do stejného seznamu.
+- První spuštění: přezdívka a "Na čem jezdíš?" (BMX, skate, scoot, inline, MTB). První ťuk je hlavní sport, další jsou vedlejší. Jde přeskočit a kdykoli změnit v menu > Účet. Stávající uživatelé to uvidí jednou po aktualizaci.
+- Nejlepší doba jako bublinky na ťuk, i víc najednou: ráno, přes den, večer, v noci, víkend, pracovní dny, po zavíračce, za sucha. Vlastní text jde dopsat. Starý text se při úpravě spotu sám převede na bublinky, co se nedá převést, zůstane jako text.
+- Street knowledge u spotu: ABD (trik, který se tu už odjel, kdo a kdy) a video party (odkaz na YouTube nebo Vimeo s časem, ťuk otevře video na správném místě). Rozdělené podle sportu, tvůj sport první. Jiné odkazy (třeba Instagram) appka odmítne a řekne proč. Crew vidí zápisy ostatních.
+
 ## Fáze 3 "Komunita" (build 6)
 - Spot jde zveřejnit pro všechny: na kartě svého spotu Zveřejnit pro komunitu, pod přezdívkou nebo anonymně. Fotky se zveřejní zmenšené a bez polohy, u spotů z importu ve výchozím stavu bez fotek. Zveřejnění jde kdykoli zrušit.
 - Na mapě jsou veřejné spoty od ostatních jezdců (i bez iCloudu). Stahují se podle toho, kam se díváš, při velkém oddálení appka napíše "Přibliž mapu pro komunitní spoty".

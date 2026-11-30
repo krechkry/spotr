@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (inbox z buildu 5 hotový: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -99,6 +99,16 @@ Poznámky z kroků 3.1 až 3.6:
 - Poloha je už teď `CLLocation`, ve veřejné databázi podle ní půjde hledat spoty v okolí (dotaz podle vzdálenosti, případně dlaždice podle geohashe).
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
+
+## Inbox z buildu 5 (2026-12-01)
+- [x] Hromadně do seznamu: tlačítko Vybrat spoty nahoře na mapě (ve výřezu / všechny podle filtru), "Do seznamu" u zapnutého filtru, Přidat spoty v detailu seznamu, seznam z importu Google seznamu a My Maps. Commit 06081b3.
+- [x] První spuštění: přezdívka a Na čem jezdíš (hlavní a vedlejší sport), v menu > Účet, sporty v profilu v iCloudu. Commit 02ced97.
+- [x] Nejlepší doba jako bublinky + vlastní text, převod starého textu při úpravě. Commit 4daba3f.
+- [x] Street knowledge: ABD a video party (YouTube a Vimeo s časem), podle sportu, synchronizace s crew. Commit 5ff7889.
+- Ověřeno v simulátoru (iPhone 18 Pro Max, iOS 27.2) česky i anglicky, světlý i tmavý režim: výběr 52 spotů na mapě do Praha street (48 přidáno, 4 už tam byly), import tvého seznamu streetovinek se seznamem (47 spotů), onboarding a Účet, převod "večer, víkend, pozor na hlídače po 19:00" na Večer + Víkend + text, karta se street knowledge (Scoot první), odmítnutý Instagram, YouTube s časem z odkazu. 100 unit testů zeleně (24 nových).
+- **Krystof:** Deploy Schema Changes v CloudKit Console (nový typ Knowledge, pole sports a bestTimeTags), než se build 7 začne testovat. Postup v [app-store.md](app-store.md#inbox-z-buildu-5-schéma).
+- **Na telefonu vyzkoušet (Krystof):** stačí na Na čem jezdíš pět sportů, nebo chybí nějaký? Sedí bublinky nejlepší doby (chybí třeba "v dešti pod střechou")? Je tlačítko Vybrat spoty nahoře dost jasné? Otevře se video z karty v appce YouTube na správném čase?
+- Nápady na později: street knowledge u cizích veřejných spotů (veřejný typ záznamu, fáze 3), sporty ve veřejném profilu a žebříček podle sportu, filtr spotů podle sportu (podle ABD a videí), výběr spotů ťukáním přímo na mapě.
 
 ## Vize
 Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky na pár ťuků, má barvu podle typu, po ťuknutí ukáže fotku a popis, jde sdílet jako seznam a appka umí importovat Google mapy. Zdarma, jednoduše, komunitně, bez komerčního záměru. Podrobně v [navrh.md](navrh.md).
