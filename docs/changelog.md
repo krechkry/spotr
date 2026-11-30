@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Fáze 2 "Crew" (rozpracováno, iCloud se zapne v dalším buildu)
+## Fáze 2 "Crew" (build 5, iCloud zapnutý)
 - Seznamy spotů: v menu Seznamy a crew, nový seznam, přejmenování, smazání. Z karty spotu tlačítkem Seznamy dáš spot do jednoho nebo víc seznamů.
 - Seznam jde ukázat na mapě: nahoře je pak kapsle s názvem seznamu a křížkem, filtr ukazuje "Zobrazeno X z Y". Seznam jde vybrat i v trychtýři.
 - Když je na mapě vybraný seznam, nový spot se do něj rovnou přidá.

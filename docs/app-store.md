@@ -118,15 +118,17 @@ Keywords (nejvíc 100 znaků):
 Čeština jde v App Store Connect přidat jako další jazyk (vpravo nahoře u verze appky), české texty jsou výš.
 
 ## iCloud (fáze 2)
-Synchronizace a crew jsou v kódu, ale vypnuté, dokud u Applu není zaregistrovaný iCloud kontejner. Bez něj by neprošel podpis buildu na telefon ani TestFlight.
+Stav 2026-11-30: kontejner `iCloud.cz.krechler.spotr` a push jsou zaregistrované (přes přihlášený Xcode), iCloud je v appce zapnutý od buildu 5. Chybí schéma v iCloudu (kroky 2 a 3), bez něj se v TestFlightu nic neuloží.
+
+TestFlight export podepisuje automaticky přes účet v Xcode (`Config/ExportOptions.plist`), App Store profily s iCloudem si Xcode vyrobí sám. API klíč v `~/.appstoreconnect` na to nemá práva (není Admin).
 
 ### Krystof (jednou)
-1. **Přihlásit Xcode:** otevři Xcode > Settings (Cmd+,) > Accounts > + > Apple ID a přihlas se účtem, pod kterým je Spotr. Pak napiš Claudovi.
+1. ~~**Přihlásit Xcode**~~ (hotovo 2026-11-30): otevři Xcode > Settings (Cmd+,) > Accounts > + > Apple ID a přihlas se účtem, pod kterým je Spotr. Pak napiš Claudovi.
    Claude pak sám: přihlášený Xcode zaregistruje kontejner `iCloud.cz.krechler.spotr` a push k appce, Claude zapne iCloud v projektu (`project.yml` + `SpotrCloudSync` v `Spotr/Info.plist`) a založí nové App Store profily s iCloudem.
 2. **Klíč pro schéma** (aby Claude mohl nahrát popis záznamů do iCloudu): otevři [CloudKit Console](https://icloud.developer.apple.com) > vpravo nahoře tvůj účet > **Manage Tokens** (nebo Settings > Tokens) > + > Management Token, pojmenuj "Spotr Mac" a zkopíruj ho. V Terminálu na Macu spusť `xcrun cktool save-token --type management` a vlož token (uloží se do Klíčenky, ne do gitu). Napiš Claudovi.
    Claude pak nahraje schéma z `Config/CloudKitSchema.ckdb` do vývojového prostředí (`xcrun cktool import-schema`).
 3. **Schéma do produkce** (bez toho TestFlight build iCloud neuvidí: build z Xcode používá vývojové prostředí, TestFlight produkční): v CloudKit Console > kontejner `iCloud.cz.krechler.spotr` > Schema > **Deploy Schema Changes...** > Deploy. Mají tam být typy Spot, Photo, List, ListEntry, Rating a Profile.
-4. Claude nahraje nový build do TestFlightu.
+4. ~~Claude nahraje nový build do TestFlightu.~~ (build 5, 2026-11-30)
 
 Proč ne schéma samo z appky: vývojové prostředí si typy záznamů vytvoří samo jen z polí, která appka opravdu pošle. Pole, které zrovna bylo prázdné (třeba datum importu), by v produkci chybělo a ukládání by tam selhalo. Soubor `Config/CloudKitSchema.ckdb` má všechna pole.
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Export archivu pro App Store Connect (TestFlight). Pouziva scripts/testflight.sh.
-     Rucni podpis: lokalni certifikat Apple Distribution z Klicenky a App Store profily "Spotr App Store"
-     a "Spotr Share App Store" (zalozene pres API 2026-11-30, plati do 2027-10-22). Cloud podpis API klic nesmi.
+     Automaticky podpis pres ucet prihlaseny v Xcode (Settings > Accounts): certifikat Apple Distribution
+     z Klicenky, App Store profily vcetne iCloudu si Xcode vyrobi sam. iCloud v TestFlightu = Production.
      Klice nejsou v gitu. -->
 <plist version="1.0">
 <dict>
@@ -11,16 +11,9 @@
 	<key>destination</key>
 	<string>upload</string>
 	<key>signingStyle</key>
-	<string>manual</string>
-	<key>signingCertificate</key>
-	<string>Apple Distribution</string>
-	<key>provisioningProfiles</key>
-	<dict>
-		<key>cz.krechler.spotr</key>
-		<string>Spotr App Store</string>
-		<key>cz.krechler.spotr.share</key>
-		<string>Spotr Share App Store</string>
-	</dict>
+	<string>automatic</string>
+	<key>iCloudContainerEnvironment</key>
+	<string>Production</string>
 	<key>uploadSymbols</key>
 	<true/>
 	<key>manageAppVersionAndBuildNumber</key>
