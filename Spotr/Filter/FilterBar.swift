@@ -58,11 +58,17 @@ struct FilterSummary: View {
     let shown: Int
     let total: Int
     var clear: () -> Void
+    /// Vyfiltrovane spoty do seznamu.
+    var toList: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 10) {
             Text("Showing \(shown) of \(total)")
                 .monospacedDigit()
+            if let toList, shown > 0 {
+                Button("To a list", action: toList)
+                    .fontWeight(.bold)
+            }
             Button("Clear filter", action: clear)
                 .fontWeight(.bold)
         }

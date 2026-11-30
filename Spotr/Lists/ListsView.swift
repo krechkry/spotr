@@ -146,6 +146,8 @@ struct ListDetailView: View {
     @State private var isWorking = false
     @State private var errorText: String?
     @State private var members: [CKShare.Participant] = []
+    @State private var bulkRequest: BulkSelectRequest?
+    @State private var bulkMessage: String?
 
     private var sync: CloudSync { .shared }
 
@@ -178,9 +180,21 @@ struct ListDetailView: View {
 
             crewSection(list)
 
-            Section("Spots") {
+            Section {
+                Button {
+                    let inList = Set(listSpots.map(\.id))
+                    bulkRequest = BulkSelectRequest(candidates: spots.filter { !inList.contains($0.id) }.map(\.id), targetListID: list.id)
+                } label: {
+                    Label("Add spots", systemImage: "plus.circle.fill")
+                        .fontWeight(.semibold)
+                }
+                if let bulkMessage {
+                    Text(bulkMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
                 if listSpots.isEmpty {
-                    Text("Add spots from the spot card: tap a pin on the map, then Lists.")
+                    Text("Pick spots here, or add them from the spot card: tap a pin on the map, then Lists.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -208,6 +222,8 @@ struct ListDetailView: View {
                         }
                     }
                 }
+            } header: {
+                Text("Spots")
             }
 
             Section {
@@ -229,6 +245,9 @@ struct ListDetailView: View {
         .overlay { if isWorking { ProgressView().controlSize(.large) } }
         .task(id: list.shareURL) {
             if list.isShared { members = await sync.participants(of: list) }
+        }
+        .sheet(item: $bulkRequest) { request in
+            BulkSelectSheet(request: request) { bulkMessage = $0 }
         }
         .alert("Rename the list", isPresented: $isRenaming) {
             TextField("Name", text: $newName)

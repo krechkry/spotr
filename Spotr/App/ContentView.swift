@@ -49,6 +49,8 @@ struct ContentView: View {
     @State private var isFilterOpen = false
     /// Burger menu vlevo nahore.
     @State private var isMenuOpen = false
+    /// Vyber vic spotu do seznamu (z mapy nebo z vysledku filtru).
+    @State private var bulkRequest: BulkSelectRequest?
 
     /// Letecka mapa, appka si volbu pamatuje.
     @AppStorage("map.isAerial") private var isAerial = false
@@ -88,6 +90,11 @@ struct ContentView: View {
             FilterSheet(filter: $filter, spots: spots)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $bulkRequest) { request in
+            BulkSelectSheet(request: request) { message in
+                if let message { showToast(message) }
+            }
         }
         .confirmationDialog("Spots in one place", isPresented: isChoosingStacked, titleVisibility: .visible) {
             ForEach(stackedSpots) { spot in
@@ -276,6 +283,9 @@ struct ContentView: View {
             // `-openSpotNamed <text>`: karta prvniho spotu, jehoz jmeno obsahuje text (napr. komunitni spot z `-demoCommunity`).
             selectedID = spots.first { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }?.id
             if args.contains("-cardLarge") { detent = .large }
+        } else if args.contains("-selectSpots") {
+            // `-selectSpots`: vyber vic spotu do seznamu (spoty ve vyrezu mapy).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { startBulkSelect(selectAll: false) }
         } else if args.contains("-openFilter") {
             isFilterOpen = true
         } else if args.contains("-openMenu") {
@@ -321,6 +331,7 @@ struct ContentView: View {
             HStack(spacing: 10) {
                 MenuButton { openSheet { setMenu(open: true) } }
                 Spacer()
+                SelectSpotsButton { openSheet { startBulkSelect(selectAll: false) } }
                 MapStyleButton(isAerial: $isAerial)
                 FilterButton(filter: filter) { openFilter() }
             }
@@ -334,6 +345,8 @@ struct ContentView: View {
             if filter.isActive {
                 FilterSummary(shown: visibleSpots.count, total: spots.count) {
                     withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
+                } toList: {
+                    openSheet { startBulkSelect(selectAll: true, wholeFilter: true) }
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -401,6 +414,19 @@ struct ContentView: View {
         for spot in newSpots {
             ListActions.add(spot, to: list, myID: CloudSync.shared.myID, in: context)
         }
+    }
+
+    /// Vyber vic spotu do seznamu: spoty, ktere projdou filtrem, nejblize stredu mapy napred.
+    /// `wholeFilter` = rovnou vsechny vyfiltrovane (z "Zobrazeno X z Y"), jinak jen ve vyrezu mapy.
+    private func startBulkSelect(selectAll: Bool, wholeFilter: Bool = false) {
+        let region = regionKeeper.region
+        let center = CLLocation(latitude: region.center.latitude, longitude: region.center.longitude)
+        let candidates = visibleSpots
+            .map { ($0.id, center.distance(from: CLLocation(latitude: $0.latitude, longitude: $0.longitude))) }
+            .sorted { $0.1 < $1.1 }
+            .map(\.0)
+        let inView = Set(visibleSpots.filter { region.contains($0.coordinate) }.map(\.id))
+        bulkRequest = BulkSelectRequest(candidates: candidates, inView: wholeFilter ? nil : inView, selectAll: selectAll)
     }
 
     private func setMenu(open: Bool) {
@@ -645,6 +671,9 @@ struct ContentView: View {
         if summary.skipped > 0 { parts.append(String(localized: "skipped \(summary.skipped)")) }
         let text = parts.joined(separator: ", ")
         showToast(text.isEmpty ? String(localized: "Nothing new") : text.prefix(1).uppercased() + text.dropFirst())
+        if let listMessage = summary.listMessage {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.2) { showToast(listMessage) }
+        }
         photoDownloader.start(context: context)
     }
 

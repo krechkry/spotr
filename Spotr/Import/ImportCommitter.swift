@@ -19,6 +19,10 @@ enum ImportCommitter {
         var skipped = 0
         var photosQueued = 0
         var region: MKCoordinateRegion?
+        /// Nove i sloucene spoty (pro seznam z importu).
+        var spotIDs: [UUID] = []
+        /// Hlaska o seznamu z importu, treba "47 spotu pridano do Streetovinky".
+        var listMessage: String?
     }
 
     static func commit(
@@ -84,6 +88,7 @@ enum ImportCommitter {
                     merge(p, types: item.types, photos: photos, pending: pending, into: target, source: source, sourceURL: sourceURL, at: now)
                 }
                 summary.merged += 1
+                summary.spotIDs.append(target.id)
                 summary.photosQueued += target.pendingPhotoURLs.count
                 coords.append((target.latitude, target.longitude))
             } else {
@@ -102,6 +107,7 @@ enum ImportCommitter {
                 spot.importSourceURL = sourceURL
                 spot.importedAt = now
                 context.insert(spot)
+                summary.spotIDs.append(spot.id)
                 summary.added += 1
                 summary.photosQueued += pending.count
                 coords.append((p.latitude, p.longitude))
@@ -116,6 +122,20 @@ enum ImportCommitter {
         progress(1)
         summary.region = region(for: coords)
         return summary
+    }
+
+    /// Seznam z importu: naimportovane (i sloucene) spoty pohromade. Soukromy seznam se stejnym
+    /// jmenem se pouzije znovu (stejna mapa podruhe), jinak vznikne novy.
+    static func makeList(named name: String, spotIDs: [UUID], context: ModelContext) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !spotIDs.isEmpty else { return nil }
+        let lists = (try? context.fetch(FetchDescriptor<SpotList>())) ?? []
+        let list = lists.first { !$0.isJoined && $0.name.compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }
+            ?? ListActions.create(name: trimmed, in: context)
+        let wanted = Set(spotIDs)
+        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { wanted.contains($0.id) }
+        let result = ListActions.add(spots, to: list, myID: CloudSync.shared.myID, in: context)
+        return ListActions.message(result, listName: list.name)
     }
 
     /// Slouceni: existujici spot si necha polohu i typ (kdyz neni Ostatni), doplni se prazdne veci,

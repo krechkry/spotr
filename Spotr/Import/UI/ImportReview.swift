@@ -47,6 +47,9 @@ struct ImportReview: View {
     @State private var defaultDuplicateAction: DuplicateAction = .merge
     @State private var duplicateOverrides: [UUID: DuplicateAction] = [:]
     @State private var downloadPhotos = true
+    /// Seznam z importu: spoty z mapy nebo seznamu Google pohromade pod stejnym jmenem.
+    @State private var makeList = false
+    @State private var listName = ""
     @State private var isPrepared = false
     @State private var isSaving = false
     @State private var saveProgress = 0.0
@@ -64,6 +67,7 @@ struct ImportReview: View {
                 if !duplicatePlaces.isEmpty { duplicatesSection }
                 if !sampleIDs.isEmpty { samplesSection }
                 if remotePhotoCount > 0 { photosSection }
+                listSection
             }
         }
         .safeAreaInset(edge: .bottom) { importButton }
@@ -238,6 +242,17 @@ struct ImportReview: View {
         }
     }
 
+    private var listSection: some View {
+        Section {
+            Toggle("Make a list from it", isOn: $makeList)
+            if makeList {
+                TextField("List name", text: $listName)
+            }
+        } footer: {
+            Text("The imported spots stay together in a list with this name (menu > Lists), on the map with one tap. If you import the same map again, the spots go into the same list.")
+        }
+    }
+
     private var photosSection: some View {
         Section {
             Toggle("Download photos (\(remotePhotoCount))", isOn: $downloadPhotos)
@@ -308,6 +323,9 @@ struct ImportReview: View {
         existing = all.map { DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude) }
         sampleIDs = Set(all.filter(\.isSample).map(\.id))
         findDuplicates()
+        // Seznam z Google Map nebo z My Maps odkazem = rovnou seznam se stejnym jmenem.
+        listName = batch.title
+        makeList = batch.format == .googleList || ((batch.format == .kml || batch.format == .kmz) && batch.sourceURL != nil)
         isPrepared = true
     }
 
@@ -395,8 +413,12 @@ struct ImportReview: View {
                 downloadPhotos: downloadPhotos,
                 context: context
             ) { saveProgress = $0 }
+            var result = summary
+            if makeList {
+                result.listMessage = ImportCommitter.makeList(named: listName, spotIDs: summary.spotIDs, context: context)
+            }
             isSaving = false
-            onDone(summary)
+            onDone(result)
         }
     }
 

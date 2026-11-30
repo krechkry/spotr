@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ added to %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidáno do %2$@: %1$@"
+          }
+        }
+      }
+    },
     "%@ left to upload" : {
       "localizations" : {
         "cs" : {
@@ -515,6 +525,16 @@
         }
       }
     },
+    "A spot can be in many lists, but only in one crew list. Spots already in another crew list stay where they are." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot může být v mnoha seznamech, ale jen v jednom crew seznamu. Spoty, které už jsou v jiném crew seznamu, zůstanou, kde jsou."
+          }
+        }
+      }
+    },
     "A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type." : {
       "localizations" : {
         "cs" : {
@@ -551,6 +571,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat"
+          }
+        }
+      }
+    },
+    "Add %@ to %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat %1$@ do %2$@"
+          }
+        }
+      }
+    },
+    "Add %@ to a list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat %@ do seznamu"
           }
         }
       }
@@ -667,12 +707,12 @@
         }
       }
     },
-    "Add spots from the spot card: tap a pin on the map, then Lists." : {
+    "Add spots" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spoty přidáš z karty spotu: ťukni na pin na mapě a pak na Seznamy."
+            "value" : "Přidat spoty"
           }
         }
       }
@@ -757,12 +797,32 @@
         }
       }
     },
+    "All (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny (%lld)"
+          }
+        }
+      }
+    },
     "All photos have a location, opening Spotr" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Všechny fotky mají polohu, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "All spots that pass the filter." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny spoty, které projdou filtrem."
           }
         }
       }
@@ -1087,6 +1147,16 @@
         }
       }
     },
+    "Crew, everyone in it sees the spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew, spoty uvidí všichni v ní"
+          }
+        }
+      }
+    },
     "Curved wall" : {
       "comment" : "Short spot type name under the icon",
       "localizations" : {
@@ -1184,6 +1254,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Popis"
+          }
+        }
+      }
+    },
+    "Deselect all" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit výběr"
           }
         }
       }
@@ -1790,6 +1870,16 @@
         }
       }
     },
+    "List name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Název seznamu"
+          }
+        }
+      }
+    },
     "Lists" : {
       "localizations" : {
         "cs" : {
@@ -1886,6 +1976,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hlavní typ"
+          }
+        }
+      }
+    },
+    "Make a list from it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit z toho seznam"
           }
         }
       }
@@ -2131,6 +2231,16 @@
         }
       }
     },
+    "No spots here. Move the map or switch to All." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tady nejsou žádné spoty. Posuň mapu nebo přepni na Všechny."
+          }
+        }
+      }
+    },
     "Nobody rated it yet" : {
       "localizations" : {
         "cs" : {
@@ -2167,6 +2277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nevím"
+          }
+        }
+      }
+    },
+    "Nothing found." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nenalezeno."
           }
         }
       }
@@ -2227,6 +2347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "On the map (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na mapě (%lld)"
           }
         }
       }
@@ -2337,6 +2467,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky do 30 m od sebe jsou jeden spot. U každého spotu vyber typ a vyplň podrobnosti, ať každý ví, co ho čeká."
+          }
+        }
+      }
+    },
+    "Pick spots here, or add them from the spot card: tap a pin on the map, then Lists." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyber spoty tady, nebo je přidej z karty spotu: ťukni na pin na mapě a pak Seznamy."
           }
         }
       }
@@ -2609,6 +2749,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukládám…"
+          }
+        }
+      }
+    },
+    "Search spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat spoty"
+          }
+        }
+      }
+    },
+    "Select all" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat vše"
+          }
+        }
+      }
+    },
+    "Select spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat spoty"
+          }
+        }
+      }
+    },
+    "Select spots for a list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat spoty do seznamu"
           }
         }
       }
@@ -3033,6 +3213,16 @@
         }
       }
     },
+    "Spots in the part of the map you're looking at, after the filter." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty v části mapy, na kterou se díváš, podle filtru."
+          }
+        }
+      }
+    },
     "Spots you added yourself, in the app or by import. Hides the sample spots." : {
       "localizations" : {
         "cs" : {
@@ -3199,6 +3389,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skupiny %@ jsou skoro celé ze skateparků, proto jsou nastavené na Neimportovat. Jde to změnit nahoře."
+          }
+        }
+      }
+    },
+    "The imported spots stay together in a list with this name (menu > Lists), on the map with one tap. If you import the same map again, the spots go into the same list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naimportované spoty budou pohromadě v seznamu s tímhle názvem (menu > Seznamy), na mapě jedním ťukem. Když stejnou mapu naimportuješ znovu, spoty přibudou do stejného seznamu."
           }
         }
       }
@@ -3389,6 +3589,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tenhle spot patří někomu z tvojí crew, takže nejde přesunout do jiného crew seznamu."
+          }
+        }
+      }
+    },
+    "To a list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do seznamu"
           }
         }
       }
@@ -3623,6 +3833,16 @@
         }
       }
     },
+    "already there: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "už tam bylo: %lld"
+          }
+        }
+      }
+    },
     "best time" : {
       "localizations" : {
         "cs" : {
@@ -3830,6 +4050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronizace pozastavená"
+          }
+        }
+      }
+    },
+    "in another crew list: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v jiném crew seznamu: %lld"
           }
         }
       }
