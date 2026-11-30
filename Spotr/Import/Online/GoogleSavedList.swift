@@ -75,18 +75,32 @@ enum GoogleSavedList {
         guard let coords = info.lazy.compactMap({ quad($0) }).first else { return nil }
         let note = ((a.count > 3 ? a[3] as? String : nil) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         var place = ImportedPlace(name: name.trimmingCharacters(in: .whitespacesAndNewlines), note: note, latitude: coords.0, longitude: coords.1)
-        // Typ se pozna i z poznamky (v seznamech byva popis spotu jen tam).
+        // Typ (a vyhazovani pri ukladani) se pozna z poznamky: Krystof si tam pise typ a popis spotu.
         place.typeHint = note
-        if isPlaceholder(place.name) {
-            // "Umisteny spendlik" nebo souradnice nic nerikaji: nazvem bude poznamka, jinak nic (appka da jmeno podle typu).
-            place.name = ""
-            if !note.isEmpty {
-                let short = note.count <= 60 ? note : String(note.prefix(57)).trimmingCharacters(in: .whitespaces) + "…"
-                place.name = short.prefix(1).uppercased() + short.dropFirst()
-                if note.count <= 60 { place.note = "" }
-            }
+        if isPlaceholder(place.name) || (!note.isEmpty && isAddress(place.name)) {
+            // "Umisteny spendlik", souradnice nebo jen adresa nic nerikaji: nazvem bude zacatek poznamky,
+            // jinak nic (appka da jmeno podle typu). Cela poznamka zustava jako popis.
+            place.name = note.isEmpty ? "" : shortName(from: note)
+            if ImportText.words(place.name) == ImportText.words(note) { place.note = "" }
         }
         return place
+    }
+
+    /// Kratky nazev ze zacatku poznamky: prvni cast pred carkou, nejvic asi 40 znaku, s velkym pismenem.
+    /// "nice stairsets, ledges, instant bust" = "Nice stairsets".
+    static func shortName(from note: String) -> String {
+        let first = note.split(whereSeparator: { ",;\n".contains($0) }).first.map(String.init) ?? note
+        var short = first.trimmingCharacters(in: .whitespacesAndNewlines)
+        if short.count > 40 {
+            let cut = short.prefix(38)
+            short = (cut.lastIndex(of: " ").map { String(cut[..<$0]) } ?? String(cut)) + "…"
+        }
+        return short.prefix(1).uppercased() + short.dropFirst()
+    }
+
+    /// Jen adresa nebo cast mesta, treba "Na Pastvinach 252/4" nebo "Praha 10". Rika min nez poznamka.
+    static func isAddress(_ name: String) -> Bool {
+        ImportText.firstGroups(#"^(\D+?)\s\d{1,4}[a-zA-Z]?(?:/\d{1,4}[a-zA-Z]?)?$"#, in: name) != nil
     }
 
     /// Nazvy, ktere Google dava mistum bez jmena: pripnuty spendlik nebo jen souradnice.

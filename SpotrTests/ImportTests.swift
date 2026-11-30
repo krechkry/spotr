@@ -165,13 +165,30 @@ final class ImportTests: XCTestCase {
         let result = try XCTUnwrap(GoogleSavedList.parse(try fixture("google-list.json")))
         XCTAssertEqual(result.title, "Moje spoty")
         // Pripnuty spendlik dostane nazev z poznamky, souradnice ani "Dropped pin" nazev nejsou.
-        XCTAssertEqual(result.places.map(\.name), ["Rail u parku", "Schody u řeky", "Steep bank gap", "", ""])
+        // Jen adresa dostane nazev ze zacatku poznamky, skutecny nazev zustava. Poznamka je vzdy popis.
+        XCTAssertEqual(result.places.map(\.name), ["Rail u parku", "Schody u řeky", "Steep bank gap", "", "", "Nice stairsets", "Testovací altán"])
+        XCTAssertEqual(result.places[5].note, "nice stairsets, ledges, wallrides, instant bust")
+        XCTAssertEqual(result.places[6].note, "bank to wall, ledges")
+        XCTAssertEqual(TypeGuess.types(for: result.places[6].typeHint), [.boxFlat, .wallride, .bank])
         XCTAssertEqual(result.places[0].latitude, 50.0911, accuracy: 1e-6)
         XCTAssertEqual(result.places[0].note, "Krátký rail")
         XCTAssertEqual(result.places[2].note, "")
         XCTAssertEqual(Set(TypeGuess.types(for: result.places[2].typeHint)), [.gap, .bank])
         XCTAssertTrue(GoogleSavedList.isPlaceholder("50°06'22.0\"N 14°27'34.4\"E"))
         XCTAssertFalse(GoogleSavedList.isPlaceholder("Gogolův altář"))
+        XCTAssertTrue(GoogleSavedList.isAddress("Na Pastvinách 252/4"))
+        XCTAssertTrue(GoogleSavedList.isAddress("Praha 10"))
+        XCTAssertFalse(GoogleSavedList.isAddress("Gogolův altář"))
+        XCTAssertEqual(GoogleSavedList.shortName(from: "old racing starting point, concrete bank"), "Old racing starting point")
+        XCTAssertEqual(GoogleSavedList.shortName(from: "wodden bank/wallride on a cycling route next to the big old bridge"), "Wodden bank/wallride on a cycling…")
+    }
+
+    func testBustGuess() {
+        XCTAssertEqual(BustGuess.level(for: "crazy wallride sculpture, instant bust"), .instant)
+        XCTAssertEqual(BustGuess.level(for: "Vyhazují hned"), .instant)
+        XCTAssertEqual(BustGuess.level(for: "chill spot, no bust"), .chill)
+        XCTAssertEqual(BustGuess.level(for: "Security on weekdays"), .sometimes)
+        XCTAssertNil(BustGuess.level(for: "big wide stairset with a square rail"))
     }
 
     func testSkateparks() throws {
