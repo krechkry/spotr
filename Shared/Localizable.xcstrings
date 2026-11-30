@@ -1150,6 +1150,16 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk"
+          }
+        }
+      }
+    },
     "Layers and colors to types" : {
       "localizations" : {
         "cs" : {
@@ -1567,6 +1577,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otevřít ve Street View"
+          }
+        }
+      }
+    },
+    "Opens iPhone Settings. Pick Language under Apps > Spotr. If it isn't there, add a second language in General > Language & Region." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Nastavení iPhonu. Jazyk najdeš v Aplikace > Spotr. Když tam není, přidej si druhý jazyk v Obecné > Jazyk a oblast."
           }
         }
       }

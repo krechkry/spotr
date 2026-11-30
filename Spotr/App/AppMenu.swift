@@ -25,6 +25,17 @@ struct AppMenu: View {
                         MenuRow(title: "Import a map", subtitle: "Google My Maps, KML, KMZ, GPX, GeoJSON, CSV", systemImage: "square.and.arrow.down.on.square", tint: .accentColor)
                     }
                 }
+                Section {
+                    // iOS umi prepnout jazyk jen pro jednu appku: Nastaveni > Spotr > Jazyk.
+                    // Appka sama jazyk neprepina, jen tam otevre nastaveni.
+                    Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
+                        MenuRow(title: "Language", subtitle: AppInfo.languageName, systemImage: "globe", tint: .green, isExternal: true)
+                    }
+                } header: {
+                    Text("Settings")
+                } footer: {
+                    Text("Opens iPhone Settings. Pick Language under Apps > Spotr. If it isn't there, add a second language in General > Language & Region.")
+                }
                 Section("Spotr") {
                     NavigationLink(value: MenuPage.about) {
                         MenuRow(title: "About Spotr", subtitle: AppInfo.versionText, systemImage: "info.circle.fill", tint: .gray)
@@ -173,6 +184,13 @@ enum AppInfo {
         let version = info["CFBundleShortVersionString"] as? String ?? "?"
         let build = info["CFBundleVersion"] as? String ?? "?"
         return String(localized: "Version \(version) (\(build))")
+    }
+
+    /// Jazyk, ve kterem appka prave bezi ("Čeština", "English").
+    static var languageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let name = Locale(identifier: code).localizedString(forLanguageCode: code) ?? code
+        return name.prefix(1).uppercased() + name.dropFirst()
     }
 
     /// Ikona appky (z asset katalogu se neda nacist jmenem, bere se z Info.plist).
