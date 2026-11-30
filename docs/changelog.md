@@ -2,6 +2,16 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Fáze 2 "Crew" (rozpracováno, iCloud se zapne v dalším buildu)
+- Seznamy spotů: v menu Seznamy a crew, nový seznam, přejmenování, smazání. Z karty spotu tlačítkem Seznamy dáš spot do jednoho nebo víc seznamů.
+- Seznam jde ukázat na mapě: nahoře je pak kapsle s názvem seznamu a křížkem, filtr ukazuje "Zobrazeno X z Y". Seznam jde vybrat i v trychtýři.
+- Když je na mapě vybraný seznam, nový spot se do něj rovnou přidá.
+- Crew: seznam jde sdílet odkazem (Sdílet s crew). Kdo odkaz otevře, vidí spoty seznamu na své mapě a může přidávat spoty a fotky. Zakladatel může sdílení zrušit, člen může odejít a jeho spoty mu zůstanou.
+- U spotu od někoho z crew je na kartě "Přidal" a jeho přezdívka.
+- Hodnocení spotu: 1 až 5 hvězd, na kartě průměr, počet hodnocení a kdo jak hodnotil.
+- Účet v menu: přezdívka pro crew (žádná registrace, účet je iCloud v telefonu) a stav zálohy do iCloudu.
+- Záloha do iCloudu: spoty, fotky, seznamy a hodnocení se uloží do tvého soukromého iCloudu a objeví se na tvých dalších zařízeních. Smazáním appky o spoty nepřijdeš. Spoty, které už v telefonu máš, se nahrají samy.
+
 ## 0.1 (rozpracováno, simulátor a build z Xcode na vlastní iPhone)
 - Nahoře na mapě jen tři kulatá tlačítka: vlevo menu, vpravo přepínač mapa / letecká a filtr (trychtýř s červeným číslem, kolik voleb je zapnutých). Řádek malých ikonek typů je pryč, typy se vybírají v trychtýři.
 - Přepínač mapy má ikonku složené mapy ve stejné barvě jako trychtýř, bez modré. Při letecké mapě je ikonka plná.

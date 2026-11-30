@@ -6,6 +6,8 @@ struct StoredPhoto: View {
     let id: String
     var variant: PhotoStore.Variant = .full
     @State private var image: UIImage?
+    /// Pro jakou fotku je `image` nactena.
+    @State private var loadedID: String?
 
     var body: some View {
         Color(uiColor: .secondarySystemFill)
@@ -18,12 +20,15 @@ struct StoredPhoto: View {
                 }
             }
             .clipped()
-            .task(id: id) {
+            // Fotka z iCloudu muze dorazit pozdeji: po kazde stazene fotce se zkusi nacist znovu.
+            .task(id: "\(id)|\(loadedID == id ? 0 : CloudSync.shared.photoRevision)") {
+                guard loadedID != id else { return }
                 let id = id, variant = variant
                 let loaded = await Task.detached(priority: .userInitiated) {
                     PhotoStore.load(id, variant)
                 }.value
                 withAnimation(.easeOut(duration: 0.15)) { image = loaded }
+                if loaded != nil { loadedID = id }
             }
             .accessibilityLabel("Spot photo")
     }

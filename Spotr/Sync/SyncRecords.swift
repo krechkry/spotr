@@ -1,0 +1,211 @@
+import Foundation
+import CloudKit
+import CryptoKit
+
+/// Zona v iCloudu. Prazdne jmeno = moje hlavni soukroma zona "Spots", prazdny vlastnik = ja.
+/// Crew seznam ma vlastni zonu "crew-<id>", kterou jde sdilet odkazem (CKShare na celou zonu).
+struct SyncZone: Hashable, Codable {
+    var name: String
+    var owner: String
+
+    static let main = SyncZone(name: "", owner: "")
+    static let mainZoneName = "Spots"
+
+    /// Zona patri mne (lezi v moji soukrome databazi), jinak je to cizi crew ve sdilene databazi.
+    var isMine: Bool { owner.isEmpty }
+
+    var zoneID: CKRecordZone.ID {
+        CKRecordZone.ID(
+            zoneName: name.isEmpty ? Self.mainZoneName : name,
+            ownerName: owner.isEmpty ? CKCurrentUserDefaultName : owner
+        )
+    }
+
+    init(name: String, owner: String) {
+        self.name = name
+        self.owner = owner
+    }
+
+    init(_ zoneID: CKRecordZone.ID) {
+        name = zoneID.zoneName == Self.mainZoneName ? "" : zoneID.zoneName
+        owner = zoneID.ownerName == CKCurrentUserDefaultName ? "" : zoneID.ownerName
+    }
+
+    /// Klic do denicku synchronizace.
+    var key: String { "\(owner)/\(name)" }
+}
+
+/// Druhy zaznamu v iCloudu. Jmeno zaznamu je "<druh>.<id>", takze z nej jde poznat, co to je.
+enum SyncKind: String, CaseIterable {
+    case spot, photo, list, entry, rating, profile
+
+    var recordType: String {
+        switch self {
+        case .spot: "Spot"
+        case .photo: "Photo"
+        case .list: "List"
+        case .entry: "ListEntry"
+        case .rating: "Rating"
+        case .profile: "Profile"
+        }
+    }
+
+    func recordName(_ id: String) -> String { "\(rawValue).\(id)" }
+
+    /// Rozlozi jmeno zaznamu na druh a id.
+    static func parse(_ recordName: String) -> (SyncKind, String)? {
+        guard let dot = recordName.firstIndex(of: ".") else { return nil }
+        guard let kind = SyncKind(rawValue: String(recordName[..<dot])) else { return nil }
+        return (kind, String(recordName[recordName.index(after: dot)...]))
+    }
+}
+
+/// Polozka v denicku: co uz je v iCloudu. Klic je zona + jmeno zaznamu.
+struct SyncRef: Hashable {
+    let zone: SyncZone
+    let recordName: String
+
+    var key: String { zone.key + "|" + recordName }
+    var recordID: CKRecord.ID { CKRecord.ID(recordName: recordName, zoneID: zone.zoneID) }
+
+    init(zone: SyncZone, recordName: String) {
+        self.zone = zone
+        self.recordName = recordName
+    }
+
+    init(_ recordID: CKRecord.ID) {
+        zone = SyncZone(recordID.zoneID)
+        recordName = recordID.recordName
+    }
+
+    /// Zpet z klice v denicku.
+    init?(key: String) {
+        guard let bar = key.firstIndex(of: "|"), let slash = key.firstIndex(of: "/"), slash < bar else { return nil }
+        zone = SyncZone(name: String(key[key.index(after: slash)..<bar]), owner: String(key[..<slash]))
+        recordName = String(key[key.index(after: bar)...])
+    }
+}
+
+// MARK: - Hodnoty spotu pro iCloud
+
+/// Vsechno, co se u spotu synchronizuje. Bez databaze, kvuli testum.
+struct SpotFields: Codable, Equatable {
+    var name = ""
+    var typeRaw = ""
+    var extraTypesRaw: [String] = []
+    var note = ""
+    var bustRaw = ""
+    var bestTime = ""
+    var photoIDs: [String] = []
+    var latitude = 0.0
+    var longitude = 0.0
+    var createdAt = Date(timeIntervalSince1970: 0)
+    var importSource = ""
+    /// Odkaz na puvodni mapu jde jen do moji soukrome zony, crew ho nevidi.
+    var importSourceURL = ""
+    var importedAt: Date?
+    var downloadedPhotoURLs: [String] = []
+    var addedByID = ""
+    var addedByName = ""
+
+    /// Otisk hodnot: kdyz se zmeni, spot se znovu nahraje.
+    var fingerprint: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        encoder.dateEncodingStrategy = .secondsSince1970
+        var copy = self
+        // Polohu zaokrouhlit, at se spot nenahrava kvuli nepatrnym rozdilum v desetinach.
+        copy.latitude = (latitude * 1e7).rounded() / 1e7
+        copy.longitude = (longitude * 1e7).rounded() / 1e7
+        let data = (try? encoder.encode(copy)) ?? Data()
+        return SyncHash.of(data)
+    }
+
+    enum Key {
+        static let name = "name", type = "type", extraTypes = "extraTypes", note = "note", bust = "bust"
+        static let bestTime = "bestTime", photoIDs = "photoIDs", location = "location", createdAt = "createdAt"
+        static let importSource = "importSource", importSourceURL = "importSourceURL", importedAt = "importedAt"
+        static let downloadedPhotoURLs = "downloadedPhotoURLs", addedByID = "addedByID", addedByName = "addedByName"
+    }
+
+    /// Zapise hodnoty do zaznamu. `isPrivate` = moje soukroma zona (jen tam jde odkaz na zdroj importu).
+    func write(to record: CKRecord, isPrivate: Bool) {
+        record[Key.name] = name
+        record[Key.type] = typeRaw
+        record[Key.extraTypes] = extraTypesRaw
+        record[Key.note] = note
+        record[Key.bust] = bustRaw
+        record[Key.bestTime] = bestTime
+        record[Key.photoIDs] = photoIDs
+        record[Key.location] = CLLocation(latitude: latitude, longitude: longitude)
+        record[Key.createdAt] = createdAt
+        record[Key.importSource] = importSource
+        record[Key.importSourceURL] = isPrivate ? importSourceURL : ""
+        record[Key.importedAt] = importedAt
+        record[Key.downloadedPhotoURLs] = downloadedPhotoURLs
+        record[Key.addedByID] = addedByID
+        record[Key.addedByName] = addedByName
+    }
+
+    init() {}
+
+    init(record: CKRecord) {
+        name = record[Key.name] as? String ?? ""
+        typeRaw = record[Key.type] as? String ?? ""
+        extraTypesRaw = record[Key.extraTypes] as? [String] ?? []
+        note = record[Key.note] as? String ?? ""
+        bustRaw = record[Key.bust] as? String ?? ""
+        bestTime = record[Key.bestTime] as? String ?? ""
+        photoIDs = record[Key.photoIDs] as? [String] ?? []
+        if let location = record[Key.location] as? CLLocation {
+            latitude = location.coordinate.latitude
+            longitude = location.coordinate.longitude
+        }
+        createdAt = record[Key.createdAt] as? Date ?? Date()
+        importSource = record[Key.importSource] as? String ?? ""
+        importSourceURL = record[Key.importSourceURL] as? String ?? ""
+        importedAt = record[Key.importedAt] as? Date
+        downloadedPhotoURLs = record[Key.downloadedPhotoURLs] as? [String] ?? []
+        addedByID = record[Key.addedByID] as? String ?? ""
+        addedByName = record[Key.addedByName] as? String ?? ""
+    }
+
+    /// Fotky po konfliktu: poradi ze serveru, za nim fotky, ktere mam jen ja (pridal je nekdo z crew
+    /// a ja soucasne). Smazani fotky soucasne s pridanim jine fotky muze smazanou fotku vratit, to je mensi zlo.
+    static func mergedPhotos(server: [String], local: [String]) -> [String] {
+        var result = server
+        for id in local where !result.contains(id) { result.append(id) }
+        return result
+    }
+}
+
+enum SyncHash {
+    static func of(_ data: Data) -> String {
+        SHA256.hash(data: data).prefix(12).map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func of(_ text: String) -> String { of(Data(text.utf8)) }
+}
+
+/// Systemova data zaznamu (zmenovy tag apod.), ulozena u spotu, aby se dalsi zmena dala poslat bez konfliktu.
+enum RecordArchive {
+    static func encode(_ record: CKRecord) -> Data {
+        let coder = NSKeyedArchiver(requiringSecureCoding: true)
+        record.encodeSystemFields(with: coder)
+        coder.finishEncoding()
+        return coder.encodedData
+    }
+
+    static func decode(_ data: Data?) -> CKRecord? {
+        guard let data, let coder = try? NSKeyedUnarchiver(forReadingFrom: data) else { return nil }
+        coder.requiresSecureCoding = true
+        defer { coder.finishDecoding() }
+        return CKRecord(coder: coder)
+    }
+
+    /// Zaznam pro odeslani: z ulozenych systemovych dat, nebo novy.
+    static func record(type: String, id: CKRecord.ID, data: Data?) -> CKRecord {
+        if let old = decode(data), old.recordID == id, old.recordType == type { return old }
+        return CKRecord(recordType: type, recordID: id)
+    }
+}

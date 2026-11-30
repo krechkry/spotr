@@ -6,7 +6,7 @@ import SwiftData
 @MainActor
 final class SampleSpotsTests: XCTestCase {
     func testRemovesOnlySampleSpots() throws {
-        let container = try ModelContainer(for: Spot.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try ModelContainer(for: Spot.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
         let context = container.mainContext
 
         let sample = Spot(name: "Rail 1", type: .railFlat, latitude: 50.1, longitude: 14.4, isSample: true)

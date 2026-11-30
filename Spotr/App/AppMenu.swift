@@ -1,14 +1,20 @@
 import SwiftUI
+import SwiftData
 
 /// Burger menu vlevo nahore: nastaveni a dalsi nabidky, ktere nepatri primo na mapu.
 /// Vyjede zleva pres celou obrazovku, zavira se krizkem vlevo nahore nebo tahem doleva.
-/// Faze 2 sem prida Ucet (iCloud) a Crew: patri jako prvni sekce nad "Spoty".
-/// Do te doby tu nejsou, ani jako "Brzy" (prazdne polozky bez funkce by jen mátly).
+/// Prvni sekce je Ucet (prezdivka a iCloud) a Seznamy s crew (faze 2).
 struct AppMenu: View {
     /// Zavre menu (s animaci doleva).
     var close: () -> Void
     /// Otevre import mapy (menu se napred zavre).
     var importMap: () -> Void
+    /// Ukaze seznam na mape (menu se zavre).
+    var showList: (UUID) -> Void = { _ in }
+    /// Otevrit rovnou stranku (napr. Seznamy po prijeti pozvanky do crew).
+    var startPage: MenuPage? = nil
+
+    @Query private var lists: [SpotList]
 
     @State private var path = NavigationPath()
     /// Jak daleko je menu prstem odtazene doleva.
@@ -17,6 +23,16 @@ struct AppMenu: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                Section {
+                    NavigationLink(value: MenuPage.account) {
+                        MenuRow(title: "Account", subtitle: accountSubtitle, systemImage: "person.crop.circle.fill", tint: .purple)
+                    }
+                    NavigationLink(value: MenuPage.lists) {
+                        MenuRow(title: "Lists and crew", subtitle: listsSubtitle, systemImage: "person.2.fill", tint: .orange)
+                    }
+                } header: {
+                    Text("You and your crew")
+                }
                 Section("Spots") {
                     Button {
                         close()
@@ -50,6 +66,9 @@ struct AppMenu: View {
             .navigationDestination(for: MenuPage.self) { page in
                 switch page {
                 case .about: AboutView()
+                case .account: AccountView()
+                case .lists: ListsView(showOnMap: showList)
+                case .list(let id): ListDetailView(listID: id, showOnMap: showList)
                 }
             }
             .toolbar {
@@ -81,11 +100,27 @@ struct AppMenu: View {
                 }
         )
         .accessibilityAddTraits(.isModal)
+        .onAppear {
+            if let startPage, path.isEmpty { path.append(startPage) }
+        }
     }
-}
 
-private enum MenuPage: Hashable {
-    case about
+    private var accountSubtitle: String {
+        let sync = CloudSync.shared
+        let name = sync.nickname.isEmpty ? String(localized: "No nickname yet") : sync.nickname
+        switch sync.status {
+        case .noAccount: return name + ", " + String(localized: "without iCloud")
+        case .failed: return name + ", " + String(localized: "iCloud sync paused")
+        default: return name
+        }
+    }
+
+    private var listsSubtitle: String {
+        guard !lists.isEmpty else { return String(localized: "Lists of spots, shared with friends") }
+        let crew = lists.filter(\.isCrew).count
+        let text = CountText.lists(lists.count)
+        return crew > 0 ? text + ", " + String(localized: "crew: \(crew)") : text
+    }
 }
 
 private struct MenuRow: View {

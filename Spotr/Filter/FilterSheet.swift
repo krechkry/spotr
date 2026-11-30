@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Cely filtr: vsechny typy spotu v jedne mrizce (s ikonkou a poctem) a odkud spoty jsou.
 /// Zadne kategorie: vsechny typy jsou si rovny.
@@ -7,12 +8,40 @@ struct FilterSheet: View {
     /// Vsechny spoty, kvuli poctum u typu a seznamu zdroju.
     let spots: [Spot]
     @Environment(\.dismiss) private var dismiss
+    @Query(sort: \SpotList.name) private var lists: [SpotList]
+    @Query private var entries: [ListEntry]
 
     private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
 
     var body: some View {
         NavigationStack {
             List {
+                if !lists.isEmpty {
+                    Section {
+                        ForEach(lists) { list in
+                            Button {
+                                filter.listID = filter.listID == list.id ? nil : list.id
+                            } label: {
+                                HStack {
+                                    ListIcon(list: list)
+                                    Text(list.name)
+                                        .foregroundStyle(Color.primary)
+                                        .lineLimit(1)
+                                    Spacer()
+                                    Text("\(ListActions.spotIDs(in: list, spots: spots, entries: entries).count)")
+                                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                                        .monospacedDigit()
+                                    Checkmark(isOn: filter.listID == list.id)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("List")
+                    } footer: {
+                        Text("Nothing selected = all spots.")
+                    }
+                }
+
                 Section {
                     LazyVGrid(columns: columns, spacing: 8) {
                         ForEach(SpotType.allCases) { type in

@@ -1,8 +1,10 @@
 import SwiftUI
 import SwiftData
+import CloudKit
 
 @main
 struct SpotrApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     let container: ModelContainer
 
     init() {
@@ -10,9 +12,13 @@ struct SpotrApp: App {
             // Databaze spotu zustava ve vlastni slozce appky. Bez pevne cesty by ji SwiftData kvuli
             // App Group (sdilena slozka pro "Sdilet > Spotr") presunula do sdilene slozky a appka
             // by prestala videt dosud ulozene spoty.
+            // iCloud resi `CloudSync` (CKSyncEngine), ne SwiftData: ta umi jen soukromou databazi bez sdileni.
             try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
             let url = URL.applicationSupportDirectory.appending(path: "default.store")
-            container = try ModelContainer(for: Spot.self, configurations: ModelConfiguration(url: url))
+            container = try ModelContainer(
+                for: Spot.self, SpotList.self, ListEntry.self, SpotRating.self,
+                configurations: ModelConfiguration(url: url, cloudKitDatabase: .none)
+            )
         } catch {
             fatalError("Nepodarilo se otevrit ulozene spoty: \(error)")
         }
@@ -26,6 +32,7 @@ struct SpotrApp: App {
         #else
         SampleSpots.removeAll(from: container.mainContext)
         #endif
+        CloudSync.shared.start(container: container)
     }
 
     var body: some Scene {
@@ -41,5 +48,28 @@ struct SpotrApp: App {
             #endif
         }
         .modelContainer(container)
+    }
+}
+
+/// Push od iCloudu (zmeny od crew) a otevreni odkazu na crew seznam.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        configuration.delegateClass = SceneDelegate.self
+        return configuration
+    }
+}
+
+final class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    /// Appka nebezela a otevrela se odkazem na crew seznam.
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        if let metadata = connectionOptions.cloudKitShareMetadata {
+            MainActor.assumeIsolated { CloudSync.shared.accept(metadata) }
+        }
+    }
+
+    /// Odkaz na crew seznam, kdyz appka uz bezi.
+    func windowScene(_ windowScene: UIWindowScene, userDidAcceptCloudKitShareWith cloudKitShareMetadata: CKShare.Metadata) {
+        MainActor.assumeIsolated { CloudSync.shared.accept(cloudKitShareMetadata) }
     }
 }

@@ -13,14 +13,18 @@ struct SpotFilter: Equatable, Codable {
     var onlyMine = false
     /// Vybrane zdroje (`SpotSource.key`). Prazdne = vsechny zdroje.
     var sources: Set<String> = []
+    /// Jen spoty z jednoho seznamu (faze 2). Nil = vsechny spoty.
+    var listID: UUID?
 
-    var isActive: Bool { !types.isEmpty || onlyMine || !sources.isEmpty }
+    var isActive: Bool { !types.isEmpty || onlyMine || !sources.isEmpty || listID != nil }
 
     /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Kazdy typ se pocita zvlast, vsechny typy jsou si rovny.
-    var activeCount: Int { types.count + (onlyMine ? 1 : 0) + sources.count }
+    var activeCount: Int { types.count + (onlyMine ? 1 : 0) + sources.count + (listID != nil ? 1 : 0) }
 
-    func matches(_ spot: Spot) -> Bool {
-        matches(types: spot.allTypes, isSample: spot.isSample, source: SpotSource.key(for: spot))
+    /// - Parameter listMembers: spoty vybraneho seznamu (`listID`). Nil = seznam se nehlida.
+    func matches(_ spot: Spot, listMembers: Set<UUID>? = nil) -> Bool {
+        if listID != nil, let listMembers, !listMembers.contains(spot.id) { return false }
+        return matches(types: spot.allTypes, isSample: spot.isSample, source: SpotSource.key(for: spot))
     }
 
     /// Stejne jako `matches(_:)`, jen bez databaze (kvuli testum).

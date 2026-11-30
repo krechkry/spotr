@@ -2,7 +2,8 @@ import Foundation
 import SwiftData
 import CoreLocation
 
-/// Jeden spot ulozeny v telefonu (SwiftData). Ve fazi 2 se k tomu prida synchronizace pres iCloud.
+/// Jeden spot ulozeny v telefonu (SwiftData). Od faze 2 se synchronizuje pres iCloud (`CloudSync`):
+/// SwiftData je mistni databaze, CloudKit zaloha a sdileni s crew.
 ///
 /// Nove vlastnosti maji vzdy vychozi hodnotu, aby SwiftData starsi ulozena data prevedla sama
 /// (lightweight migrace) a pozdeji to zvladl i CloudKit.
@@ -40,6 +41,18 @@ final class Spot {
     /// Odkazy na fotky, ktere uz se ke spotu stahly. Aby opakovany import nestahoval stejne fotky znovu.
     var downloadedPhotoURLs: [String] = []
 
+    // iCloud a crew (faze 2)
+    /// Zona v iCloudu, kde spot lezi. Prazdne = moje soukroma zona "Spots".
+    /// "crew-<id seznamu>" = spot patri do crew seznamu a vidi ho vsichni clenove.
+    var zoneName: String = ""
+    /// Kdo zonu vlastni. Prazdne = ja, jinak iCloud id zakladatele crew (u spotu z ciziho crew seznamu).
+    var zoneOwner: String = ""
+    /// Systemova data posledni verze zaznamu z iCloudu (kvuli konfliktum). Nil = jeste nebyl v iCloudu.
+    var recordData: Data? = nil
+    /// Kdo spot pridal: iCloud id v ramci appky (prazdne = ja, starsi spoty) a prezdivka v dobe pridani.
+    var addedByID: String = ""
+    var addedByName: String = ""
+
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()
         self.name = name
@@ -68,6 +81,20 @@ final class Spot {
     var bust: BustLevel {
         get { BustLevel(rawValue: bustRaw) ?? .unknown }
         set { bustRaw = newValue.rawValue }
+    }
+
+    /// Kde spot v iCloudu lezi.
+    var zone: SyncZone {
+        get { SyncZone(name: zoneName, owner: zoneOwner) }
+        set {
+            zoneName = newValue.name
+            zoneOwner = newValue.owner
+        }
+    }
+
+    /// Spot pridal nekdo jiny (z crew). Spoty bez autora jsou moje (pridane pred iCloudem nebo bez nej).
+    func isAddedByOther(myID: String) -> Bool {
+        !addedByID.isEmpty && addedByID != myID
     }
 
     var coordinate: CLLocationCoordinate2D {

@@ -59,6 +59,18 @@ enum PhotoStore {
         }
     }
 
+    /// Fotka je v telefonu (u fotek z iCloudu muze chvili trvat, nez se stahne).
+    static func exists(_ id: String) -> Bool {
+        FileManager.default.fileExists(atPath: url(for: id, .full).path)
+    }
+
+    /// Fotka stazena z iCloudu (uz je zmensena a bez metadat, jen se zkopiruje).
+    static func replace(_ id: String, _ variant: Variant, with file: URL) {
+        let target = url(for: id, variant)
+        try? FileManager.default.removeItem(at: target)
+        try? FileManager.default.copyItem(at: file, to: target)
+    }
+
     static func load(_ id: String, _ variant: Variant) -> UIImage? {
         UIImage(contentsOfFile: url(for: id, variant).path)
     }

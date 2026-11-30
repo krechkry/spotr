@@ -94,6 +94,13 @@
 			</dict>
 		</dict>
 	</array>
+	<!-- Faze 2: odkaz na crew seznam (iCloud sdileni) otevre Spotr, zmeny od crew chodi pres tichy push.
+	     SpotrCloudSync zapina synchronizaci (CloudSync). Musi byt false, dokud v project.yml nejsou iCloud entitlements.
+	     Se zapnutim pridat UIBackgroundModes: remote-notification (tichy push od iCloudu). -->
+	<key>SpotrCloudSync</key>
+	<false/>
+	<key>CKSharingSupported</key>
+	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 </dict>

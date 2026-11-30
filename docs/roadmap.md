@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (inbox z buildu 3 hotový: bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu. Další na řadě fáze 2: iCloud, sdílení, crew, hodnocení, běží v jiné session). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (fáze 2 Crew: seznamy, crew, hodnocení a iCloud v kódu, iCloud čeká na registraci kontejneru. Předtím: inbox z buildu 3 hotový: bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu. Další na řadě fáze 2: iCloud, sdílení, crew, hodnocení, běží v jiné session). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -56,6 +56,30 @@ Poznámky z kroku 1.5:
 - Ikona je pracovní (bílý pin s railem na modrém), finální art je otevřená otázka.
 
 Drobnosti, které se vejdou do kroků podle místa: animace "doskočení" pinu, haptika, poloha uživatele na mapě (jen po povolení, nikam se neukládá), navigace.
+
+## Fáze 2 "Crew" po krocích (od 2026-11-30)
+Technika a důvody v [decisions.md](decisions.md) (2026-11-30, Fáze 2). Krátce: SwiftData v telefonu + vlastní synchronizace `CloudSync` nad Apple `CKSyncEngine`, každý crew seznam = vlastní zóna v iCloudu sdílená odkazem.
+
+- [x] **2.1 iCloud synchronizace (kód)** (2026-11-30): spoty, fotky (zvlášť jako záznamy), seznamy, hodnocení a přezdívka do soukromé iCloud databáze, mezi zařízeními, stávající spoty se po zapnutí nahrají samy. Deníček otisků (`SyncLedger`) hledá změny po každém uložení. Stav v menu > Účet. **Zatím vypnuté** přepínačem, dokud není zaregistrovaný iCloud kontejner (viz 2.5).
+- [x] **2.2 Seznamy** (2026-11-30): menu > Seznamy a crew (nový, přejmenovat, smazat, spoty v seznamu), karta spotu > Seznamy (zaškrtávání, nový seznam), seznam na mapě (kapsle nahoře, i v trychtýři), nový spot při vybraném seznamu patří do něj.
+- [x] **2.3 Crew (kód)** (2026-11-30): Sdílet s crew = odkaz (CKShare na zónu seznamu, kdo má odkaz, může přidávat), přijetí odkazu otevře Spotr a seznam se objeví, "Přidal" u cizích spotů, členové, zrušení sdílení, odchod z crew, smazání crew seznamu. Přezdívka v menu > Účet.
+- [x] **2.4 Hodnocení** (2026-11-30): 1 až 5 hvězd na člověka, průměr, počet a kdo jak hodnotil na kartě spotu.
+- [ ] **2.5 Zapnutí iCloudu** (čeká na Krystofa): přihlásit Xcode k vývojářskému účtu, pak Claude zaregistruje kontejner `iCloud.cz.krechler.spotr` a push, zapne přepínač, obnoví App Store profily a připraví schéma pro produkci (Krystof v CloudKit konzoli klikne "Deploy to Production"). Postup v [app-store.md](app-store.md#icloud-faze-2).
+- [ ] **2.6 Test s kamarády přes TestFlight:** testovací scénář v [app-store.md](app-store.md#co-testovat-crew). Ověřit synchronizaci mezi dvěma telefony a crew se dvěma různými iCloud účty (v simulátoru bez přihlášeného iCloudu nejde).
+- [ ] **2.7 "Doplň fotky" z galerie** k pinům bez fotky (z původního plánu fáze 2, zatím nezačaté).
+
+Poznámky z kroků 2.1 až 2.4:
+- Ověřeno v simulátoru (iPhone 18 Pro, iOS 27.2) anglicky i česky, bez iCloudu: menu se sekcí Ty a tvoje crew, Účet (přezdívka, "Nepřihlášený iCloud"), Seznamy (crew a moje), detail seznamu (Ukázat na mapě, Sdílet s crew, spoty), seznam na mapě (Praha street, 5 z 60), karta crew spotu s "Přidal: Honza" a hodnocením 4,0 ze 2. Ukázková data přes `-demoLists`.
+- 64 unit testů zeleně (19 nových: zóny, jména záznamů, převod spotu na záznam a zpět, otisky, co nahrát a smazat včetně fotek a přesunu do crew, hodnocení, filtr podle seznamu).
+- Skutečný iCloud (záloha, druhé zařízení, crew s jiným účtem) jde ověřit až po 2.5 na telefonech.
+- Omezení: spot může být jen v jednom crew seznamu (CloudKit sdílí celé zóny). Cizí spot z crew nejde přesunout do jiného crew seznamu.
+- Nápady na později: komentáře u hodnocení, upozornění "Honza přidal spot do BCN výlet", spot do crew přímo při přidávání (výběr seznamu ve formuláři), web pro odkaz na seznam bez appky (fáze 4).
+
+### Plán na fázi 3 (veřejná komunitní databáze), navazuje na fázi 2
+- Stejné záznamy jako teď (Spot, Photo, Rating) půjdou i do **veřejné databáze CloudKitu**. Zveřejnění spotu = kopie záznamu s odkazem na původní id (`sourceSpotID`), autor (iCloud id a přezdívka) zůstává. Soukromé a crew spoty se nezveřejňují samy, jen výslovným krokem.
+- Poloha je už teď `CLLocation`, ve veřejné databázi podle ní půjde hledat spoty v okolí (dotaz podle vzdálenosti, případně dlaždice podle geohashe).
+- Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
+- Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
 
 ## Vize
 Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky na pár ťuků, má barvu podle typu, po ťuknutí ukáže fotku a popis, jde sdílet jako seznam a appka umí importovat Google mapy. Zdarma, jednoduše, komunitně, bez komerčního záměru. Podrobně v [navrh.md](navrh.md).

@@ -116,3 +116,29 @@ Keywords (nejvíc 100 znaků):
 > bmx,skate,skateboarding,scooter,scoot,inline,street,spots,map,rail,ledge,stairs,gap,manual pad,diy
 
 Čeština jde v App Store Connect přidat jako další jazyk (vpravo nahoře u verze appky), české texty jsou výš.
+
+## iCloud (fáze 2)
+Synchronizace a crew jsou v kódu, ale vypnuté, dokud u Applu není zaregistrovaný iCloud kontejner. Bez něj by neprošel podpis buildu na telefon ani TestFlight.
+
+### Krystof (jednou)
+1. **Přihlásit Xcode:** otevři Xcode > Settings (Cmd+,) > Accounts > + > Apple ID a přihlas se účtem, pod kterým je Spotr. Nic dalšího, napiš Claudovi.
+2. Claude pak sám: přihlášený Xcode zaregistruje kontejner `iCloud.cz.krechler.spotr` a push k appce, Claude zapne iCloud v projektu (`project.yml` + `SpotrCloudSync` v `Spotr/Info.plist`), založí nové App Store profily s iCloudem a spustí vývojový build, který v iCloudu vytvoří typy záznamů (schéma).
+3. **Schéma do produkce** (bez toho TestFlight build iCloud neuvidí, testovací build v Xcode používá vývojové prostředí, TestFlight produkční): otevři [CloudKit Console](https://icloud.developer.apple.com) > kontejner `iCloud.cz.krechler.spotr` > Schema > **Deploy Schema Changes...** > Deploy. Zkontroluj, že jsou tam typy Spot, Photo, List, ListEntry, Rating a Profile.
+4. Claude nahraje nový build do TestFlightu.
+
+### Co testovat (crew)
+Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba se Spotrem z TestFlightu.
+
+Česky (pro testery):
+
+> Spotr umí crew. Spoty, fotky a seznamy se zálohují do tvého iCloudu, smazáním appky už o ně nepřijdeš. Vyzkoušej: 1) Menu > Účet: nastav si přezdívku a koukni, jestli je "Zálohováno v iCloudu". 2) Menu > Seznamy a crew > Nový seznam, pak na kartě spotu Seznamy a přidej do něj pár spotů. 3) V seznamu Sdílet s crew a pošli odkaz kámošovi. 4) Kámoš odkaz otevře, Spotr se zeptá a seznam se mu objeví na mapě. 5) Kámoš přidá do seznamu spot s fotkou (seznam musí mít vybraný na mapě, nebo přes Seznamy na kartě spotu). Objeví se ti do minuty? Je u něj "Přidal" a jeho přezdívka? 6) Oba ohodnoťte stejný spot hvězdami. Sedí průměr a počet? Co nefunguje, pošli screenshot.
+
+Anglicky (What to Test):
+
+> Spotr now has crews. Your spots, photos and lists are backed up to your iCloud, so deleting the app no longer loses them. Try this: 1) Menu > Account: set a nickname and check it says "Backed up in iCloud". 2) Menu > Lists and crew > New list, then add a few spots to it from a spot card (Lists). 3) In the list, tap Share with your crew and send the link to a friend. 4) Your friend opens the link, Spotr asks, and the list shows up on their map. 5) Your friend adds a spot with a photo to the list (pick the list on the map first, or use Lists on the spot card). Does it show up for you within a minute? Does it say "Added by" with their nickname? 6) Both rate the same spot. Are the average and count right? If something breaks, send a screenshot.
+
+Testovací scénář navíc (Krystof sám, dvě zařízení se stejným iCloudem, třeba iPhone a iPad, nebo smazání a nová instalace appky):
+- Po zapnutí iCloudu se tvoje stávající spoty nahrají (menu > Účet ukazuje, kolik zbývá). U stovek fotek to chvíli trvá, appka může být zavřená, pokračuje při dalším otevření.
+- Smaž appku, nainstaluj znovu z TestFlightu: spoty a fotky se vrátí.
+- Úprava spotu na jednom zařízení se objeví na druhém.
+- Odhlášení z iCloudu: spoty v telefonu zůstanou, zmizí jen cizí crew seznamy.

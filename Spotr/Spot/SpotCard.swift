@@ -11,6 +11,7 @@ struct SpotCard: View {
 
     @Environment(\.modelContext) private var context
     @State private var isEditing = false
+    @State private var isChoosingLists = false
     @State private var isChoosingNavigation = false
     @State private var quickPick: [PhotosPickerItem] = []
     @State private var isSavingPhotos = false
@@ -35,6 +36,7 @@ struct SpotCard: View {
                 }
                 actions
                 details
+                RatingSection(spot: spot)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
                 CompletenessPrompt(spot: spot) { isEditing = true }
             }
@@ -51,6 +53,11 @@ struct SpotCard: View {
         }
         .sheet(isPresented: $isEditing) {
             SpotEditor(spot: spot, onDelete: onDelete)
+        }
+        .sheet(isPresented: $isChoosingLists) {
+            AddToListSheet(spot: spot)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $viewer) { request in
             let ids = spot.photoIDs
@@ -130,6 +137,11 @@ struct SpotCard: View {
                 ActionLabel(title: "Share", systemImage: "square.and.arrow.up")
             }
             Button {
+                isChoosingLists = true
+            } label: {
+                ActionLabel(title: "Lists", systemImage: spot.zoneName.isEmpty ? "bookmark" : "person.2.fill")
+            }
+            Button {
                 isEditing = true
             } label: {
                 ActionLabel(title: "Edit", systemImage: "pencil")
@@ -148,6 +160,12 @@ struct SpotCard: View {
         return line
     }
 
+    /// Kdo spot pridal: jen u spotu od nekoho jineho z crew (u mych spotu by to bylo zbytecne).
+    private var addedBy: String? {
+        guard spot.isAddedByOther(myID: CloudSync.shared.myID) else { return nil }
+        return spot.addedByName.isEmpty ? String(localized: "Someone from your crew") : spot.addedByName
+    }
+
     @ViewBuilder
     private var details: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -163,6 +181,11 @@ struct SpotCard: View {
             InfoRow(systemImage: "clock.fill", title: "Best time", tint: .secondary) {
                 Text(spot.bestTime.isEmpty ? String(localized: "Unknown") : spot.bestTime)
                     .foregroundStyle(spot.bestTime.isEmpty ? .secondary : .primary)
+            }
+            if let addedBy {
+                InfoRow(systemImage: "person.fill", title: "Added by", tint: .secondary) {
+                    Text(addedBy)
+                }
             }
             if !spot.importSource.isEmpty {
                 InfoRow(systemImage: "square.and.arrow.down.fill", title: "Imported", tint: .secondary) {

@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ left to upload" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbývá nahrát: %@"
+          }
+        }
+      }
+    },
     "%@, %lld" : {
       "localizations" : {
         "cs" : {
@@ -61,6 +71,110 @@
         }
       }
     },
+    "%lld changes" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld změny"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld změny"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld změna"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld změn"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld change"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld changes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lists" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seznamy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seznamu"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seznam"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seznamů"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld list"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lists"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld m from “%@”" : {
       "localizations" : {
         "cs" : {
@@ -87,6 +201,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polohu má %1$lld z %2$lld fotek, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "%lld people" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lidé"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld člověka"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld člověk"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lidí"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld person"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld people"
+                }
+              }
+            }
           }
         }
       }
@@ -136,6 +302,58 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld photos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ratings" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hodnocení"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hodnocení"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hodnocení"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hodnocení"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rating"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ratings"
                 }
               }
             }
@@ -195,6 +413,68 @@
         }
       }
     },
+    "%lld stars" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hvězdy"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hvězdy"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hvězda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hvězd"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld star"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld stars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "(%@)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(%@)"
+          }
+        }
+      }
+    },
     "**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time." : {
       "localizations" : {
         "cs" : {
@@ -225,6 +505,16 @@
         }
       }
     },
+    "A spot can be in many lists, but only in one crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot může být v několika seznamech, ale jen v jednom crew seznamu."
+          }
+        }
+      }
+    },
     "A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type." : {
       "localizations" : {
         "cs" : {
@@ -241,6 +531,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O appce Spotr"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Účet"
           }
         }
       }
@@ -367,6 +667,16 @@
         }
       }
     },
+    "Add spots from the spot card: tap a pin on the map, then Lists." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty přidáš z karty spotu: ťukni na pin na mapě a pak na Seznamy."
+          }
+        }
+      }
+    },
     "Add the photos to it" : {
       "localizations" : {
         "cs" : {
@@ -383,6 +693,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidáno %lld"
+          }
+        }
+      }
+    },
+    "Added by" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidal"
+          }
+        }
+      }
+    },
+    "Added by %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidal %@"
+          }
+        }
+      }
+    },
+    "Added by someone from the crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidal někdo z crew"
           }
         }
       }
@@ -427,12 +767,32 @@
         }
       }
     },
+    "Anyone with the link can see the spots of this list and add spots and photos. Spots you put in this list move to the crew list in iCloud." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdo má odkaz, vidí spoty tohoto seznamu a může přidávat spoty a fotky. Spoty, které sem dáš, se v iCloudu přesunou do crew seznamu."
+          }
+        }
+      }
+    },
     "Apple Maps" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Maps"
+          }
+        }
+      }
+    },
+    "Backed up in iCloud" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zálohováno v iCloudu"
           }
         }
       }
@@ -477,12 +837,42 @@
         }
       }
     },
+    "Can't add the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot nejde přidat"
+          }
+        }
+      }
+    },
+    "Can't reach iCloud right now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud teď není dostupný."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zrušit"
+          }
+        }
+      }
+    },
+    "Checking iCloud" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroluju iCloud"
           }
         }
       }
@@ -587,6 +977,16 @@
         }
       }
     },
+    "Couldn't join the crew list. Check your internet and iCloud." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do crew seznamu se nepodařilo připojit. Zkontroluj internet a iCloud."
+          }
+        }
+      }
+    },
     "Couldn't load the Google Maps list. This route is experimental and Google can shut it down at any time. Google My Maps works reliably: create a map at mymaps.google.com, import your list into it and paste its link here." : {
       "localizations" : {
         "cs" : {
@@ -613,6 +1013,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky se nepodařilo načíst."
+          }
+        }
+      }
+    },
+    "Create" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit"
+          }
+        }
+      }
+    },
+    "Creator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakladatel"
+          }
+        }
+      }
+    },
+    "Crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew"
+          }
+        }
+      }
+    },
+    "Crew list, not shared yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew seznam, zatím nesdílený"
+          }
+        }
+      }
+    },
+    "Crew lists" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew seznamy"
+          }
+        }
+      }
+    },
+    "Crew member" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Člen crew"
+          }
+        }
+      }
+    },
+    "Crew, everyone in it sees the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew, spot uvidí všichni v ní"
           }
         }
       }
@@ -658,12 +1128,32 @@
         }
       }
     },
+    "Delete %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat %@?"
+          }
+        }
+      }
+    },
     "Delete spot" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smazat spot"
+          }
+        }
+      }
+    },
+    "Delete the list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat seznam"
           }
         }
       }
@@ -884,6 +1374,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rovný rail u chodníku, dobrý nájezd."
+          }
+        }
+      }
+    },
+    "For example Prague street, Barcelona trip, Crew." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Třeba Praha street, BCN výlet, Crew."
           }
         }
       }
@@ -1140,6 +1640,16 @@
         }
       }
     },
+    "Join my Spotr crew list %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
+          }
+        }
+      }
+    },
     "KML and KMZ (export from My Maps: three dots next to the map > Export to KML/KMZ), GPX, GeoJSON and CSV with coordinates. You can also open a file in Spotr straight from the Files app." : {
       "localizations" : {
         "cs" : {
@@ -1160,12 +1670,52 @@
         }
       }
     },
+    "Last sync %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naposledy %@"
+          }
+        }
+      }
+    },
     "Layers and colors to types" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vrstvy a barvy na typy"
+          }
+        }
+      }
+    },
+    "Leave" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odejít"
+          }
+        }
+      }
+    },
+    "Leave %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odejít z %@?"
+          }
+        }
+      }
+    },
+    "Leave the crew list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odejít z crew seznamu"
           }
         }
       }
@@ -1226,6 +1776,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odkaz na Google mapu"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznam"
+          }
+        }
+      }
+    },
+    "Lists" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznamy"
+          }
+        }
+      }
+    },
+    "Lists and crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznamy a crew"
+          }
+        }
+      }
+    },
+    "Lists of spots, shared with friends" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznamy spotů, sdílené s kámoši"
           }
         }
       }
@@ -1401,6 +1991,16 @@
         }
       }
     },
+    "My lists" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje seznamy"
+          }
+        }
+      }
+    },
     "My location" : {
       "localizations" : {
         "cs" : {
@@ -1417,6 +2017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Název"
+          }
+        }
+      }
+    },
+    "New list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový seznam"
           }
         }
       }
@@ -1441,12 +2051,42 @@
         }
       }
     },
+    "Nickname" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přezdívka"
+          }
+        }
+      }
+    },
     "No layer" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bez vrstvy"
+          }
+        }
+      }
+    },
+    "No lists yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádné seznamy"
+          }
+        }
+      }
+    },
+    "No lists yet. Create the first one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádné seznamy. Založ první."
           }
         }
       }
@@ -1481,12 +2121,42 @@
         }
       }
     },
+    "No nickname yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím bez přezdívky"
+          }
+        }
+      }
+    },
+    "Nobody rated it yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím nikdo nehodnotil"
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Žádné"
+          }
+        }
+      }
+    },
+    "Not signed in to iCloud" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřihlášený iCloud"
           }
         }
       }
@@ -1531,12 +2201,32 @@
         }
       }
     },
+    "Nothing selected = all spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nevybráno = všechny spoty."
+          }
+        }
+      }
+    },
     "Nothing selected = all types. A spot shows up when it has any of the selected types." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nic nevybráno = všechny typy. Spot se ukáže, když má aspoň jeden z vybraných typů."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -1557,6 +2247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jen moje"
+          }
+        }
+      }
+    },
+    "Only the person who created the crew list can share it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew seznam může sdílet jen ten, kdo ho založil."
           }
         }
       }
@@ -1681,6 +2381,16 @@
         }
       }
     },
+    "Put spots into lists like \"Prague street\" or \"Barcelona trip\". Share a list with a link and your crew can see its spots and add their own." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dávej spoty do seznamů jako \"Praha street\" nebo \"BCN výlet\". Seznam pošli odkazem a tvoje crew uvidí jeho spoty a může přidávat vlastní."
+          }
+        }
+      }
+    },
     "Rail" : {
       "localizations" : {
         "cs" : {
@@ -1697,6 +2407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Random jib"
+          }
+        }
+      }
+    },
+    "Rating" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnocení"
           }
         }
       }
@@ -1753,12 +2473,42 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat"
+          }
+        }
+      }
+    },
     "Remove photo" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odebrat fotku"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přejmenovat"
+          }
+        }
+      }
+    },
+    "Rename the list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přejmenovat seznam"
           }
         }
       }
@@ -1863,6 +2613,16 @@
         }
       }
     },
+    "Send the link to your crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslat odkaz crew"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "cs" : {
@@ -1903,12 +2663,62 @@
         }
       }
     },
+    "Share with your crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílet s crew"
+          }
+        }
+      }
+    },
+    "Shared with you" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdíleno s tebou"
+          }
+        }
+      }
+    },
+    "Shared with you by %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílí s tebou %@"
+          }
+        }
+      }
+    },
+    "Sharing needs iCloud. Sign in to iCloud in iPhone Settings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílení potřebuje iCloud. Přihlas se k iCloudu v Nastavení iPhonu."
+          }
+        }
+      }
+    },
     "Show %@" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ukázat %@"
+          }
+        }
+      }
+    },
+    "Show all spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukázat všechny spoty"
           }
         }
       }
@@ -1933,12 +2743,42 @@
         }
       }
     },
+    "Show on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukázat na mapě"
+          }
+        }
+      }
+    },
     "Showing %lld of %lld" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zobrazeno %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in Settings to share lists with your crew." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro sdílení seznamů s crew se přihlas k iCloudu v Nastavení."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in iPhone Settings and your spots and photos get backed up and appear on your other devices. Until then they stay only on this iPhone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlas se k iCloudu v Nastavení iPhonu a spoty i fotky se zazálohují a objeví se i na tvých dalších zařízeních. Do té doby jsou jen v tomhle iPhonu."
           }
         }
       }
@@ -1989,6 +2829,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Šikmá zeď u podchodu."
+          }
+        }
+      }
+    },
+    "Someone from your crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Někdo z tvojí crew"
+          }
+        }
+      }
+    },
+    "Something went wrong" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Něco se nepovedlo"
           }
         }
       }
@@ -2093,6 +2953,16 @@
         }
       }
     },
+    "Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr"
+          }
+        }
+      }
+    },
     "Spotr is street only. The app spots skateparks and indoor parks by name, description or layer (skatepark, indoor, DIY park)." : {
       "localizations" : {
         "cs" : {
@@ -2119,6 +2989,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spoty"
+          }
+        }
+      }
+    },
+    "Spots are only on this iPhone" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty jsou jen v tomhle iPhonu"
+          }
+        }
+      }
+    },
+    "Spots from the crew disappear from your map. Spots you added stay with you." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty od crew zmizí z tvojí mapy. Spoty, které jsi přidal ty, ti zůstanou."
           }
         }
       }
@@ -2153,6 +3043,16 @@
         }
       }
     },
+    "Spots, photos, lists and ratings are saved in your private iCloud and appear on your other devices. Deleting the app doesn't delete them. Only the crew lists you share are visible to others." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty, fotky, seznamy a hodnocení se ukládají do tvého soukromého iCloudu a objeví se i na tvých dalších zařízeních. Smazáním appky nezmizí. Ostatní vidí jen crew seznamy, které nasdílíš."
+          }
+        }
+      }
+    },
     "Stairs" : {
       "localizations" : {
         "cs" : {
@@ -2179,6 +3079,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamenná socha, dá se na ní jezdit."
+          }
+        }
+      }
+    },
+    "Stop sharing" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přestat sdílet"
+          }
+        }
+      }
+    },
+    "Stop sharing?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přestat sdílet?"
+          }
+        }
+      }
+    },
+    "Sync now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizovat teď"
+          }
+        }
+      }
+    },
+    "Syncing with iCloud" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizuju s iCloudem"
           }
         }
       }
@@ -2249,6 +3189,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skupiny %@ jsou skoro celé ze skateparků, proto jsou nastavené na Neimportovat. Jde to změnit nahoře."
+          }
+        }
+      }
+    },
+    "The list disappears for the whole crew. You keep all its spots on your map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznam zmizí celé crew. Všechny jeho spoty ti zůstanou na mapě."
+          }
+        }
+      }
+    },
+    "The list is gone" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznam už neexistuje"
           }
         }
       }
@@ -2353,6 +3313,36 @@
         }
       }
     },
+    "The spot is already in another crew list. A spot can be in only one crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot už je v jiném crew seznamu. Spot může být jen v jednom crew seznamu."
+          }
+        }
+      }
+    },
+    "The spot is already in the crew list %@. A spot can be in only one crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot už je v crew seznamu %@. Spot může být jen v jednom crew seznamu."
+          }
+        }
+      }
+    },
+    "The spots stay on your map, only the list goes away." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty ti na mapě zůstanou, zmizí jen seznam."
+          }
+        }
+      }
+    },
     "They download in the background after the import, the spots are on the map right away. Photos from someone else's map are just for you, don't publish them without the author's permission." : {
       "localizations" : {
         "cs" : {
@@ -2369,6 +3359,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tohle nevypadá jako odkaz na Google mapu. Vlož odkaz na My Maps (google.com/maps/d/...) nebo sdílený seznam z Google Map."
+          }
+        }
+      }
+    },
+    "This is your own crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle je tvůj vlastní crew seznam."
+          }
+        }
+      }
+    },
+    "This spot belongs to someone from your crew, so it can't move to another crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle spot patří někomu z tvojí crew, takže nejde přesunout do jiného crew seznamu."
           }
         }
       }
@@ -2473,12 +3483,112 @@
         }
       }
     },
+    "You and your crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ty a tvoje crew"
+          }
+        }
+      }
+    },
     "You can give each group from the original map a spot type, like \"red = rail\", or not import it at all (like skateparks). A group set to Random jib gets its type from each spot's name, and if that doesn't work it stays Random jib. You can change the type of any spot later." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Random jib dostane typ podle názvu spotu, a když ho nepozná, zůstane Random jib. Typ jde později změnit u každého spotu."
+          }
+        }
+      }
+    },
+    "You can't change this crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle crew seznam nemůžeš měnit."
+          }
+        }
+      }
+    },
+    "You get a link to send to your friends. Whoever opens it sees the spots of this list on their map and can add spots and photos. Other spots and lists stay private." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostaneš odkaz, který pošleš kámošům. Kdo ho otevře, uvidí spoty tohoto seznamu na své mapě a může přidávat spoty a fotky. Ostatní spoty a seznamy zůstanou soukromé."
+          }
+        }
+      }
+    },
+    "You joined the crew list %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsi v crew seznamu %@."
+          }
+        }
+      }
+    },
+    "You joined the crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsi v crew seznamu."
+          }
+        }
+      }
+    },
+    "You see the spots of this list on your map and can add spots and photos. Your crew sees your nickname next to what you add." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty tohoto seznamu vidíš na mapě a můžeš přidávat spoty a fotky. Crew u nich uvidí tvoji přezdívku."
+          }
+        }
+      }
+    },
+    "Your crew loses access to the list and its spots. You keep everything." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew přijde o přístup k seznamu a jeho spotům. Tobě všechno zůstane."
+          }
+        }
+      }
+    },
+    "Your crew sees this name next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle jméno uvidí tvoje crew u spotů, fotek a hodnocení, které přidáš. Žádná registrace: tvůj účet je iCloud v tomhle iPhonu."
+          }
+        }
+      }
+    },
+    "Your iCloud storage is full. Spots stay on this phone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj iCloud je plný. Spoty zůstávají v telefonu."
+          }
+        }
+      }
+    },
+    "Your rating" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje hodnocení"
           }
         }
       }
@@ -2563,6 +3673,26 @@
         }
       }
     },
+    "created the list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "založil seznam"
+          }
+        }
+      }
+    },
+    "crew: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "crew: %lld"
+          }
+        }
+      }
+    },
     "dark %@" : {
       "comment" : "Pin color, e.g. dark blue",
       "localizations" : {
@@ -2594,6 +3724,16 @@
         }
       }
     },
+    "from %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "od %@"
+          }
+        }
+      }
+    },
     "gray" : {
       "localizations" : {
         "cs" : {
@@ -2610,6 +3750,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "zelená"
+          }
+        }
+      }
+    },
+    "iCloud backup" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záloha v iCloudu"
+          }
+        }
+      }
+    },
+    "iCloud didn't return a link. Try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud nevrátil odkaz. Zkus to znovu."
+          }
+        }
+      }
+    },
+    "iCloud is off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud je vypnutý"
+          }
+        }
+      }
+    },
+    "iCloud isn't available in this version of the app." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V této verzi appky iCloud není."
+          }
+        }
+      }
+    },
+    "iCloud sync paused" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synchronizace pozastavená"
           }
         }
       }
@@ -2704,6 +3894,26 @@
         }
       }
     },
+    "shared" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sdílený"
+          }
+        }
+      }
+    },
+    "shared with you" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sdílený s tebou"
+          }
+        }
+      }
+    },
     "skipped %lld" : {
       "localizations" : {
         "cs" : {
@@ -2750,6 +3960,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bílá"
+          }
+        }
+      }
+    },
+    "without iCloud" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bez iCloudu"
           }
         }
       }

@@ -9,6 +9,11 @@ struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Query private var spots: [Spot]
+    /// Seznamy a clenstvi spotu v nich (filtr podle seznamu, faze 2).
+    @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
+    @Query private var entries: [ListEntry]
+    /// Stranka, na ktere se menu otevre (seznamy po prijeti pozvanky do crew).
+    @State private var menuStartPage: MenuPage?
     @State private var selectedID: UUID?
     /// Spot ke smazani. Maze se az po zavreni karty, aby na nej uz nic nesahalo.
     @State private var pendingDelete: Spot?
@@ -80,6 +85,12 @@ struct ContentView: View {
                     FilterButton(filter: filter) { openFilter() }
                 }
                 .padding(.horizontal, 14)
+                if let list = activeList {
+                    ListFilterChip(list: list) {
+                        withAnimation(.snappy(duration: 0.2)) { filter.listID = nil }
+                    }
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
                 if filter.isActive {
                     FilterSummary(shown: visibleSpots.count, total: spots.count) {
                         withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
@@ -91,6 +102,17 @@ struct ContentView: View {
             }
             .padding(.top, 4)
             .animation(.snappy(duration: 0.2), value: filter.isActive)
+            .animation(.snappy(duration: 0.2), value: filter.listID)
+        }
+        // Hlasky z iCloudu (pripojeni do crew seznamu).
+        .onChange(of: CloudSync.shared.notice) { _, notice in
+            guard let notice else { return }
+            CloudSync.shared.notice = nil
+            showToast(notice)
+        }
+        // Vybrany seznam zmizel (smazany, opusteny crew): filtr podle nej pryc.
+        .onChange(of: lists.map(\.id)) { _, ids in
+            if let id = filter.listID, !ids.contains(id) { filter.listID = nil }
         }
         .onChange(of: filter) { _, newValue in newValue.save() }
         .sheet(isPresented: $isFilterOpen) {
@@ -208,12 +230,18 @@ struct ContentView: View {
         // Burger menu: vyjede zleva pres celou obrazovku, nad vsim ostatnim na mape.
         .overlay {
             if isMenuOpen {
-                AppMenu {
-                    setMenu(open: false)
-                } importMap: {
-                    // Import se otevre, az menu odjede.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startImport(file: nil) }
-                }
+                AppMenu(
+                    close: { setMenu(open: false) },
+                    importMap: {
+                        // Import se otevre, az menu odjede.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startImport(file: nil) }
+                    },
+                    showList: { id in
+                        setMenu(open: false)
+                        showList(id)
+                    },
+                    startPage: menuStartPage
+                )
                 .transition(.move(edge: .leading))
             }
         }
@@ -229,6 +257,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 takeSharedPhoto()
+                Task { await CloudSync.shared.syncNow() }
                 photoDownloader.start(context: context)
             }
         }
@@ -240,8 +269,29 @@ struct ContentView: View {
             // `-openFilter` otevre filtr, `-openMenu` burger menu, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
             // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
             let args = ProcessInfo.processInfo.arguments
+            // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
+            if args.contains("-demoLists") { DemoLists.make(in: context) }
+            if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
+                // `-menuPage account|lists|list` otevre menu na dane strance (list = prvni seznam).
+                switch args[i + 1] {
+                case "account": menuStartPage = .account
+                case "lists": menuStartPage = .lists
+                default: menuStartPage = lists.first.map { .list($0.id) }
+                }
+                setMenu(open: true)
+            } else if let i = args.firstIndex(of: "-showList"), i + 1 < args.count {
+                // `-showList <cislo>`: seznam na mape (0 = prvni).
+                let index = Int(args[i + 1]) ?? 0
+                if index < lists.count { showList(lists[index].id) }
+            }
             if args.contains("-openFirstSpot") {
                 selectedID = spots.sorted { $0.name < $1.name }.first?.id
+            } else if let i = args.firstIndex(of: "-openSpot"), i + 1 < args.count {
+                // `-openSpot <cislo>`: karta n-teho spotu podle jmena (0 = prvni).
+                let sorted = spots.sorted { $0.name < $1.name }
+                let index = Int(args[i + 1]) ?? 0
+                if index < sorted.count { selectedID = sorted[index].id }
+                if args.contains("-cardLarge") { detent = .large }
             } else if args.contains("-openFilter") {
                 isFilterOpen = true
             } else if args.contains("-openMenu") {
@@ -264,7 +314,42 @@ struct ContentView: View {
 
     /// Spoty, ktere projdou filtrem.
     private var visibleSpots: [Spot] {
-        filter.isActive ? spots.filter(filter.matches) : spots
+        guard filter.isActive else { return spots }
+        let members = listMembers
+        return spots.filter { filter.matches($0, listMembers: members) }
+    }
+
+    /// Seznam, podle ktereho se filtruje.
+    private var activeList: SpotList? {
+        guard let id = filter.listID else { return nil }
+        return lists.first { $0.id == id }
+    }
+
+    /// Spoty vybraneho seznamu (prazdne, kdyz seznam zmizel).
+    private var listMembers: Set<UUID>? {
+        guard filter.listID != nil else { return nil }
+        guard let list = activeList else { return [] }
+        return ListActions.spotIDs(in: list, spots: spots, entries: entries)
+    }
+
+    /// Seznam z menu na mape: jen jeho spoty a mapa na nich.
+    private func showList(_ id: UUID) {
+        filter.listID = id
+        let members = listMembers ?? []
+        let coords = spots.filter { members.contains($0.id) }.map(\.coordinate)
+        if !coords.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                mapFocus = MapFocus(region: Self.region(around: coords))
+            }
+        }
+    }
+
+    /// Kdyz je na mape vybrany seznam, novy spot do nej rovnou patri (v crew seznamu ho uvidi crew).
+    private func addToActiveList(_ newSpots: [Spot]) {
+        guard let list = activeList else { return }
+        for spot in newSpots {
+            ListActions.add(spot, to: list, myID: CloudSync.shared.myID, in: context)
+        }
     }
 
     private func setMenu(open: Bool) {
@@ -417,6 +502,7 @@ struct ContentView: View {
     private func finishBatch(_ result: BatchResult) {
         let touched = result.added + result.merged
         if !touched.isEmpty {
+            addToActiveList(result.added)
             if result.added.contains(where: { !filter.matches($0) }) { filter = SpotFilter() }
             mapFocus = MapFocus(region: Self.region(around: touched.map(\.coordinate)))
         }
@@ -472,6 +558,7 @@ struct ContentView: View {
 
     /// Po ulozeni: mapa se posune na novy spot a otevre se jeho karta.
     private func showNewSpot(_ spot: Spot) {
+        addToActiveList([spot])
         // Novy spot musi byt videt, i kdyz ho filtr schovava.
         if !filter.matches(spot) { filter = SpotFilter() }
         mapFocus = .onSpot(spot.coordinate)
@@ -521,6 +608,7 @@ struct ContentView: View {
         guard let spot = pendingDelete else { return }
         pendingDelete = nil
         PhotoStore.delete(spot.photoIDs)
+        ListActions.cleanUp(afterDeleting: spot.id, in: context)
         context.delete(spot)
         try? context.save()
     }
@@ -656,5 +744,32 @@ private struct AddSpotButton: View {
         }
         .disabled(isLoading)
         .accessibilityLabel("Add a spot")
+    }
+}
+
+/// Vybrany seznam na mape: nazev a krizek (zpet na vsechny spoty).
+private struct ListFilterChip: View {
+    let list: SpotList
+    var clear: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ListIcon(list: list, size: 22)
+            Text(list.name)
+                .lineLimit(1)
+            Button(action: clear) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 17))
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityLabel("Show all spots")
+        }
+        .font(.subheadline.weight(.bold))
+        .fontDesign(.rounded)
+        .padding(.leading, 6)
+        .padding(.trailing, 8)
+        .padding(.vertical, 6)
+        .background(.regularMaterial, in: Capsule())
+        .shadow(color: .black.opacity(0.12), radius: 5, y: 2)
     }
 }
