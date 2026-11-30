@@ -3,6 +3,14 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Inbox z buildu 3 (Krystof z telefonu):**
+  - **Řádek malých ikonek typů pod lištou je pryč** (mění rozhodnutí "Lišta nahoře ve dvou řádcích" z prvního inboxu). Typy se vybírají jen v trychtýři, ten se Krystofovi líbí.
+  - **Ukázkové spoty pryč:** nové instalace je nedostanou, u starých se při každém spuštění smažou (jen `isSample`, vlastní a importované nikdy). Ukázkový spot, ke kterému si někdo přidal fotky, se nemaže, ale stane se vlastním spotem, ať nikdo nepřijde o fotky. Pole `isSample` v databázi zůstává (bez migrace). Pro simulátor je jde vrátit argumentem `-sampleSpots` (jen Debug).
+  - **"Jen moje" ve filtru je schované:** bez ukázkových spotů nic neskrývalo. Vrátí se, až budou v appce spoty od crew nebo komunity (fáze 2 a 3). Uložený filtr s "Jen moje" se při spuštění vypne, ať nezůstane zapnutý naslepo.
+  - **Burger menu přes celou obrazovku zleva** (mění rozhodnutí "okno zespodu" z prvního inboxu). Je to vrstva nad mapou, ne systémové okno, aby šlo vyjet zleva. Zavírá se křížkem vlevo nahoře (na straně, odkud menu přijelo) nebo tahem doleva. Fáze 2 přidá Účet a Crew jako první sekci v `AppMenu`.
+  - **Přepínač mapy ukazuje stav, ne cíl:** složená mapa (`map`) = obyčejná mapa, plná (`map.fill`) = letecká. Barva jako trychtýř, žádná modrá (modrá na trychtýři znamená zapnutý filtr).
+  - **Jazyk přes Nastavení iPhonu**, ne vlastní přepínač v appce: iOS umí jazyk pro jednu appku sám (Nastavení > Aplikace > Spotr > Jazyk) a appka by ho stejně musela restartovat. Položka v menu jen otevře nastavení Spotru a ukáže aktuální jazyk. iOS tam volbu Jazyk ukáže, jen když má telefon víc jazyků, proto popisek radí přidat druhý jazyk. Simulátor (iOS 27.2) otevře jen hlavní stránku Nastavení, ani s vlastní stránkou appky (Settings.bundle) to nebylo jinak, na telefonu ověří Krystof.
+
 - **Inbox z prvního TestFlightu (Krystof z telefonu):**
   - **Lišta nahoře ve dvou řádcích, bez posouvání:** první řádek kulatá tlačítka (vlevo menu, vpravo letecká mapa a filtr), druhý řádek všech 13 typů jako malé ikonky pinů v jedné kapsli. Ikonky se zmenší podle šířky telefonu, takže se vejdou i na menší iPhone. Vybraný typ má barevnou tečku pod ikonkou, nevybrané jsou šedé. "Jen moje" je jen v celém filtru (lišta už na něj nemá místo a používá se málo).
   - **Filtr bez kategorií:** všechny typy jsou si rovny, každý se zapíná zvlášť a počítá se do čísla na trychtýři. Barevné skupiny (rail, bedna, schody a gap, transition, random jib) zůstávají jen jako barvy na mapě (tečky, koláč u shluku), v UI se o nich nemluví. Kontrola importu ukazuje počty podle typů.

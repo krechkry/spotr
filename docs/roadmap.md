@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (inbox z prvního TestFlightu hotový: lišta, filtr, menu, nové typy, přidání spotu. Build 3 v TestFlightu. Další na řadě fáze 2: iCloud, sdílení, crew, hodnocení). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (inbox z buildu 3 hotový: bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu. Další na řadě fáze 2: iCloud, sdílení, crew, hodnocení, běží v jiné session). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -112,6 +112,16 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - Ověřeno v simulátoru (iPhone 17, iOS 27.2) anglicky i česky, světlý i tmavý režim: lišta a filtr (Rail 47 z 467), celý filtr, menu a O appce, import z menu, letecká mapa z horního tlačítka, přidání z fotky s polohou (typ, popis, vyhazování, uložení, karta), fotka bez polohy (hledání "Letenska plan", návrhy, přiblížení, zmenšení a zvětšení panelu), víc fotek (3 fotky = 2 spoty, rozbalené podrobnosti).
 - **Na telefonu vyzkoušet (Krystof):** vejdou se ikonky typů v liště a dají se trefit prstem? Je trychtýř jasný? Je formulář přidání spotu přehledný, nebo je ho moc? Zmenšuje se panel při posunu mapy tak, jak chceš?
 - Nápady na později: v ukazateli vyplnění ťuk na chybějící věc rovnou skočí na pole. Typ pro všechny spoty v seznamu víc fotek jedním ťukem.
+
+## Inbox z buildu 3 (2026-11-30)
+- [x] Řádek malých ikonek typů pod lištou pryč, typy jen v trychtýři.
+- [x] Ukázkové spoty pryč: nová instalace je nemá, stará je při spuštění smaže (vlastní a importované zůstávají, ukázkový spot s přidanými fotkami se stane vlastním). "Jen moje" ve filtru schované, bez ukázkových spotů nic neskrývalo. V simulátoru jdou vrátit `-sampleSpots`. Test mazání (celkem 45).
+- [x] Burger menu vyjede zleva přes celou obrazovku, zavírá se křížkem nebo tahem doleva. Import, O appce a Zásady soukromí fungují dál.
+- [x] Přepínač mapy: složená mapa ve stejné barvě jako trychtýř, při letecké mapě plná ikonka, žádná modrá.
+- [x] Menu: Jazyk (ukazuje aktuální jazyk) otevře Spotr v Nastavení iPhonu, popisek kde volba je.
+- Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky, světlý i tmavý režim: mapa bez řádku ikonek, menu (otevření, O appce a zpět, zavření křížkem i tahem, import z menu), přepínač mapy v obou stavech, Jazyk otevře Nastavení. Mazání ukázkových spotů u staré instalace na druhém simulátoru (60 ukázkových, po spuštění 0). Čistá instalace a import tvé mapy a seznamu streetovinek bez nabídky mazání ukázkových spotů.
+- Simulátor po ťuku na Jazyk otevře jen hlavní stránku Nastavení, ne rovnou Spotr (zkoušeno i s vlastní stránkou appky v Nastavení, beze změny). **Na telefonu vyzkoušet (Krystof):** menu > Jazyk. Otevře se rovnou Spotr s volbou Jazyk? Když jen hlavní Nastavení, napiš do inboxu.
+- **Na telefonu vyzkoušet (Krystof):** zmizely ukázkové spoty a zůstaly tvoje? Jde menu zavřít tahem doleva pohodlně?
 
 ## Odpovědi od Krystofa (2026-11-30)
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.

@@ -3,9 +3,13 @@
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
 ## 0.1 (rozpracováno, simulátor a build z Xcode na vlastní iPhone)
-- Lišta nahoře se už neposouvá do stran: vlevo menu, vpravo přepínač mapa / letecká a filtr (trychtýř s červeným číslem, kolik voleb je zapnutých). Pod nimi všechny typy spotů jako malé ikonky v jednom řádku. Ťuk na ikonku ukáže jen ten typ, další ťuky přidávají další typy, opakovaný ťuk typ zase odebere.
-- Celý filtr je jednodušší: všechny typy v jedné mřížce s ikonkou a počtem spotů, pod tím Jen moje a odkud spoty jsou. Žádné kategorie.
-- Burger menu vlevo nahoře: Import mapy, O appce (verze, zdrojový kód, nápady a chyby) a Zásady soukromí.
+- Nahoře na mapě jen tři kulatá tlačítka: vlevo menu, vpravo přepínač mapa / letecká a filtr (trychtýř s červeným číslem, kolik voleb je zapnutých). Řádek malých ikonek typů je pryč, typy se vybírají v trychtýři.
+- Přepínač mapy má ikonku složené mapy ve stejné barvě jako trychtýř, bez modré. Při letecké mapě je ikonka plná.
+- Burger menu vyjede zleva přes celou obrazovku. Zavírá se křížkem vlevo nahoře nebo tahem doleva.
+- V menu je položka Jazyk: otevře Spotr v Nastavení iPhonu, kde jde přepnout angličtina a čeština jen pro Spotr.
+- Žádné ukázkové spoty: nová instalace začíná s prázdnou mapou a ukázkové spoty z dřívějších buildů se při spuštění smažou. Tvoje vlastní a importované spoty zůstávají.
+- Celý filtr je jednodušší: všechny typy v jedné mřížce s ikonkou a počtem spotů, pod tím odkud spoty jsou. Žádné kategorie.
+- Burger menu vlevo nahoře: Import mapy, Jazyk, O appce (verze, zdrojový kód, nápady a chyby) a Zásady soukromí.
 - Přepínač mapa / letecká je nahoře vedle filtru (dřív byl dole nad + a nebyl vidět).
 - Nové typy spotů Curved wallride (zakřivená zeď) a Drop (seskok z vysoké hrany). Import je pozná i z názvu (curved wall, drop, drop off, drop in, seskok).
 - Přidání spotu z fotky bez polohy: rovnou se píše, kde spot je. Hledání nabízí místa a adresy už při psaní a po výběru mapu přiblíží tak blízko, že jde spot hned uložit.
@@ -21,7 +25,6 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Při přiblížení na čtvrť je každý spot barevná tečka, na ulici ikonka typu (rail, downrail, bedna, schody, gap, bank a další).
 - Ťuknutí na kolečko přiblíží mapu na jeho spoty. Ťuknutí na spot otevře kartu s typem a popisem.
 - Piny při objevení lehce doskočí na mapu.
-- Pár ukázkových spotů v Praze a Brně, ať je na mapě co vidět.
 - Karta spotu: nahoře fotka (víc fotek se posouvá prstem), pod ní název, typy, popis, jak moc tam vyhazují a nejlepší doba. Spot bez fotky má barevnou hlavičku s ikonkou a tlačítkem Přidat fotku.
 - Tlačítko Navigovat nabídne Apple Maps nebo Google Maps.
 - Tlačítko Sdílet pošle název spotu a odkaz na jeho polohu v Apple Maps (funguje i bez appky).
