@@ -4,7 +4,7 @@ import PhotosUI
 import MapKit
 
 /// Hlavni obrazovka: mapa pres celou obrazovku, po tuknuti na spot karta zespodu,
-/// nahore menu, letecka mapa, filtr a rychly vyber typu, vpravo dole tlacitko na pridani spotu (z fotky nebo rovnou pin na mape).
+/// nahore menu, letecka mapa a filtr, vpravo dole tlacitko na pridani spotu (z fotky nebo rovnou pin na mape).
 struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -80,8 +80,6 @@ struct ContentView: View {
                     FilterButton(filter: filter) { openFilter() }
                 }
                 .padding(.horizontal, 14)
-                TypeStrip(filter: $filter)
-                    .padding(.horizontal, 10)
                 if filter.isActive {
                     FilterSummary(shown: visibleSpots.count, total: spots.count) {
                         withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }

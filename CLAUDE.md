@@ -26,7 +26,7 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `project.yml` popis Xcode projektu pro XcodeGen (samotný `Spotr.xcodeproj` se generuje a není v gitu)
 - `Spotr/App` start appky a hlavní obrazovka (`ContentView`), burger menu a O appce (`AppMenu`, fáze 2 sem přidá Účet a Crew), `Spotr/Model` spot ve SwiftData, typy a barvy, ukázkové spoty
 - `Spotr/Map` mapa (`MKMapView`): shluky, tečky a ikonky podle přiblížení (`MapZoomLevel`)
-- `Spotr/Filter` filtr: logika (`SpotFilter`, zdroje `SpotSource`), lišta nahoře (`FilterBar.swift`: ikonky typů `TypeStrip`, tlačítko `FilterButton`) a celý filtr (`FilterSheet`). Kategorie (`SpotCategory`) jsou jen barvy na mapě, v UI se o nich nemluví.
+- `Spotr/Filter` filtr: logika (`SpotFilter`, zdroje `SpotSource`), tlačítko nahoře (`FilterBar.swift`: trychtýř `FilterButton`, souhrn `FilterSummary`) a celý filtr (`FilterSheet`). Kategorie (`SpotCategory`) jsou jen barvy na mapě, v UI se o nich nemluví.
 - `Spotr/Spot` karta spotu (`SpotCard`), ukazatel vyplnění (`SpotCompleteness`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`), pohled z ulice: Look Around a odkaz na Street View (`StreetLook`)
 - `Spotr/Add` přidání spotu: doladění pinu na satelitu s celým formulářem (`PinPlacer`), společná pole podrobností a ukazatel vyplnění (`SpotDetailsFields`), víc fotek najednou (`BatchAdd`, `PhotoGrouper`), fotka s polohou (`NewSpotPhoto`), hledání místa s návrhy a "Moje poloha" (`PlacerHelpers`)
 - `SpotrShare` Share Extension "Sdílet > Spotr": převezme fotku a předá ji appce přes App Group
