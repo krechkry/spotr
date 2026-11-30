@@ -34,10 +34,15 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Před uložením kontrola: vrstvy a barvy pinů z původní mapy převedeš na typy spotů (třeba "červená = rail"), nebo je vůbec neimportuješ (třeba skateparky). Appka umí poznat typ i z názvu spotu (rail, schody, ledge, gap, hubba...).
 - Spoty do 25 m od spotu, který už máš, appka nabídne sloučit, nebo přeskočit. Opakovaný import stejné mapy nic nezdvojí.
 - Fotky z mapy se stahují na pozadí, spoty jsou na mapě hned. U spotu je vidět, odkud a kdy byl naimportovaný.
-- Filtr nahoře na mapě: ťukni na kategorii (Rail, Bedna, Schody a gap, Transition, Ostatní) a uvidíš jen ji, další ťuky přidávají další kategorie. Pod lištou je vidět, kolik spotů se zobrazuje, a jde filtr jedním ťukem zrušit.
+- Filtr nahoře na mapě: ťukni na kategorii (Rail, Bedna, Schody a gap, Transition, Random jib) a uvidíš jen ji, další ťuky přidávají další kategorie. Pod lištou je vidět, kolik spotů se zobrazuje, a jde filtr jedním ťukem zrušit.
 - Tlačítko filtru vlevo otevře celý filtr: jednotlivé typy (třeba jen downraily), počet spotů u každého typu, "Jen moje" a odkud spoty jsou (přidané v appce, konkrétní importovaná mapa).
 - Appka si filtr pamatuje i po zavření.
 - Filtr počítá i s dalšími typy spotu: "Schody" ukážou i rail, který má schody jako další typ.
+- Nový typ spotu Manual pad (nízká plocha se stupněm) s vlastní ikonkou.
+- Typ Ostatní je teď Random jib: cokoli divného na jízdu (socha, kameny, pneumatika), s novou ikonkou.
+- Karta spotu ukazuje, kolik je vyplněno (třeba "Vyplněno 3 z 6") a co chybí. Tlačítko "Přidat víc informací" otevře úpravu. U právě přidaného spotu je to hned nahoře.
+- Import ze seznamu Google Map bere víc z poznámky u místa: typ, krátký název (u špendlíků a míst, která mají jen adresu) a celou poznámku jako popis.
+- Import pozná z popisu i vyhazování, třeba "instant bust" = vyhazují hned.
 - Spotr má ikonu (zatím pracovní): bílý pin s railem na modrém pozadí.
 - Seznam uložených míst z Google Map přes sdílecí odkaz (experimentální, Google to může kdykoli zavřít).
 - Skateparky a haly se při importu ve výchozím stavu neimportují (Spotr je jen street). Appka je pozná podle názvu, popisu nebo vrstvy a jednotlivý park jde přesto importovat.

@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, přidání víc fotek najednou hotové). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, druhá dávka z inboxu hotová). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -47,7 +47,7 @@ Poznámky z kroku 1.4:
 - **Seznam uložených míst z Google Map ověřený na skutečném seznamu** (2026-11-30, Krystofův sdílený seznam, 47 míst): načte se celý i se souřadnicemi. Připnuté špendlíky bez jména ("Umístěný špendlík" nebo jen souřadnice) dostanou název z poznámky, typ se pozná i z poznámky. Pořád je to neoficiální cesta, kterou může Google kdykoli zavřít.
 - "Otevřít ve Spotr" ze Souborů a z jiných appek je nastavené (typy souborů v `Spotr/Info.plist`), v simulátoru ověřené jen přes testovací argument. Na telefonu vyzkoušet: v Souborech podržet KMZ / KML > Sdílet > Spotr.
 - Na telefonu vyzkoušet (Krystof): + > Import mapy > vložit odkaz na tvou mapu > Importovat. Sedí typy? Co je špatně, napiš do inboxu (typ se dá opravit u spotu).
-- Typ z názvu je odhad podle slov (anglicky i česky). Kdo pojmenuje spot jinak, dostane Ostatní, jde to změnit u spotu.
+- Typ z názvu je odhad podle slov (anglicky i česky). Kdo pojmenuje spot jinak, dostane Random jib (dřív Ostatní), jde to změnit u spotu.
 - Nápad do budoucna: "Sdílet > Spotr" i pro odkaz z Google Map (teď Sdílet bere jen fotky), hromadná změna typu po importu.
 
 Poznámky z kroku 1.5:
@@ -77,6 +77,15 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - [x] Velká fotka nahoře v panelu přidání spotu, menší mapa, ťuk na fotku = přes celou obrazovku se zoomem (i v seznamu u víc spotů). Ověřeno v simulátoru v tmavém režimu: přiblížení dvěma prsty, dvojitý ťuk, posouvání přiblížené fotky, zavření tahem dolů, zmenšení fotky při psaní.
 - Další krok, až řekneš: stejný prohlížeč na kartě spotu (backlog níž).
 
+## Inbox, druhá dávka (2026-11-30)
+- [x] Nový typ Manual pad s ikonkou podle skici.
+- [x] Ostatní přejmenované na Random jib, nová ikonka (pneumatika a kámen).
+- [x] Seznam z Google Map: typ, název a popis z poznámky, vyhazování z popisu u všech importů.
+- [x] Karta spotu: "Vyplněno X z 6", co chybí, tlačítko "Přidat víc informací".
+- Ověřeno v simulátoru (iPhone 17): výběr typu se 6 sloupci, import tvého seznamu streetovinek (typ u 27 ze 47), ukazatel na kartě a otevření úpravy. 34 unit testů zeleně.
+- **Na telefonu vyzkoušet (Krystof):** přidej spot, karta se otevře s ukazatelem nahoře. Je "Přidat víc informací" dost vidět? Sedí ikonky Manual pad a Random jib?
+- Nápad na později: v ukazateli rovnou ťuk na chybějící věc (třeba jen vyhazování) místo celé úpravy. Povrch, krytý a osvětlený do ukazatele, až budou.
+
 ## Odpovědi od Krystofa (2026-11-30)
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.
 - Filtr si appka pamatuje i po zavření: hotovo.
@@ -87,7 +96,7 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 ## Otevřené otázky
 - Krok 1.4: hodí se ti, že appka typ pozná z názvu spotu (rail, ledge, stairs...)? Na tvé mapě to vyšlo u 400 ze 430.
 - Krok 1.3: stačí "Pin na mapě" a "Z fotky" pod jedním tlačítkem +, nebo chceš "Z fotky" na jeden ťuk (a pin bez fotky schovat jinam)?
-- Krok 1.3: když nevybereš typ, spot se uloží jako "Ostatní". Chceš radši, aby výběr typu byl povinný?
+- Krok 1.3: když nevybereš typ, spot se uloží jako "Random jib" (dřív Ostatní). Chceš radši, aby výběr typu byl povinný?
 - Krok 1.2: stačí jako "štítky" typy spotu, nebo chceš i vlastní štítky (třeba "krytý", "osvětlený", "hladký povrch")? Zatím jsou jen typy, povrch, krytý a osvětlený jsou v backlogu.
 - Licence dat o spotech: návrh ODbL (jako OpenStreetMap)
 - Před vydáním ověřit, že jméno Spotr není v App Storu obsazené.

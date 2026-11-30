@@ -27,10 +27,10 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `Spotr/App` start appky a hlavní obrazovka, `Spotr/Model` spot ve SwiftData, typy a barvy, ukázkové spoty
 - `Spotr/Map` mapa (`MKMapView`): shluky, tečky a ikonky podle přiblížení (`MapZoomLevel`)
 - `Spotr/Filter` filtr: logika (`SpotFilter`, zdroje `SpotSource`), lišta nahoře (`FilterBar`) a celý filtr (`FilterSheet`)
-- `Spotr/Spot` karta spotu (`SpotCard`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`)
+- `Spotr/Spot` karta spotu (`SpotCard`), ukazatel vyplnění (`SpotCompleteness`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`)
 - `Spotr/Add` přidání spotu: doladění pinu na satelitu (`PinPlacer`), fotka s polohou (`NewSpotPhoto`), hledání adresy a "Moje poloha" (`PlacerHelpers`)
 - `SpotrShare` Share Extension "Sdílet > Spotr": převezme fotku a předá ji appce přes App Group
-- `Spotr/Import` import: `Core` parsery (KML, KMZ přes vlastní čtení ZIPu, GPX, GeoJSON, CSV), duplicity do 25 m (`DuplicateFinder`), odhad typu z názvu (`TypeGuess`), skateparky (`SkateparkGuess`); `Online` odkaz na My Maps (`LinkImporter`) a experimentální seznam z Google Map (`GoogleSavedList`, schválně oddělený); `UI` okno importu a kontrola (`ImportSheet`, `ImportReview`); ukládání (`ImportCommitter`) a stahování fotek na pozadí (`ImportPhotoDownloader`)
+- `Spotr/Import` import: `Core` parsery (KML, KMZ přes vlastní čtení ZIPu, GPX, GeoJSON, CSV), duplicity do 25 m (`DuplicateFinder`), odhad typu z názvu (`TypeGuess`) a vyhazování z popisu (`BustGuess`), skateparky (`SkateparkGuess`); `Online` odkaz na My Maps (`LinkImporter`) a experimentální seznam z Google Map (`GoogleSavedList`, schválně oddělený); `UI` okno importu a kontrola (`ImportSheet`, `ImportReview`); ukládání (`ImportCommitter`) a stahování fotek na pozadí (`ImportPhotoDownloader`)
 - `SpotrTests` unit testy importu, vymyšlené testovací soubory v `SpotrTests/Fixtures` (žádná skutečná data)
 - `Shared` kód pro appku i extension: čtení GPS z fotky (`PhotoLocation`) a předávací složka (`SharedInbox`)
 - `Spotr/Info.plist` a `SpotrShare/Info.plist` jen doplňky (odkaz `spotr://`, typy souborů pro "Otevřít ve Spotr", nastavení extension), zbytek generuje Xcode z `project.yml`

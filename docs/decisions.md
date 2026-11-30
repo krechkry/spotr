@@ -3,6 +3,13 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Inbox, druhá dávka (Krystof vybral z návrhů):**
+  - **Přidat víc informací až po uložení**, na kartě spotu. Uložení zůstává rychlé (do 10 vteřin). Ukazatel "Vyplněno X z 6" počítá typ, název, fotku, popis, vyhazování a nejlepší dobu (další typy jsou nepovinné, povrch, krytý a osvětlený přibudou později). U spotu přidaného v appce před méně než 15 minutami je ukazatel nahoře nad tlačítky, jinak dole pod podrobnostmi. U ukázkových a úplně vyplněných spotů není.
+  - **Random jib nahrazuje Ostatní.** Id typu zůstává `other`, takže uložené spoty a importy fungují dál a jen dostanou nové jméno a ikonku (pneumatika a kámen). Spot s nepoznaným typem z importu je taky Random jib. Barva zůstává šedá.
+  - **Manual pad** je nový typ v kategorii Bedna (světle modrá), ikonka podle Krystofovy skici (nízká plocha se dvěma stupni). Import ho pozná podle slov manual a pad (dřív to byla Bedna).
+  - **Seznam z Google Map:** skutečný název místa (třeba "Gogolův altář") zůstává, poznámka jde celá do popisu. Místa bez jména, jen se souřadnicemi, s adresou ("Na Pastvinách 252/4") nebo jen "Praha 10" dostanou název ze začátku poznámky (do první čárky, nejvíc asi 40 znaků). Na Krystofově seznamu appka pozná typ u 27 ze 47 míst, zbytek nemá poznámku.
+  - **Vyhazování z popisu** u všech importů: "instant bust", "vyhazují hned" = hned, "no bust", "nevyhazují" = v pohodě, "bust", "security", "ochranka" = občas. Při sloučení se jen doplní, když u spotu ještě není.
+  - Výběr typu při přidání spotu má 6 sloupců (11 typů ve dvou řadách).
 - **Přidání spotu: větší fotka, menší mapa** (Krystof z telefonu: chce fotku zvětšit, když neví typ, a panel větší). Fotka je nahoře v panelu přes celou šířku (170 bodů), víc fotek se posouvá do stran, ťuk otevře prohlížeč přes celou obrazovku se zoomem. Mapa dostane zbytek místa. Když píšeš název nebo popis, velká fotka se zmenší na malou, jinak by klávesnice mapu úplně zakryla. Prohlížeč (`PhotoViewer`) je společný, půjde použít i na kartě spotu (backlog "Fotka spotu přes celou obrazovku").
 - **Víc fotek najednou (Krystof: chce přidat celé album spotů):** Sdílet > Spotr i výběr v appce berou až 100 fotek. U víc fotek se appka napřed zeptá "Jeden spot, nebo víc spotů?" a rovnou řekne, kolik spotů podle polohy vychází. Návrh od Krystofa, otázka je levnější než hádat.
   - **Seskupení podle polohy do 30 m** (podle backlogu): GPS v telefonu bývá mimo i 15 m, dva úhly jedné překážky tak můžou být 30 m od sebe. Fotka se přidá ke skupině, jejíž střed je nejblíž (ne k nejbližší fotce), takže se spoty podél ulice nespojí do řetězu. Čas focení se jen řadí, neseskupuje se podle něj (druhý úhel může být z jiného dne).
