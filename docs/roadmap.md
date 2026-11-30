@@ -107,6 +107,7 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Nejlepší doba jako bublinky + vlastní text, převod starého textu při úpravě. Commit 4daba3f.
 - [x] Street knowledge: ABD a video party (YouTube a Vimeo s časem), podle sportu, synchronizace s crew. Commit 5ff7889.
 - Ověřeno v simulátoru (iPhone 18 Pro Max, iOS 27.2) česky i anglicky, světlý i tmavý režim: výběr 52 spotů na mapě do Praha street (48 přidáno, 4 už tam byly), import tvého seznamu streetovinek se seznamem (47 spotů), onboarding a Účet, převod "večer, víkend, pozor na hlídače po 19:00" na Večer + Víkend + text, karta se street knowledge (Scoot první), odmítnutý Instagram, YouTube s časem z odkazu. 100 unit testů zeleně (24 nových).
+- Build 7 nahraný do TestFlightu (2026-12-01, z bc14522, bez crew skupin, ty přijdou v buildu 8 od faze2-crew).
 - **Krystof:** Deploy Schema Changes v CloudKit Console (nový typ Knowledge, pole sports a bestTimeTags), než se build 7 začne testovat. Postup v [app-store.md](app-store.md#inbox-z-buildu-5-schéma).
 - **Na telefonu vyzkoušet (Krystof):** stačí na Na čem jezdíš pět sportů, nebo chybí nějaký? Sedí bublinky nejlepší doby (chybí třeba "v dešti pod střechou")? Je tlačítko Vybrat spoty nahoře dost jasné? Otevře se video z karty v appce YouTube na správném čase?
 - Nápady na později: street knowledge u cizích veřejných spotů (veřejný typ záznamu, fáze 3), sporty ve veřejném profilu a žebříček podle sportu, filtr spotů podle sportu (podle ABD a videí), výběr spotů ťukáním přímo na mapě.
