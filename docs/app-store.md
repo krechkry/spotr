@@ -158,7 +158,7 @@ Build 7 posílá do iCloudu nové věci: typ **Knowledge** (ABD a video party), 
 3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
 4. Nahoře musí být prostředí **Development**.
 5. Vlevo dole **Deploy Schema Changes...**
-6. V okně zkontroluj: nový typ **Knowledge**, nové pole **sports** u Profile a **bestTimeTags** u Spot a PublicSpot. Nic se nemaže.
+6. V okně zkontroluj: nové typy **Knowledge** a **Crew** (crew jako skupiny, build 8), nové pole **sports** u Profile a **bestTimeTags** u Spot a PublicSpot. Nic se nemaže.
 7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
 ## Komunita (fáze 3)
