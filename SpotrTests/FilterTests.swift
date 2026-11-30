@@ -9,22 +9,35 @@ final class FilterTests: XCTestCase {
         XCTAssertTrue(filter.matches(types: [.gap], isSample: true, source: SpotSource.sampleKey))
     }
 
-    func testCategoryToggle() {
+    func testTypeToggle() {
         var filter = SpotFilter()
-        filter.toggle(.rail)
-        XCTAssertEqual(filter.types, [.railFlat, .railDown])
-        XCTAssertEqual(filter.selection(of: .rail), .all)
+        filter.toggle(.railFlat)
+        XCTAssertEqual(filter.types, [.railFlat])
         XCTAssertEqual(filter.activeCount, 1)
-        XCTAssertTrue(filter.matches(types: [.railDown], isSample: false, source: ""))
+        XCTAssertTrue(filter.matches(types: [.railFlat], isSample: false, source: ""))
+        // Vsechny typy jsou si rovny: rail neukaze handrail, i kdyz maji stejnou barvu.
+        XCTAssertFalse(filter.matches(types: [.railDown], isSample: false, source: ""))
         XCTAssertFalse(filter.matches(types: [.stairs], isSample: false, source: ""))
 
-        // Jen jeden typ z kategorie = castecne vybrana, dalsi tuknuti vybere celou.
+        // Dalsi typ se prida, kazdy se pocita zvlast.
         filter.toggle(.railDown)
-        XCTAssertEqual(filter.selection(of: .rail), .some)
-        filter.toggle(.rail)
-        XCTAssertEqual(filter.selection(of: .rail), .all)
-        filter.toggle(.rail)
+        XCTAssertEqual(filter.activeCount, 2)
+        XCTAssertTrue(filter.matches(types: [.railDown], isSample: false, source: ""))
+
+        // Opakovane tuknuti typ odebere.
+        filter.toggle(.railFlat)
+        filter.toggle(.railDown)
         XCTAssertFalse(filter.isActive)
+        XCTAssertEqual(filter.activeCount, 0)
+    }
+
+    func testActiveCountAddsEverything() {
+        var filter = SpotFilter()
+        filter.toggle(.gap)
+        filter.toggle(.bank)
+        filter.onlyMine = true
+        filter.toggleSource("Google My Maps: Test")
+        XCTAssertEqual(filter.activeCount, 4)
     }
 
     func testExtraTypesCount() {
@@ -58,7 +71,8 @@ final class FilterTests: XCTestCase {
         XCTAssertEqual(SpotFilter.load(from: defaults), SpotFilter())
 
         var filter = SpotFilter()
-        filter.toggle(.drop)
+        filter.toggle(.stairs)
+        filter.toggle(.gap)
         filter.onlyMine = true
         filter.toggleSource("Google My Maps: Test")
         filter.save(to: defaults)
@@ -74,9 +88,10 @@ final class FilterTests: XCTestCase {
         defaults.removePersistentDomain(forName: "FilterTests")
     }
 
-    func testEveryTypeHasCategory() {
-        let all = SpotCategory.allCases.flatMap(\.types)
-        XCTAssertEqual(Set(all), Set(SpotType.allCases))
-        XCTAssertEqual(all.count, SpotType.allCases.count)
+    func testEveryColorGroupHasType() {
+        // Barevne skupiny jsou jen barva na mape, kazda ma aspon jeden typ.
+        for group in SpotCategory.allCases {
+            XCTAssertTrue(SpotType.allCases.contains { $0.category == group }, group.rawValue)
+        }
     }
 }

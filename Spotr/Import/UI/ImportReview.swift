@@ -95,7 +95,7 @@ struct ImportReview: View {
                 }
                 Text(batch.title).font(.title3.weight(.heavy))
                 Text(summaryLine).foregroundStyle(.secondary)
-                if isPrepared { CategoryBar(counts: categoryCounts) }
+                if isPrepared { TypeCountBar(counts: typeCounts) }
             }
             .padding(.vertical, 4)
         } footer: {
@@ -374,12 +374,13 @@ struct ImportReview: View {
         return (items, skipped)
     }
 
-    private var categoryCounts: [(SpotCategory, Int)] {
-        var c: [SpotCategory: Int] = [:]
+    /// Kolik spotu bude mit ktery hlavni typ (v poradi typu).
+    private var typeCounts: [(SpotType, Int)] {
+        var c: [SpotType: Int] = [:]
         for p in batch.places where !isExcluded(p) {
-            c[(types(for: p).first ?? .other).category, default: 0] += 1
+            c[types(for: p).first ?? .other, default: 0] += 1
         }
-        return SpotCategory.allCases.compactMap { cat in c[cat].map { (cat, $0) } }
+        return SpotType.allCases.compactMap { type in c[type].map { (type, $0) } }
     }
 
     private func save() {
@@ -401,17 +402,17 @@ struct ImportReview: View {
 
 }
 
-/// Barevny prouzek: kolik spotu bude v ktere kategorii.
-private struct CategoryBar: View {
-    let counts: [(SpotCategory, Int)]
+/// Barevny prouzek: kolik spotu bude mit ktery typ.
+private struct TypeCountBar: View {
+    let counts: [(SpotType, Int)]
 
     var body: some View {
         let total = max(counts.reduce(0) { $0 + $1.1 }, 1)
         VStack(alignment: .leading, spacing: 6) {
             GeometryReader { geo in
                 HStack(spacing: 2) {
-                    ForEach(counts, id: \.0) { cat, n in
-                        Rectangle().fill(cat.color)
+                    ForEach(counts, id: \.0) { type, n in
+                        Rectangle().fill(type.color)
                             .frame(width: max(3, (geo.size.width - CGFloat(counts.count) * 2) * CGFloat(n) / CGFloat(total)))
                     }
                 }
@@ -425,13 +426,13 @@ private struct CategoryBar: View {
 }
 
 private struct FlowRow: View {
-    let counts: [(SpotCategory, Int)]
+    let counts: [(SpotType, Int)]
     var body: some View {
         FlowLayout(spacing: 10) {
-            ForEach(counts, id: \.0) { cat, n in
+            ForEach(counts, id: \.0) { type, n in
                 HStack(spacing: 4) {
-                    Circle().fill(cat.color).frame(width: 8, height: 8)
-                    Text("\(cat.name) \(n)").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Circle().fill(type.color).frame(width: 8, height: 8)
+                    Text("\(type.shortName) \(n)").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
         }

@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@, %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld"
+          }
+        }
+      }
+    },
     "%@. One spot or several?" : {
       "localizations" : {
         "cs" : {
@@ -633,16 +643,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Popis (nepovinné)"
-          }
-        }
-      }
-    },
-    "Deselect" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zrušit"
           }
         }
       }
@@ -1420,6 +1420,16 @@
         }
       }
     },
+    "Nothing selected = all types. A spot shows up when it has any of the selected types." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nevybráno = všechny typy. Spot se ukáže, když má aspoň jeden z vybraných typů."
+          }
+        }
+      }
+    },
     "One spot with all the photos" : {
       "localizations" : {
         "cs" : {
@@ -1722,16 +1732,6 @@
         }
       }
     },
-    "Select all" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vybrat vše"
-          }
-        }
-      }
-    },
     "Settings" : {
       "localizations" : {
         "cs" : {
@@ -1922,6 +1922,16 @@
         }
       }
     },
+    "Spot types" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typy spotů"
+          }
+        }
+      }
+    },
     "Spotr is street only. The app spots skateparks and indoor parks by name, description or layer (skatepark, indoor, DIY park)." : {
       "localizations" : {
         "cs" : {
@@ -1978,16 +1988,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schody"
-          }
-        }
-      }
-    },
-    "Stairs & gaps" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schody a gap"
           }
         }
       }

@@ -1,22 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// Barevna kategorie spotu. Z dalky na mape je videt jen tahle barva.
+/// Barevna skupina typu. Z dalky na mape (tecky, kolac u shluku) je videt jen tahle barva.
+/// Je to jen barva: v UI se o kategoriich nemluvi, vsechny typy jsou si rovny (filtr, vyber typu).
 /// Barvy odpovidaji `design/generate_icons.py` (CATS).
 enum SpotCategory: String, CaseIterable, Identifiable {
     case rail, box, drop, trans, other
 
     var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .rail: String(localized: "Rail")
-        case .box: String(localized: "Ledge")
-        case .drop: String(localized: "Stairs & gaps")
-        case .trans: String(localized: "Transition")
-        case .other: String(localized: "Random jib")
-        }
-    }
 
     var uiColor: UIColor {
         switch self {

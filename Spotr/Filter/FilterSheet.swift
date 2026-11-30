@@ -1,44 +1,39 @@
 import SwiftUI
 
-/// Cely filtr: jednotlive typy po kategoriich, "Jen moje" a odkud spoty jsou.
+/// Cely filtr: vsechny typy spotu v jedne mrizce (s ikonkou a poctem), "Jen moje" a odkud spoty jsou.
+/// Zadne kategorie: vsechny typy jsou si rovny.
 struct FilterSheet: View {
     @Binding var filter: SpotFilter
     /// Vsechny spoty, kvuli poctum u typu a seznamu zdroju.
     let spots: [Spot]
     @Environment(\.dismiss) private var dismiss
 
+    private let columns = [GridItem(.adaptive(minimum: 76), spacing: 8)]
+
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    LazyVGrid(columns: columns, spacing: 8) {
+                        ForEach(SpotType.allCases) { type in
+                            TypeTile(type: type, count: typeCounts[type, default: 0], isOn: filter.types.contains(type)) {
+                                filter.toggle(type)
+                            }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
+                } header: {
+                    Text("Spot types")
+                } footer: {
+                    Text("Nothing selected = all types. A spot shows up when it has any of the selected types.")
+                }
+
                 Section {
                     Toggle(isOn: $filter.onlyMine) {
                         Label("Only mine", systemImage: "person.fill")
                     }
                 } footer: {
                     Text("Spots you added yourself, in the app or by import. Hides the sample spots.")
-                }
-
-                ForEach(SpotCategory.allCases) { category in
-                    Section {
-                        ForEach(category.types) { type in
-                            TypeRow(type: type, count: typeCounts[type, default: 0], isOn: filter.types.contains(type)) {
-                                filter.toggle(type)
-                            }
-                        }
-                    } header: {
-                        HStack {
-                            Circle().fill(category.color).frame(width: 9, height: 9)
-                            Text(category.name)
-                            Spacer()
-                            if category.types.count > 1 {
-                                Button(filter.selection(of: category) == .all ? "Deselect" : "Select all") {
-                                    filter.toggle(category)
-                                }
-                                .font(.footnote.weight(.semibold))
-                                .textCase(nil)
-                            }
-                        }
-                    }
                 }
 
                 if sources.count > 1 {
@@ -79,6 +74,7 @@ struct FilterSheet: View {
                 }
             }
         }
+        .fontDesign(.rounded)
         .sensoryFeedback(.selection, trigger: filter)
     }
 
@@ -94,7 +90,8 @@ struct FilterSheet: View {
     private var sources: [SpotSource] { SpotSource.all(in: spots) }
 }
 
-private struct TypeRow: View {
+/// Jeden typ v mrizce: ikonka, nazev a pocet. Vybrany ma okraj v barve typu a fajfku.
+private struct TypeTile: View {
     let type: SpotType
     let count: Int
     let isOn: Bool
@@ -102,20 +99,45 @@ private struct TypeRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            VStack(spacing: 4) {
                 Image(type.iconName)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 30, height: 30 * 84 / 72)
-                Text(type.name)
+                Text(type.shortName)
+                    .font(.footnote.weight(.bold))
                     .foregroundStyle(Color.primary)
-                Spacer()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text("\(count)")
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(Color(uiColor: .secondaryLabel))
                     .monospacedDigit()
-                Checkmark(isOn: isOn)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(
+                isOn ? AnyShapeStyle(type.color.opacity(0.18)) : AnyShapeStyle(Color(uiColor: .tertiarySystemFill)),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .overlay {
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(isOn ? type.color : .clear, lineWidth: 2.5)
+            }
+            .overlay(alignment: .topTrailing) {
+                if isOn {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 17, weight: .bold))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, type.color)
+                        .padding(5)
+                }
+            }
+            .opacity(count == 0 && !isOn ? 0.55 : 1)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("\(type.name), \(count)"))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }

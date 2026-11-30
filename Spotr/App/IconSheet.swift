@@ -11,7 +11,7 @@ struct IconSheet: View {
             VStack(alignment: .leading, spacing: 20) {
                 ForEach(SpotCategory.allCases) { cat in
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(cat.name).font(.headline.weight(.heavy))
+                        Text(verbatim: cat.rawValue).font(.headline.weight(.heavy))
                         HStack(alignment: .bottom, spacing: 16) {
                             ForEach(SpotType.allCases.filter { $0.category == cat }) { type in
                                 VStack(spacing: 4) {

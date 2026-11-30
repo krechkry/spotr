@@ -74,7 +74,13 @@ struct ContentView: View {
         }
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
-                FilterBar(filter: $filter) { openFilter() }
+                HStack(spacing: 10) {
+                    Spacer()
+                    FilterButton(filter: filter) { openFilter() }
+                }
+                .padding(.horizontal, 14)
+                TypeStrip(filter: $filter)
+                    .padding(.horizontal, 10)
                 if filter.isActive {
                     FilterSummary(shown: visibleSpots.count, total: spots.count) {
                         withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }

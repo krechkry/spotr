@@ -1,118 +1,114 @@
 import SwiftUI
 
-/// Lista filtru nahore na mape: tlacitko s celym filtrem, "Jen moje" a barevne kategorie.
-/// Tuknuti na kategorii ukaze jen ji, dalsi tuknuti pridavaji dalsi kategorie.
-struct FilterBar: View {
+/// Rychly filtr nahore na mape: vsechny typy spotu jako male ikonky v jednom radku, bez posouvani do stran.
+/// Tuknuti na ikonku ukaze jen ten typ, dalsi tuknuti pridavaji dalsi typy, opakovane tuknuti typ zase odebere.
+struct TypeStrip: View {
     @Binding var filter: SpotFilter
-    var openSheet: () -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                Button(action: openSheet) {
-                    ZStack(alignment: .topTrailing) {
-                        Image(systemName: "line.3.horizontal.decrease")
-                            .font(.system(size: 16, weight: .bold))
-                            .frame(width: 40, height: 36)
-                            .foregroundStyle(filter.isActive ? Color.white : Color.primary)
-                            .background(
-                                filter.isActive ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.regularMaterial),
-                                in: Capsule()
-                            )
-                        if filter.activeCount > 0 {
-                            Text("\(filter.activeCount)")
-                                .font(.caption2.weight(.heavy))
-                                .fontDesign(.rounded)
-                                .foregroundStyle(Color.accentColor)
-                                .frame(minWidth: 17, minHeight: 17)
-                                .background(.white, in: Circle())
-                                .offset(x: 4, y: -4)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(filter.isActive ? Text("Filter, \(filter.activeCount) on") : Text("Filter"))
-
-                Chip(title: "Only mine", systemImage: "person.fill", isOn: filter.onlyMine, tint: .accentColor) {
-                    filter.onlyMine.toggle()
-                }
-
-                ForEach(SpotCategory.allCases) { category in
-                    CategoryChip(category: category, selection: filter.selection(of: category)) {
-                        withAnimation(.snappy(duration: 0.2)) { filter.toggle(category) }
-                    }
+        HStack(spacing: 0) {
+            ForEach(SpotType.allCases) { type in
+                TypeStripIcon(type: type, state: state(of: type)) {
+                    withAnimation(.snappy(duration: 0.2)) { filter.toggle(type) }
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 4)
         }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .background(.regularMaterial, in: Capsule())
         .shadow(color: .black.opacity(0.14), radius: 5, y: 2)
-        .sensoryFeedback(.selection, trigger: filter)
+        .sensoryFeedback(.selection, trigger: filter.types)
+    }
+
+    private func state(of type: SpotType) -> TypeStripIcon.State {
+        if filter.types.isEmpty { return .neutral }
+        return filter.types.contains(type) ? .on : .off
     }
 }
 
-/// Cip kategorie: barevna tecka a jmeno. Vybrana = plna barva, castecne vybrana = barevny okraj.
-private struct CategoryChip: View {
-    let category: SpotCategory
-    let selection: SpotFilter.Selection
+private struct TypeStripIcon: View {
+    enum State { case neutral, on, off }
+
+    let type: SpotType
+    let state: State
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(selection == .all ? Color.white : category.color)
-                    .frame(width: 10, height: 10)
-                Text(category.name)
-            }
-            .font(.subheadline.weight(.semibold))
-            .fontDesign(.rounded)
-            .foregroundStyle(selection == .all ? labelOnColor : Color.primary)
-            .padding(.horizontal, 12)
-            .frame(height: 36)
-            .background(background, in: Capsule())
-            .overlay {
-                if selection == .some {
-                    Capsule().strokeBorder(category.color, lineWidth: 2.5)
+            Image(type.iconName)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 30, maxHeight: 35)
+                .saturation(state == .off ? 0 : 1)
+                .opacity(state == .off ? 0.4 : 1)
+                .scaleEffect(state == .on ? 1.08 : 1)
+                .padding(.bottom, 4)
+                .overlay(alignment: .bottom) {
+                    // Tecka pod vybranym typem, at je jasne, co je zapnute.
+                    Circle()
+                        .fill(type.color)
+                        .frame(width: 5, height: 5)
+                        .opacity(state == .on ? 1 : 0)
                 }
-            }
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(category.name)
-        .accessibilityAddTraits(selection == .none ? [] : .isSelected)
-    }
-
-    private var background: AnyShapeStyle {
-        selection == .all ? AnyShapeStyle(category.color) : AnyShapeStyle(.regularMaterial)
-    }
-
-    /// Na zlute je bily text necitelny.
-    private var labelOnColor: Color {
-        category == .drop ? Color(uiColor: UIColor(hex: 0x2A2100)) : .white
+        .accessibilityLabel(type.name)
+        .accessibilityAddTraits(state == .on ? .isSelected : [])
     }
 }
 
-/// Obycejny prepinaci cip (Jen moje).
-private struct Chip: View {
-    let title: LocalizedStringKey
-    let systemImage: String
-    let isOn: Bool
-    let tint: Color
+/// Kulate tlacitko s celym filtrem (trychtyr). Kdyz je filtr zapnuty, je modre a ma odznak s poctem voleb.
+struct FilterButton: View {
+    let filter: SpotFilter
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .labelStyle(.titleAndIcon)
-                .font(.subheadline.weight(.semibold))
-                .fontDesign(.rounded)
-                .foregroundStyle(isOn ? Color.white : Color.primary)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .background(isOn ? AnyShapeStyle(tint) : AnyShapeStyle(.regularMaterial), in: Capsule())
+            FunnelShape()
+                .fill(filter.isActive ? Color.white : Color.primary)
+                .frame(width: 19, height: 19)
+                .frame(width: 44, height: 44)
+                .background(
+                    filter.isActive ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.regularMaterial),
+                    in: Circle()
+                )
+                .overlay(alignment: .topTrailing) {
+                    if filter.activeCount > 0 {
+                        Text("\(filter.activeCount)")
+                            .font(.caption2.weight(.heavy))
+                            .fontDesign(.rounded)
+                            .foregroundStyle(Color.white)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .padding(.horizontal, filter.activeCount > 9 ? 3 : 0)
+                            .background(Color.red, in: Capsule())
+                            .overlay(Capsule().stroke(.white, lineWidth: 1.5))
+                            .offset(x: 5, y: -4)
+                    }
+                }
+                .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityLabel(filter.isActive ? Text("Filter, \(filter.activeCount) on") : Text("Filter"))
+    }
+}
+
+/// Trychtyr (ikonka filtru): siroky vrsek, uzky kratky krk dole. Kulate rohy jako ostatni ikonky.
+struct FunnelShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width, h = rect.height
+        let neckHalf = w * 0.12
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.midX + neckHalf, y: rect.minY + h * 0.5))
+        path.addLine(to: CGPoint(x: rect.midX + neckHalf, y: rect.maxY - h * 0.06))
+        path.addLine(to: CGPoint(x: rect.midX - neckHalf, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.midX - neckHalf, y: rect.minY + h * 0.5))
+        path.closeSubpath()
+        return path.strokedPath(StrokeStyle(lineWidth: w * 0.1, lineJoin: .round)).union(path)
     }
 }
 

@@ -16,17 +16,8 @@ struct SpotFilter: Equatable, Codable {
 
     var isActive: Bool { !types.isEmpty || onlyMine || !sources.isEmpty }
 
-    /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Cela kategorie se pocita jako jedna.
-    var activeCount: Int {
-        let typeCount = SpotCategory.allCases.reduce(0) { sum, category in
-            switch selection(of: category) {
-            case .none: sum
-            case .all: sum + 1
-            case .some: sum + category.types.filter(types.contains).count
-            }
-        }
-        return typeCount + (onlyMine ? 1 : 0) + sources.count
-    }
+    /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Kazdy typ se pocita zvlast, vsechny typy jsou si rovny.
+    var activeCount: Int { types.count + (onlyMine ? 1 : 0) + sources.count }
 
     func matches(_ spot: Spot) -> Bool {
         matches(types: spot.allTypes, isSample: spot.isSample, source: SpotSource.key(for: spot))
@@ -60,28 +51,9 @@ struct SpotFilter: Equatable, Codable {
         }
     }
 
-    // MARK: Kategorie (cipy nahore)
+    // MARK: Volby
 
-    enum Selection { case none, some, all }
-
-    /// Jak moc je kategorie vybrana: zadny jeji typ, jen nektere, nebo vsechny.
-    func selection(of category: SpotCategory) -> Selection {
-        let own = category.types
-        let picked = own.filter(types.contains).count
-        if picked == 0 { return .none }
-        return picked == own.count ? .all : .some
-    }
-
-    /// Tuknuti na cip kategorie: kdyz je cela vybrana, zrusi ji, jinak vybere vsechny jeji typy.
-    mutating func toggle(_ category: SpotCategory) {
-        let own = Set(category.types)
-        if selection(of: category) == .all {
-            types.subtract(own)
-        } else {
-            types.formUnion(own)
-        }
-    }
-
+    /// Tuknuti na typ (ikonka v liste nahore nebo v celem filtru): prida ho, nebo odebere.
     mutating func toggle(_ type: SpotType) {
         if types.contains(type) { types.remove(type) } else { types.insert(type) }
     }
@@ -89,11 +61,6 @@ struct SpotFilter: Equatable, Codable {
     mutating func toggleSource(_ key: String) {
         if sources.contains(key) { sources.remove(key) } else { sources.insert(key) }
     }
-}
-
-extension SpotCategory {
-    /// Typy, ktere patri do kategorie, ve stejnem poradi jako `SpotType.allCases`.
-    var types: [SpotType] { SpotType.allCases.filter { $0.category == self } }
 }
 
 /// Odkud spot je: pridany v appce, z importu (podle jmena mapy nebo souboru), nebo ukazkovy.
