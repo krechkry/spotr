@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Crew jako skupiny (2026-12-01)
+## Crew jako skupiny (build 8, 2026-12-01)
 - Nová položka v menu: Crew. Crew je tvoje parta: pozveš kámoše jednou a všechny seznamy v crew i jejich spoty pak vidí všichni a můžou je upravovat. Žádné posílání odkazu ke každému seznamu zvlášť.
 - V crew můžeš založit nový seznam, nebo do ní přesunout svůj soukromý seznam.
 - Spot může být ve víc seznamech stejné crew.
