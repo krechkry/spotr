@@ -6,7 +6,9 @@
 #
 # Podpis: osobni tym z Config/Local.xcconfig (neni v gitu), automaticke podepisovani.
 # Nahrani: API klic z ~/.appstoreconnect/private_keys/AuthKey_<ID>.p8 (nikdy v gitu) a Issuer ID
-# v promenne ASC_ISSUER_ID. Bez nich pouzije ucet prihlaseny v Xcode (Settings > Accounts).
+# v promenne ASC_ISSUER_ID nebo v souboru ~/.appstoreconnect/spotr.env (radek ASC_ISSUER_ID=...).
+# Bez nich pouzije ucet prihlaseny v Xcode (Settings > Accounts).
+# Export podepisuje rucne (Config/ExportOptions.plist): certifikat Apple Distribution a App Store profily.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -38,6 +40,7 @@ if [[ $ONLY_ARCHIVE -eq 1 ]]; then
 fi
 
 AUTH=()
+[[ -z "${ASC_ISSUER_ID:-}" && -f ~/.appstoreconnect/spotr.env ]] && source ~/.appstoreconnect/spotr.env
 KEY=$(ls ~/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -1 || true)
 if [[ -n "$KEY" && -n "${ASC_ISSUER_ID:-}" ]]; then
   KEY_ID=$(basename "$KEY" .p8 | sed 's/^AuthKey_//')
@@ -46,6 +49,7 @@ fi
 
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
   -exportOptionsPlist Config/ExportOptions.plist \
-  -exportPath build/export -allowProvisioningUpdates "${AUTH[@]}"
+  -exportPath build/export "${AUTH[@]}"
 
+rm -rf build/export
 echo "Nahrano: Spotr $VERSION ($BUILD). Za 10 az 30 minut se objevi v App Store Connect > TestFlight."

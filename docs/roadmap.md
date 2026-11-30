@@ -8,7 +8,7 @@ Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlig
 - [x] Ikonky verze 1 od Clauda: 10 typů ve 4 barvách + náhled mapy podle přiblížení v `design/` (2026-11-29)
 - [x] Ikonky verze 3: siluety podle Krystofovy skici na jedné mřížce, se zemí a čárkovanou dráhou skoku u gapu, skica v `SPOTR/assets/skici/` (2026-11-29)
 - [x] Směr schválen: Apple Maps + CloudKit, napřed iPhone (2026-11-29)
-- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.5. Zbývá první TestFlight (čeká na Krystofa) a jeho test na telefonu.
+- [ ] **Fáze 1 "Moje mapa" běží** (od 2026-11-29), hotové kroky 1.1 až 1.5. Spotr 0.1 (build 2) je v TestFlightu, zbývá interní skupina a test na telefonu (Krystof).
 - [x] Testovací data (2026-11-29): Krystofova Google My Maps mapa, odkaz je v soukromém `SPOTR/inbox/inbox.md` (mimo git). Nic dalšího nepřijde, BCN mapa nebude.
 
 ## Fáze 1 "Moje mapa" po krocích
@@ -19,7 +19,7 @@ Každý krok zhruba na jednu session. Data jsou zatím jen v telefonu (SwiftData
 - [x] **1.3 Spot z fotky** (2026-11-29): tlačítko + vpravo dole (Z fotky / Pin na mapě), výběr fotky bez přístupu ke galerii, GPS z fotky, satelitní mapa s pinem uprostřed (posouvá se mapa), výběr typu, nepovinný název (návrh: typ + ulice) a popis, uložení. Bez GPS nebo bez fotky: mapa začne tam, kde byla hlavní mapa, hledání adresy, tlačítko Moje poloha. Share Extension "Sdílet > Spotr" z Galerie předá fotku appce a ta otevře stejné doladění pinu. Po uložení se mapa posune na nový spot a otevře se jeho karta.
 - [x] **1.4 Import** (2026-11-29): + > Import mapy. Odkaz na Google My Maps (appka stáhne KMZ export i s fotkami), soubory KML, KMZ, GPX, GeoJSON, CSV, "Otevřít ve Spotr" ze Souborů. Kontrola před uložením: vrstvy a barvy na typy (nebo neimportovat), typ z názvu, duplicity do 25 m (sloučit / přeskočit), smazání ukázkových spotů. Fotky se stahují na pozadí. Zdroj importu u spotu. Seznam uložených míst z Google Map experimentálně. Unit testy a testy v CI.
 - [x] **1.5 Filtry a příprava buildu** (2026-11-30): lišta filtru nahoře (kategorie na ťuk, "Jen moje"), celý filtr s typy, počty a zdroji, "Zobrazeno X z Y" se zrušením, pracovní ikona appky, ověřený build pro iPhone (s podpisem, bez registrace u Applu), postup a texty pro TestFlight v `docs/app-store.md`.
-- [ ] **1.5b První TestFlight:** připraveno (archiv prošel, privacy manifest, skript `scripts/testflight.sh`, zásady soukromí, texty). Čeká na Krystofa: vybrat jméno do App Storu (přesně "Spotr" je obsazené) a založit appku v App Store Connect, pak nahraje Claude. Celý checklist v [app-store.md](app-store.md#checklist-beta-první-testflight).
+- [ ] **1.5b První TestFlight:** appka založená ("Spotr: Street Spots", hlavní jazyk English UK), Spotr 0.1 (build 2) nahraný a zpracovaný (2026-11-30). Čeká na Krystofa: interní skupina v TestFlightu, informace o testu, test na telefonu, pak externí beta. Celý checklist v [app-store.md](app-store.md#checklist-beta-první-testflight).
 
 Poznámky z kroku 1.1:
 - Hranice přiblížení (shluky / tečky / ikonky) jsou odhad, doladit na Krystofových 800 pinech.

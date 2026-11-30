@@ -8,6 +8,7 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
   - Počty přes plural varianty v katalogu (1 photo / 2 photos, 1 fotka / 2 fotky / 5 fotek), ne skládáním slov v kódu.
   - Co appka sama vymyslí a uloží (návrh názvu spotu "Handrail, Main St", ukázkové spoty, zdroj importu "Google Maps list: ..."), zůstane v jazyce, ve kterém vzniklo. Přepnutí jazyka to nepřeloží, jsou to data spotu.
   - Odhad typu a vyhazování při importu dál rozumí češtině, přibyla anglická slova (manny, planter, wedge, kicker, banister, bollard, kicked out, guards, cops).
+- **Nahrávání do TestFlightu ručním podpisem:** API klíč nemá přístup k podpisu v cloudu od Applu (to umí jen Admin), proto export podepisuje lokální certifikát Apple Distribution a dva App Store profily založené přes API. Xcode na Macu nemusí být přihlášený. Issuer ID je mimo git v `~/.appstoreconnect/spotr.env`.
 - **Appka v App Store Connect založená (Krystof):** jméno v obchodě **"Spotr: Street Spots"**, hlavní jazyk **English (UK)**, Bundle ID `cz.krechler.spotr`. Čeština jde přidat jako další jazyk, anglickou lokalizaci appky dělá paralelní session. Na ploše telefonu zůstává "Spotr".
 - **Příprava bety (TestFlight):**
   - **Jméno v App Storu nebude jen "Spotr"**: přesně tohle jméno už má jiná appka (The 4th Principle Ltd, US obchod) a App Store Connect chce jméno, které nikdo nemá. Na ploše telefonu zůstává "Spotr" (`CFBundleDisplayName`). Vybere Krystof při založení appky.
