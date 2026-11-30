@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (fáze 2 Crew: seznamy, crew, hodnocení a iCloud v kódu, iCloud čeká na registraci kontejneru. Předtím: inbox z buildu 3 hotový: bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu. Další na řadě fáze 2: iCloud, sdílení, crew, hodnocení, běží v jiné session). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Čeká na Krystofa: nasadit schéma do produkce, pak test komunity s kamarády přes TestFlight build 6. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -75,7 +75,26 @@ Poznámky z kroků 2.1 až 2.4:
 - Omezení: spot může být jen v jednom crew seznamu (CloudKit sdílí celé zóny). Cizí spot z crew nejde přesunout do jiného crew seznamu.
 - Nápady na později: komentáře u hodnocení, upozornění "Honza přidal spot do BCN výlet", spot do crew přímo při přidávání (výběr seznamu ve formuláři), web pro odkaz na seznam bez appky (fáze 4).
 
-### Plán na fázi 3 (veřejná komunitní databáze), navazuje na fázi 2
+## Fáze 3 "Komunita" po krocích (od 2026-12-01)
+Technika a důvody v [decisions.md](decisions.md) (2026-12-01, Fáze 3). Krátce: veřejná databáze CloudKitu, cizí spoty se stahují po dlaždicích mapy a ukládají jako mezipaměť, můj spot se zveřejní jen výslovně. Kód v `Spotr/Community`.
+
+- [x] **3.1 Veřejné spoty na mapě** (2026-12-01): karta mého spotu > Zveřejnit pro komunitu (pod přezdívkou nebo anonymně, fotky z importu ve výchozím stavu ne). Cizí veřejné spoty se stahují po dlaždicích (geohash 4 znaky, v Praze asi 25 × 20 km, nejvíc 16 dlaždic na výřez, jinak "Přibliž mapu pro komunitní spoty"), mezipaměť v telefonu, číst jde i bez iCloudu. Změny zveřejněného spotu se nahrají samy, zrušení zveřejnění nebo smazání spot z veřejné databáze odstraní. Fotky ve veřejné databázi 1200 px bez GPS. Filtr: zdroj Komunita, Jen moje zpět.
+- [x] **3.2 Vlastnictví a fotky se schválením** (2026-12-01): cizí spot nemá Upravit, místo toho Přidat fotky. Fotka jde autorovi spotu, ten ji v menu > Fotky ke schválení schválí nebo odmítne (push upozornění přes `CKQuerySubscription`, červené číslo v menu). Na kartě "Tvoje fotky čekají na schválení".
+- [x] **3.3 Stav spotu** (2026-12-01): Stojí / Zmetalovaný / Zbouraný s datem a přezdívkou, u veřejných spotů pro všechny (záznam `SpotUpdate`, vyhrává poslední), u soukromých jen u mě a v mém iCloudu. Zmetalovaný a zbouraný spot má vybledlý pin.
+- [x] **3.4 Hodnocení, Nové a Top** (2026-12-01): hvězdy u veřejných spotů pro všechny (jedno hodnocení na člověka). Nové = zveřejněné za 14 dní, Top = průměr aspoň 4,5 od aspoň 3 lidí. Štítky na kartě a na pinu, volby Nové a Top ve filtru.
+- [x] **3.5 Nahlašování, blokování a moderace** (2026-12-01): Nahlásit spot nebo fotku (nevhodné, soukromý pozemek, nebezpečné, spam), u mě se skryje hned, všem po 3 nahlášeních od různých lidí. Zablokovat jezdce (jeho spoty, fotky a hodnocení zmizí, odblokovat v menu). Pravidla komunity se odsouhlasí před prvním příspěvkem. Moderace (7× ťuk na verzi v O appce): nahlášení, Skrýt / Vrátit / Smazat spot, role Moderator v CloudKit Console.
+- [x] **3.6 Body, odznaky a žebříček** (2026-12-01): spot 10, fotka 3 (schválená), popis 2 (od 20 znaků), update stavu 2. Sedm odznaků (První spot, Lovec spotů, Mapař, Fotograf, Vypravěč, Hlídač, Místní legenda). Menu > Žebříček a odznaky, top 50 podle bodů. Anonymní spoty body nedávají.
+- [ ] **3.7 Příprava na App Store:** checklist v [app-store.md](app-store.md#checklist-app-store-veřejné-vydání-krok-37). V appce hotové nahlašování, blokování, pravidla, zásady soukromí a privacy manifest. Chybí finální ikona, screenshoty, texty, štítky soukromí a věková kategorie v App Store Connect (Krystof).
+- [ ] **3.8 Nasazení a test (na řadě):** Krystof nasadí schéma do produkce (postup v [app-store.md](app-store.md#komunita-fáze-3)), build 6 je v TestFlightu. Test se dvěma iCloud účty podle "Co testovat (komunita)". Role moderátora pro Krystofa.
+
+Poznámky z kroků 3.1 až 3.6:
+- Ověřeno v simulátoru (iPhone 18 Pro, iOS 27.2) česky i anglicky s ukázkovými daty `-demoCommunity`: karta cizího spotu (Nové a Top, Přidat fotky místo Upravit, hodnocení komunity 4,7 ze 3, stav Stojí s datem a přezdívkou, Zveřejnil Kuba), nahlášení (spot zmizí a karta se zavře), menu Komunita, Fotky ke schválení (schválení), Žebříček s body a odznaky, Zrušit zveřejnění a znovu Zveřejnit (pravidla, přezdívka nebo anonymně, fotky), pin s hvězdou Top a vybledlý zbouraný gap. Skutečný dotaz do veřejné databáze (vývojové prostředí, bez iCloud účtu) prošel bez chyby: 4 dlaždice, 0 spotů.
+- 76 unit testů zeleně (11 nových: geohash a dlaždice, veřejný spot bez zdroje importu, anonymně, otisk soukromých spotů beze změny, stav, Nové a Top, filtr, pravidlo skrytí, body a odznaky, fotky ke schválení).
+- Zápis do veřejné databáze (zveřejnění, fotka, stav, hodnocení, nahlášení, žebříček) jde ověřit až na telefonech s iCloudem (simulátor není přihlášený). To je test 3.8.
+- Omezení: spot přesunutý o víc než pár km zůstane u starých hodnocení a nahlášení v původní dlaždici (vzácné). Fotky od ostatních k mému spotu po zrušení zveřejnění zůstanou ve veřejné databázi bez spotu (nikde se neukazují, smazat je může jen autor nebo moderátor). Body si appka počítá sama z veřejné databáze, kdo by chtěl podvádět, může (nic se za ně nedostává).
+- Nápady na později: "Není to jeden z těchhle?" při přidávání spotu poblíž komunitních (duplicity mezi lidmi), komentáře u hodnocení, "Hot" spoty, upozornění na nové spoty v okolí, export GeoJSON (fáze 4).
+
+### Plán na fázi 3 (veřejná komunitní databáze), navazuje na fázi 2 (původní plán, hotové v krocích 3.1 až 3.6)
 - Stejné záznamy jako teď (Spot, Photo, Rating) půjdou i do **veřejné databáze CloudKitu**. Zveřejnění spotu = kopie záznamu s odkazem na původní id (`sourceSpotID`), autor (iCloud id a přezdívka) zůstává. Soukromé a crew spoty se nezveřejňují samy, jen výslovným krokem.
 - Poloha je už teď `CLLocation`, ve veřejné databázi podle ní půjde hledat spoty v okolí (dotaz podle vzdálenosti, případně dlaždice podle geohashe).
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
@@ -88,7 +107,7 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Fáze 0, příprava:** schválení směru, testovací data (Krystofova My Maps mapa, hotovo), ověření limitů CloudKitu.
 - **Fáze 1, "Moje mapa":** mapa s barevnými kategoriemi a ikonkami podle přiblížení, vzhled směr Waze (ztlumené Apple Maps + vlastní ikonky a animace), detail s fotkou, spot z fotky (v appce i Sdílet z Galerie), dolaďování pinu na satelitu, import (My Maps KML/KMZ, Google seznam, GPX/GeoJSON/CSV), filtry, navigace. Data jen v telefonu. První TestFlight.
 - **Fáze 2, "Crew":** iCloud synchronizace, seznamy, sdílení seznamu odkazem, "Doplň fotky" z galerie k pinům.
-- **Fáze 3, "Komunita":** veřejná databáze, hodnocení, zvýraznění Nové a Top, přezdívky, anonymní přidání, body, žebříčky přispěvatelů a odznaky, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store. Vlastnictví spotů (Krystof 2026-11-30): "Upravit" jen u vlastních spotů, u cizích jen "Přidat fotky", autor dostane v appce upozornění a fotku schválí nebo odmítne.
+- **Fáze 3, "Komunita" (kroky 3.1 až 3.6 hotové 2026-12-01, čeká nasazení a test):** veřejná databáze, hodnocení, zvýraznění Nové a Top, přezdívky, anonymní přidání, body, žebříčky přispěvatelů a odznaky, updaty stavu (stojí / zmetalovaný / zbouraný), nahlašování a moderace, App Store. Vlastnictví spotů (Krystof 2026-11-30): "Upravit" jen u vlastních spotů, u cizích jen "Přidat fotky", autor dostane v appce upozornění a fotku schválí nebo odmítne.
 - **Fáze 4, "Otevřená data":** export GeoJSON (ODbL), web pro sdílené seznamy, případně Android.
 
 ## Víc fotek najednou (2026-11-30, z inboxu)

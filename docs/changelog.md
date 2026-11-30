@@ -2,6 +2,15 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Fáze 3 "Komunita" (build 6)
+- Spot jde zveřejnit pro všechny: na kartě svého spotu Zveřejnit pro komunitu, pod přezdívkou nebo anonymně. Fotky se zveřejní zmenšené a bez polohy, u spotů z importu ve výchozím stavu bez fotek. Zveřejnění jde kdykoli zrušit.
+- Na mapě jsou veřejné spoty od ostatních jezdců (i bez iCloudu). Stahují se podle toho, kam se díváš, při velkém oddálení appka napíše "Přibliž mapu pro komunitní spoty".
+- Cizí spot nejde upravit, jen k němu přidat fotky. Autor je dostane ke schválení (upozornění a menu > Fotky ke schválení) a schválí nebo odmítne.
+- Stav spotu: Stojí, Zmetalovaný, Zbouraný, s datem a kdo to nahlásil. Zmetalovaný a zbouraný spot je na mapě vybledlý.
+- Hodnocení veřejných spotů od všech. Štítky Nové (zveřejněné za 2 týdny) a Top (nejlépe hodnocené) na kartě i na mapě, ve filtru volby Nové, Top a Jen moje.
+- Nahlásit spot nebo fotku (nevhodné, soukromý pozemek, nebezpečné, spam) a zablokovat jezdce. Nahlášené zmizí hned u tebe, po 3 nahlášeních všem. Před prvním příspěvkem pravidla komunity.
+- Body za spoty, fotky, popisy a updaty stavu, sedm odznaků a žebříček v menu. Jen pro radost, žádné odměny.
+
 ## Opravy po buildu 5 (2026-12-01)
 - Sdílet s crew v buildu 5 hlásilo chybu "Cannot create new type cloudkit.share". Opraveno v iCloudu (schéma), funguje i v buildu 5 bez aktualizace. Seznam, u kterého sdílení selhalo, stačí sdílet znovu.
 - Chyby iCloudu se ukazují srozumitelně (třeba "iCloud teď není dostupný"), s krátkým kódem na konci pro nás.
