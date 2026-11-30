@@ -4,7 +4,7 @@ import PhotosUI
 import MapKit
 
 /// Hlavni obrazovka: mapa pres celou obrazovku, po tuknuti na spot karta zespodu,
-/// vpravo dole tlacitko na pridani spotu (z fotky nebo rovnou pin na mape).
+/// nahore menu, letecka mapa, filtr a rychly vyber typu, vpravo dole tlacitko na pridani spotu (z fotky nebo rovnou pin na mape).
 struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
@@ -61,15 +61,12 @@ struct ContentView: View {
         )
         .ignoresSafeArea()
         .overlay(alignment: .bottomTrailing) {
-            VStack(spacing: 14) {
-                MapStyleButton(isAerial: $isAerial)
-                AddSpotButton(isLoading: isLoadingPhoto) {
-                    isPickingPhoto = true
-                } fromMap: {
-                    startAdding(photo: nil)
-                } importMap: {
-                    startImport(file: nil)
-                }
+            AddSpotButton(isLoading: isLoadingPhoto) {
+                isPickingPhoto = true
+            } fromMap: {
+                startAdding(photo: nil)
+            } importMap: {
+                startImport(file: nil)
             }
             .padding(.trailing, 18)
             .padding(.bottom, 12)
@@ -79,6 +76,7 @@ struct ContentView: View {
                 HStack(spacing: 10) {
                     MenuButton { openSheet { isMenuOpen = true } }
                     Spacer()
+                    MapStyleButton(isAerial: $isAerial)
                     FilterButton(filter: filter) { openFilter() }
                 }
                 .padding(.horizontal, 14)
@@ -586,7 +584,7 @@ private struct MenuButton: View {
     }
 }
 
-/// Male kulate tlacitko nad "+": prepina obycejnou a leteckou mapu.
+/// Kulate tlacitko vpravo nahore vedle filtru: prepina obycejnou a leteckou mapu.
 /// Ukazuje, na co se prepne (na obycejne mape satelit, na letecke mapu).
 private struct MapStyleButton: View {
     @Binding var isAerial: Bool
@@ -599,9 +597,9 @@ private struct MapStyleButton: View {
                 .font(.system(size: 19, weight: .semibold))
                 .foregroundStyle(Color.accentColor)
                 .contentTransition(.symbolEffect(.replace))
-                .frame(width: 46, height: 46)
+                .frame(width: 44, height: 44)
                 .background(.regularMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+                .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
