@@ -4,6 +4,7 @@ import SwiftUI
 /// a stav zalohy do iCloudu.
 struct AccountView: View {
     @State private var nickname = CloudSync.shared.nickname
+    @State private var sports = CloudSync.shared.sports
     @FocusState private var isEditing: Bool
     private var sync: CloudSync { .shared }
 
@@ -20,6 +21,15 @@ struct AccountView: View {
                 Text("Nickname")
             } footer: {
                 Text("Your crew sees this name next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone.")
+            }
+
+            Section {
+                SportPicker(selection: $sports)
+                    .padding(.vertical, 6)
+            } header: {
+                Text("What do you ride?")
+            } footer: {
+                Text("Spotr shows things for your sport first, like tricks already done on a spot and video parts.")
             }
 
             Section {
@@ -41,6 +51,7 @@ struct AccountView: View {
             if !editing { sync.setNickname(nickname) }
         }
         .onDisappear { sync.setNickname(nickname) }
+        .onChange(of: sports) { _, value in sync.setSports(value) }
         .refreshable { await sync.syncNow() }
     }
 

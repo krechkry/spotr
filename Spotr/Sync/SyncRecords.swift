@@ -210,6 +210,35 @@ struct SpotFields: Codable, Equatable {
     }
 }
 
+/// Profil v iCloudu (zaznam "profile.me" v moji zone): prezdivka a na cem jezdim.
+struct ProfileFields: Equatable {
+    var nickname = ""
+    /// `Sport.rawValue` v poradi, prvni = hlavni.
+    var sports: [String] = []
+
+    var isEmpty: Bool { nickname.isEmpty && sports.isEmpty }
+
+    /// Bez sportu stejny otisk jako driv (jen prezdivka), at se profil po aktualizaci nenahrava zbytecne.
+    var fingerprint: String {
+        sports.isEmpty ? SyncHash.of(nickname) : SyncHash.of(nickname + "|" + sports.joined(separator: ","))
+    }
+
+    func write(to record: CKRecord) {
+        record["nickname"] = nickname
+        record["sports"] = sports.isEmpty ? nil : sports
+    }
+
+    init(nickname: String, sports: [String]) {
+        self.nickname = nickname
+        self.sports = sports
+    }
+
+    init(record: CKRecord) {
+        nickname = record["nickname"] as? String ?? ""
+        sports = record["sports"] as? [String] ?? []
+    }
+}
+
 enum SyncHash {
     static func of(_ data: Data) -> String {
         SHA256.hash(data: data).prefix(12).map { String(format: "%02x", $0) }.joined()

@@ -36,6 +36,8 @@ final class CloudSync: CKSyncEngineDelegate {
     private(set) var myID: String = UserDefaults.standard.string(forKey: Keys.userID) ?? ""
     /// Prezdivka, pod kterou me vidi crew.
     private(set) var nickname: String = UserDefaults.standard.string(forKey: Keys.nickname) ?? ""
+    /// Na cem jezdim (prvni = hlavni). Z prvniho spusteni a z menu > Ucet, synchronizuje se s profilem.
+    private(set) var sports: [Sport] = Sport.list(UserDefaults.standard.stringArray(forKey: Keys.sports) ?? [])
     /// Prave se prijima pozvanka do crew.
     private(set) var isJoining = false
     /// Hlaska pro uzivatele (pripojeni do crew apod.), zobrazi ji mapa.
@@ -69,6 +71,8 @@ final class CloudSync: CKSyncEngineDelegate {
         static let userID = "sync.userID"
         static let nickname = "account.nickname"
         static let nicknameDate = "account.nicknameDate"
+        static let sports = "account.sports"
+        static let sportsDate = "account.sportsDate"
         static let mainZoneReady = "sync.mainZoneReady"
         /// Systemova data zaznamu Profile (znacka verze ze serveru), jinak by zmena prezdivky koncila konfliktem.
         static let profileRecord = CloudSync.profileRecordKey
@@ -232,6 +236,18 @@ final class CloudSync: CKSyncEngineDelegate {
         scheduleScan()
     }
 
+    /// Na cem jezdim, v poradi (prvni = hlavni).
+    func setSports(_ value: [Sport]) {
+        guard value != sports else { return }
+        sports = value
+        UserDefaults.standard.set(value.map(\.rawValue), forKey: Keys.sports)
+        UserDefaults.standard.set(Date(), forKey: Keys.sportsDate)
+        scheduleScan()
+    }
+
+    /// Profil pro iCloud (prezdivka a sporty).
+    var profileFields: ProfileFields { ProfileFields(nickname: nickname, sports: sports.map(\.rawValue)) }
+
     /// Id pro hodnoceni: iCloud id, bez iCloudu "me".
     var authorID: String { myID.isEmpty ? "me" : myID }
 
@@ -306,8 +322,8 @@ final class CloudSync: CKSyncEngineDelegate {
         for rating in ratings where rating.authorID != "me" {
             add(rating.zone, .rating, Self.ratingRecordID(rating.spotID, rating.authorID), SyncHash.of("\(rating.stars)|\(rating.authorName)"))
         }
-        if !nickname.isEmpty {
-            add(.main, .profile, "me", SyncHash.of(nickname))
+        if !profileFields.isEmpty {
+            add(.main, .profile, "me", profileFields.fingerprint)
         }
 
         let diff = SyncDiff.compute(current: current, ledger: ledger, localSpots: localSpots)
@@ -595,17 +611,26 @@ final class CloudSync: CKSyncEngineDelegate {
     }
 
     private func applyProfile(_ record: CKRecord) {
-        guard let remote = record["nickname"] as? String else { return }
-        let localDate = UserDefaults.standard.object(forKey: Keys.nicknameDate) as? Date ?? .distantPast
+        let remote = ProfileFields(record: record)
         let remoteDate = record.modificationDate ?? .distantPast
-        if nickname.isEmpty || remoteDate > localDate {
-            nickname = remote
-            UserDefaults.standard.set(remote, forKey: Keys.nickname)
+        let nicknameDate = UserDefaults.standard.object(forKey: Keys.nicknameDate) as? Date ?? .distantPast
+        if !remote.nickname.isEmpty, nickname.isEmpty || remoteDate > nicknameDate {
+            nickname = remote.nickname
+            UserDefaults.standard.set(remote.nickname, forKey: Keys.nickname)
             UserDefaults.standard.set(remoteDate, forKey: Keys.nicknameDate)
         }
+        let sportsDate = UserDefaults.standard.object(forKey: Keys.sportsDate) as? Date ?? .distantPast
+        if !remote.sports.isEmpty, sports.isEmpty || remoteDate > sportsDate {
+            sports = Sport.list(remote.sports)
+            UserDefaults.standard.set(remote.sports, forKey: Keys.sports)
+            UserDefaults.standard.set(remoteDate, forKey: Keys.sportsDate)
+        }
         UserDefaults.standard.set(RecordArchive.encode(record), forKey: Keys.profileRecord)
-        ledger[SyncRef(record.recordID).key] = SyncHash.of(nickname)
+        ledger[SyncRef(record.recordID).key] = profileFields.fingerprint
     }
+
+    /// Systemova data zaznamu profilu (at dalsi zmena profilu neskonci konfliktem).
+    var profileRecordData: Data? { UserDefaults.standard.data(forKey: Keys.profileRecord) }
 
     private func applyDeletion(_ recordID: CKRecord.ID, cache: inout LocalCache) {
         let ref = SyncRef(recordID)
@@ -1085,10 +1110,10 @@ private struct RecordBuilder {
             record["updatedAt"] = rating.updatedAt
             return record
         case .profile:
-            guard !nickname.isEmpty else { return nil }
-            let saved = UserDefaults.standard.data(forKey: CloudSync.profileRecordKey)
-            let record = RecordArchive.record(type: kind.recordType, id: id, data: saved)
-            record["nickname"] = nickname
+            let profile = CloudSync.shared.profileFields
+            guard !profile.isEmpty else { return nil }
+            let record = RecordArchive.record(type: kind.recordType, id: id, data: CloudSync.shared.profileRecordData)
+            profile.write(to: record)
             return record
         }
     }

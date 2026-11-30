@@ -51,6 +51,8 @@ struct ContentView: View {
     @State private var isMenuOpen = false
     /// Vyber vic spotu do seznamu (z mapy nebo z vysledku filtru).
     @State private var bulkRequest: BulkSelectRequest?
+    /// Prvni spusteni: prezdivka a na cem jezdis (jednou, i po aktualizaci).
+    @State private var isOnboarding = Onboarding.shouldShow
 
     /// Letecka mapa, appka si volbu pamatuje.
     @AppStorage("map.isAerial") private var isAerial = false
@@ -90,6 +92,9 @@ struct ContentView: View {
             FilterSheet(filter: $filter, spots: spots)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+        }
+        .fullScreenCover(isPresented: $isOnboarding) {
+            OnboardingView { isOnboarding = false }
         }
         .sheet(item: $bulkRequest) { request in
             BulkSelectSheet(request: request) { message in
