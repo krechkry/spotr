@@ -27,17 +27,18 @@ targets:
       Release: Config/Base.xcconfig
     # App Group = sdilena slozka s Share Extension. Na telefonu ji automaticke podepisovani
     # zaregistruje k osobnimu tymu z Config/Local.xcconfig.
-    # iCloud (faze 2) zatim vypnuty: kontejner iCloud.cz.krechler.spotr jeste neni zaregistrovany u Applu
-    # a bez nej by neprosel podpis (build na telefon i TestFlight). Az bude, pridat sem
-    #   com.apple.developer.icloud-container-identifiers: [iCloud.cz.krechler.spotr]
-    #   com.apple.developer.icloud-services: [CloudKit]
-    #   aps-environment: development
-    # a v Spotr/Info.plist prepnout SpotrCloudSync na true. Postup v docs/app-store.md (iCloud).
+    # iCloud (faze 2): kontejner iCloud.cz.krechler.spotr pro synchronizaci a crew sdileni,
+    # aps-environment pro tichy push od iCloudu (export do TestFlightu ho prepne na production).
     entitlements:
       path: Config/Spotr.entitlements
       properties:
         com.apple.security.application-groups:
           - group.cz.krechler.spotr
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.cz.krechler.spotr
+        com.apple.developer.icloud-services:
+          - CloudKit
+        aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: cz.krechler.spotr
