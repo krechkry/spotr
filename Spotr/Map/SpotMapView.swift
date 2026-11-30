@@ -5,6 +5,8 @@ import MapKit
 /// (SwiftUI `Map` to v iOS 17 neumi).
 struct SpotMapView: UIViewRepresentable {
     var spots: [SpotPin]
+    /// Letecka mapa (satelit se jmeny ulic) misto ztlumene obycejne mapy.
+    var isAerial = false
     /// Kam mapu posunout (napr. na nove ulozeny spot). Kazdy novy pozadavek ma jine `id`.
     var focus: MapFocus? = nil
     var onSelect: (UUID) -> Void
@@ -19,6 +21,21 @@ struct SpotMapView: UIViewRepresentable {
         span: MKCoordinateSpan(latitudeDelta: 0.16, longitudeDelta: 0.16)
     )
 
+    /// Podklad mapy. Obycejna je ztlumena bez restauraci, obchodu a dalsiho sumu, at vyniknou spoty.
+    /// Letecka je satelit se jmeny ulic (hybrid), taky bez obchodu.
+    static func configuration(isAerial: Bool) -> MKMapConfiguration {
+        if isAerial {
+            let config = MKHybridMapConfiguration(elevationStyle: .flat)
+            config.pointOfInterestFilter = .excludingAll
+            config.showsTraffic = false
+            return config
+        }
+        let config = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        config.pointOfInterestFilter = .excludingAll
+        config.showsTraffic = false
+        return config
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator(onSelect: onSelect, onSelectMany: onSelectMany, onRegionChange: onRegionChange)
     }
@@ -27,11 +44,8 @@ struct SpotMapView: UIViewRepresentable {
         let map = MKMapView()
         map.delegate = context.coordinator
 
-        // Ztlumeny podklad bez restauraci, obchodu a dalsiho sumu, at vyniknou spoty.
-        let config = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
-        config.pointOfInterestFilter = .excludingAll
-        config.showsTraffic = false
-        map.preferredConfiguration = config
+        map.preferredConfiguration = Self.configuration(isAerial: isAerial)
+        context.coordinator.isAerial = isAerial
         map.pointOfInterestFilter = .excludingAll
         map.selectableMapFeatures = []
         map.showsUserLocation = false
@@ -50,6 +64,10 @@ struct SpotMapView: UIViewRepresentable {
         context.coordinator.onSelect = onSelect
         context.coordinator.onSelectMany = onSelectMany
         context.coordinator.onRegionChange = onRegionChange
+        if context.coordinator.isAerial != isAerial {
+            context.coordinator.isAerial = isAerial
+            map.preferredConfiguration = Self.configuration(isAerial: isAerial)
+        }
         context.coordinator.sync(spots, on: map)
         if let focus, focus.id != context.coordinator.lastFocusID {
             context.coordinator.lastFocusID = focus.id
@@ -62,6 +80,7 @@ struct SpotMapView: UIViewRepresentable {
         var onSelectMany: ([UUID]) -> Void
         var onRegionChange: (MKCoordinateRegion) -> Void
         var lastFocusID: UUID?
+        var isAerial = false
         var level: MapZoomLevel = .far
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]

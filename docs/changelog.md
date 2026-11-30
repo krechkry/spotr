@@ -27,6 +27,9 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Jeden spot se všemi fotkami: otevře se doladění pinu jako u jedné fotky a ke spotu se uloží všechny fotky.
 - Při přidávání spotu je fotka velká nahoře v panelu a mapa je menší. Ťuknutím se fotka otevře přes celou obrazovku, jde přiblížit dvěma prsty nebo dvojitým ťuknutím a zavřít tahem dolů. Hodí se, když z malé fotky nepoznáš, jaký je to typ. Totéž funguje v seznamu u víc spotů.
 - Fotka na kartě spotu se ťuknutím otevře přes celou obrazovku se zoomem. Víc fotek se posouvá do stran, počítadlo ukazuje, kolikátá fotka to je (třeba 2 / 3).
+- Letecká mapa: malé kulaté tlačítko nad + přepíná obyčejnou mapu a satelit se jmény ulic. Appka si volbu pamatuje.
+- Karta spotu má pohled z ulice: náhled Apple Look Around (ťuknutím přes celou obrazovku, jde se rozhlížet a popojíždět). Kde Apple pokrytí nemá, náhled se neukáže.
+- Tlačítko "Otevřít ve Street View" otevře Google Street View přímo na místě spotu (v appce Google Maps, když ji máš, jinak na webu).
 - Fotka bez polohy (screenshot, fotka z Instagramu) nebo spot bez fotky: najdeš místo na mapě, vyhledáš adresu, nebo ťukneš na Moje poloha. Tvoje poloha se nikam neukládá.
 - Na mapě při přidávání vidíš i spoty, které už existují, ať nevznikají dvojice.
 - Po uložení se mapa posune na nový spot a otevře jeho kartu.

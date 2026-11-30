@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, druhá dávka z inboxu hotová). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-11-30 (krok 1.5 hotový kromě nahrání do TestFlightu, druhá dávka z inboxu hotová, letecká mapa a pohled z ulice hotové). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -85,6 +85,12 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - Ověřeno v simulátoru (iPhone 17): výběr typu se 6 sloupci, import tvého seznamu streetovinek (typ u 27 ze 47), ukazatel na kartě a otevření úpravy. 34 unit testů zeleně.
 - **Na telefonu vyzkoušet (Krystof):** přidej spot, karta se otevře s ukazatelem nahoře. Je "Přidat víc informací" dost vidět? Sedí ikonky Manual pad a Random jib?
 - Nápad na později: v ukazateli rovnou ťuk na chybějící věc (třeba jen vyhazování) místo celé úpravy. Povrch, krytý a osvětlený do ukazatele, až budou.
+
+## Letecká mapa a pohled z ulice (2026-11-30, z inboxu)
+- [x] Tlačítko Mapa / Letecká nad + na hlavní mapě (satelit se jmény ulic), volba se pamatuje.
+- [x] Karta spotu: náhled Apple Look Around (jen kde je pokrytí) a tlačítko "Otevřít ve Street View" (Google). Test odkazu (2 nové, celkem 36).
+- Ověřeno v simulátoru (iPhone 17): letecká mapa ve světlém i tmavém režimu (shluky, tečky i ikonky čitelné), přepnutí zpět a zapamatování po restartu, karta spotu na Pankráci s Look Around (náhled i přes celou obrazovku), Street View otevřel Google na webu s panoramatem, spot v lese na Boubíně bez náhledu, jen s tlačítkem Street View.
+- V simulátoru se náhled Look Around poprvé jednou ukázal černý a vykreslil se až po otevření přes celou obrazovku. U druhého spotu (Modrava) naskočil hned. **Na telefonu vyzkoušet (Krystof):** ukáže se náhled v kartě hned? Otevře tlačítko Street View appku Google Maps?
 
 ## Odpovědi od Krystofa (2026-11-30)
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.

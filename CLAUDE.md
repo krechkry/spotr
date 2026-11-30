@@ -27,7 +27,7 @@ Stav: fáze 1 "Moje mapa" běží, hotové kroky 1.1 (mapa se spoty podle přibl
 - `Spotr/App` start appky a hlavní obrazovka, `Spotr/Model` spot ve SwiftData, typy a barvy, ukázkové spoty
 - `Spotr/Map` mapa (`MKMapView`): shluky, tečky a ikonky podle přiblížení (`MapZoomLevel`)
 - `Spotr/Filter` filtr: logika (`SpotFilter`, zdroje `SpotSource`), lišta nahoře (`FilterBar`) a celý filtr (`FilterSheet`)
-- `Spotr/Spot` karta spotu (`SpotCard`), ukazatel vyplnění (`SpotCompleteness`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`)
+- `Spotr/Spot` karta spotu (`SpotCard`), ukazatel vyplnění (`SpotCompleteness`), úprava (`SpotEditor`), ukládání fotek do souborů (`PhotoStore`), pohled z ulice: Look Around a odkaz na Street View (`StreetLook`)
 - `Spotr/Add` přidání spotu: doladění pinu na satelitu (`PinPlacer`), fotka s polohou (`NewSpotPhoto`), hledání adresy a "Moje poloha" (`PlacerHelpers`)
 - `SpotrShare` Share Extension "Sdílet > Spotr": převezme fotku a předá ji appce přes App Group
 - `Spotr/Import` import: `Core` parsery (KML, KMZ přes vlastní čtení ZIPu, GPX, GeoJSON, CSV), duplicity do 25 m (`DuplicateFinder`), odhad typu z názvu (`TypeGuess`) a vyhazování z popisu (`BustGuess`), skateparky (`SkateparkGuess`); `Online` odkaz na My Maps (`LinkImporter`) a experimentální seznam z Google Map (`GoogleSavedList`, schválně oddělený); `UI` okno importu a kontrola (`ImportSheet`, `ImportReview`); ukládání (`ImportCommitter`) a stahování fotek na pozadí (`ImportPhotoDownloader`)

@@ -42,9 +42,13 @@ struct ContentView: View {
     @State private var filter = SpotFilter.load()
     @State private var isFilterOpen = false
 
+    /// Letecka mapa, appka si volbu pamatuje.
+    @AppStorage("map.isAerial") private var isAerial = false
+
     var body: some View {
         SpotMapView(
             spots: visibleSpots.map(SpotPin.init),
+            isAerial: isAerial,
             focus: mapFocus,
             onSelect: { id in
                 detent = .medium
@@ -55,12 +59,15 @@ struct ContentView: View {
         )
         .ignoresSafeArea()
         .overlay(alignment: .bottomTrailing) {
-            AddSpotButton(isLoading: isLoadingPhoto) {
-                isPickingPhoto = true
-            } fromMap: {
-                startAdding(photo: nil)
-            } importMap: {
-                startImport(file: nil)
+            VStack(spacing: 14) {
+                MapStyleButton(isAerial: $isAerial)
+                AddSpotButton(isLoading: isLoadingPhoto) {
+                    isPickingPhoto = true
+                } fromMap: {
+                    startAdding(photo: nil)
+                } importMap: {
+                    startImport(file: nil)
+                }
             }
             .padding(.trailing, 18)
             .padding(.bottom, 12)
@@ -534,6 +541,29 @@ private struct BannerStyle: ViewModifier {
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())
             .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+    }
+}
+
+/// Male kulate tlacitko nad "+": prepina obycejnou a leteckou mapu.
+/// Ukazuje, na co se prepne (na obycejne mape satelit, na letecke mapu).
+private struct MapStyleButton: View {
+    @Binding var isAerial: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.snappy(duration: 0.2)) { isAerial.toggle() }
+        } label: {
+            Image(systemName: isAerial ? "map.fill" : "globe.europe.africa.fill")
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(Color.accentColor)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 46, height: 46)
+                .background(.regularMaterial, in: Circle())
+                .shadow(color: .black.opacity(0.18), radius: 5, y: 2)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isAerial ? "Obyčejná mapa" : "Letecká mapa")
     }
 }
 

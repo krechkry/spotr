@@ -3,6 +3,10 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Letecká mapa a pohled z ulice (inbox, Krystof: "Jo, postav to"):**
+  - **Letecká mapa je hybrid** (satelit se jmény ulic), bez obchodů a restaurací, plochá (bez 3D). Samotný satelit bez ulic by se na streetu špatně hledal. Přepíná ji malé kulaté tlačítko nad +, ikonka ukazuje, na co se přepne (zeměkoule = satelit, mapa = obyčejná mapa). Volba se pamatuje (`@AppStorage`). Ikonky spotů mají bílý okraj a stín, na satelitu jsou čitelné ve světlém i tmavém režimu, nic se na nich neměnilo.
+  - **Look Around od Applu přímo v kartě**, Street View jen jako odkaz ven. Look Around jde zobrazit v appce zdarma a bez klíče. Google Street View v appce by potřeboval jejich SDK nebo API klíč, odkaz `google.com/maps/@?api=1&map_action=pano&viewpoint=...` funguje bez obojího a otevře appku Google Maps, když je v telefonu.
+  - **Look Around se hledá až při otevření karty** a jen pro ten jeden spot (souřadnice spotu, nikdy poloha uživatele). Bez pokrytí nebo bez internetu se sekce neukáže, žádná hláška. Tlačítko Street View je vidět vždycky, Google má pokrytí i tam, kde Apple ne (a naopak to appka nepozná).
 - **Inbox, druhá dávka (Krystof vybral z návrhů):**
   - **Přidat víc informací až po uložení**, na kartě spotu. Uložení zůstává rychlé (do 10 vteřin). Ukazatel "Vyplněno X z 6" počítá typ, název, fotku, popis, vyhazování a nejlepší dobu (další typy jsou nepovinné, povrch, krytý a osvětlený přibudou později). U spotu přidaného v appce před méně než 15 minutami je ukazatel nahoře nad tlačítky, jinak dole pod podrobnostmi. U ukázkových a úplně vyplněných spotů není.
   - **Random jib nahrazuje Ostatní.** Id typu zůstává `other`, takže uložené spoty a importy fungují dál a jen dostanou nové jméno a ikonku (pneumatika a kámen). Spot s nepoznaným typem z importu je taky Random jib. Barva zůstává šedá.
