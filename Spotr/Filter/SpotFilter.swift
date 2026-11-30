@@ -38,8 +38,10 @@ struct SpotFilter: Equatable, Codable {
     /// Posledni filtr. Kdyz ulozeny nejde precist (treba zmizel typ), vrati prazdny filtr.
     static func load(from defaults: UserDefaults = .standard) -> SpotFilter {
         guard let data = defaults.data(forKey: storageKey),
-              let filter = try? JSONDecoder().decode(SpotFilter.self, from: data)
+              var filter = try? JSONDecoder().decode(SpotFilter.self, from: data)
         else { return SpotFilter() }
+        // "Jen moje" v UI zatim neni (bez ukazkovych spotu nic neskryva), at nezustane zapnute naslepo.
+        filter.onlyMine = false
         return filter
     }
 
@@ -53,7 +55,7 @@ struct SpotFilter: Equatable, Codable {
 
     // MARK: Volby
 
-    /// Tuknuti na typ (ikonka v liste nahore nebo v celem filtru): prida ho, nebo odebere.
+    /// Tuknuti na typ v celem filtru: prida ho, nebo odebere.
     mutating func toggle(_ type: SpotType) {
         if types.contains(type) { types.remove(type) } else { types.insert(type) }
     }

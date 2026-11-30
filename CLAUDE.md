@@ -53,6 +53,7 @@ Swift + SwiftUI, iOS 17+, jen iPhone. Bez externích knihoven. Xcode projekt se 
 - Spuštění v simulátoru: `xcrun simctl install booted build/dd/Build/Products/Debug-iphonesimulator/Spotr.app && xcrun simctl launch booted cz.krechler.spotr`
 - Přehled všech ikonek (jen Debug): spustit s argumentem `-iconSheet`.
 - Rovnou otevřená karta spotu (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFirstSpot`.
+- Ukázkové spoty: od buildu 4 je appka nemá a při spuštění je maže (jen ukázkové, `isSample`). Pro simulátor je jde vrátit do prázdné databáze argumentem `-sampleSpots` (jen Debug), třeba `-sampleSpots -openFirstSpot`.
 - Jazyk v simulátoru: `xcrun simctl launch booted cz.krechler.spotr -AppleLanguages "(en)"` (nebo `"(cs)"`), jde kombinovat s ostatními argumenty.
 - Rovnou otevřený filtr (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -openFilter`. Burger menu: `-openMenu`.
 - Rovnou otevřené přidání spotu bez fotky (jen Debug): `xcrun simctl launch booted cz.krechler.spotr -addSpot`.

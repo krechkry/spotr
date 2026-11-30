@@ -16,7 +16,16 @@ struct SpotrApp: App {
         } catch {
             fatalError("Nepodarilo se otevrit ulozene spoty: \(error)")
         }
-        SampleSpots.insertIfEmpty(into: container.mainContext)
+        #if DEBUG
+        // Jen simulator: `-sampleSpots` vrati ukazkove spoty do prazdne databaze (na zkouseni bez importu).
+        if ProcessInfo.processInfo.arguments.contains("-sampleSpots") {
+            SampleSpots.insertIfEmpty(into: container.mainContext)
+        } else {
+            SampleSpots.removeAll(from: container.mainContext)
+        }
+        #else
+        SampleSpots.removeAll(from: container.mainContext)
+        #endif
     }
 
     var body: some Scene {

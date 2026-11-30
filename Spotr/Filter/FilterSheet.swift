@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Cely filtr: vsechny typy spotu v jedne mrizce (s ikonkou a poctem), "Jen moje" a odkud spoty jsou.
+/// Cely filtr: vsechny typy spotu v jedne mrizce (s ikonkou a poctem) a odkud spoty jsou.
 /// Zadne kategorie: vsechny typy jsou si rovny.
 struct FilterSheet: View {
     @Binding var filter: SpotFilter
@@ -28,13 +28,8 @@ struct FilterSheet: View {
                     Text("Nothing selected = all types. A spot shows up when it has any of the selected types.")
                 }
 
-                Section {
-                    Toggle(isOn: $filter.onlyMine) {
-                        Label("Only mine", systemImage: "person.fill")
-                    }
-                } footer: {
-                    Text("Spots you added yourself, in the app or by import. Hides the sample spots.")
-                }
+                // "Jen moje" je schovane: bez ukazkovych spotu jsou zatim vsechny spoty tvoje.
+                // Vrati se, az budou v appce spoty od crew nebo komunity (faze 2 a 3).
 
                 if sources.count > 1 {
                     Section {

@@ -1,9 +1,28 @@
 import Foundation
 import SwiftData
 
-/// Ukazkove spoty pro prvni spusteni, at je na mape co videt. Polohy jsou nahodne rozhazene
-/// kolem nekolika mist v Praze a Brne (seedovany generator, takze pokazde stejne), nejsou to skutecne spoty.
+/// Ukazkove spoty. Od buildu 4 je nove instalace nedostanou a u starych instalaci se pri spusteni smazou
+/// (Krystof 2026-11-30: na mape maji byt jen skutecne spoty). V Debug buildu je jde pro simulator
+/// vratit argumentem `-sampleSpots`. Polohy jsou nahodne rozhazene kolem nekolika mist v Praze a Brne
+/// (seedovany generator, takze pokazde stejne), nejsou to skutecne spoty.
 enum SampleSpots {
+    /// Pri spusteni: ukazkove spoty pryc. Kdo si k ukazkovemu spotu pridal fotky, o ty neprijde:
+    /// takovy spot zustane jako jeho vlastni.
+    static func removeAll(from context: ModelContext) {
+        let samples = (try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.isSample }))) ?? []
+        guard !samples.isEmpty else { return }
+        for spot in samples {
+            if spot.photoIDs.isEmpty && spot.pendingPhotoURLs.isEmpty {
+                context.delete(spot)
+            } else {
+                spot.isSample = false
+            }
+        }
+        try? context.save()
+    }
+
+    #if DEBUG
+    /// Jen pro simulator (`-sampleSpots`): ukazkove spoty do prazdne databaze.
     static func insertIfEmpty(into context: ModelContext) {
         let count = (try? context.fetchCount(FetchDescriptor<Spot>())) ?? 0
         guard count == 0 else { return }
@@ -62,6 +81,7 @@ enum SampleSpots {
         }
         return spots
     }
+    #endif
 }
 
 /// Jednoduchy deterministicky generator (mulberry32), at jsou ukazkove spoty pokazde na stejnem miste.

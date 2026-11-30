@@ -73,9 +73,14 @@ final class FilterTests: XCTestCase {
         var filter = SpotFilter()
         filter.toggle(.stairs)
         filter.toggle(.gap)
-        filter.onlyMine = true
         filter.toggleSource("Google My Maps: Test")
         filter.save(to: defaults)
+        XCTAssertEqual(SpotFilter.load(from: defaults), filter)
+
+        // "Jen moje" zatim v UI neni, po spusteni se vypne (jinak by zustalo zapnute naslepo).
+        var mine = filter
+        mine.onlyMine = true
+        mine.save(to: defaults)
         XCTAssertEqual(SpotFilter.load(from: defaults), filter)
 
         // Prazdny filtr se neuklada, po zruseni je zase videt vse.
