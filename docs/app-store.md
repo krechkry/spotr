@@ -152,9 +152,9 @@ Testovací scénář navíc (Krystof sám, dvě zařízení se stejným iCloudem
 - Odhlášení z iCloudu: spoty v telefonu zůstanou, zmizí jen cizí crew seznamy.
 
 ## Komunita (fáze 3)
-Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve vývojovém prostředí (`Config/CloudKitSchema.ckdb`, nahrané `cktool import-schema`). **Bez nasazení do produkce TestFlight komunitu neuvidí** (zveřejnění spadne, na mapě nebudou cizí spoty). Všechno ostatní (moje spoty, crew) funguje dál.
+Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve vývojovém i produkčním prostředí: Krystof ho nasadil spolu s opravou sdílení crew (Deploy Schema Changes nasadí celé Development), ověřeno `cktool export-schema`, obě prostředí jsou shodná. Build 6 z TestFlightu tak komunitu rovnou vidí.
 
-### Krystof: nasadit schéma do produkce (5 minut, z prohlížeče)
+### ~~Krystof: nasadit schéma do produkce~~ (hotovo 2026-12-01, postup pro příští změny schématu)
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
 2. Dlaždice **CloudKit Database**.
 3. Nahoře vyber kontejner **`iCloud.cz.krechler.spotr`** (POZOR, v nabídce je i Bombocut, ten ne).
@@ -174,7 +174,7 @@ Moderátor může skrýt nebo smazat cizí spot a fotku. Role se dává iCloud �
 Nahlášený obsah se 3 nahlášeními od různých lidí se skryje sám, dokud ho moderátor nevrátí. App Store chce, aby se nahlášení řešila do 24 hodin, stačí koukat do Moderace.
 
 ### Co testovat (komunita)
-Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba s buildem 6 z TestFlightu. Schéma musí být v produkci (viz výš).
+Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba s buildem 6 z TestFlightu. Schéma v produkci je (2026-12-01).
 
 Česky (pro testery):
 
@@ -203,6 +203,7 @@ Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01.
 - [ ] **EULA:** stačí standardní Apple EULA, pravidla komunity jsou v appce. Volitelně odkaz na pravidla do popisu.
 - [ ] **Kontakt pro App Review:** jméno, telefon a e-mail se vyplňují jen v App Store Connect (ne do repa). Do poznámky pro App Review: "Content is user-generated. Report: spot card > Report or block. Block: same menu. Moderation: hidden view for the developer. Sign in to iCloud on the device to contribute."
 - [ ] **Support URL a Privacy Policy URL:** GitHub repo a `docs/privacy.md` (odkaz na GitHub stačí).
-- [ ] Schéma v produkci a role moderátora (výš).
+- [x] Schéma fáze 3 v produkci (2026-12-01).
+- [ ] Role moderátora pro Krystofův iCloud účet (výš).
 - [ ] Rozhodnout licenci veřejných dat (návrh ODbL jako OpenStreetMap) a doplnit ji do pravidel a zásad.
 - [ ] Share Extension otevírá appku neoficiální cestou (krok 1.3), kdyby to App Review vadilo, stačí záloha (fotka počká).

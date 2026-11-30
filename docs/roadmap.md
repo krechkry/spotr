@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Čeká na Krystofa: nasadit schéma do produkce, pak test komunity s kamarády přes TestFlight build 6. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -85,7 +85,7 @@ Technika a důvody v [decisions.md](decisions.md) (2026-12-01, Fáze 3). Krátce
 - [x] **3.5 Nahlašování, blokování a moderace** (2026-12-01): Nahlásit spot nebo fotku (nevhodné, soukromý pozemek, nebezpečné, spam), u mě se skryje hned, všem po 3 nahlášeních od různých lidí. Zablokovat jezdce (jeho spoty, fotky a hodnocení zmizí, odblokovat v menu). Pravidla komunity se odsouhlasí před prvním příspěvkem. Moderace (7× ťuk na verzi v O appce): nahlášení, Skrýt / Vrátit / Smazat spot, role Moderator v CloudKit Console.
 - [x] **3.6 Body, odznaky a žebříček** (2026-12-01): spot 10, fotka 3 (schválená), popis 2 (od 20 znaků), update stavu 2. Sedm odznaků (První spot, Lovec spotů, Mapař, Fotograf, Vypravěč, Hlídač, Místní legenda). Menu > Žebříček a odznaky, top 50 podle bodů. Anonymní spoty body nedávají.
 - [ ] **3.7 Příprava na App Store:** checklist v [app-store.md](app-store.md#checklist-app-store-veřejné-vydání-krok-37). V appce hotové nahlašování, blokování, pravidla, zásady soukromí a privacy manifest. Chybí finální ikona, screenshoty, texty, štítky soukromí a věková kategorie v App Store Connect (Krystof).
-- [ ] **3.8 Nasazení a test (na řadě):** Krystof nasadí schéma do produkce (postup v [app-store.md](app-store.md#komunita-fáze-3)), build 6 je v TestFlightu. Test se dvěma iCloud účty podle "Co testovat (komunita)". Role moderátora pro Krystofa.
+- [ ] **3.8 Test (na řadě):** schéma fáze 3 je v produkci (Krystof ho nasadil spolu s opravou sdílení crew, ověřeno 2026-12-01), build 6 nahraný do TestFlightu (2026-12-01, 00:21, zpracovává se). Test se dvěma iCloud účty podle "Co testovat (komunita)". Role moderátora pro Krystofa.
 
 Poznámky z kroků 3.1 až 3.6:
 - Ověřeno v simulátoru (iPhone 18 Pro, iOS 27.2) česky i anglicky s ukázkovými daty `-demoCommunity`: karta cizího spotu (Nové a Top, Přidat fotky místo Upravit, hodnocení komunity 4,7 ze 3, stav Stojí s datem a přezdívkou, Zveřejnil Kuba), nahlášení (spot zmizí a karta se zavře), menu Komunita, Fotky ke schválení (schválení), Žebříček s body a odznaky, Zrušit zveřejnění a znovu Zveřejnit (pravidla, přezdívka nebo anonymně, fotky), pin s hvězdou Top a vybledlý zbouraný gap. Skutečný dotaz do veřejné databáze (vývojové prostředí, bez iCloud účtu) prošel bez chyby: 4 dlaždice, 0 spotů.

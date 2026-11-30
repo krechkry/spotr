@@ -4,7 +4,7 @@ iPhone appka postavená na mapě pro freestyle sporty (BMX, skate, scoot, inline
 
 Jméno appky je **Spotr** (od 2026-11-29, dřív pracovně Spoty). Repo je `krechkry/spotr`, složka `CLAUDE AI/SPOTR/spotr`. Staré cesty `SPOTY/spoty` zatím fungují jako odkazy (symlinky) kvůli starším sessions.
 
-Stav: fáze 3 "Komunita" (veřejné spoty, fotky se schválením, stav, Nové a Top, nahlašování a moderace, body) je v kódu, čeká na nasazení schématu do produkce a test (roadmap 3.8). Fáze 2 "Crew" (seznamy, crew, hodnocení, iCloud) je hotová, test crew běží (roadmap 2.6). Předtím fáze 1 "Moje mapa", hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr), 1.4 (import map a souborů) a 1.5 (filtry, pracovní ikona, build na iPhone). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
+Stav: fáze 3 "Komunita" (veřejné spoty, fotky se schválením, stav, Nové a Top, nahlašování a moderace, body) je v kódu a schéma v produkci, čeká na test s kamarády (roadmap 3.8). Fáze 2 "Crew" (seznamy, crew, hodnocení, iCloud) je hotová, test crew běží (roadmap 2.6). Předtím fáze 1 "Moje mapa", hotové kroky 1.1 (mapa se spoty podle přiblížení), 1.2 (detail spotu s fotkami a úpravou), 1.3 (spot z fotky, pin na mapě, Sdílet > Spotr), 1.4 (import map a souborů) a 1.5 (filtry, pracovní ikona, build na iPhone). Začni v `docs/roadmap.md`. Návrh a research je v `docs/navrh.md`, ikonky v `design/`.
 
 ## Pravidla
 - Krystof neprogramuje: vysvětluj jednoduše, česky. Nikdy nepoužívej em dash (dlouhou pomlčku), ani v kódu, commitech a textech.
