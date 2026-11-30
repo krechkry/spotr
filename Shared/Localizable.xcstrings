@@ -215,12 +215,32 @@
         }
       }
     },
+    "A free community map of street spots for BMX, skate, scoot and inline. No ads, no subscriptions, nothing locked. Spot data belongs to the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volná komunitní mapa street spotů pro BMX, skate, scoot a inline. Bez reklam, bez předplatného, nic zamčeného. Data o spotech patří komunitě."
+          }
+        }
+      }
+    },
     "A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot do 25 m od spotu, který už máš. Sloučení nechá původní spot na místě a doplní do něj popis, fotky a chybějící typ."
+          }
+        }
+      }
+    },
+    "About Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O appce Spotr"
           }
         }
       }
@@ -1000,6 +1020,16 @@
         }
       }
     },
+    "Ideas and bugs" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nápady a chyby"
+          }
+        }
+      }
+    },
     "Import" : {
       "localizations" : {
         "cs" : {
@@ -1257,6 +1287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mramorová bedna, hrany drží."
+          }
+        }
+      }
+    },
+    "Menu" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu"
           }
         }
       }
@@ -1567,6 +1607,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Místo"
+          }
+        }
+      }
+    },
+    "Privacy policy" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady soukromí"
           }
         }
       }
@@ -1903,6 +1953,16 @@
         }
       }
     },
+    "Source code" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdrojový kód"
+          }
+        }
+      }
+    },
     "Spot" : {
       "localizations" : {
         "cs" : {
@@ -1983,6 +2043,16 @@
         }
       }
     },
+    "Spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty"
+          }
+        }
+      }
+    },
     "Spots in one place" : {
       "localizations" : {
         "cs" : {
@@ -2049,6 +2119,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tohle není fotka. Spotr umí přijmout jen fotky."
+          }
+        }
+      }
+    },
+    "The code is open source under GPLv3. The name, icon and art are reserved." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kód je otevřený pod licencí GPLv3. Jméno, ikona a art jsou vyhrazené."
           }
         }
       }
@@ -2259,6 +2339,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uprail / downrail"
+          }
+        }
+      }
+    },
+    "Version %@ (%@)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verze %1$@ (%2$@)"
           }
         }
       }

@@ -41,6 +41,8 @@ struct ContentView: View {
     /// Filtr si appka pamatuje i po zavreni.
     @State private var filter = SpotFilter.load()
     @State private var isFilterOpen = false
+    /// Burger menu vlevo nahore.
+    @State private var isMenuOpen = false
 
     /// Letecka mapa, appka si volbu pamatuje.
     @AppStorage("map.isAerial") private var isAerial = false
@@ -75,6 +77,7 @@ struct ContentView: View {
         .overlay(alignment: .top) {
             VStack(spacing: 8) {
                 HStack(spacing: 10) {
+                    MenuButton { openSheet { isMenuOpen = true } }
                     Spacer()
                     FilterButton(filter: filter) { openFilter() }
                 }
@@ -96,6 +99,14 @@ struct ContentView: View {
         .onChange(of: filter) { _, newValue in newValue.save() }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $isMenuOpen) {
+            AppMenu {
+                // Menu se napred zavre, dve okna najednou nejdou.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { startImport(file: nil) }
+            }
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -226,13 +237,15 @@ struct ContentView: View {
             photoDownloader.start(context: context)
             #if DEBUG
             // Jen pro testovani v simulatoru: `-openFirstSpot` rovnou otevre kartu prvniho spotu,
-            // `-openFilter` otevre filtr, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
+            // `-openFilter` otevre filtr, `-openMenu` burger menu, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
             // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
             let args = ProcessInfo.processInfo.arguments
             if args.contains("-openFirstSpot") {
                 selectedID = spots.sorted { $0.name < $1.name }.first?.id
             } else if args.contains("-openFilter") {
                 isFilterOpen = true
+            } else if args.contains("-openMenu") {
+                isMenuOpen = true
             } else if args.contains("-addSpot") {
                 startAdding(photo: nil)
             } else if args.contains("-importSpots") {
@@ -255,12 +268,16 @@ struct ContentView: View {
     }
 
     private func openFilter() {
-        // Karta spotu je taky okno, musi napred zmizet.
+        openSheet { isFilterOpen = true }
+    }
+
+    /// Otevre okno (filtr, menu). Karta spotu je taky okno, musi napred zmizet.
+    private func openSheet(_ open: @escaping () -> Void) {
         if selectedID != nil {
             selectedID = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { isFilterOpen = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { open() }
         } else {
-            isFilterOpen = true
+            open()
         }
     }
 
@@ -547,6 +564,25 @@ private struct BannerStyle: ViewModifier {
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())
             .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+    }
+}
+
+/// Burger menu vlevo nahore (import, o appce, pozdeji ucet a crew).
+private struct MenuButton: View {
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "line.3.horizontal")
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(Color.primary)
+                .frame(width: 44, height: 44)
+                .background(.regularMaterial, in: Circle())
+                .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Menu")
     }
 }
 
