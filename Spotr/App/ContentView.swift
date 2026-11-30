@@ -76,50 +76,8 @@ struct ContentView: View {
             .padding(.trailing, 18)
             .padding(.bottom, 12)
         }
-        .overlay(alignment: .top) {
-            VStack(spacing: 8) {
-                HStack(spacing: 10) {
-                    MenuButton { openSheet { setMenu(open: true) } }
-                    Spacer()
-                    MapStyleButton(isAerial: $isAerial)
-                    FilterButton(filter: filter) { openFilter() }
-                }
-                .padding(.horizontal, 14)
-                if let list = activeList {
-                    ListFilterChip(list: list) {
-                        withAnimation(.snappy(duration: 0.2)) { filter.listID = nil }
-                    }
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
-                if filter.isActive {
-                    FilterSummary(shown: visibleSpots.count, total: spots.count) {
-                        withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
-                    }
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
-                ImportBanner(message: toast, downloader: photoDownloader)
-                    .allowsHitTesting(false)
-            }
-            .padding(.top, 4)
-            .animation(.snappy(duration: 0.2), value: filter.isActive)
-            .animation(.snappy(duration: 0.2), value: filter.listID)
-        }
-        // Hlasky z iCloudu (pripojeni do crew seznamu).
-        .onChange(of: CloudSync.shared.notice) { _, notice in
-            guard let notice else { return }
-            CloudSync.shared.notice = nil
-            showToast(notice)
-        }
-        // Prave prijata pozvanka do crew: seznam rovnou na mape.
-        .onChange(of: CloudSync.shared.joinedZoneName) { _, zone in
-            guard let zone else { return }
-            CloudSync.shared.joinedZoneName = nil
-            if let list = lists.first(where: { $0.zoneName == zone }) { showList(list.id) }
-        }
-        // Vybrany seznam zmizel (smazany, opusteny crew): filtr podle nej pryc.
-        .onChange(of: lists.map(\.id)) { _, ids in
-            if let id = filter.listID, !ids.contains(id) { filter.listID = nil }
-        }
+        .overlay(alignment: .top) { topBar }
+        .modifier(CrewEvents(lists: lists, filter: $filter, showToast: showToast, showList: showList))
         .onChange(of: filter) { _, newValue in newValue.save() }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
@@ -234,23 +192,7 @@ struct ContentView: View {
             }
         }
         // Burger menu: vyjede zleva pres celou obrazovku, nad vsim ostatnim na mape.
-        .overlay {
-            if isMenuOpen {
-                AppMenu(
-                    close: { setMenu(open: false) },
-                    importMap: {
-                        // Import se otevre, az menu odjede.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startImport(file: nil) }
-                    },
-                    showList: { id in
-                        setMenu(open: false)
-                        showList(id)
-                    },
-                    startPage: menuStartPage
-                )
-                .transition(.move(edge: .leading))
-            }
-        }
+        .overlay { menuLayer }
         // Fotka ze "Sdilet > Spotr" (Share Extension) ceka ve sdilene slozce.
         .onOpenURL { url in
             if url.isFileURL {
@@ -316,6 +258,57 @@ struct ContentView: View {
             }
             #endif
         }
+    }
+
+
+    /// Burger menu (vrstva nad mapou).
+    @ViewBuilder
+    private var menuLayer: some View {
+        if isMenuOpen {
+            AppMenu(
+                close: { setMenu(open: false) },
+                importMap: {
+                    // Import se otevre, az menu odjede.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startImport(file: nil) }
+                },
+                showList: { id in
+                    setMenu(open: false)
+                    showList(id)
+                },
+                startPage: menuStartPage
+            )
+            .transition(.move(edge: .leading))
+        }
+    }
+
+    /// Lista nahore: menu, letecka mapa, filtr, vybrany seznam, souhrn filtru a hlasky.
+    private var topBar: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                MenuButton { openSheet { setMenu(open: true) } }
+                Spacer()
+                MapStyleButton(isAerial: $isAerial)
+                FilterButton(filter: filter) { openFilter() }
+            }
+            .padding(.horizontal, 14)
+            if let list = activeList {
+                ListFilterChip(list: list) {
+                    withAnimation(.snappy(duration: 0.2)) { filter.listID = nil }
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            if filter.isActive {
+                FilterSummary(shown: visibleSpots.count, total: spots.count) {
+                    withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            ImportBanner(message: toast, downloader: photoDownloader)
+                .allowsHitTesting(false)
+        }
+        .padding(.top, 4)
+        .animation(.snappy(duration: 0.2), value: filter.isActive)
+        .animation(.snappy(duration: 0.2), value: filter.listID)
     }
 
     /// Spoty, ktere projdou filtrem.
@@ -777,5 +770,33 @@ private struct ListFilterChip: View {
         .padding(.vertical, 6)
         .background(.regularMaterial, in: Capsule())
         .shadow(color: .black.opacity(0.12), radius: 5, y: 2)
+    }
+}
+
+/// Udalosti z iCloudu a seznamu (vlastni modifikator, at je `body` hlavni obrazovky kratsi pro prekladac).
+private struct CrewEvents: ViewModifier {
+    let lists: [SpotList]
+    @Binding var filter: SpotFilter
+    var showToast: (String) -> Void
+    var showList: (UUID) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            // Hlasky z iCloudu (pripojeni do crew seznamu).
+            .onChange(of: CloudSync.shared.notice) { _, notice in
+                guard let notice else { return }
+                CloudSync.shared.notice = nil
+                showToast(notice)
+            }
+            // Prave prijata pozvanka do crew: seznam rovnou na mape.
+            .onChange(of: CloudSync.shared.joinedZoneName) { _, zone in
+                guard let zone else { return }
+                CloudSync.shared.joinedZoneName = nil
+                if let list = lists.first(where: { $0.zoneName == zone }) { showList(list.id) }
+            }
+            // Vybrany seznam zmizel (smazany, opusteny crew): filtr podle nej pryc.
+            .onChange(of: lists.map(\.id)) { _, ids in
+                if let id = filter.listID, !ids.contains(id) { filter.listID = nil }
+            }
     }
 }
