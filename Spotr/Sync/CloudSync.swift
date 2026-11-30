@@ -268,10 +268,13 @@ final class CloudSync: CKSyncEngineDelegate {
     /// Najde, co se v telefonu zmenilo proti iCloudu, a zaradi to k odeslani.
     func scan() {
         guard let context, privateEngine != nil else { return }
+        // Crew seznamy z doby pred crew skupinami: napred z nich udelat crew (ulozeni spusti dalsi porovnani).
+        if ListActions.migrateLegacyCrews(in: context) { return }
         // Cizi verejne spoty a hodnoceni ve verejne databazi resi `Community`, do mojeho iCloudu nepatri.
         let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isSample && !$0.isCommunity }
         let lists = (try? context.fetch(FetchDescriptor<SpotList>())) ?? []
         let entries = (try? context.fetch(FetchDescriptor<ListEntry>())) ?? []
+        let crews = (try? context.fetch(FetchDescriptor<SpotCrew>())) ?? []
         let ratings = ((try? context.fetch(FetchDescriptor<SpotRating>())) ?? []).filter { $0.zone != .community }
         let knowledge = (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []
 
@@ -333,7 +336,10 @@ final class CloudSync: CKSyncEngineDelegate {
             add(list.zone, .list, list.id.uuidString, SyncHash.of("\(list.name)|\(list.ownerNickname)|\(list.createdAt.timeIntervalSince1970)"))
         }
         for entry in entries {
-            add(.main, .entry, Self.entryRecordID(entry.listID, entry.spotID), "entry")
+            add(entry.zone, .entry, Self.entryRecordID(entry.listID, entry.spotID), "entry")
+        }
+        for crew in crews {
+            add(crew.zone, .crew, crew.id.uuidString, Self.crewFingerprint(crew))
         }
         for rating in ratings where rating.authorID != "me" {
             add(rating.zone, .rating, Self.ratingRecordID(rating.spotID, rating.authorID), SyncHash.of("\(rating.stars)|\(rating.authorName)"))
@@ -362,6 +368,10 @@ final class CloudSync: CKSyncEngineDelegate {
         if !privateChanges.isEmpty { privateEngine?.state.add(pendingRecordZoneChanges: privateChanges) }
         if !sharedChanges.isEmpty { sharedEngine?.state.add(pendingRecordZoneChanges: sharedChanges) }
         updatePending()
+    }
+
+    static func crewFingerprint(_ crew: SpotCrew) -> String {
+        SyncHash.of("\(crew.name)|\(crew.ownerNickname)|\(crew.createdAt.timeIntervalSince1970)")
     }
 
     static func entryRecordID(_ listID: UUID, _ spotID: UUID) -> String { "\(listID.uuidString).\(spotID.uuidString)" }
@@ -506,6 +516,7 @@ final class CloudSync: CKSyncEngineDelegate {
             case .photo: applyPhoto(record, id: id, ref: ref)
             case .list: applyList(record, id: id, zone: zone, ref: ref, cache: &cache)
             case .entry: applyEntry(id: id, ref: ref, cache: &cache)
+            case .crew: applyCrew(record, id: id, zone: zone, ref: ref, cache: &cache)
             case .rating: applyRating(record, zone: zone, ref: ref, cache: &cache)
             case .profile: applyProfile(record)
             case .knowledge: applyKnowledge(record, id: id, zone: zone, ref: ref, cache: &cache)
@@ -515,11 +526,13 @@ final class CloudSync: CKSyncEngineDelegate {
             applyDeletion(deletion.recordID, cache: &cache)
         }
         try? context.save()
+        ListActions.migrateLegacyCrews(in: context)
         ledger.save(to: Self.ledgerURL)
     }
 
     private func order(_ record: CKRecord) -> Int {
         switch record.recordType {
+        case SyncKind.crew.recordType: -1
         case SyncKind.list.recordType: 0
         case SyncKind.spot.recordType: 1
         default: 2
@@ -591,7 +604,11 @@ final class CloudSync: CKSyncEngineDelegate {
 
     private func applyShare(_ share: CKShare, cache: inout LocalCache) {
         let zone = SyncZone(share.recordID.zoneID)
-        if let list = cache.lists.values.first(where: { $0.zoneName == zone.name && $0.zoneOwner == zone.owner }) {
+        if let crew = cache.crew(in: zone) {
+            crew.shareURL = share.url?.absoluteString ?? ""
+            crew.memberCount = share.participants.count
+            if crew.name.isEmpty { crew.name = share[CKShare.SystemFieldKey.title] as? String ?? "" }
+        } else if let list = cache.lists.values.first(where: { $0.zoneName == zone.name && $0.zoneOwner == zone.owner }) {
             list.shareURL = share.url?.absoluteString ?? ""
             list.memberCount = share.participants.count
         } else {
@@ -603,12 +620,37 @@ final class CloudSync: CKSyncEngineDelegate {
         let parts = id.split(separator: ".").map(String.init)
         guard parts.count == 2, let listID = UUID(uuidString: parts[0]), let spotID = UUID(uuidString: parts[1]) else { return }
         let key = ListEntry.key(listID: listID, spotID: spotID)
-        if cache.entries[key] == nil {
-            let entry = ListEntry(listID: listID, spotID: spotID)
+        if let entry = cache.entries[key] {
+            entry.zone = ref.zone
+        } else {
+            let entry = ListEntry(listID: listID, spotID: spotID, zone: ref.zone)
             cache.context.insert(entry)
             cache.entries[key] = entry
         }
         ledger[ref.key] = "entry"
+    }
+
+    private func applyCrew(_ record: CKRecord, id: String, zone: SyncZone, ref: SyncRef, cache: inout LocalCache) {
+        guard let uuid = UUID(uuidString: id) else { return }
+        let crew: SpotCrew
+        if let existing = cache.crews[uuid] ?? cache.crew(in: zone) {
+            crew = existing
+        } else {
+            crew = SpotCrew(id: uuid, zone: zone, name: "")
+            cache.context.insert(crew)
+            cache.crews[uuid] = crew
+        }
+        crew.name = record["name"] as? String ?? crew.name
+        crew.createdAt = record["createdAt"] as? Date ?? crew.createdAt
+        crew.ownerNickname = record["ownerNickname"] as? String ?? ""
+        crew.zoneName = zone.name
+        crew.zoneOwner = zone.owner
+        crew.recordData = RecordArchive.encode(record)
+        ledger[ref.key] = Self.crewFingerprint(crew)
+        if let share = orphanShares.removeValue(forKey: zone.key) {
+            crew.shareURL = share.url?.absoluteString ?? ""
+            crew.memberCount = share.participants.count
+        }
     }
 
     private func applyRating(_ record: CKRecord, zone: SyncZone, ref: SyncRef, cache: inout LocalCache) {
@@ -719,7 +761,8 @@ final class CloudSync: CKSyncEngineDelegate {
                 context.delete(rating)
                 cache.ratings[key] = nil
             }
-        case .profile:
+        case .profile, .crew:
+            // Crew zmizi jen se svou zonou (zoneDeleted).
             break
         case .knowledge:
             if let uuid = UUID(uuidString: id), let item = cache.knowledge[uuid], item.zone == ref.zone {
@@ -781,6 +824,12 @@ final class CloudSync: CKSyncEngineDelegate {
         }
         for list in (try? context.fetch(FetchDescriptor<SpotList>())) ?? [] where list.zone == zone {
             context.delete(list)
+        }
+        for entry in (try? context.fetch(FetchDescriptor<ListEntry>())) ?? [] where entry.zone == zone {
+            context.delete(entry)
+        }
+        for crew in (try? context.fetch(FetchDescriptor<SpotCrew>())) ?? [] where crew.zone == zone {
+            context.delete(crew)
         }
     }
 
@@ -844,7 +893,10 @@ final class CloudSync: CKSyncEngineDelegate {
     private func storeSystemFields(_ record: CKRecord, cache: inout LocalCache) {
         let zone = SyncZone(record.recordID.zoneID)
         if let share = record as? CKShare {
-            if let list = cache.lists.values.first(where: { $0.zone == zone }) {
+            if let crew = cache.crew(in: zone) {
+                crew.shareURL = share.url?.absoluteString ?? crew.shareURL
+                crew.memberCount = share.participants.count
+            } else if let list = cache.lists.values.first(where: { $0.zone == zone }) {
                 list.shareURL = share.url?.absoluteString ?? list.shareURL
                 list.memberCount = share.participants.count
             }
@@ -870,6 +922,10 @@ final class CloudSync: CKSyncEngineDelegate {
             if let uuid = UUID(uuidString: id), let item = cache.knowledge[uuid], item.zone == zone {
                 item.recordData = RecordArchive.encode(record)
             }
+        case .crew:
+            if let uuid = UUID(uuidString: id), let crew = cache.crews[uuid] {
+                crew.recordData = RecordArchive.encode(record)
+            }
         default:
             break
         }
@@ -883,6 +939,7 @@ final class CloudSync: CKSyncEngineDelegate {
         case .rating: cache.ratings.values.first { Self.ratingRecordID($0.spotID, $0.authorID) == name }?.recordData = nil
         case .profile: UserDefaults.standard.removeObject(forKey: Keys.profileRecord)
         case .knowledge: if let uuid = UUID(uuidString: name) { cache.knowledge[uuid]?.recordData = nil }
+        case .crew: if let uuid = UUID(uuidString: name) { cache.crews[uuid]?.recordData = nil }
         default: break
         }
     }
@@ -898,7 +955,7 @@ final class CloudSync: CKSyncEngineDelegate {
             let serverPhotos = SpotFields(record: server).photoIDs
             spot.photoIDs = SpotFields.mergedPhotos(server: serverPhotos, local: spot.photoIDs)
             return true
-        case .list, .rating, .profile, .knowledge:
+        case .list, .rating, .profile, .knowledge, .crew:
             // Vzit znacku verze ze serveru a poslat moje hodnoty znovu (u prezdivky i hodnoceni vyhrava moje zmena).
             storeSystemFields(server, cache: &cache)
             return true
@@ -908,29 +965,26 @@ final class CloudSync: CKSyncEngineDelegate {
         }
     }
 
-    // MARK: - Crew: sdileni seznamu
+    // MARK: - Crew: pozvanka do crew
 
-    /// Udela ze seznamu crew seznam (vlastni zona v iCloudu) a vrati odkaz na sdileni.
-    /// Spoty seznamu se presunou do zony crew, takze je uvidi vsichni, kdo dostanou odkaz.
-    func share(_ list: SpotList) async throws -> URL {
+    /// Pozvanka do crew (odkaz na sdileni cele zony crew). Vytvori zonu i sdileni, kdyz jeste nejsou.
+    /// Kdo odkaz otevre, vidi vsechny seznamy a spoty crew a muze je upravovat.
+    func share(_ crew: SpotCrew) async throws -> URL {
         guard let ck, let context, isActive else { throw CrewError.noICloud }
-        if let url = URL(string: list.shareURL), !list.shareURL.isEmpty { return url }
-        guard !list.isJoined else { throw CrewError.notOwner }
-        let zone = SyncZone(name: list.isCrew ? list.zoneName : SpotList.crewZoneName(for: list.id), owner: "")
+        if let url = URL(string: crew.shareURL), !crew.shareURL.isEmpty { return url }
+        guard !crew.isJoined else { throw CrewError.notOwner }
+        let zone = crew.zone
         let database = ck.privateCloudDatabase
         _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: zone.zoneID)], deleting: [])
-
-        if !list.isCrew {
-            ListActions.moveToCrew(list, zone: zone, myID: myID, in: context)
-            if list.ownerNickname.isEmpty { list.ownerNickname = nickname }
+        if crew.ownerNickname.isEmpty {
+            crew.ownerNickname = nickname
             try? context.save()
-            scan()
         }
 
         let share = CKShare(recordZoneID: zone.zoneID)
-        share[CKShare.SystemFieldKey.title] = list.name
+        share[CKShare.SystemFieldKey.title] = crew.name
         share[CKShare.SystemFieldKey.shareType] = "cz.krechler.spotr.crew"
-        // Kdo ma odkaz, muze se pridat a pridavat spoty (jako sdilene poznamky s odkazem).
+        // Kdo ma odkaz, muze se pridat a pridavat spoty a seznamy (jako sdilene poznamky s odkazem).
         share.publicPermission = .readWrite
         let result = try await database.modifyRecords(saving: [share], deleting: [], savePolicy: .changedKeys)
         var saved: CKShare?
@@ -948,62 +1002,52 @@ final class CloudSync: CKSyncEngineDelegate {
             }
         }
         guard let saved, let url = saved.url else { throw CrewError.noLink }
-        list.shareURL = url.absoluteString
-        list.memberCount = saved.participants.count
+        crew.shareURL = url.absoluteString
+        crew.memberCount = saved.participants.count
         try? context.save()
         return url
     }
 
-    /// Clenove crew seznamu (prezdivky ze spotu a iCloud jmena ze sdileni).
-    func participants(of list: SpotList) async -> [CKShare.Participant] {
-        guard let ck, list.isCrew else { return [] }
-        let zone = SyncZone(name: list.zoneName, owner: list.zoneOwner)
+    /// Clenove crew (iCloud jmena ze sdileni).
+    func participants(of crew: SpotCrew) async -> [CKShare.Participant] {
+        guard let ck else { return [] }
+        let zone = crew.zone
         let database = zone.isMine ? ck.privateCloudDatabase : ck.sharedCloudDatabase
         let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone.zoneID)
         guard let share = try? await database.record(for: shareID) as? CKShare else { return [] }
-        list.memberCount = share.participants.count
+        crew.memberCount = share.participants.count
         return share.participants
     }
 
-    /// Zakladatel zrusi sdileni: clenove o seznam prijdou, u mne zustane jako crew seznam bez odkazu.
-    func stopSharing(_ list: SpotList) async throws {
-        guard let ck, list.isCrew, !list.isJoined else { return }
-        let zone = SyncZone(name: list.zoneName, owner: "")
-        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone.zoneID)
+    /// Zakladatel zrusi pozvanku: clenove o crew prijdou, u mne zustane i se seznamy a spoty.
+    func stopSharing(_ crew: SpotCrew) async throws {
+        guard let ck, !crew.isJoined else { return }
+        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: crew.zone.zoneID)
         _ = try await ck.privateCloudDatabase.modifyRecords(saving: [], deleting: [shareID])
-        list.shareURL = ""
-        list.memberCount = 0
+        crew.shareURL = ""
+        crew.memberCount = 0
         try? context?.save()
     }
 
-    /// Clen opusti crew seznam. Jeho vlastni spoty mu zustanou jako soukrome.
-    func leave(_ list: SpotList) async throws {
-        guard let ck, let context, list.isJoined else { return }
-        let zone = SyncZone(name: list.zoneName, owner: list.zoneOwner)
+    /// Clen opusti crew. Jeho vlastni spoty mu zustanou jako soukrome.
+    func leave(_ crew: SpotCrew) async throws {
+        guard let ck, let context, crew.isJoined else { return }
+        let zone = crew.zone
         let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zone.zoneID)
         _ = try await ck.sharedCloudDatabase.modifyRecords(saving: [], deleting: [shareID])
         // Neodeslane zmeny do teto zony uz nema smysl posilat.
-        if let sharedEngine {
-            let stale = sharedEngine.state.pendingRecordZoneChanges.filter {
-                switch $0 {
-                case .saveRecord(let id), .deleteRecord(let id): id.zoneID == zone.zoneID
-                @unknown default: false
-                }
-            }
-            sharedEngine.state.remove(pendingRecordZoneChanges: stale)
-        }
+        removePending(in: zone, engine: sharedEngine)
         removeCrewLocally(zone: zone, keepMine: true, in: context)
         try? context.save()
         scheduleScan()
     }
 
-    /// Zakladatel smaze crew seznam: zona zmizi i clenum. Spoty mu zustanou jako soukrome.
-    func deleteCrew(_ list: SpotList) async throws {
-        guard let ck, let context, list.isCrew, !list.isJoined else { return }
-        let zone = SyncZone(name: list.zoneName, owner: "")
-        let spots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+    /// Zakladatel smaze crew: zona zmizi i clenum. Seznamy a spoty mu zustanou jako soukrome.
+    func deleteCrew(_ crew: SpotCrew) async throws {
+        guard let ck, let context, !crew.isJoined else { return }
+        let zone = crew.zone
         // Spoty napred zpet do moji zony (vsechny, i od clenu: zakladatel je mel na mape).
-        for spot in spots where spot.zone == zone {
+        for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] where spot.zone == zone {
             spot.zone = .main
             spot.recordData = nil
         }
@@ -1011,25 +1055,40 @@ final class CloudSync: CKSyncEngineDelegate {
             rating.zone = .main
             rating.recordData = nil
         }
-        context.delete(list)
-        ledger.removeZone(zone)
-        if let privateEngine {
-            let stale = privateEngine.state.pendingRecordZoneChanges.filter {
-                switch $0 {
-                case .saveRecord(let id), .deleteRecord(let id): id.zoneID == zone.zoneID
-                @unknown default: false
-                }
-            }
-            privateEngine.state.remove(pendingRecordZoneChanges: stale)
+        for list in (try? context.fetch(FetchDescriptor<SpotList>())) ?? [] where list.zone == zone {
+            list.zoneName = ""
+            list.zoneOwner = ""
+            list.recordData = nil
         }
+        for entry in (try? context.fetch(FetchDescriptor<ListEntry>())) ?? [] where entry.zone == zone {
+            entry.zone = .main
+        }
+        for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? [] where item.zone == zone {
+            item.zone = .main
+            item.recordData = nil
+        }
+        context.delete(crew)
+        ledger.removeZone(zone)
+        removePending(in: zone, engine: privateEngine)
         try? context.save()
         scan()
         _ = try? await ck.privateCloudDatabase.modifyRecordZones(saving: [], deleting: [zone.zoneID])
     }
 
+    private func removePending(in zone: SyncZone, engine: CKSyncEngine?) {
+        guard let engine else { return }
+        let stale = engine.state.pendingRecordZoneChanges.filter {
+            switch $0 {
+            case .saveRecord(let id), .deleteRecord(let id): id.zoneID == zone.zoneID
+            @unknown default: false
+            }
+        }
+        engine.state.remove(pendingRecordZoneChanges: stale)
+    }
+
     // MARK: - Crew: pozvanka
 
-    /// Nekdo otevrel odkaz na crew seznam.
+    /// Nekdo otevrel pozvanku do crew (nebo stary odkaz na crew seznam).
     func accept(_ metadata: CKShare.Metadata) {
         guard let ck, sharedEngine != nil else {
             waitingInvite = metadata
@@ -1037,7 +1096,7 @@ final class CloudSync: CKSyncEngineDelegate {
         }
         let title = metadata.share[CKShare.SystemFieldKey.title] as? String ?? ""
         if metadata.participantRole == .owner {
-            notice = String(localized: "This is your own crew list.")
+            notice = String(localized: "This is your own crew.")
             return
         }
         isJoining = true
@@ -1048,10 +1107,10 @@ final class CloudSync: CKSyncEngineDelegate {
                 try? await sharedEngine?.fetchChanges()
                 joinedZoneName = metadata.share.recordID.zoneID.zoneName
                 notice = title.isEmpty
-                    ? String(localized: "You joined the crew list.")
-                    : String(localized: "You joined the crew list \(title).")
+                    ? String(localized: "You joined the crew.")
+                    : String(localized: "You joined the crew \(title).")
             } catch {
-                notice = String(localized: "Couldn't join the crew list. Check your internet and iCloud.")
+                notice = String(localized: "Couldn't join the crew. Check your internet and iCloud.")
             }
         }
     }
@@ -1086,7 +1145,7 @@ final class CloudSync: CKSyncEngineDelegate {
         var errorDescription: String? {
             switch self {
             case .noICloud: String(localized: "Sign in to iCloud in Settings to share lists with your crew.")
-            case .notOwner: String(localized: "Only the person who created the crew list can share it.")
+            case .notOwner: String(localized: "Only the person who created the crew can make its invite link.")
             case .noLink: String(localized: "iCloud didn't return a link. Try again.")
             }
         }
@@ -1104,6 +1163,7 @@ private struct LocalCache {
     var entries: [String: ListEntry] = [:]
     var ratings: [String: SpotRating] = [:]
     var knowledge: [UUID: SpotKnowledge] = [:]
+    var crews: [UUID: SpotCrew] = [:]
 
     init(context: ModelContext) {
         self.context = context
@@ -1112,7 +1172,10 @@ private struct LocalCache {
         for entry in (try? context.fetch(FetchDescriptor<ListEntry>())) ?? [] { entries[entry.key] = entry }
         for rating in (try? context.fetch(FetchDescriptor<SpotRating>())) ?? [] { ratings[rating.key] = rating }
         for item in (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? [] { knowledge[item.id] = item }
+        for crew in (try? context.fetch(FetchDescriptor<SpotCrew>())) ?? [] { crews[crew.id] = crew }
     }
+
+    func crew(in zone: SyncZone) -> SpotCrew? { crews.values.first { $0.zone == zone } }
 }
 
 /// Sestavi zaznamy k odeslani z toho, co je ted v telefonu.
@@ -1163,7 +1226,7 @@ private struct RecordBuilder {
         case .entry:
             let parts = name.split(separator: ".").map(String.init)
             guard parts.count == 2, let listID = UUID(uuidString: parts[0]), let spotID = UUID(uuidString: parts[1]),
-                  cache.entries[ListEntry.key(listID: listID, spotID: spotID)] != nil else { return nil }
+                  cache.entries[ListEntry.key(listID: listID, spotID: spotID)]?.zone == zone else { return nil }
             let record = CKRecord(recordType: kind.recordType, recordID: id)
             record["listID"] = listID.uuidString
             record["spotID"] = spotID.uuidString
@@ -1176,6 +1239,13 @@ private struct RecordBuilder {
             record["authorName"] = rating.authorName
             record["stars"] = rating.stars
             record["updatedAt"] = rating.updatedAt
+            return record
+        case .crew:
+            guard let uuid = UUID(uuidString: name), let crew = cache.crews[uuid], crew.zone == zone else { return nil }
+            let record = RecordArchive.record(type: kind.recordType, id: id, data: crew.recordData)
+            record["name"] = crew.name
+            record["createdAt"] = crew.createdAt
+            record["ownerNickname"] = crew.ownerNickname
             return record
         case .profile:
             let profile = CloudSync.shared.profileFields

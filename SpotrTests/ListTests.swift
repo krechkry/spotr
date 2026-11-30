@@ -7,7 +7,7 @@ import SwiftData
 final class ListTests: XCTestCase {
     private func makeContext() throws -> ModelContext {
         let container = try ModelContainer(
-            for: Spot.self, SpotList.self, ListEntry.self, SpotRating.self,
+            for: Spot.self, SpotList.self, SpotCrew.self, ListEntry.self, SpotRating.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         return ModelContext(container)

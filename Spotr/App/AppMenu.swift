@@ -11,10 +11,13 @@ struct AppMenu: View {
     var importMap: () -> Void
     /// Ukaze seznam na mape (menu se zavre).
     var showList: (UUID) -> Void = { _ in }
+    /// Ukaze vsechny spoty crew na mape (menu se zavre).
+    var showCrew: (UUID) -> Void = { _ in }
     /// Otevrit rovnou stranku (napr. Seznamy po prijeti pozvanky do crew).
     var startPage: MenuPage? = nil
 
     @Query private var lists: [SpotList]
+    @Query private var crews: [SpotCrew]
 
     @State private var path = NavigationPath()
     /// Jak daleko je menu prstem odtazene doleva.
@@ -27,8 +30,11 @@ struct AppMenu: View {
                     NavigationLink(value: MenuPage.account) {
                         MenuRow(title: "Account", subtitle: accountSubtitle, systemImage: "person.crop.circle.fill", tint: .purple)
                     }
+                    NavigationLink(value: MenuPage.crews) {
+                        MenuRow(title: "Crews", subtitle: crewsSubtitle, systemImage: "person.3.fill", tint: .orange)
+                    }
                     NavigationLink(value: MenuPage.lists) {
-                        MenuRow(title: "Lists and crew", subtitle: listsSubtitle, systemImage: "person.2.fill", tint: .orange)
+                        MenuRow(title: "Lists", subtitle: listsSubtitle, systemImage: "bookmark.fill", tint: .accentColor)
                     }
                 } header: {
                     Text("You and your crew")
@@ -92,6 +98,8 @@ struct AppMenu: View {
                 case .account: AccountView()
                 case .lists: ListsView(showOnMap: showList)
                 case .list(let id): ListDetailView(listID: id, showOnMap: showList)
+                case .crews: CrewsView(showOnMap: showCrew)
+                case .crew(let id): CrewDetailView(crewID: id, showOnMap: showCrew)
                 case .pending: PendingPhotosView()
                 case .leaderboard: LeaderboardView()
                 case .rules: CommunityRulesPage()
@@ -157,10 +165,13 @@ struct AppMenu: View {
     }
 
     private var listsSubtitle: String {
-        guard !lists.isEmpty else { return String(localized: "Lists of spots, shared with friends") }
-        let crew = lists.filter(\.isCrew).count
-        let text = CountText.lists(lists.count)
-        return crew > 0 ? text + ", " + String(localized: "crew: \(crew)") : text
+        guard !lists.isEmpty else { return String(localized: "Your lists of spots") }
+        return CountText.lists(lists.count)
+    }
+
+    private var crewsSubtitle: String {
+        guard !crews.isEmpty else { return String(localized: "Share spots with your crew, invite once") }
+        return crews.map(\.name).sorted().joined(separator: ", ")
     }
 }
 

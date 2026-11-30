@@ -32,9 +32,16 @@ extension ListActions {
         let entryKeys = Set(((try? context.fetch(FetchDescriptor<ListEntry>())) ?? []).filter { $0.listID == list.id }.map(\.key))
         for spot in spots {
             if let zone = list.crewZone {
-                if spot.zone == zone { result.alreadyThere += 1; continue }
-                if !spot.zone.name.isEmpty || spot.isAddedByOther(myID: myID) { result.skipped += 1; continue }
-                move(spot, to: zone, in: context)
+                let key = ListEntry.key(listID: list.id, spotID: spot.id)
+                if spot.zone == zone && entryKeys.contains(key) { result.alreadyThere += 1; continue }
+                if spot.zone != zone {
+                    if !spot.zone.name.isEmpty || spot.isAddedByOther(myID: myID) { result.skipped += 1; continue }
+                    move(spot, to: zone, in: context)
+                }
+                for entry in (try? context.fetch(FetchDescriptor<ListEntry>(predicate: #Predicate { $0.key == key }))) ?? [] {
+                    context.delete(entry)
+                }
+                context.insert(ListEntry(listID: list.id, spotID: spot.id, zone: zone))
                 result.added += 1
             } else {
                 let key = ListEntry.key(listID: list.id, spotID: spot.id)
@@ -265,7 +272,7 @@ struct ListChooser: View {
                                     Text(list.name)
                                         .foregroundStyle(Color.primary)
                                     if list.isCrew {
-                                        Text(list.isShared ? "Crew, everyone in it sees the spots" : "Crew list, not shared yet")
+                                        Text("Crew, everyone in it sees the spots")
                                             .font(.footnote)
                                             .foregroundStyle(Color(uiColor: .secondaryLabel))
                                     }

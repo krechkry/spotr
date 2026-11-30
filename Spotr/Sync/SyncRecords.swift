@@ -39,7 +39,7 @@ struct SyncZone: Hashable, Codable {
 
 /// Druhy zaznamu v iCloudu. Jmeno zaznamu je "<druh>.<id>", takze z nej jde poznat, co to je.
 enum SyncKind: String, CaseIterable {
-    case spot, photo, list, entry, rating, profile, knowledge
+    case spot, photo, list, entry, rating, profile, knowledge, crew
 
     var recordType: String {
         switch self {
@@ -50,6 +50,7 @@ enum SyncKind: String, CaseIterable {
         case .rating: "Rating"
         case .profile: "Profile"
         case .knowledge: "Knowledge"
+        case .crew: "Crew"
         }
     }
 

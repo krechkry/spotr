@@ -15,25 +15,27 @@ struct SpotFilter: Equatable, Codable {
     var sources: Set<String> = []
     /// Jen spoty z jednoho seznamu (faze 2). Nil = vsechny spoty.
     var listID: UUID?
+    /// Jen spoty jedne crew (vsechny jeji spoty, i mimo seznamy). Nil = vsechny spoty.
+    var crewID: UUID?
     /// Jen nove verejne spoty (zverejnene za posledni 2 tydny, faze 3).
     var onlyNew = false
     /// Jen Top spoty (nejlepe hodnocene, faze 3).
     var onlyTop = false
 
-    var isActive: Bool { !types.isEmpty || onlyMine || !sources.isEmpty || listID != nil || onlyNew || onlyTop }
+    var isActive: Bool { !types.isEmpty || onlyMine || !sources.isEmpty || listID != nil || crewID != nil || onlyNew || onlyTop }
 
     /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Kazdy typ se pocita zvlast, vsechny typy jsou si rovny.
     var activeCount: Int {
-        types.count + (onlyMine ? 1 : 0) + sources.count + (listID != nil ? 1 : 0) + (onlyNew ? 1 : 0) + (onlyTop ? 1 : 0)
+        types.count + (onlyMine ? 1 : 0) + sources.count + (listID != nil ? 1 : 0) + (crewID != nil ? 1 : 0) + (onlyNew ? 1 : 0) + (onlyTop ? 1 : 0)
     }
 
     init() {}
 
     /// - Parameters:
-    ///   - listMembers: spoty vybraneho seznamu (`listID`). Nil = seznam se nehlida.
+    ///   - listMembers: spoty vybraneho seznamu (`listID`) nebo crew (`crewID`). Nil = seznam se nehlida.
     ///   - topIDs: Top spoty (podle hodnoceni), kvuli `onlyTop`.
     func matches(_ spot: Spot, listMembers: Set<UUID>? = nil, topIDs: Set<UUID> = [], myID: String = "") -> Bool {
-        if listID != nil, let listMembers, !listMembers.contains(spot.id) { return false }
+        if listID != nil || crewID != nil, let listMembers, !listMembers.contains(spot.id) { return false }
         let isMine = !spot.isSample && !spot.isCommunity && !spot.isAddedByOther(myID: myID)
         return matches(
             types: spot.allTypes, isSample: spot.isSample, source: SpotSource.key(for: spot),
@@ -52,7 +54,7 @@ struct SpotFilter: Equatable, Codable {
     }
 
     // Ulozeny filtr ze starsi verze nema nove volby: chybejici hodnoty = vypnuto.
-    private enum CodingKeys: String, CodingKey { case types, onlyMine, sources, listID, onlyNew, onlyTop }
+    private enum CodingKeys: String, CodingKey { case types, onlyMine, sources, listID, crewID, onlyNew, onlyTop }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -60,6 +62,7 @@ struct SpotFilter: Equatable, Codable {
         onlyMine = try c.decodeIfPresent(Bool.self, forKey: .onlyMine) ?? false
         sources = try c.decodeIfPresent(Set<String>.self, forKey: .sources) ?? []
         listID = try c.decodeIfPresent(UUID.self, forKey: .listID)
+        crewID = try c.decodeIfPresent(UUID.self, forKey: .crewID)
         onlyNew = try c.decodeIfPresent(Bool.self, forKey: .onlyNew) ?? false
         onlyTop = try c.decodeIfPresent(Bool.self, forKey: .onlyTop) ?? false
     }

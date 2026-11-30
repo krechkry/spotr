@@ -11,6 +11,7 @@ struct ContentView: View {
     @Query private var spots: [Spot]
     /// Seznamy a clenstvi spotu v nich (filtr podle seznamu, faze 2).
     @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
+    @Query private var crews: [SpotCrew]
     @Query private var entries: [ListEntry]
     @Query private var ratings: [SpotRating]
     /// Stranka, na ktere se menu otevre (seznamy po prijeti pozvanky do crew).
@@ -86,7 +87,7 @@ struct ContentView: View {
             .padding(.bottom, 12)
         }
         .overlay(alignment: .top) { topBar }
-        .modifier(CrewEvents(lists: lists, filter: $filter, showToast: showToast, showList: showList))
+        .modifier(CrewEvents(lists: lists, crews: crews, filter: $filter, showToast: showToast, showList: showList, showCrew: showCrew))
         .onChange(of: filter) { _, newValue in newValue.save() }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
@@ -266,6 +267,8 @@ struct ContentView: View {
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation
             case "lists": menuStartPage = .lists
+            case "crews": menuStartPage = .crews
+            case "crew": menuStartPage = crews.first.map { .crew($0.id) }
             default: menuStartPage = lists.first.map { .list($0.id) }
             }
             setMenu(open: true)
@@ -273,6 +276,10 @@ struct ContentView: View {
             // `-showList <cislo>`: seznam na mape (0 = prvni).
             let index = Int(args[i + 1]) ?? 0
             if index < lists.count { showList(lists[index].id) }
+        } else if let i = args.firstIndex(of: "-showCrew"), i + 1 < args.count {
+            // `-showCrew <cislo>`: vsechny spoty crew na mape (0 = prvni).
+            let index = Int(args[i + 1]) ?? 0
+            if index < crews.count { showCrew(crews[index].id) }
         }
         if args.contains("-openFirstSpot") {
             selectedID = spots.sorted { $0.name < $1.name }.first?.id
@@ -333,6 +340,10 @@ struct ContentView: View {
                     setMenu(open: false)
                     showList(id)
                 },
+                showCrew: { id in
+                    setMenu(open: false)
+                    showCrew(id)
+                },
                 startPage: menuStartPage
             )
             .transition(.move(edge: .leading))
@@ -351,8 +362,13 @@ struct ContentView: View {
             }
             .padding(.horizontal, 14)
             if let list = activeList {
-                ListFilterChip(list: list) {
+                ListFilterChip(name: list.name, isCrew: list.isCrew) {
                     withAnimation(.snappy(duration: 0.2)) { filter.listID = nil }
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            } else if let crew = activeCrew {
+                ListFilterChip(name: crew.name, isCrew: true) {
+                    withAnimation(.snappy(duration: 0.2)) { filter.crewID = nil }
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -370,6 +386,7 @@ struct ContentView: View {
         .padding(.top, 4)
         .animation(.snappy(duration: 0.2), value: filter.isActive)
         .animation(.snappy(duration: 0.2), value: filter.listID)
+        .animation(.snappy(duration: 0.2), value: filter.crewID)
     }
 
     /// Spoty, ktere projdou filtrem.
@@ -403,16 +420,40 @@ struct ContentView: View {
         return lists.first { $0.id == id }
     }
 
-    /// Spoty vybraneho seznamu (prazdne, kdyz seznam zmizel).
+    /// Crew, jejiz spoty jsou na mape.
+    private var activeCrew: SpotCrew? {
+        guard let id = filter.crewID else { return nil }
+        return crews.first { $0.id == id }
+    }
+
+    /// Spoty vybraneho seznamu nebo crew (prazdne, kdyz zmizely).
     private var listMembers: Set<UUID>? {
-        guard filter.listID != nil else { return nil }
-        guard let list = activeList else { return [] }
-        return ListActions.spotIDs(in: list, spots: spots, entries: entries)
+        if filter.listID != nil {
+            guard let list = activeList else { return [] }
+            return ListActions.spotIDs(in: list, spots: spots, entries: entries)
+        }
+        if filter.crewID != nil {
+            guard let crew = activeCrew else { return [] }
+            return ListActions.spotIDs(in: crew, spots: spots)
+        }
+        return nil
     }
 
     /// Seznam z menu na mape: jen jeho spoty a mapa na nich.
     private func showList(_ id: UUID) {
         filter.listID = id
+        filter.crewID = nil
+        focusOnMembers()
+    }
+
+    /// Crew z menu na mape: vsechny jeji spoty.
+    private func showCrew(_ id: UUID) {
+        filter.crewID = id
+        filter.listID = nil
+        focusOnMembers()
+    }
+
+    private func focusOnMembers() {
         let members = listMembers ?? []
         let coords = spots.filter { members.contains($0.id) }.map(\.coordinate)
         if !coords.isEmpty {
@@ -424,6 +465,10 @@ struct ContentView: View {
 
     /// Kdyz je na mape vybrany seznam, novy spot do nej rovnou patri (v crew seznamu ho uvidi crew).
     private func addToActiveList(_ newSpots: [Spot]) {
+        if activeList == nil, let crew = activeCrew {
+            for spot in newSpots { ListActions.addToCrew(spot, crew: crew, myID: CloudSync.shared.myID, in: context) }
+            return
+        }
         guard let list = activeList else { return }
         for spot in newSpots {
             ListActions.add(spot, to: list, myID: CloudSync.shared.myID, in: context)
@@ -843,13 +888,19 @@ private struct AddSpotButton: View {
 
 /// Vybrany seznam na mape: nazev a krizek (zpet na vsechny spoty).
 private struct ListFilterChip: View {
-    let list: SpotList
+    let name: String
+    let isCrew: Bool
     var clear: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
-            ListIcon(list: list, size: 22)
-            Text(list.name)
+            Image(systemName: isCrew ? "person.3.fill" : "bookmark.fill")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 22, height: 22)
+                .background(isCrew ? Color.orange : Color.accentColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .accessibilityHidden(true)
+            Text(name)
                 .lineLimit(1)
             Button(action: clear) {
                 Image(systemName: "xmark.circle.fill")
@@ -871,9 +922,11 @@ private struct ListFilterChip: View {
 /// Udalosti z iCloudu a seznamu (vlastni modifikator, at je `body` hlavni obrazovky kratsi pro prekladac).
 private struct CrewEvents: ViewModifier {
     let lists: [SpotList]
+    let crews: [SpotCrew]
     @Binding var filter: SpotFilter
     var showToast: (String) -> Void
     var showList: (UUID) -> Void
+    var showCrew: (UUID) -> Void
 
     func body(content: Content) -> some View {
         content
@@ -889,15 +942,22 @@ private struct CrewEvents: ViewModifier {
                 Community.shared.notice = nil
                 showToast(notice)
             }
-            // Prave prijata pozvanka do crew: seznam rovnou na mape.
+            // Prave prijata pozvanka do crew: crew rovnou na mape.
             .onChange(of: CloudSync.shared.joinedZoneName) { _, zone in
                 guard let zone else { return }
                 CloudSync.shared.joinedZoneName = nil
-                if let list = lists.first(where: { $0.zoneName == zone }) { showList(list.id) }
+                if let crew = crews.first(where: { $0.zoneName == zone }) {
+                    showCrew(crew.id)
+                } else if let list = lists.first(where: { $0.zoneName == zone }) {
+                    showList(list.id)
+                }
             }
             // Vybrany seznam zmizel (smazany, opusteny crew): filtr podle nej pryc.
             .onChange(of: lists.map(\.id)) { _, ids in
                 if let id = filter.listID, !ids.contains(id) { filter.listID = nil }
+            }
+            .onChange(of: crews.map(\.id)) { _, ids in
+                if let id = filter.crewID, !ids.contains(id) { filter.crewID = nil }
             }
     }
 }

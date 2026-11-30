@@ -5,8 +5,8 @@ import SwiftData
 ///
 /// Dva druhy:
 /// - **soukromy seznam** (`zoneName` prazdne): lezi v moji soukrome zone, clenstvi spotu drzi `ListEntry`.
-/// - **crew seznam** (`zoneName` = "crew-<id>"): ma vlastni zonu v iCloudu, kterou jde sdilet odkazem.
-///   Spoty crew seznamu lezi primo v teto zone (`Spot.zoneName`), takze je vidi vsichni clenove.
+/// - **crew seznam** (`zoneName` = zona crew "crew-<id crew>"): patri do crew (`SpotCrew`), vidi ho a upravuji
+///   vsichni clenove. Spoty crew seznamu lezi v zone crew, clenstvi drzi `ListEntry` v zone crew.
 @Model
 final class SpotList {
     var id: UUID = UUID()
@@ -16,9 +16,9 @@ final class SpotList {
     var zoneName: String = ""
     /// Kdo zonu vlastni: prazdne = ja, jinak iCloud id zakladatele (crew seznam od nekoho jineho).
     var zoneOwner: String = ""
-    /// Odkaz na sdileni (iCloud). Prazdne = seznam neni sdileny.
+    /// Stary odkaz na sdileni (crew seznamy do buildu 6). Od crew skupin ho drzi `SpotCrew`, tady jen pro prevod.
     var shareURL: String = ""
-    /// Kolik lidi v crew je (vcetne zakladatele), posledni znamy stav ze sdileni.
+    /// Stary pocet clenu (do buildu 6), jen pro prevod na `SpotCrew`.
     var memberCount: Int = 0
     /// Prezdivka zakladatele (u ciziho crew seznamu).
     var ownerNickname: String = ""
@@ -30,11 +30,10 @@ final class SpotList {
         self.createdAt = Date()
     }
 
-    /// Seznam s vlastni zonou v iCloudu (sdileny, nebo pripraveny ke sdileni).
+    /// Seznam v crew (lezi v zone crew).
     var isCrew: Bool { !zoneName.isEmpty }
-    /// Crew seznam, ktery zalozil nekdo jiny a ja jsem clen.
+    /// Crew seznam v crew, kterou zalozil nekdo jiny.
     var isJoined: Bool { !zoneOwner.isEmpty }
-    var isShared: Bool { !shareURL.isEmpty || isJoined }
 
     /// Zona, kde lezi zaznam seznamu.
     var zone: SyncZone {
@@ -47,10 +46,57 @@ final class SpotList {
     }
 
     static func crewZoneName(for id: UUID) -> String { "crew-\(id.uuidString)" }
+
+    /// Id crew ze jmena zony ("crew-<uuid>"). Stejne na vsech telefonech, i u crew prevedenych ze starych crew seznamu.
+    static func crewID(fromZoneName name: String) -> UUID? {
+        guard name.hasPrefix("crew-") else { return nil }
+        return UUID(uuidString: String(name.dropFirst(5)))
+    }
 }
 
-/// Spot v soukromem seznamu. Lezi jen v moji soukrome zone, takze crew nevidi, v jakych dalsich
-/// seznamech spot mam.
+/// Crew: parta lidi s vlastni zonou v iCloudu, sdilenou jednim odkazem (pozvankou). V crew je
+/// libovolne mnoho seznamu (`SpotList` se stejnou zonou) a spotu (`Spot` v zone crew), vidi a upravuji je
+/// vsichni clenove. Id crew = uuid ze jmena zony, takze stejna crew ma vsude stejne id.
+@Model
+final class SpotCrew {
+    var id: UUID = UUID()
+    var name: String = ""
+    var createdAt: Date = Date()
+    var zoneName: String = ""
+    /// Prazdne = crew jsem zalozil ja, jinak iCloud id zakladatele.
+    var zoneOwner: String = ""
+    /// Odkaz na pozvanku (iCloud). Prazdne = jeste nikdo pozvany nebyl.
+    var shareURL: String = ""
+    /// Kolik lidi v crew je (vcetne zakladatele), posledni znamy stav.
+    var memberCount: Int = 0
+    var ownerNickname: String = ""
+    var recordData: Data? = nil
+
+    init(name: String) {
+        let id = UUID()
+        self.id = id
+        self.name = name
+        self.createdAt = Date()
+        self.zoneName = SpotList.crewZoneName(for: id)
+    }
+
+    /// Crew pro existujici zonu (prevod stareho crew seznamu, nebo crew, ktera dorazila z iCloudu).
+    init(id: UUID, zone: SyncZone, name: String) {
+        self.id = id
+        self.name = name
+        self.createdAt = Date()
+        self.zoneName = zone.name
+        self.zoneOwner = zone.owner
+    }
+
+    /// Crew, kterou zalozil nekdo jiny a ja jsem clen.
+    var isJoined: Bool { !zoneOwner.isEmpty }
+    var isShared: Bool { !shareURL.isEmpty || isJoined }
+    var zone: SyncZone { SyncZone(name: zoneName, owner: zoneOwner) }
+}
+
+/// Spot v seznamu. U soukromeho seznamu lezi v moji soukrome zone, takze crew nevidi, v jakych dalsich
+/// seznamech spot mam. U crew seznamu lezi v zone crew a vidi ho vsichni clenove.
 @Model
 final class ListEntry {
     /// "<id seznamu>|<id spotu>", jedno clenstvi = jeden zaznam (zadne konflikty pri soubeznych upravach).
@@ -58,12 +104,25 @@ final class ListEntry {
     var listID: UUID = UUID()
     var spotID: UUID = UUID()
     var addedAt: Date = Date()
+    /// Zona seznamu (prazdne = moje soukroma zona).
+    var zoneName: String = ""
+    var zoneOwner: String = ""
 
-    init(listID: UUID, spotID: UUID) {
+    init(listID: UUID, spotID: UUID, zone: SyncZone = .main) {
         self.key = Self.key(listID: listID, spotID: spotID)
         self.listID = listID
         self.spotID = spotID
         self.addedAt = Date()
+        self.zoneName = zone.name
+        self.zoneOwner = zone.owner
+    }
+
+    var zone: SyncZone {
+        get { SyncZone(name: zoneName, owner: zoneOwner) }
+        set {
+            zoneName = newValue.name
+            zoneOwner = newValue.owner
+        }
     }
 
     static func key(listID: UUID, spotID: UUID) -> String { "\(listID.uuidString)|\(spotID.uuidString)" }

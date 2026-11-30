@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import CloudKit
 
 /// Ikonka seznamu: soukromy seznam = zalozka, crew seznam = lidi.
 struct ListIcon: View {
@@ -17,13 +16,14 @@ struct ListIcon: View {
     }
 }
 
-/// Vsechny seznamy (z burger menu). Novy seznam, prejmenovani, crew.
+/// Vsechny seznamy (z burger menu): moje soukrome a seznamy mych crew. Novy soukromy seznam.
 struct ListsView: View {
     /// Ukaze seznam na mape (menu se zavre).
     var showOnMap: (UUID) -> Void
 
     @Environment(\.modelContext) private var context
     @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
+    @Query(sort: \SpotCrew.name) private var crews: [SpotCrew]
     @Query private var spots: [Spot]
     @Query private var entries: [ListEntry]
     @State private var isCreating = false
@@ -36,30 +36,26 @@ struct ListsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("No lists yet")
                             .font(.headline)
-                        Text("Put spots into lists like \"Prague street\" or \"Barcelona trip\". Share a list with a link and your crew can see its spots and add their own.")
+                        Text("Put spots into lists like \"Prague street\" or \"Barcelona trip\". Lists in a crew are shared with everyone in it.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 6)
                 }
             }
-            ForEach(sections, id: \.isCrew) { section in
-                Section(section.title) {
-                    ForEach(section.lists) { list in
-                        NavigationLink(value: MenuPage.list(list.id)) {
-                            HStack(spacing: 14) {
-                                ListIcon(list: list)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(list.name)
-                                        .foregroundStyle(Color.primary)
-                                        .lineLimit(1)
-                                    Text(subtitle(list))
-                                        .font(.footnote)
-                                        .foregroundStyle(Color(uiColor: .secondaryLabel))
-                                        .lineLimit(1)
-                                }
-                            }
-                        }
+            let mine = lists.filter { !$0.isCrew }
+            if !mine.isEmpty {
+                Section("My lists") {
+                    ForEach(mine) { row($0) }
+                }
+            }
+            ForEach(crews) { crew in
+                let crewLists = lists.filter { $0.zone == crew.zone }
+                if !crewLists.isEmpty {
+                    Section {
+                        ForEach(crewLists) { row($0) }
+                    } header: {
+                        Label(crew.name, systemImage: "person.3.fill")
                     }
                 }
             }
@@ -71,6 +67,8 @@ struct ListsView: View {
                     Label("New list", systemImage: "plus.circle.fill")
                         .fontWeight(.semibold)
                 }
+            } footer: {
+                Text("A new list is private. A list for your crew: Menu > Crews.")
             }
         }
         .navigationTitle("Lists")
@@ -84,34 +82,25 @@ struct ListsView: View {
                 _ = ListActions.create(name: name, in: context)
             }
         } message: {
-            Text("For example Prague street, Barcelona trip, Crew.")
+            Text("For example Prague street, Barcelona trip.")
         }
     }
 
-    private struct ListSection {
-        let isCrew: Bool
-        let lists: [SpotList]
-        var title: LocalizedStringKey { isCrew ? "Crew lists" : "My lists" }
-    }
-
-    private var sections: [ListSection] {
-        let crew = lists.filter(\.isCrew)
-        let mine = lists.filter { !$0.isCrew }
-        var result: [ListSection] = []
-        if !crew.isEmpty { result.append(ListSection(isCrew: true, lists: crew)) }
-        if !mine.isEmpty { result.append(ListSection(isCrew: false, lists: mine)) }
-        return result
-    }
-
-    private func subtitle(_ list: SpotList) -> String {
-        let count = ListActions.spotIDs(in: list, spots: spots, entries: entries).count
-        var parts = [CountText.spots(count)]
-        if list.isJoined {
-            parts.append(list.ownerNickname.isEmpty ? String(localized: "shared with you") : String(localized: "from \(list.ownerNickname)"))
-        } else if list.isShared {
-            parts.append(String(localized: "shared"))
+    private func row(_ list: SpotList) -> some View {
+        NavigationLink(value: MenuPage.list(list.id)) {
+            HStack(spacing: 14) {
+                ListIcon(list: list)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(list.name)
+                        .foregroundStyle(Color.primary)
+                        .lineLimit(1)
+                    Text(CountText.spots(ListActions.spotIDs(in: list, spots: spots, entries: entries).count))
+                        .font(.footnote)
+                        .foregroundStyle(Color(uiColor: .secondaryLabel))
+                        .lineLimit(1)
+                }
+            }
         }
-        return parts.joined(separator: ", ")
     }
 }
 
@@ -121,6 +110,8 @@ enum MenuPage: Hashable {
     case account
     case lists
     case list(UUID)
+    case crews
+    case crew(UUID)
     // Komunita (faze 3)
     case pending
     case leaderboard
@@ -129,7 +120,7 @@ enum MenuPage: Hashable {
     case moderation
 }
 
-/// Jeden seznam: spoty, prejmenovani, sdileni s crew, smazani.
+/// Jeden seznam: spoty, prejmenovani, presun do crew, smazani.
 struct ListDetailView: View {
     let listID: UUID
     var showOnMap: (UUID) -> Void
@@ -137,15 +128,13 @@ struct ListDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query private var lists: [SpotList]
+    @Query(sort: \SpotCrew.name) private var crews: [SpotCrew]
     @Query(sort: \Spot.name) private var spots: [Spot]
     @Query private var entries: [ListEntry]
     @State private var isRenaming = false
     @State private var newName = ""
     @State private var isConfirmingDelete = false
-    @State private var isConfirmingStop = false
-    @State private var isWorking = false
-    @State private var errorText: String?
-    @State private var members: [CKShare.Participant] = []
+    @State private var moveTarget: SpotCrew?
     @State private var bulkRequest: BulkSelectRequest?
     @State private var bulkMessage: String?
 
@@ -164,7 +153,8 @@ struct ListDetailView: View {
 
     @ViewBuilder
     private func content(_ list: SpotList) -> some View {
-        let listSpots = spots.filter { ListActions.spotIDs(in: list, spots: [$0], entries: entries).contains($0.id) }
+        let memberIDs = ListActions.spotIDs(in: list, spots: spots, entries: entries)
+        let listSpots = spots.filter { memberIDs.contains($0.id) }
         List {
             Section {
                 Button {
@@ -175,15 +165,14 @@ struct ListDetailView: View {
                 }
                 .disabled(listSpots.isEmpty)
             } footer: {
-                Text(listFooter(list, count: listSpots.count))
+                Text(CountText.spots(listSpots.count))
             }
 
             crewSection(list)
 
             Section {
                 Button {
-                    let inList = Set(listSpots.map(\.id))
-                    bulkRequest = BulkSelectRequest(candidates: spots.filter { !inList.contains($0.id) }.map(\.id), targetListID: list.id)
+                    bulkRequest = BulkSelectRequest(candidates: spots.filter { !memberIDs.contains($0.id) }.map(\.id), targetListID: list.id)
                 } label: {
                     Label("Add spots", systemImage: "plus.circle.fill")
                         .fontWeight(.semibold)
@@ -215,10 +204,8 @@ struct ListDetailView: View {
                         }
                     }
                     .swipeActions {
-                        if ListActions.canRemove(spot, from: list, myID: sync.myID) {
-                            Button("Remove", role: .destructive) {
-                                ListActions.remove(spot, from: list, myID: sync.myID, in: context)
-                            }
+                        Button("Remove", role: .destructive) {
+                            ListActions.remove(spot, from: list, myID: sync.myID, in: context)
                         }
                     }
                 }
@@ -227,25 +214,14 @@ struct ListDetailView: View {
             }
 
             Section {
-                if !list.isJoined {
-                    Button("Rename") {
-                        newName = list.name
-                        isRenaming = true
-                    }
+                Button("Rename") {
+                    newName = list.name
+                    isRenaming = true
                 }
-                if list.isJoined {
-                    Button("Leave the crew list", role: .destructive) { isConfirmingDelete = true }
-                } else {
-                    Button("Delete the list", role: .destructive) { isConfirmingDelete = true }
-                }
+                Button("Delete the list", role: .destructive) { isConfirmingDelete = true }
             }
         }
         .navigationTitle(list.name)
-        .disabled(isWorking)
-        .overlay { if isWorking { ProgressView().controlSize(.large) } }
-        .task(id: list.shareURL) {
-            if list.isShared { members = await sync.participants(of: list) }
-        }
         .sheet(item: $bulkRequest) { request in
             BulkSelectSheet(request: request) { bulkMessage = $0 }
         }
@@ -259,22 +235,25 @@ struct ListDetailView: View {
                 try? context.save()
             }
         }
-        .confirmationDialog(deleteTitle(list), isPresented: $isConfirmingDelete, titleVisibility: .visible) {
-            Button(list.isJoined ? "Leave" : "Delete", role: .destructive) { delete(list) }
+        .confirmationDialog(String(localized: "Delete \(list.name)?"), isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                ListActions.deleteList(list, in: context)
+                dismiss()
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(deleteMessage(list))
+            Text(list.isCrew
+                 ? String(localized: "The list disappears for the whole crew. Its spots stay in the crew.")
+                 : String(localized: "The spots stay on your map, only the list goes away."))
         }
-        .confirmationDialog("Stop sharing?", isPresented: $isConfirmingStop, titleVisibility: .visible) {
-            Button("Stop sharing", role: .destructive) { stopSharing(list) }
-            Button("Cancel", role: .cancel) {}
+        .confirmationDialog(String(localized: "Move \(list.name) to \(moveTarget?.name ?? "")?"), isPresented: Binding(get: { moveTarget != nil }, set: { if !$0 { moveTarget = nil } }), titleVisibility: .visible) {
+            Button("Move to the crew") {
+                if let crew = moveTarget { ListActions.moveToCrew(list, crew: crew, myID: sync.myID, in: context) }
+                moveTarget = nil
+            }
+            Button("Cancel", role: .cancel) { moveTarget = nil }
         } message: {
-            Text("Your crew loses access to the list and its spots. You keep everything.")
-        }
-        .alert("Something went wrong", isPresented: Binding(get: { errorText != nil }, set: { if !$0 { errorText = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorText ?? "")
+            Text("Everyone in the crew will see the list and its spots and can change them. Spots that are already in another crew stay out.")
         }
     }
 
@@ -282,83 +261,40 @@ struct ListDetailView: View {
 
     @ViewBuilder
     private func crewSection(_ list: SpotList) -> some View {
-        if list.isJoined {
+        if list.isCrew {
             Section {
-                Label {
-                    Text(list.ownerNickname.isEmpty ? String(localized: "Shared with you") : String(localized: "Shared with you by \(list.ownerNickname)"))
-                } icon: {
-                    Image(systemName: "person.2.fill").foregroundStyle(.orange)
+                if let crew = crews.first(where: { $0.zone == list.zone }) {
+                    NavigationLink(value: MenuPage.crew(crew.id)) {
+                        Label(crew.name, systemImage: "person.3.fill")
+                    }
                 }
-                memberRow(list)
             } header: {
                 Text("Crew")
             } footer: {
-                Text("You see the spots of this list on your map and can add spots and photos. Your crew sees your nickname next to what you add.")
-            }
-        } else if let url = URL(string: list.shareURL), !list.shareURL.isEmpty {
-            Section {
-                ShareLink(item: url, subject: Text(list.name), message: Text("Join my Spotr crew list \(list.name)")) {
-                    Label("Send the link to your crew", systemImage: "square.and.arrow.up")
-                        .fontWeight(.semibold)
-                }
-                memberRow(list)
-                Button("Stop sharing", role: .destructive) { isConfirmingStop = true }
-            } header: {
-                Text("Crew")
-            } footer: {
-                Text("Anyone with the link can see the spots of this list and add spots and photos. Spots you put in this list move to the crew list in iCloud.")
+                Text("Everyone in the crew sees this list and can add and remove spots. Your crew sees your nickname next to what you add.")
             }
         } else {
             Section {
-                Button {
-                    share(list)
-                } label: {
-                    Label("Share with your crew", systemImage: "person.2.badge.plus")
-                        .fontWeight(.semibold)
+                if crews.isEmpty {
+                    NavigationLink(value: MenuPage.crews) {
+                        Label("Create a crew", systemImage: "person.3.fill")
+                    }
+                } else {
+                    Menu {
+                        ForEach(crews) { crew in
+                            Button(crew.name) { moveTarget = crew }
+                        }
+                    } label: {
+                        Label("Move to a crew", systemImage: "person.3.fill")
+                            .fontWeight(.semibold)
+                    }
                 }
-                .disabled(!sync.isActive)
             } header: {
                 Text("Crew")
             } footer: {
-                Text(sync.isActive
-                     ? String(localized: "You get a link to send to your friends. Whoever opens it sees the spots of this list on their map and can add spots and photos. Other spots and lists stay private.")
-                     : String(localized: "Sharing needs iCloud. Sign in to iCloud in iPhone Settings."))
+                Text("The list is private. Move it to a crew and everyone in it sees it, without sending any link.")
             }
         }
-    }
-
-    @ViewBuilder
-    private func memberRow(_ list: SpotList) -> some View {
-        let count = max(list.memberCount, members.count)
-        if count > 0 {
-            DisclosureGroup {
-                ForEach(members, id: \.self) { member in
-                    HStack {
-                        Text(memberName(member))
-                        Spacer()
-                        if member.role == .owner {
-                            Text("created the list").font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            } label: {
-                Text(CountText.people(count))
-            }
-        }
-    }
-
-    private func memberName(_ member: CKShare.Participant) -> String {
-        if let components = member.userIdentity.nameComponents {
-            let name = PersonNameComponentsFormatter.localizedString(from: components, style: .default)
-            if !name.isEmpty { return name }
-        }
-        return member.role == .owner ? String(localized: "Creator") : String(localized: "Crew member")
-    }
-
-    // MARK: Texty
-
-    private func listFooter(_ list: SpotList, count: Int) -> String {
-        CountText.spots(count)
     }
 
     private func addedByText(_ spot: Spot) -> String {
@@ -366,70 +302,6 @@ struct ListDetailView: View {
             return spot.addedByName.isEmpty ? String(localized: "Added by someone from the crew") : String(localized: "Added by \(spot.addedByName)")
         }
         return spot.type.name
-    }
-
-    private func deleteTitle(_ list: SpotList) -> String {
-        list.isJoined ? String(localized: "Leave \(list.name)?") : String(localized: "Delete \(list.name)?")
-    }
-
-    private func deleteMessage(_ list: SpotList) -> String {
-        if list.isJoined {
-            return String(localized: "Spots from the crew disappear from your map. Spots you added stay with you.")
-        }
-        if list.isShared {
-            return String(localized: "The list disappears for the whole crew. You keep all its spots on your map.")
-        }
-        return String(localized: "The spots stay on your map, only the list goes away.")
-    }
-
-    // MARK: Akce
-
-    private func share(_ list: SpotList) {
-        isWorking = true
-        Task {
-            defer { isWorking = false }
-            do {
-                _ = try await sync.share(list)
-                members = await sync.participants(of: list)
-            } catch {
-                errorText = CloudSync.message(for: error)
-            }
-        }
-    }
-
-    private func stopSharing(_ list: SpotList) {
-        isWorking = true
-        Task {
-            defer { isWorking = false }
-            do {
-                try await sync.stopSharing(list)
-                members = []
-            } catch {
-                errorText = CloudSync.message(for: error)
-            }
-        }
-    }
-
-    private func delete(_ list: SpotList) {
-        if !list.isCrew {
-            ListActions.deletePrivate(list, in: context)
-            dismiss()
-            return
-        }
-        isWorking = true
-        Task {
-            defer { isWorking = false }
-            do {
-                if list.isJoined {
-                    try await sync.leave(list)
-                } else {
-                    try await sync.deleteCrew(list)
-                }
-                dismiss()
-            } catch {
-                errorText = CloudSync.message(for: error)
-            }
-        }
     }
 }
 
@@ -440,6 +312,7 @@ struct AddToListSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
+    @Query private var crews: [SpotCrew]
     @Query private var entries: [ListEntry]
     @State private var isCreating = false
     @State private var newName = ""
@@ -465,7 +338,7 @@ struct AddToListSheet: View {
                                 Text(list.name)
                                     .foregroundStyle(Color.primary)
                                 if list.isCrew {
-                                    Text(list.isShared ? "Crew, everyone in it sees the spot" : "Crew list, not shared yet")
+                                    Text(crewText(list))
                                         .font(.footnote)
                                         .foregroundStyle(.secondary)
                                 }
@@ -476,7 +349,6 @@ struct AddToListSheet: View {
                                 .foregroundStyle(isIn ? Color.accentColor : Color(uiColor: .tertiaryLabel))
                         }
                     }
-                    .disabled(isIn && !ListActions.canRemove(spot, from: list, myID: myID))
                 }
                 Section {
                     Button {
@@ -486,7 +358,7 @@ struct AddToListSheet: View {
                         Label("New list", systemImage: "plus.circle.fill")
                     }
                 } footer: {
-                    Text("A spot can be in many lists, but only in one crew list.")
+                    Text("A spot can be in many lists, but only in the lists of one crew.")
                 }
             }
             .navigationTitle("Lists")
@@ -519,6 +391,11 @@ struct AddToListSheet: View {
 
     private var entryKeys: Set<String> { Set(entries.map(\.key)) }
 
+    private func crewText(_ list: SpotList) -> String {
+        let name = crews.first { $0.zone == list.zone }?.name ?? ""
+        return String(localized: "Crew \(name), everyone in it sees the spot")
+    }
+
     private func toggle(_ list: SpotList, isIn: Bool) {
         if isIn {
             ListActions.remove(spot, from: list, myID: myID, in: context)
@@ -527,10 +404,10 @@ struct AddToListSheet: View {
         switch ListActions.add(spot, to: list, myID: myID, in: context) {
         case .inOtherCrew(let name):
             message = name.isEmpty
-                ? String(localized: "The spot is already in another crew list. A spot can be in only one crew list.")
-                : String(localized: "The spot is already in the crew list \(name). A spot can be in only one crew list.")
+                ? String(localized: "The spot is already in another crew. A spot can be in only one crew.")
+                : String(localized: "The spot is already in the crew \(name). A spot can be in only one crew.")
         case .notMine:
-            message = String(localized: "This spot belongs to someone from your crew, so it can't move to another crew list.")
+            message = String(localized: "This spot belongs to someone from your crew, so it can't move to another crew.")
         default:
             break
         }

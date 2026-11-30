@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Crew jako skupiny (2026-12-01)
+- Nová položka v menu: Crew. Crew je tvoje parta: pozveš kámoše jednou a všechny seznamy v crew i jejich spoty pak vidí všichni a můžou je upravovat. Žádné posílání odkazu ke každému seznamu zvlášť.
+- V crew můžeš založit nový seznam, nebo do ní přesunout svůj soukromý seznam.
+- Spot může být ve víc seznamech stejné crew.
+- Crew jde ukázat celou na mapě. Nový spot přidaný, když je crew na mapě, patří do crew.
+- Dosavadní crew seznamy se samy změní na crew se stejným jménem a se stejnými lidmi, nic se neposílá znovu.
+
 ## Inbox z buildu 5 (build 7, 2026-12-01)
 - Víc spotů najednou do seznamu: nahoře na mapě nové tlačítko se seznamem (Vybrat spoty), spoty na mapě nebo všechny podle filtru, hledání, Vybrat vše, pak do seznamu nebo do nového seznamu. Při zapnutém filtru i "Do seznamu" vedle "Zobrazeno X z Y". V detailu seznamu Přidat spoty.
 - Import seznamu z Google Map nebo mapy z My Maps nabídne "Vytvořit z toho seznam" se stejným názvem, naimportované spoty jsou pak pohromadě. Stejná mapa podruhé přidá spoty do stejného seznamu.

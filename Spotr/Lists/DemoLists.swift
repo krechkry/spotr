@@ -2,7 +2,7 @@
 import Foundation
 import SwiftData
 
-/// Jen pro zkouseni v simulatoru (`-demoLists`): seznamy, crew spot od "Honzy" a hodnoceni,
+/// Jen pro zkouseni v simulatoru (`-demoLists`): soukromy seznam, crew od "Honzy" se dvema seznamy a hodnoceni,
 /// at jde UI seznamu a hodnoceni videt bez dvou iCloud uctu. Nic z toho se nenahrava
 /// (bez iCloudu synchronizace nebezi).
 enum DemoLists {
@@ -16,18 +16,28 @@ enum DemoLists {
         context.insert(street)
         for spot in spots.prefix(5) { context.insert(ListEntry(listID: street.id, spotID: spot.id)) }
 
-        // Crew seznam od nekoho jineho: zona s cizim vlastnikem, spot pridany "Honzou".
-        let crew = SpotList(name: "BCN trip")
-        crew.zoneName = "crew-demo"
-        crew.zoneOwner = "_demoOwner"
+        // Crew od nekoho jineho ("Honza") se dvema seznamy, spoty pridane Honzou a Petrem.
+        let crewID = UUID(uuidString: "0D3B5C1E-0000-4000-8000-00000000DE70")!
+        let zone = SyncZone(name: SpotList.crewZoneName(for: crewID), owner: "_demoOwner")
+        let crew = SpotCrew(id: crewID, zone: zone, name: "BCN crew")
         crew.ownerNickname = "Honza"
         crew.memberCount = 3
         context.insert(crew)
-        let zone = SyncZone(name: "crew-demo", owner: "_demoOwner")
+        let trip = SpotList(name: "BCN trip")
+        trip.zoneName = zone.name
+        trip.zoneOwner = zone.owner
+        trip.ownerNickname = "Honza"
+        context.insert(trip)
+        let plazas = SpotList(name: "Plazas")
+        plazas.zoneName = zone.name
+        plazas.zoneOwner = zone.owner
+        context.insert(plazas)
         for (index, spot) in spots.dropFirst(5).prefix(3).enumerated() {
             spot.zone = zone
             spot.addedByID = index == 0 ? "_demoOwner" : "_demoPetr"
             spot.addedByName = index == 0 ? "Honza" : "Petr"
+            context.insert(ListEntry(listID: trip.id, spotID: spot.id, zone: zone))
+            if index == 2 { context.insert(ListEntry(listID: plazas.id, spotID: spot.id, zone: zone)) }
             context.insert(SpotRating(spotID: spot.id, authorID: "_demoOwner", authorName: "Honza", stars: 5, zone: zone))
             context.insert(SpotRating(spotID: spot.id, authorID: "_demoPetr", authorName: "Petr", stars: 3 + index % 2, zone: zone))
         }
