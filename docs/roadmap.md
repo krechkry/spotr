@@ -73,6 +73,11 @@ Mapa spotů pro BMX, skate, scoot a další street sporty. Spot vznikne z fotky 
 - **Na telefonu vyzkoušet (Krystof):** album se spoty > Vybrat > všechny > Sdílet > Spotr. Sedí počet spotů? Spojila appka něco, co nemá, nebo naopak? Kolik fotek najednou ještě projde bez zaseknutí (extension má na telefonu málo paměti, fotky ale jen kopíruje)?
 - Nápady na později: doladit pin u už uloženého spotu (teď u víc spotů leží ve středu fotek, tedy kde jsi stál při focení), typ pro všechny spoty v seznamu jedním ťukem, malá mapka u každého spotu v kontrole.
 
+## Přidání spotu: zoom fotky (2026-11-30, z inboxu)
+- [x] Velká fotka nahoře v panelu přidání spotu, menší mapa, ťuk na fotku = přes celou obrazovku se zoomem (i v seznamu u víc spotů). Ověřeno v simulátoru v tmavém režimu: přiblížení dvěma prsty, dvojitý ťuk, posouvání přiblížené fotky, zavření tahem dolů, zmenšení fotky při psaní.
+- Další krok, až řekneš: stejný prohlížeč na kartě spotu (backlog níž).
+
+## Odpovědi od Krystofa (2026-11-30)
 - "Jen moje" = spoty, které jsem přidal já jakýmkoli způsobem (v appce i importem). Tak to už funguje, popisek upřesněný.
 - Filtr si appka pamatuje i po zavření: hotovo.
 - Pracovní ikona zatím dobrá. Karta na půl obrazovky s fotkou nahoře je dobrá.

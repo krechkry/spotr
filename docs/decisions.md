@@ -3,6 +3,7 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-11-30
+- **Přidání spotu: větší fotka, menší mapa** (Krystof z telefonu: chce fotku zvětšit, když neví typ, a panel větší). Fotka je nahoře v panelu přes celou šířku (170 bodů), víc fotek se posouvá do stran, ťuk otevře prohlížeč přes celou obrazovku se zoomem. Mapa dostane zbytek místa. Když píšeš název nebo popis, velká fotka se zmenší na malou, jinak by klávesnice mapu úplně zakryla. Prohlížeč (`PhotoViewer`) je společný, půjde použít i na kartě spotu (backlog "Fotka spotu přes celou obrazovku").
 - **Víc fotek najednou (Krystof: chce přidat celé album spotů):** Sdílet > Spotr i výběr v appce berou až 100 fotek. U víc fotek se appka napřed zeptá "Jeden spot, nebo víc spotů?" a rovnou řekne, kolik spotů podle polohy vychází. Návrh od Krystofa, otázka je levnější než hádat.
   - **Seskupení podle polohy do 30 m** (podle backlogu): GPS v telefonu bývá mimo i 15 m, dva úhly jedné překážky tak můžou být 30 m od sebe. Fotka se přidá ke skupině, jejíž střed je nejblíž (ne k nejbližší fotce), takže se spoty podél ulice nespojí do řetězu. Čas focení se jen řadí, neseskupuje se podle něj (druhý úhel může být z jiného dne).
   - **Kontrola před uložením místo slepého uložení:** seznam spotů s fotkami, typ, název (návrh podle typu a ulice), vynechat, rozdělit. Pin se u víc spotů nedolaďuje, spot je ve středu svých fotek (doladit pin u uloženého spotu zatím nejde, je to v roadmap).

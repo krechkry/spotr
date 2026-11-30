@@ -58,6 +58,8 @@ struct BatchAddView: View {
     @State private var withoutLocation: [NewSpotPhoto]
     @State private var placeWithoutLocation = true
     @State private var isSaving = false
+    /// Fotky otevrene pres celou obrazovku.
+    @State private var viewer: StripViewer?
 
     init(request: BatchRequest, onClose: @escaping () -> Void, onSave: @escaping (BatchResult) -> Void) {
         self.request = request
@@ -83,7 +85,9 @@ struct BatchAddView: View {
             ScrollView {
                 LazyVStack(spacing: 12) {
                     ForEach($spots) { $spot in
-                        BatchSpotRow(spot: $spot) { split(spot.id) }
+                        BatchSpotRow(spot: $spot) { split(spot.id) } onPhoto: { i in
+                            viewer = StripViewer(files: spot.photos.map(\.file), index: i)
+                        }
                     }
                     if !withoutLocation.isEmpty { noLocationSection }
                 }
@@ -97,6 +101,14 @@ struct BatchAddView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .fontDesign(.rounded)
         .task { await lookUpStreets() }
+        .fullScreenCover(item: $viewer) { request in
+            let files = request.files
+            PhotoViewer(count: files.count, startIndex: request.index, load: { i in
+                PhotoLocation.thumbnail(of: files[i], maxPixels: 3000)
+            }) {
+                viewer = nil
+            }
+        }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -139,7 +151,9 @@ struct BatchAddView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Bez polohy: \(CzechCount.photos(withoutLocation.count))", systemImage: "location.slash.fill")
                 .font(.headline)
-            PhotoStrip(photos: withoutLocation, size: 56)
+            PhotoStrip(photos: withoutLocation, size: 56) { i in
+                viewer = StripViewer(files: withoutLocation.map(\.file), index: i)
+            }
             Toggle(isOn: $placeWithoutLocation) {
                 Text("Po uložení je dám na mapu ručně, jednu po druhé")
                     .font(.subheadline)
@@ -281,11 +295,12 @@ struct BatchAddView: View {
 private struct BatchSpotRow: View {
     @Binding var spot: BatchSpot
     var onSplit: () -> Void
+    var onPhoto: (Int) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                PhotoStrip(photos: spot.photos, size: 64)
+                PhotoStrip(photos: spot.photos, size: 80, onTap: onPhoto)
                 Spacer(minLength: 0)
                 Button {
                     withAnimation(.snappy(duration: 0.2)) { spot.isIncluded.toggle() }
@@ -373,10 +388,20 @@ private struct BatchSpotRow: View {
 private struct PhotoStrip: View {
     let photos: [NewSpotPhoto]
     let size: CGFloat
+    /// Tuk na fotku (otevre ji pres celou obrazovku).
+    var onTap: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(Array(photos.prefix(4).enumerated()), id: \.offset) { index, photo in
+                Button { onTap(index) } label: { tile(index, photo) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Fotka \(index + 1), ťukni pro zvětšení")
+            }
+        }
+    }
+
+    private func tile(_ index: Int, _ photo: NewSpotPhoto) -> some View {
                 ZStack {
                     if let image = photo.thumbnail {
                         Image(uiImage: image).resizable().scaledToFill()
@@ -392,8 +417,12 @@ private struct PhotoStrip: View {
                 }
                 .frame(width: size, height: size)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            }
-        }
-        .accessibilityLabel(CzechCount.photos(photos.count))
     }
+}
+
+/// Fotky ze seznamu otevrene pres celou obrazovku.
+private struct StripViewer: Identifiable {
+    let id = UUID()
+    let files: [URL]
+    let index: Int
 }

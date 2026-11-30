@@ -39,6 +39,11 @@ struct PinPlacer: View {
     @State private var note = ""
     @State private var isSaving = false
 
+    /// Vetsi nahledy fotek do panelu (male z `NewSpotPhoto` by byly rozmazane).
+    @State private var previews: [Int: UIImage] = [:]
+    /// Fotka otevrena pres celou obrazovku.
+    @State private var viewer: ViewerRequest?
+
     @State private var searchText = ""
     @StateObject private var search = AddressSearch()
     @StateObject private var locator = LocateMe()
@@ -87,6 +92,15 @@ struct PinPlacer: View {
                 Button("Hotovo") { focus = nil }.fontWeight(.bold)
             }
         }
+        .fullScreenCover(item: $viewer) { request in
+            let files = self.request.allPhotos.map(\.file)
+            PhotoViewer(count: files.count, startIndex: request.index, load: { i in
+                PhotoLocation.thumbnail(of: files[i], maxPixels: 3000)
+            }) {
+                viewer = nil
+            }
+        }
+        .task { await loadPreviews() }
     }
 
     // MARK: Mapa s pinem
@@ -254,8 +268,10 @@ struct PinPlacer: View {
 
     private var panel: some View {
         VStack(spacing: 14) {
+            // Pri psani (klavesnice zabere pul obrazovky) se velka fotka zmensi, at zbyde misto na mapu.
+            if !request.allPhotos.isEmpty && !isTyping { photoBanner }
             HStack(alignment: .top, spacing: 12) {
-                thumbnail
+                if request.allPhotos.isEmpty || isTyping { thumbnail }
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("Název", text: $name, prompt: Text(suggestedName))
                         .font(.headline)
@@ -300,6 +316,7 @@ struct PinPlacer: View {
         .padding(.horizontal, 16)
         .padding(.top, 16)
         .padding(.bottom, 8)
+        .animation(.snappy(duration: 0.25), value: isTyping)
         .background {
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
                 .fill(Color(uiColor: .systemBackground))
@@ -309,36 +326,86 @@ struct PinPlacer: View {
         .padding(.top, -22)
     }
 
+    private var isTyping: Bool { focus == .name || focus == .note }
+
+    /// Mala fotka (pri psani), nebo u spotu bez fotky ikonka typu.
     @ViewBuilder
     private var thumbnail: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        if let image = request.photo?.thumbnail {
+        if let image = previews[0] ?? request.photo?.thumbnail {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
                 .frame(width: 64, height: 64)
-                .clipShape(shape)
-                .overlay(alignment: .bottomTrailing) {
-                    if request.allPhotos.count > 1 {
-                        Text("\(request.allPhotos.count)")
-                            .font(.caption.weight(.heavy))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Color.accentColor, in: Capsule())
-                            .overlay(Capsule().stroke(.white, lineWidth: 2))
-                            .offset(x: 6, y: 6)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityHidden(true)
+        } else {
+            typeIcon
+        }
+    }
+
+    private var typeIcon: some View {
+        Image((type ?? .other).iconName)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 34, height: 40)
+            .frame(width: 64, height: 64)
+            .background((type ?? .other).color.opacity(0.16), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    /// Velka fotka nahore v panelu, at je videt, co je to za prekazku. Tuk ji otevre pres celou
+    /// obrazovku se zoomem. Vic fotek se posouva do stran.
+    private var photoBanner: some View {
+        let photos = request.allPhotos
+        let height: CGFloat = 170
+        return GeometryReader { geo in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(photos.indices, id: \.self) { i in
+                        Button {
+                            focus = nil
+                            viewer = ViewerRequest(index: i)
+                        } label: {
+                            bannerImage(i, photos[i])
+                                .frame(width: photos.count == 1 ? geo.size.width : min(geo.size.width * 0.78, 300), height: height)
+                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .overlay(alignment: .bottomTrailing) {
+                                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundStyle(.white)
+                                        .frame(width: 30, height: 30)
+                                        .background(.black.opacity(0.45), in: Circle())
+                                        .padding(8)
+                                }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(photos.count > 1 ? "Fotka \(i + 1) z \(photos.count), ťukni pro zvětšení" : "Fotka spotu, ťukni pro zvětšení")
                     }
                 }
-                .accessibilityLabel(request.allPhotos.count > 1 ? CzechCount.photos(request.allPhotos.count) : "Fotka spotu")
+            }
+            .scrollDisabled(photos.count == 1)
+        }
+        .frame(height: height)
+    }
+
+    @ViewBuilder
+    private func bannerImage(_ i: Int, _ photo: NewSpotPhoto) -> some View {
+        if let image = previews[i] ?? photo.thumbnail {
+            Image(uiImage: image).resizable().scaledToFill()
         } else {
-            Image((type ?? .other).iconName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 34, height: 40)
-                .frame(width: 64, height: 64)
-                .background((type ?? .other).color.opacity(0.16), in: shape)
-                .accessibilityHidden(true)
+            Color(uiColor: .tertiarySystemFill)
+        }
+    }
+
+    /// Nahledy do panelu postupne mimo hlavni vlakno.
+    private func loadPreviews() async {
+        for (i, photo) in request.allPhotos.enumerated() {
+            let file = photo.file
+            let image = await Task.detached(priority: .userInitiated) {
+                PhotoLocation.thumbnail(of: file, maxPixels: 1200)
+            }.value
+            if let image { previews[i] = image }
         }
     }
 
@@ -474,4 +541,10 @@ private struct HintChip: View {
             .background(.regularMaterial, in: Capsule())
             .transition(.opacity)
     }
+}
+
+/// Ktera fotka se ma otevrit pres celou obrazovku.
+struct ViewerRequest: Identifiable {
+    let index: Int
+    var id: Int { index }
 }

@@ -25,6 +25,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Když je fotka do 25 m od spotu, který už máš, appka nabídne přidat fotky k němu místo nového spotu.
 - Fotky bez polohy se po uložení otevřou jedna po druhé na mapě, ať je umístíš ručně.
 - Jeden spot se všemi fotkami: otevře se doladění pinu jako u jedné fotky a ke spotu se uloží všechny fotky.
+- Při přidávání spotu je fotka velká nahoře v panelu a mapa je menší. Ťuknutím se fotka otevře přes celou obrazovku, jde přiblížit dvěma prsty nebo dvojitým ťuknutím a zavřít tahem dolů. Hodí se, když z malé fotky nepoznáš, jaký je to typ. Totéž funguje v seznamu u víc spotů.
 - Fotka bez polohy (screenshot, fotka z Instagramu) nebo spot bez fotky: najdeš místo na mapě, vyhledáš adresu, nebo ťukneš na Moje poloha. Tvoje poloha se nikam neukládá.
 - Na mapě při přidávání vidíš i spoty, které už existují, ať nevznikají dvojice.
 - Po uložení se mapa posune na nový spot a otevře jeho kartu.
