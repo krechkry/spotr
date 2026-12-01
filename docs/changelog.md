@@ -11,6 +11,8 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Nový level se ukáže jako malý proužek nahoře.
 - Profilovka: bez fotky jezdec na tvém hlavním sportu (BMX, skate, scoot, inline, MTB). V menu > Účet si můžeš dát vlastní fotku z galerie a oříznout ji do kruhu. Fotku vidíš jen ty na svých zařízeních, ostatní vidí jezdce.
 - Žebříček je dole v menu a řadí podle stejných bodů, u jezdců je vidět jejich LVL.
+- Menu je přehlednější: Seznamy, Crew, Fotky ke schválení, Úspěchy a Import mapy jsou řádky pod sebou přes celou šířku.
+- Seznam má vždycky ikonku záložky a každý seznam svou barvu, takže se nepletou mezi sebou ani s crew.
 
 ## Odznaky ve větvích a legenda barev (build 10, 2026-12-01)
 - Vlevo dole na mapě je legenda barev: Rail, Bedna, Schody a gapy, Transition, Random jib. Ťuknutím se sbalí na tečky.
