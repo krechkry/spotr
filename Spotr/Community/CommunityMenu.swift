@@ -83,8 +83,9 @@ struct PendingPhotosView: View {
 
 // MARK: - Zebricek a odznaky
 
+/// Body z faze 3 a kdo prispel nejvic. Od 2026-12-01 nenapadne (radek dole v menu), Krystof
+/// nechce soutez ani tlak na pravidelnost. Hlavni jsou odznaky ve vetvich (`AchievementsView`).
 struct LeaderboardView: View {
-    @State private var period: LeaderPeriod = .recent
     @State private var entries: [LeaderEntry] = []
     @State private var isLoading = true
     @State private var failed = false
@@ -94,23 +95,9 @@ struct LeaderboardView: View {
     var body: some View {
         List {
             Section {
-                MyLevelCard(level: community.level ?? RiderLevel(), contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
-            } footer: {
-                LevelRuleText()
+                MyPointsCard(contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
             }
             Section {
-                BadgeGrid(stats: BadgeTracker.shared.stats)
-                    .padding(.vertical, 8)
-            } header: {
-                Text("Badges \(BadgeTracker.shared.earned.count) / \(Badge.allCases.count)")
-            }
-            Section {
-                Picker("Leaderboard", selection: $period) {
-                    ForEach(LeaderPeriod.allCases) { Text($0.name).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
                 if isLoading {
                     ProgressView().frame(maxWidth: .infinity)
                 } else if failed {
@@ -121,28 +108,42 @@ struct LeaderboardView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                    LeaderRow(rank: index + 1, entry: entry, period: period)
+                    HStack(spacing: 12) {
+                        Text("\(index + 1).")
+                            .font(.body.weight(.heavy))
+                            .monospacedDigit()
+                            .frame(width: 34, alignment: .trailing)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(entry.nickname.isEmpty ? String(localized: "A rider") : entry.nickname)
+                                .font(.body.weight(entry.isMe ? .heavy : .semibold))
+                            Text(CountText.spots(entry.contributions.spots) + ", " + CountText.photos(entry.contributions.photos))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text("\(entry.contributions.points)")
+                            .font(.body.weight(.heavy))
+                            .monospacedDigit()
+                    }
+                    .listRowBackground(entry.isMe ? SpotrColors.box.opacity(0.12) : nil)
                 }
             } header: {
                 Text("Top riders")
             } footer: {
-                Text(period == .recent
-                     ? String(localized: "XP from the last 4 weeks, at most \(RiderLevel.weeklyCap) per week.")
-                     : String(localized: "Points: spot \(Contributions.spotPoints), photo \(Contributions.photoPoints), description \(Contributions.notePoints), status update \(Contributions.updatePoints). Just for fun, no rewards."))
+                Text("Points: spot \(Contributions.spotPoints), photo \(Contributions.photoPoints), description \(Contributions.notePoints), status update \(Contributions.updatePoints). Just for fun, no rewards.")
             }
         }
-        .navigationTitle("Leaderboard")
+        .navigationTitle("Points")
         .navigationBarTitleDisplayMode(.inline)
         .fontDesign(.rounded)
-        .refreshable { await load(refresh: true) }
-        .task { await load(refresh: true) }
-        .onChange(of: period) { Task { await load(refresh: false) } }
+        .refreshable { await load() }
+        .task { await load() }
     }
 
-    private func load(refresh: Bool) async {
-        if refresh { await community.refreshContributions() }
+    private func load() async {
+        await community.refreshContributions()
         do {
-            entries = try await community.leaderboard(period)
+            entries = try await community.leaderboard()
             failed = false
         } catch {
             failed = community.isAvailable
@@ -151,69 +152,20 @@ struct LeaderboardView: View {
     }
 }
 
-private struct LeaderRow: View {
-    let rank: Int
-    let entry: LeaderEntry
-    let period: LeaderPeriod
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Text("\(rank).")
-                .font(.body.weight(.heavy))
-                .monospacedDigit()
-                .foregroundStyle(rank <= 3 ? medal : .primary)
-                .frame(width: 34, alignment: .trailing)
-            LevelBadge(level: entry.level, size: 34)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.nickname.isEmpty ? String(localized: "A rider") : entry.nickname)
-                    .font(.body.weight(entry.isMe ? .heavy : .semibold))
-                Text(CountText.spots(entry.contributions.spots) + ", " + CountText.photos(entry.contributions.photos))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 0) {
-                Text("\(period == .recent ? entry.level.recentXP : entry.contributions.points)")
-                    .font(.body.weight(.heavy))
-                    .monospacedDigit()
-                Text(period == .recent ? "XP" : String(localized: "pts", comment: "Points, short"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .listRowBackground(entry.isMe ? SpotrColors.box.opacity(0.12) : nil)
-    }
-
-    private var medal: Color {
-        switch rank {
-        case 1: SpotrColors.drop
-        case 2: SpotrColors.other
-        default: Color(red: 0.75, green: 0.45, blue: 0.2)
-        }
-    }
-}
-
-/// Muj level a body nahore v zebricku.
-private struct MyLevelCard: View {
-    let level: RiderLevel
+private struct MyPointsCard: View {
     let contributions: Contributions
     let canContribute: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                LevelBadge(level: level, size: 72)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(level.title)
-                        .font(.title2.weight(.heavy))
-                    LevelProgressBar(level: level)
-                }
-            }
-            HStack(spacing: 8) {
-                StreakPill(weeks: level.streak)
-                Text("\(contributions.points) points in total")
-                    .font(.caption.weight(.semibold))
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(contributions.points)")
+                    .font(.system(size: 40, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                Text("points")
+                    .font(.headline)
                     .foregroundStyle(.secondary)
+                Spacer()
             }
             HStack(spacing: 16) {
                 stat(contributions.spots, "Spots")

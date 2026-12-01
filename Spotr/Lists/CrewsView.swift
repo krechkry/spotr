@@ -290,6 +290,7 @@ struct CrewDetailView: View {
                     Label("Invite to the crew", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold)
                 }
+                .simultaneousGesture(TapGesture().onEnded { AchievementLog.record(.share, crew.id.uuidString) })
                 memberRow(crew)
                 Button("Stop sharing", role: .destructive) { isConfirmingStop = true }
             } header: {

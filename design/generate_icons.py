@@ -106,22 +106,103 @@ SPORTS = [
 ]
 
 
-# Odznaky (2026-12-01): vlastni siluety pro odznaky, ktere maji neco spolecneho se spoty.
-# Stejna mrizka 48x48 a sablona jako sporty, v appce bila (nebo tmava na zlute) na barevnem pinu.
-# Ostatni odznaky maji systemove symboly (fotak, hvezda, plamen...).
+# Odznaky (2026-12-01, skilltree): kazdy odznak ma vlastni siluetu na mrizce 48x48, jako sporty
+# sablona v jedne barve (v appce bila, na zlute tmava, na barevnem pinu). Diry (okno dodavky,
+# pruhy kuzelu) jsou pres fill-rule evenodd, protoze sablona zna jen jednu barvu.
+EO = 'fill-rule="evenodd"'
+
+
+def _star(cx, cy, r1, r2, n=5):
+    import math
+    pts = []
+    for i in range(2 * n):
+        r = r1 if i % 2 == 0 else r2
+        a = math.pi / n * i - math.pi / 2
+        pts.append(f"{cx + r * math.cos(a):.1f} {cy + r * math.sin(a):.1f}")
+    return "M" + " L".join(pts) + " Z"
+
+
+def _rider(x, head_y, r, top, bottom, half):
+    """Postava: hlava a ramena (crew)."""
+    return (f'<circle cx="{x}" cy="{head_y}" r="{r}" {SPORT_FILL}/>'
+            f'<path d="M{x - half} {bottom} Q{x - half} {top} {x} {top} Q{x + half} {top} {x + half} {bottom} Z" {SPORT_FILL}/>')
+
+
+def _pin(x, y, r):
+    """Maly pin: kolecko se spickou dolu, spicka v (x, y + 2r)."""
+    return f'M{x} {y + 2 * r} L{x - r * 0.8:.1f} {y + r * 0.55:.1f} A{r} {r} 0 1 1 {x + r * 0.8:.1f} {y + r * 0.55:.1f} Z'
+
+
 BADGES = [
-    # Bedna (street knowledge): bedna na zemi a nad ni trik (carkovany skok).
-    {"id": "bedna", "glyph": f"""
+    # Start: helma z boku se stitkem.
+    {"id": "profile", "glyph": f"""
+<path d="M7 33 Q7 12 26 11 Q41 11 42 29 V33 Z" {SPORT_FILL}/><path d="M32 13 L45 16.5" stroke-width="4"/>
+<path d="M14 33 Q16 41 25 39" stroke-width="3"/>"""},
+    # Crew: tri postavy, dve s plusem, pet ve dvou radach, rail se tremi jezdci.
+    {"id": "crewUp", "glyph": _rider(10, 17, 4, 25, 38, 6) + _rider(24, 13, 4.6, 22, 38, 6.5) + _rider(38, 17, 4, 25, 38, 6)},
+    {"id": "plusOne", "glyph": _rider(12, 18, 4.4, 27, 40, 7) + _rider(27, 18, 4.4, 27, 40, 7)
+        + '<path d="M40 7 V19 M34 13 H46" stroke-width="3.6"/>'},
+    {"id": "fullCrew", "glyph": _rider(17, 9, 3.2, 15.5, 24, 5) + _rider(31, 9, 3.2, 15.5, 24, 5)
+        + _rider(10, 25, 3.6, 32, 42, 5.5) + _rider(24, 25, 3.6, 32, 42, 5.5) + _rider(38, 25, 3.6, 32, 42, 5.5)},
+    {"id": "session", "glyph": f"""
+<path d="M7 29 H41 M13 29 V40 M35 29 V40" stroke-width="4"/>
+<circle cx="13" cy="18" r="4" {SPORT_FILL}/><circle cx="24" cy="12" r="4" {SPORT_FILL}/><circle cx="35" cy="18" r="4" {SPORT_FILL}/>"""},
+    # Trip: pin daleko od tecky, seznam s cestou, tri piny na trase, dodavka.
+    {"id": "outOfTown", "glyph": f"""
+<circle cx="9" cy="38" r="3.5" {SPORT_FILL}/><path d="M12 35 Q16 20 27 22" stroke-width="3" stroke-dasharray="3.5 3.5"/>
+<path d="{_pin(35, 10, 8)}" {SPORT_FILL}/>"""},
+    {"id": "tripList", "glyph": f"""
+<path d="M12 6 H36 V42 L24 33 L12 42 Z" stroke-width="3.5"/>
+<path d="M19 13 Q31 16 23 22 Q16 27 29 29" stroke-width="3" stroke-dasharray="3 3"/>"""},
+    {"id": "tour", "glyph": f"""
+<path d="M4 33 Q24 46 44 33" stroke-width="3" stroke-dasharray="3.5 3.5"/>
+<path d="{_pin(9, 17, 5)}" {SPORT_FILL}/><path d="{_pin(24, 8, 5.5)}" {SPORT_FILL}/><path d="{_pin(39, 17, 5)}" {SPORT_FILL}/>"""},
+    {"id": "longHaul", "glyph": f"""
+<path d="M4 33 V17 Q4 12 9 12 H30 L39 21 Q44 22 44 27 V33 Z M30.5 15.5 H33 L37.5 21 H30.5 Z M9 16 H15 V22 H9 Z M18 16 H25 V22 H18 Z" {SPORT_FILL} {EO}/>
+<circle cx="13" cy="36" r="5" {SPORT_FILL}/><circle cx="35" cy="36" r="5" {SPORT_FILL}/>"""},
+    # Spoty: ukazatel vyplneni 6 z 6, tuzka, kuzel, fotak, kartoteka.
+    {"id": "dialed", "glyph": f"""
+<circle cx="24" cy="24" r="16" stroke-width="4.5" stroke-dasharray="14.8 2" stroke-linecap="butt"/>
+<path d="M16 24.5 L22 30.5 L33 18" stroke-width="4.5"/>"""},
+    {"id": "filledIn", "glyph": f"""
+<path d="M9 39 L11 30 L31 10 Q33 8 35 10 L38 13 Q40 15 38 17 L18 37 Z" {SPORT_FILL}/>
+<path d="M26 41 H42" stroke-width="3.5"/>"""},
+    {"id": "statusCheck", "glyph": f"""
+<path d="M19 7 H29 L36 36 H12 Z M16.4 17 H31.6 L32.8 22 H15.2 Z M14.2 26 H33.8 L35 31 H13 Z" {SPORT_FILL} {EO}/>
+<path d="M6 39.5 H42" stroke-width="4.5"/>"""},
+    {"id": "freshShot", "glyph": f"""
+<path d="M5 16 Q5 13 8 13 H14 L17 8 H31 L34 13 H40 Q43 13 43 16 V37 Q43 40 40 40 H8 Q5 40 5 37 Z M24 18.5 A8 8 0 1 0 24.01 18.5 Z" {SPORT_FILL} {EO}/>
+<circle cx="24" cy="26.5" r="3.6" {SPORT_FILL}/>"""},
+    {"id": "spotBook", "glyph": f"""
+<rect x="15" y="6" width="27" height="21" rx="3" stroke-width="3"/><rect x="10.5" y="11.5" width="27" height="21" rx="3" stroke-width="3"/>
+<rect x="6" y="17" width="27" height="23" rx="3" {SPORT_FILL}/>"""},
+    # Street knowledge: bedna se skokem, kamera VX, bedna s latkami, dve kola (dva sporty).
+    {"id": "abd", "glyph": f"""
 <path d="M4 39 H44" stroke-width="3"/><rect x="11" y="27" width="26" height="10" rx="1" {SPORT_FILL}/>
 <path d="M9 21 Q24 4 39 21" stroke-width="3" stroke-dasharray="4 4"/>"""},
-    # Vseumel: ctyri typy spotu v mrizce (rail, bedna, schody, transition).
-    {"id": "allrounder", "glyph": f"""
-<path d="M6 13 H20 M9 13 V20 M17 13 V20" stroke-width="3"/><rect x="28" y="12" width="14" height="8" rx="1" {SPORT_FILL}/>
-<path d="M6 42 V38 H10 V34 H14 V30 H18 V26 H21" stroke-width="3"/><path d="M28 42 Q40 42 40 28 H43 V42 Z" {SPORT_FILL}/>"""},
-    # Cestovatel: gap se skokem (z mesta do mesta).
-    {"id": "traveller", "glyph": f"""
-<rect x="5" y="25" width="12" height="15" rx="1" {SPORT_FILL}/><rect x="31" y="31" width="12" height="9" rx="1" {SPORT_FILL}/>
-<path d="M11 19 Q24 3 37 24" stroke-width="3" stroke-dasharray="4 4"/><path d="M31.2 21.6 L37 24 L37.4 17.6" stroke-width="3"/>"""},
+    {"id": "videoPart", "glyph": f"""
+<path d="M5 19 Q5 16 8 16 H31 Q34 16 34 19 V36 Q34 39 31 39 H8 Q5 39 5 36 Z" {SPORT_FILL}/>
+<path d="M34 22 H40 Q43 22 43 25 V30 Q43 33 40 33 H34 Z" {SPORT_FILL}/>
+<path d="M10 16 V10 H28 V16 M14 10 L10 5" stroke-width="3.2"/>"""},
+    {"id": "bedna", "glyph": f"""
+<path d="M7 12 H41 V41 H7 Z M11.5 18 H36.5 V23.5 H11.5 Z M11.5 29.5 H36.5 V35 H11.5 Z" {SPORT_FILL} {EO}/>"""},
+    {"id": "noLabels", "glyph": f"""
+<circle cx="16" cy="24" r="11" stroke-width="3.5"/><circle cx="16" cy="24" r="2.6" {SPORT_FILL}/>
+<path d="M16 13 V21.5 M16 26.5 V35 M5 24 H13.5 M18.5 24 H27" stroke-width="2"/>
+<circle cx="37" cy="32" r="7.5" {SPORT_FILL}/>"""},
+    # Sdileni: papirova vlastovka, mapa s pinem, pin s hvezdou, fotka s fajfkou.
+    {"id": "passItOn", "glyph": f"""
+<path d="M5 22 L43 7 L34 40 L23 30 L36 14 L19 27 Z" {SPORT_FILL}/>
+<path d="M5 41 Q10 35 16 37" stroke-width="3" stroke-dasharray="3 3"/>"""},
+    {"id": "onTheMap", "glyph": f"""
+<path d="M5 13 L17 8 L31 13 L43 8 V36 L31 41 L17 36 L5 41 Z M17 8 V36 M31 13 V41" stroke-width="3"/>
+<path d="{_pin(24, 11, 6.5)}" {SPORT_FILL}/>"""},
+    {"id": "topSpot", "glyph": f"""
+<path d="{_pin(24, 17, 13)} {_star(24, 17, 8, 3.4)}" {SPORT_FILL} {EO}/>"""},
+    {"id": "guestShot", "glyph": f"""
+<path d="M5 13 Q5 10 8 10 H35 Q38 10 38 13 V26 M28 37 H8 Q5 37 5 34 V13" stroke-width="3.2"/>
+<path d="M9 33 L17 23 L23 29 L27 25 L31 30" stroke-width="3"/>
+<path d="M37 25 A9 9 0 1 1 36.99 25 Z M31 34.5 L34.5 38 L41.5 31 L43.5 33 L34.5 42 L29 36.5 Z" {SPORT_FILL} {EO}/>"""},
 ]
 
 

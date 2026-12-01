@@ -291,6 +291,7 @@ struct ContentView: View {
             case "account": menuStartPage = .account
             case "pending": menuStartPage = .pending
             case "leaderboard": menuStartPage = .leaderboard
+            case "badges": menuStartPage = .badges
             case "rules": menuStartPage = .rules
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation

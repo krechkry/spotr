@@ -187,6 +187,8 @@ struct SpotCard: View {
             ShareLink(item: Navigation.shareText(spot)) {
                 ActionLabel(title: "Share", systemImage: "square.and.arrow.up")
             }
+            // Odznak Poslat dal (sdileni otevrene, co se pak stane, appka nevidi).
+            .simultaneousGesture(TapGesture().onEnded { AchievementLog.record(.share, spot.id.uuidString) })
             Button {
                 isChoosingLists = true
             } label: {

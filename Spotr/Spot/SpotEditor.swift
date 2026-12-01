@@ -143,6 +143,9 @@ struct SpotEditor: View {
     }
 
     private func save() {
+        // Odznaky: doplneni udaju u spotu, ktery uz v mape byl, a nova fotka ke staremu spotu.
+        let filledBefore = SpotCompleteness(spot: spot).filled
+        let hadNewPhoto = draft.photoIDs.contains { !spot.photoIDs.contains($0) }
         spot.name = trimmedName
         spot.type = draft.type
         spot.extraTypes = draft.extraTypes
@@ -153,6 +156,10 @@ struct SpotEditor: View {
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
         spot.photoIDs = draft.photoIDs
         try? context.save()
+        if AchievementLog.wasAlreadyThere(spot) && SpotCompleteness(spot: spot).filled > filledBefore {
+            AchievementLog.record(.filledIn, spot.id.uuidString)
+        }
+        if hadNewPhoto && AchievementLog.isOld(spot) { AchievementLog.record(.freshShot, spot.id.uuidString) }
         PhotoStore.delete(removed + addedPhotoIDs.filter { !draft.photoIDs.contains($0) })
         didFinish = true
         dismiss()

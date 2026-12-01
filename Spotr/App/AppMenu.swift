@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 
 /// Burger menu vlevo nahore. Vyjede zleva pres celou obrazovku, zavira se krizkem vlevo nahore
-/// nebo tahem doleva. Od 2026-12-01 hrave ve stylu mapy: nahore karta mojeho profilu (level,
-/// misto v zebricku, odznaky), pod ni barevne dlazdice v pinech (seznamy, crew, fotky ke schvaleni,
-/// zebricek, import) a nastaveni nenapadne dole.
+/// nebo tahem doleva. Od 2026-12-01 hrave ve stylu mapy: nahore karta mojeho profilu se skilltree
+/// (pet vetvi odznaku), pod ni barevne dlazdice v pinech (seznamy, crew, fotky ke schvaleni,
+/// odznaky, import) a nastaveni nenapadne dole (i body a zebricek z faze 3).
 struct AppMenu: View {
     /// Zavre menu (s animaci doleva).
     var close: () -> Void
@@ -21,8 +21,6 @@ struct AppMenu: View {
     @Query private var crews: [SpotCrew]
 
     @State private var path = NavigationPath()
-    /// Moje misto v zebricku Celkem (nacte se pri otevreni menu).
-    @State private var rank: Int?
     /// Jak daleko je menu prstem odtazene doleva.
     @State private var dragOffset: CGFloat = 0
 
@@ -30,8 +28,8 @@ struct AppMenu: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 18) {
-                    NavigationLink(value: MenuPage.leaderboard) {
-                        ProfileCard(rank: rank)
+                    NavigationLink(value: MenuPage.badges) {
+                        ProfileCard()
                     }
                     .buttonStyle(PressableStyle())
 
@@ -45,8 +43,8 @@ struct AppMenu: View {
                         NavigationLink(value: MenuPage.pending) {
                             MenuTile(title: "Photos to approve", subtitle: pendingSubtitle, systemImage: "photo.badge.checkmark.fill", color: Color(red: 0.91, green: 0.33, blue: 0.55), badge: community.pending.count)
                         }
-                        NavigationLink(value: MenuPage.leaderboard) {
-                            MenuTile(title: "Leaderboard", subtitle: leaderSubtitle, systemImage: "trophy.fill", color: SpotrColors.drop)
+                        NavigationLink(value: MenuPage.badges) {
+                            MenuTile(title: "Badges", subtitle: badgesSubtitle, systemImage: "", glyph: "badge-topSpot", color: SpotrColors.drop)
                         }
                     }
                     .buttonStyle(PressableStyle())
@@ -76,6 +74,10 @@ struct AppMenu: View {
                         // Appka sama jazyk neprepina, jen tam otevre nastaveni.
                         Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
                             SettingsRow(title: "Language", value: AppInfo.languageName, systemImage: "globe", isExternal: true)
+                        }
+                        Divider().padding(.leading, 44)
+                        NavigationLink(value: MenuPage.leaderboard) {
+                            SettingsRow(title: "Points", value: pointsValue, systemImage: "list.number")
                         }
                         Divider().padding(.leading, 44)
                         NavigationLink(value: MenuPage.rules) {
@@ -122,6 +124,7 @@ struct AppMenu: View {
                 case .crew(let id): CrewDetailView(crewID: id, showOnMap: showCrew)
                 case .pending: PendingPhotosView()
                 case .leaderboard: LeaderboardView()
+                case .badges: AchievementsView()
                 case .rules: CommunityRulesPage()
                 case .blocked: BlockedUsersView()
                 case .moderation: ModerationView()
@@ -160,9 +163,7 @@ struct AppMenu: View {
             if let startPage, path.isEmpty { path.append(startPage) }
             BadgeTracker.shared.refresh()
         }
-        .task {
-            rank = await community.myRank()
-        }
+
     }
 
     private var community: Community { Community.shared }
@@ -173,9 +174,13 @@ struct AppMenu: View {
             : CountText.photos(community.pending.count)
     }
 
-    private var leaderSubtitle: String {
-        guard let rank else { return String(localized: "Who adds the most") }
-        return String(localized: "You're #\(rank)")
+    private var badgesSubtitle: String {
+        String(localized: "\(BadgeTracker.shared.earned.count) of \(Badge.allCases.count)")
+    }
+
+    private var pointsValue: String? {
+        guard let points = community.contributions?.points, points > 0 else { return nil }
+        return "\(points)"
     }
 
     /// U Uctu jen stav iCloudu, kdyz neni v poradku (prezdivka je nahore v profilu).
@@ -198,67 +203,37 @@ struct AppMenu: View {
     }
 }
 
-/// Velka karta mojeho profilu nahore v menu: prezdivka, sport, level, misto v zebricku a odznaky.
-/// Ma dat dobry pocit a chut prispivat, proto barevne jako mapa a s dalsim odznakem na dosah.
+/// Velka karta mojeho profilu nahore v menu: prezdivka, sporty a skilltree (pet vetvi, kazda
+/// s vlastnim levelem). Zadny celkovy level ani poradi, vetve se mezi sebou neporovnavaji.
 private struct ProfileCard: View {
-    let rank: Int?
-
     private var sync: CloudSync { .shared }
     private var tracker: BadgeTracker { .shared }
-    private var level: RiderLevel { Community.shared.level ?? RiderLevel() }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 14) {
-                LevelBadge(level: level, size: 76)
+            HStack(alignment: .center, spacing: 12) {
+                BadgePin(badge: .profile, earned: tracker.stats.profileDone, size: 46)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(sync.nickname.isEmpty ? String(localized: "Rider") : sync.nickname)
                         .font(.title.weight(.heavy))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         ForEach(sync.sports.prefix(3)) { sport in
-                            SportIcon(sport: sport, size: 22)
+                            SportIcon(sport: sport, size: 24)
                         }
-                        Text(level.title)
-                            .font(.subheadline.weight(.heavy))
-                            .foregroundStyle(SpotrColors.box)
-                            .padding(.leading, sync.sports.isEmpty ? 0 : 2)
                     }
-                    .foregroundStyle(.primary.opacity(0.8))
+                    .foregroundStyle(.primary.opacity(0.75))
                 }
                 Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(.tertiary)
             }
-            LevelProgressBar(level: level)
-            HStack(spacing: 8) {
-                StreakPill(weeks: level.streak)
-                if let rank {
-                    Label("#\(rank)", systemImage: "trophy.fill")
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(SpotrColors.darkGlyph)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(SpotrColors.drop.opacity(0.35), in: Capsule())
+            VStack(spacing: 10) {
+                ForEach(SkillBranch.allCases) { branch in
+                    SkillBranchRow(branch: branch, stats: tracker.stats)
                 }
-                Spacer(minLength: 0)
-                Text("\(tracker.earned.count) / \(Badge.allCases.count)")
-                    .font(.caption.weight(.heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-            }
-            // Ziskane odznaky barevne, pak dva dalsi sede.
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(tracker.earned) { BadgePin(badge: $0, size: 36) }
-                    ForEach(upcoming) { BadgePin(badge: $0, earned: false, size: 36) }
-                }
-                .padding(.vertical, 2)
-            }
-            .scrollDisabled(tracker.earned.count + upcoming.count < 8)
-            if let next = tracker.next {
-                NextBadgeRow(badge: next, stats: tracker.stats)
-                    .padding(10)
-                    .background(next.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         }
         .padding(18)
@@ -270,10 +245,6 @@ private struct ProfileCard: View {
                 .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
         }
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-    }
-
-    private var upcoming: [Badge] {
-        Array(Badge.allCases.filter { !$0.isEarned(by: tracker.stats) }.prefix(2))
     }
 }
 
@@ -295,13 +266,19 @@ private struct MenuTile: View {
     let title: LocalizedStringKey
     let subtitle: String
     let systemImage: String
+    /// Vlastni silueta misto systemoveho symbolu (odznaky).
+    var glyph: String? = nil
     let color: Color
     var badge = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top) {
-                MenuPinIcon(systemImage: systemImage, color: color, size: 40)
+                if let glyph {
+                    GlyphPin(glyph: glyph, color: color, size: 40)
+                } else {
+                    MenuPinIcon(systemImage: systemImage, color: color, size: 40)
+                }
                 Spacer()
                 if badge > 0 {
                     Text("\(badge)")

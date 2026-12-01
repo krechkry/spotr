@@ -59,11 +59,9 @@ enum DemoCommunity {
         setDemoStats(pending: pending, now: now)
     }
 
-    /// Body a level: posledni 3 tydny v rade, pred mesicem velky import (strop 100 za tyden), jeste starsi par spotu.
+    /// Ukazkove body (pocty pro odznaky Na mape a Hlaseni).
     private static func setDemoStats(pending: [PendingPhoto], now: Date) {
-        let week: TimeInterval = 7 * 86_400
-        let events = [(0, 30), (1, 45), (2, 20), (5, 150), (10, 40)].map { ContributionEvent(date: now.addingTimeInterval(-Double($0.0) * week), points: $0.1) }
-        Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4), level: RiderLevel.compute(events, now: now))
+        Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4))
         BadgeTracker.shared.scheduleRefresh()
     }
 

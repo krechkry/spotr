@@ -17,196 +17,258 @@ struct PinShape: Shape {
     }
 }
 
-/// Odznak jako pin: barevny se zivou ikonkou, kdyz je ziskany, jinak sedy.
-struct BadgePin: View {
-    let badge: Badge
-    var earned = true
-    var size: CGFloat = 48
+/// Ikonka v pinu: barevny pin s bilou siluetou (na zlute tmavou), nebo sedy, kdyz jeste neni.
+struct GlyphPin: View {
+    let glyph: String
+    let color: Color
+    var isOn = true
+    var size: CGFloat = 44
 
     var body: some View {
         ZStack(alignment: .top) {
             PinShape()
-                .fill(earned ? AnyShapeStyle(badge.color.gradient) : AnyShapeStyle(Color(white: 0.86)))
-                .overlay(PinShape().stroke(.white, lineWidth: size * 0.06))
-                .shadow(color: .black.opacity(earned ? 0.18 : 0.06), radius: size * 0.06, y: size * 0.03)
-            glyph
-                .foregroundStyle(earned ? badge.glyphColor : Color(white: 0.62))
-                .frame(width: size * 0.56, height: size * 0.56)
-                .padding(.top, size * 0.11)
+                .fill(isOn ? AnyShapeStyle(color.gradient) : AnyShapeStyle(Color(white: 0.88)))
+                .overlay(PinShape().stroke(.white, lineWidth: max(1.5, size * 0.055)))
+                .shadow(color: .black.opacity(isOn ? 0.15 : 0.05), radius: size * 0.05, y: size * 0.025)
+            Image(glyph)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(isOn ? (color == SpotrColors.drop ? SpotrColors.darkGlyph : .white) : Color(white: 0.64))
+                .frame(width: size * 0.6, height: size * 0.6)
+                .padding(.top, size * 0.09)
         }
         .frame(width: size, height: size * 1.17)
         .accessibilityHidden(true)
     }
-
-    @ViewBuilder private var glyph: some View {
-        switch badge.glyph {
-        case .asset(let name):
-            Image(name).renderingMode(.template).resizable().scaledToFit()
-        case .symbol(let name):
-            Image(systemName: name)
-                .resizable()
-                .scaledToFit()
-                .fontWeight(.bold)
-                .padding(size * 0.05)
-        }
-    }
 }
 
-/// Mrizka odznaku: ziskane barevne, ostatni sede s tim, co pro ne udelat.
-struct BadgeGrid: View {
-    let stats: BadgeStats
-    var columns = 3
+struct BadgePin: View {
+    let badge: Badge
+    var earned = true
+    var size: CGFloat = 44
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: columns), spacing: 16) {
-            ForEach(Badge.allCases) { badge in
-                BadgeCell(badge: badge, stats: stats)
-            }
-        }
+        GlyphPin(glyph: badge.glyph, color: badge.color, isOn: earned, size: size)
     }
 }
 
-struct BadgeCell: View {
+/// Jedna vetev v kostce: ikonka, nazev, uzly cesty a level (pocet ziskanych z poctu v ceste).
+/// V profilu v menu pod sebou vsech pet vetvi.
+struct SkillBranchRow: View {
+    let branch: SkillBranch
+    let stats: BadgeStats
+
+    var body: some View {
+        let badges = branch.badges
+        let level = branch.level(stats)
+        HStack(spacing: 10) {
+            GlyphPin(glyph: branch.glyph, color: branch.color, isOn: level > 0, size: 28)
+            Text(branch.name)
+                .font(.subheadline.weight(.heavy))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // Uzly: ziskane plne v barve vetve, ostatni prazdne krouzky, spojene carou.
+            HStack(spacing: 0) {
+                ForEach(Array(badges.enumerated()), id: \.element) { index, badge in
+                    if index > 0 {
+                        Rectangle()
+                            .fill(badge.isEarned(by: stats) ? branch.color : Color(white: 0.85))
+                            .frame(width: 8, height: 2.5)
+                    }
+                    Circle()
+                        .fill(badge.isEarned(by: stats) ? branch.color : Color.clear)
+                        .overlay(Circle().strokeBorder(badge.isEarned(by: stats) ? branch.color : Color(white: 0.8), lineWidth: 2.5))
+                        .frame(width: 13, height: 13)
+                }
+            }
+            Text(verbatim: "\(level)/\(badges.count)")
+                .font(.caption.weight(.heavy))
+                .monospacedDigit()
+                .foregroundStyle(level > 0 ? (branch.color == SpotrColors.drop ? SpotrColors.darkGlyph : branch.color) : .secondary)
+                .frame(width: 28, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(branch.name), \(level) / \(badges.count)"))
+    }
+}
+
+/// Stranka Odznaky: vsech pet vetvi, u kazde jeji cesta s podminkami.
+struct AchievementsView: View {
+    private var tracker: BadgeTracker { .shared }
+
+    var body: some View {
+        List {
+            Section {
+                Text("Badges in five branches. Nothing expires and nothing gets taken away, only what you've done counts. Imports don't count towards trips.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+            }
+            ForEach(SkillBranch.allCases) { branch in
+                Section {
+                    ForEach(branch.badges) { badge in
+                        BadgeRow(badge: badge, stats: tracker.stats)
+                    }
+                } header: {
+                    HStack(spacing: 8) {
+                        GlyphPin(glyph: branch.glyph, color: branch.color, isOn: true, size: 24)
+                        Text(branch.name)
+                            .font(.headline.weight(.heavy))
+                            .foregroundStyle(.primary)
+                            .textCase(nil)
+                        Spacer()
+                        Text(verbatim: "\(branch.level(tracker.stats))/\(branch.badges.count)")
+                            .font(.subheadline.weight(.heavy))
+                            .monospacedDigit()
+                    }
+                } footer: {
+                    Text(branch.about)
+                }
+            }
+            Section {
+                BadgeRow(badge: .profile, stats: tracker.stats)
+            } header: {
+                Text("Start")
+            }
+        }
+        .navigationTitle("Badges")
+        .navigationBarTitleDisplayMode(.inline)
+        .fontDesign(.rounded)
+        .onAppear { tracker.refresh() }
+    }
+}
+
+struct BadgeRow: View {
     let badge: Badge
     let stats: BadgeStats
 
     var body: some View {
         let earned = badge.isEarned(by: stats)
         let p = badge.progress(stats)
-        VStack(spacing: 5) {
-            BadgePin(badge: badge, earned: earned, size: 46)
-            Text(badge.name)
-                .font(.caption.weight(.heavy))
-                .foregroundStyle(earned ? .primary : .secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-            Text(earned ? String(localized: "Earned") : badge.requirement)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 12) {
+            BadgePin(badge: badge, earned: earned, size: 38)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(badge.name)
+                    .font(.body.weight(.heavy))
+                    .foregroundStyle(earned ? .primary : .secondary)
+                Text(badge.requirement)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
             if !earned && p.need > 1 {
-                Text(verbatim: "\(min(p.have, p.need)) / \(p.need)")
-                    .font(.caption2.weight(.bold))
+                Text(verbatim: "\(min(p.have, p.need))/\(p.need)")
+                    .font(.footnote.weight(.heavy))
                     .monospacedDigit()
-                    .foregroundStyle(badge.color)
+                    .foregroundStyle(.secondary)
             }
         }
-        .frame(maxWidth: .infinity)
+        .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Dalsi odznak na ceste: co pro nej udelat (v profilu v menu a v uvodu).
-struct NextBadgeRow: View {
-    let badge: Badge
-    let stats: BadgeStats
-    /// "Dalsi odznak: X" (v profilu), nebo jen jmeno (v uvodu, kde jsou pod sebou tri).
-    var showsNextLabel = true
-
-    var body: some View {
-        let p = badge.progress(stats)
-        HStack(spacing: 12) {
-            BadgePin(badge: badge, earned: false, size: 34)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(showsNextLabel ? String(localized: "Next badge: \(badge.name)") : badge.name)
-                    .font(.subheadline.weight(.heavy))
-                Text(badge.requirement)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-            if p.need > 1 {
-                Text(verbatim: "\(min(p.have, p.need))/\(p.need)")
-                    .font(.footnote.weight(.heavy))
-                    .monospacedDigit()
-                    .foregroundStyle(badge.color)
-            }
-        }
-    }
-}
-
-/// Oslava noveho odznaku: pin vyskoci s paprsky, haptika, po chvili zmizi (nebo tuk).
-struct BadgeCelebration: View {
+/// Oznameni noveho odznaku: maly prouzek nahore, lehka haptika, po 3 s zmizi (nebo tuk).
+struct BadgeToast: View {
     let badge: Badge
     var dismiss: () -> Void
 
     @State private var shown = false
-    @State private var spin = false
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(shown ? 0.35 : 0)
-                .ignoresSafeArea()
-            VStack(spacing: 14) {
-                ZStack {
-                    // Paprsky v barve odznaku.
-                    ForEach(0..<12) { i in
-                        Capsule()
-                            .fill(i.isMultiple(of: 2) ? badge.color : SpotrColors.drop)
-                            .frame(width: 6, height: shown ? 26 : 4)
-                            .offset(y: shown ? -92 : -40)
-                            .rotationEffect(.degrees(Double(i) * 30 + (spin ? 12 : 0)))
-                            .opacity(shown ? 1 : 0)
-                    }
-                    BadgePin(badge: badge, size: 104)
-                        .scaleEffect(shown ? 1 : 0.2)
-                        .rotationEffect(.degrees(shown ? 0 : -25))
+        VStack {
+            HStack(spacing: 12) {
+                BadgePin(badge: badge, size: 40)
+                    .scaleEffect(shown ? 1 : 0.6)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: header)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.secondary)
+                    Text(badge.name)
+                        .font(.headline.weight(.heavy))
+                    Text(badge.requirement)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
                 }
-                .frame(height: 210)
-                Text("New badge!")
-                    .font(.subheadline.weight(.heavy))
-                    .textCase(.uppercase)
-                    .foregroundStyle(badge.color == SpotrColors.drop ? SpotrColors.darkGlyph : badge.color)
-                Text(badge.name)
-                    .font(.largeTitle.weight(.heavy))
-                Text(badge.requirement)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                if let next = BadgeTracker.shared.next {
-                    NextBadgeRow(badge: next, stats: BadgeTracker.shared.stats)
-                        .padding(12)
-                        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .padding(.top, 6)
-                }
+                Spacer(minLength: 0)
             }
-            .padding(24)
-            .background(.background, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
-            .padding(.horizontal, 28)
-            .scaleEffect(shown ? 1 : 0.85)
-            .opacity(shown ? 1 : 0)
+            .padding(12)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(badge.color.opacity(0.5), lineWidth: 1.5))
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+            .padding(.horizontal, 14)
+            .offset(y: shown ? 0 : -160)
+            .onTapGesture(perform: close)
+            Spacer()
         }
         .fontDesign(.rounded)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: close)
-        .sensoryFeedback(.success, trigger: shown) { _, new in new }
-        .onAppear {
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { shown = true }
-            withAnimation(.easeInOut(duration: 2.5).repeatForever(autoreverses: true)) { spin = true }
-        }
+        .sensoryFeedback(.impact(weight: .light), trigger: shown) { _, new in new }
+        .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { shown = true } }
         .task {
-            try? await Task.sleep(for: .seconds(4))
+            try? await Task.sleep(for: .seconds(3))
             close()
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isModal)
         .accessibilityAction { close() }
+    }
+
+    /// "Trips 2/4", u profilu jen "Badge".
+    private var header: String {
+        guard let branch = badge.branch else { return String(localized: "Badge") }
+        return "\(branch.name) \(branch.level(BadgeTracker.shared.stats))/\(branch.badges.count)"
     }
 
     private func close() {
         guard shown else { return }
-        withAnimation(.easeOut(duration: 0.25)) { shown = false }
+        withAnimation(.easeIn(duration: 0.2)) { shown = false }
         Task {
-            try? await Task.sleep(for: .milliseconds(250))
+            try? await Task.sleep(for: .milliseconds(220))
             dismiss()
         }
     }
 }
 
-/// Uvod do odznaku po prvnim spusteni: prvni odznak (Profil hotovy) je hned ziskany,
-/// pod nim dalsi na ceste, at clovek vi, co dal.
+/// Oznameni ve vlastnim okne nad vsim (i nad otevrenou kartou). Tuky mimo prouzek jdou dal do appky.
+@MainActor
+enum CelebrationWindow {
+    private static var window: UIWindow?
+
+    static func show(_ badge: Badge, dismiss: @escaping () -> Void) {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard window == nil, let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
+        let host = UIHostingController(rootView: BadgeToast(badge: badge) {
+            hide()
+            dismiss()
+        })
+        host.view.backgroundColor = .clear
+        let w = PassThroughWindow(windowScene: scene)
+        w.windowLevel = .alert
+        w.overrideUserInterfaceStyle = .light
+        w.rootViewController = host
+        w.isHidden = false
+        window = w
+    }
+
+    static func hide() {
+        window?.isHidden = true
+        window = nil
+    }
+}
+
+/// Okno, ktere pousti tuky mimo prouzek dal do appky.
+private final class PassThroughWindow: UIWindow {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let view = super.hitTest(point, with: event)
+        return view == rootViewController?.view ? nil : view
+    }
+}
+
+/// Uvod po prvnim spusteni: profil je hotovy, tady je pet vetvi a prvni krok v kazde.
 struct BadgeIntroView: View {
     var finish: () -> Void
 
@@ -216,36 +278,50 @@ struct BadgeIntroView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 18) {
-                    BadgePin(badge: .profile, size: 96)
-                        .scaleEffect(shown ? 1 : 0.3)
-                        .rotationEffect(.degrees(shown ? 0 : -20))
-                        .padding(.top, 8)
-                    VStack(spacing: 6) {
-                        Text("Your first badge!")
-                            .font(.title.weight(.heavy))
-                        Text("Profile done. Badges show what you've done for the community. The next ones are close:")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    VStack(spacing: 10) {
-                        ForEach(upcoming) { badge in
-                            NextBadgeRow(badge: badge, stats: tracker.stats, showsNextLabel: false)
-                                .padding(12)
-                                .background(badge.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(spacing: 14) {
+                        BadgePin(badge: .profile, size: 56)
+                            .scaleEffect(shown ? 1 : 0.5)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Profile done")
+                                .font(.title2.weight(.heavy))
+                            Text("First badge is yours.")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    Text("All badges, your level and the leaderboard are in the menu.")
+                    Text("Badges come in five branches. Nothing expires, only what you do counts. First step in each:")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                    VStack(spacing: 10) {
+                        ForEach(SkillBranch.allCases) { branch in
+                            if let first = branch.badges.first {
+                                HStack(spacing: 12) {
+                                    BadgePin(badge: first, earned: first.isEarned(by: tracker.stats), size: 34)
+                                    VStack(alignment: .leading, spacing: 1) {
+                                        Text(verbatim: "\(branch.name): \(first.name)")
+                                            .font(.subheadline.weight(.heavy))
+                                        Text(first.requirement)
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(10)
+                                .background(branch.color.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                        }
+                    }
+                    Text("All of it is in the menu under Badges.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
                 }
                 .padding(24)
             }
             .safeAreaInset(edge: .bottom) {
                 Button(action: finish) {
-                    Text("Got it, let's ride")
+                    Text("Got it")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
@@ -259,43 +335,7 @@ struct BadgeIntroView: View {
             }
         }
         .fontDesign(.rounded)
-        .sensoryFeedback(.success, trigger: shown) { _, new in new }
-        .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(0.15)) { shown = true }
-        }
-    }
-
-    /// Tri dalsi nezískane odznaky v poradi.
-    private var upcoming: [Badge] {
-        Array(Badge.allCases.filter { !$0.isEarned(by: tracker.stats) }.prefix(3))
-    }
-}
-
-/// Oslava ve vlastnim okne nad vsim (i nad otevrenou kartou nebo seznamem).
-@MainActor
-enum CelebrationWindow {
-    private static var window: UIWindow?
-
-    static func show(_ badge: Badge, dismiss: @escaping () -> Void) {
-        guard window == nil,
-              let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive })
-                ?? UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first
-        else { return }
-        let host = UIHostingController(rootView: BadgeCelebration(badge: badge) {
-            hide()
-            dismiss()
-        })
-        host.view.backgroundColor = .clear
-        let w = UIWindow(windowScene: scene)
-        w.windowLevel = .alert
-        w.overrideUserInterfaceStyle = .light
-        w.rootViewController = host
-        w.isHidden = false
-        window = w
-    }
-
-    static func hide() {
-        window?.isHidden = true
-        window = nil
+        .sensoryFeedback(.impact(weight: .light), trigger: shown) { _, new in new }
+        .onAppear { withAnimation(.spring(response: 0.45, dampingFraction: 0.75).delay(0.1)) { shown = true } }
     }
 }

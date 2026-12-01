@@ -118,6 +118,8 @@ enum MenuPage: Hashable {
     case rules
     case blocked
     case moderation
+    /// Odznaky ve vetvich (skilltree).
+    case badges
 }
 
 /// Jeden seznam: spoty, prejmenovani, presun do crew, smazani.
