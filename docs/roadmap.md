@@ -109,6 +109,7 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Level podle pravidelnosti: body s týdenním stropem 100 za posledních 52 týdnů, týdny v řadě, žebříček Poslední 4 týdny a Celkem. Pole ve veřejném profilu (xp, recentXP, level, streak) jsou ve vývojovém i produkčním schématu (ověřeno `cktool export-schema`). Commit 6d1a98e.
 - [x] 18 odznaků jako cesta od snadných (Profil hotový, Sběratel, Bedna za street knowledge, Crew, Porotce, týdny v řadě...), úvod po prvním spuštění, oslava s animací a haptikou. Commit 7bed716.
 - Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky: onboarding (bez přezdívky a sportu nejde dál), úvod do odznaků po onboardingu, oslava odznaku Bedna, menu s profilem (ukázková data `-demoCommunity`), žebříček s levelem a mřížkou odznaků, světlý vzhled při tmavém režimu telefonu. 114 unit testů zeleně (nové: výpočet levelu, cesta odznaků).
+- Build 9 nahraný do TestFlightu (2026-12-01). Schéma (nová pole veřejného profilu) je už v produkci, Deploy Schema Changes netřeba.
 - **Na telefonu vyzkoušet (Krystof):** líbí se ikonky sportů (hlavně MTB a skate)? Je karta profilu v menu dost hravá? Dávají smysl jména odznaků a levelů (Nováček, Místňák, Průzkumník, Veterán, OG)?
 - Nápady na později: úvod do odznaků s tlačítkem, které rovnou otevře první úkol (třeba výběr spotů do seznamu), odznaky ostatních jezdců v žebříčku (teď jen level), oslava i pro level up.
 
