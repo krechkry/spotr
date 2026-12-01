@@ -2,6 +2,15 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Street knowledge pro všechny a nahlašování s důvody (build 15, 2026-12-01)
+- ABD a video party u zveřejněných spotů teď vidí všichni. Přidat je může kdokoli, i k cizímu spotu, s přezdívkou nebo anonymně.
+- Upravit a smazat jde jen to, co jsi přidal ty. Cizí zápis u svého spotu můžeš odstranit (podrž ho), u cizího spotu ho můžeš nahlásit.
+- Když zveřejníš spot, zveřejní se s ním i tvoje ABD a video party. Zápisy v crew zůstanou jen v crew, dokud spot není veřejný.
+- Nové upozornění: někdo přidal ABD nebo video part k tvému spotu (jde vypnout v menu > Upozornění).
+- Nahlášení má víc důvodů: Není to spot, Špatná poloha, Duplicitní spot a Jiné s krátkým textem. Bez důvodu nejde odeslat.
+- Nahlášený spot se nikdy sám nesmaže. U tebe se skryje hned, ostatním po 3 nahlášeních od různých lidí, a pak rozhodne moderátor: nechat, nebo odstranit z komunity.
+- Když moderátor odstraní tvůj spot, přijde ti upozornění. Spot ti zůstane na mapě, jen ho už neuvidí ostatní.
+- V menu > Účet je tvoje anonymní iCloud id s tlačítkem Kopírovat (pro budoucí moderátory).
 ## Spoty veřejně, povinné údaje a rozpracované spoty (build 15, 2026-12-01)
 - Nový spot se po uložení rovnou zveřejní pro komunitu. Kdo nechce, zapne na konci přidání Nesdílet veřejně a vybere Jen pro mě, nebo jednu ze svých crew.
 - Spot v crew zůstane jen pro crew, sám se nezveřejní nikdy. Veřejné spoty jde do crew seznamů přidávat dál.

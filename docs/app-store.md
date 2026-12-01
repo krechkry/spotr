@@ -229,15 +229,31 @@ Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve
 
 Stav: nasazeno 2026-12-01 po buildu 8 (Knowledge, Crew, sports, bestTimeTags), ověřeno `cktool export-schema --environment production`.
 
-### Krystof: role moderátora (až bude build 6 v telefonu)
-Moderátor může skrýt nebo smazat cizí spot a fotku. Role se dává iCloud účtu v CloudKit Console.
-1. V telefonu: Menu > O appce > 7× ťukni na řádek s verzí. V menu přibude **Moderace**.
-2. Menu > Moderace: nahoře je **Tvoje iCloud id** (začíná podtržítkem). Podrž ho a zkopíruj, pošli si ho třeba do poznámek.
-3. [CloudKit Console](https://icloud.developer.apple.com) > CloudKit Database > kontejner `iCloud.cz.krechler.spotr` > nahoře prostředí **Production** > vlevo **Records** > databáze **Public Database** > typ záznamu **Users** > Query Records.
-4. Najdi záznam se svým id (Record Name), otevři ho a u pole **Roles** přidej **Moderator** > Save.
-5. Hotovo: v Moderaci teď fungují Skrýt, Vrátit a Smazat spot. Bez role appka napíše "Nejde to. Tvůj iCloud účet potřebuje roli Moderator."
+### Role moderátora
+Moderátorů může být víc. Moderátor rozhoduje o nahlášeném obsahu (Nechat / Odstranit) a dostane upozornění, když má spot, fotka nebo zápis street knowledge 3 a víc nahlášení. Role se dává iCloud účtu v CloudKit Console, appka v sobě žádný seznam moderátorů nemá.
 
-Nahlášený obsah se 3 nahlášeními od různých lidí se skryje sám, dokud ho moderátor nevrátí. App Store chce, aby se nahlášení řešila do 24 hodin, stačí koukat do Moderace.
+Co potřebuješ od moderátora: jeho **iCloud id ze Spotru**. Najde ho v appce z TestFlightu nebo App Storu (ne z Xcode, to je jiné prostředí): Menu > Účet > dole **Tvoje iCloud id** > **Kopírovat** a pošle ti ho (třeba do Zpráv). Začíná podtržítkem, např. `_3f2a...`. Není v něm jméno ani e-mail.
+
+Přidání role (jen Krystof, jednou pro každého moderátora):
+1. [CloudKit Console](https://icloud.developer.apple.com) > dlaždice **CloudKit Database**.
+2. Nahoře kontejner **`iCloud.cz.krechler.spotr`** (ne Bombocut) a prostředí **Production**.
+3. Vlevo **Records**. Databáze **Public Database**, zóna **_defaultZone**, typ záznamu **Users**.
+4. **Query Records** (případně filtr **recordName** = id od moderátora). Otevři záznam, jehož Record Name je to id.
+5. U pole **Roles** přidej **Moderator** > **Save**.
+6. Moderátor v appce: Menu > O appce > 7× ťukne na řádek s verzí. V menu přibude **Moderace** a v Upozorněních druh **Nahlášení (pro moderátory)**. Push mu chodí, jen když má v telefonu povolená upozornění.
+7. Odebrání: stejná cesta, u pole Roles **Moderator** smazat.
+
+Bez role appka při Nechat / Odstranit napíše "Nejde to. Tvůj iCloud účet potřebuje roli Moderator." Tvoje vlastní role se přidává stejně (tvoje id je v menu > Účet).
+
+Pravidla: nahlášený obsah se nikdy sám nesmaže. U nahlašovatele se skryje hned, všem po 3 nahlášeních od různých lidí, a moderátorům přijde jedno upozornění. **Nechat** vrátí obsah všem a vynuluje nahlášení. **Odstranit** ho skryje natrvalo pro všechny (jde vrátit v Moderaci > Odstraněno), autorovi zůstane soukromý spot a přijde mu upozornění. App Store chce, aby se nahlášení řešila do 24 hodin.
+
+## Build 15: schéma (moderace a street knowledge veřejně)
+Build 15 posílá nové typy **PublicKnowledge** (ABD a video party u veřejných spotů) a **ModQueue** (obsah se 3+ nahlášeními, push moderátorům), u typu **Report** nové pole **note** (text u důvodu Jiné) a u typu **Moderation** nová pole **spotID** a **targetUserID** a indexy (QUERYABLE) u **action**, **targetKind** a **targetUserID**. Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-01). Bez nasazení appka funguje, jen se street knowledge nezveřejní, moderátorům nechodí push a autor se nedozví o odstranění.
+1. [CloudKit Console](https://icloud.developer.apple.com) > **CloudKit Database**.
+2. Nahoře kontejner **iCloud.cz.krechler.spotr** (pozor, ne Bombocut) a prostředí **Development**.
+3. Vlevo dole **Deploy Schema Changes...**
+4. V okně mají být nové typy **PublicKnowledge** a **ModQueue**, pole **note** u Report, **spotID** a **targetUserID** u Moderation a nové indexy u Moderation. Nic se nemaže.
+5. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
 ### Co testovat (komunita)
 Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba s buildem 6 z TestFlightu. Schéma v produkci je (2026-12-01).
@@ -270,6 +286,6 @@ Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01.
 - [ ] **Kontakt pro App Review:** jméno, telefon a e-mail se vyplňují jen v App Store Connect (ne do repa). Do poznámky pro App Review: "Content is user-generated. Report: spot card > Report or block. Block: same menu. Moderation: hidden view for the developer. Sign in to iCloud on the device to contribute."
 - [ ] **Support URL a Privacy Policy URL:** GitHub repo a `docs/privacy.md` (odkaz na GitHub stačí).
 - [x] Schéma fáze 3 v produkci (2026-12-01).
-- [ ] Role moderátora pro Krystofův iCloud účet (výš).
+- [ ] Role moderátora pro Krystofův iCloud účet a další moderátory (postup výš v Role moderátora).
 - [ ] Rozhodnout licenci veřejných dat (návrh ODbL jako OpenStreetMap) a doplnit ji do pravidel a zásad.
 - [ ] Share Extension otevírá appku neoficiální cestou (krok 1.3), kdyby to App Review vadilo, stačí záloha (fotka počká).
