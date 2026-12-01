@@ -33,27 +33,26 @@ struct AppMenu: View {
                     }
                     .buttonStyle(PressableStyle())
 
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    // Polozky pod sebou pres celou sirku (Krystof: radky misto velkych dlazdic).
+                    VStack(spacing: 10) {
                         NavigationLink(value: MenuPage.lists) {
-                            MenuTile(title: "Lists", subtitle: listsSubtitle, systemImage: "bookmark.fill", color: SpotrColors.trans)
+                            MenuWideTile(title: "Lists", subtitle: listsSubtitle, systemImage: "bookmark.fill", color: SpotrColors.trans)
                         }
                         NavigationLink(value: MenuPage.crews) {
-                            MenuTile(title: "Crews", subtitle: crewsSubtitle, systemImage: "person.3.fill", color: Color(red: 0.96, green: 0.55, blue: 0.15))
+                            MenuWideTile(title: "Crews", subtitle: crewsSubtitle, systemImage: "person.3.fill", color: Color(red: 0.96, green: 0.55, blue: 0.15))
                         }
                         NavigationLink(value: MenuPage.pending) {
-                            MenuTile(title: "Photos to approve", subtitle: pendingSubtitle, systemImage: "photo.badge.checkmark.fill", color: Color(red: 0.91, green: 0.33, blue: 0.55), badge: community.pending.count)
+                            MenuWideTile(title: "Photos to approve", subtitle: pendingSubtitle, systemImage: "photo.badge.checkmark.fill", color: Color(red: 0.91, green: 0.33, blue: 0.55), badge: community.pending.count)
                         }
                         NavigationLink(value: MenuPage.badges) {
-                            MenuTile(title: "Achievements", subtitle: badgesSubtitle, systemImage: "", glyph: "badge-topSpot", color: SpotrColors.drop)
+                            MenuWideTile(title: "Achievements", subtitle: badgesSubtitle, systemImage: "", glyph: "badge-topSpot", color: SpotrColors.drop)
                         }
-                    }
-                    .buttonStyle(PressableStyle())
-
-                    Button {
-                        close()
-                        importMap()
-                    } label: {
-                        MenuWideTile(title: "Import a map", subtitle: "Google My Maps, KML, KMZ, GPX, GeoJSON, CSV", systemImage: "square.and.arrow.down.on.square", color: SpotrColors.box)
+                        Button {
+                            close()
+                            importMap()
+                        } label: {
+                            MenuWideTile(title: "Import a map", subtitle: "Google My Maps, KML, KMZ, GPX, GeoJSON, CSV", systemImage: "square.and.arrow.down.on.square", color: SpotrColors.box)
+                        }
                     }
                     .buttonStyle(PressableStyle())
 
@@ -238,65 +237,23 @@ private struct ProfileCard: View {
     }
 }
 
-/// Barevna dlazdice: ikonka v pinu, nazev a kratky popis.
-private struct MenuTile: View {
+/// Radek menu pres celou sirku: ikonka v pinu, nazev, kratky popis, pripadne cislo (fotky ke schvaleni).
+private struct MenuWideTile: View {
     let title: LocalizedStringKey
-    let subtitle: String
+    let subtitle: String?
     let systemImage: String
-    /// Vlastni silueta misto systemoveho symbolu (odznaky).
+    /// Vlastni silueta misto systemoveho symbolu (uspechy).
     var glyph: String? = nil
     let color: Color
     var badge = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top) {
-                if let glyph {
-                    GlyphPin(glyph: glyph, color: color, size: 40)
-                } else {
-                    MenuPinIcon(systemImage: systemImage, color: color, size: 40)
-                }
-                Spacer()
-                if badge > 0 {
-                    Text("\(badge)")
-                        .font(.footnote.weight(.heavy))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(SpotrColors.rail, in: Capsule())
-                }
-            }
-            Spacer(minLength: 0)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.headline.weight(.heavy))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-        .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(color.opacity(0.25), lineWidth: 1.5))
-        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-    }
-}
-
-/// Siroka dlazdice (Import, Moderace).
-private struct MenuWideTile: View {
-    let title: LocalizedStringKey
-    let subtitle: String?
-    let systemImage: String
-    let color: Color
-
-    var body: some View {
         HStack(spacing: 14) {
-            MenuPinIcon(systemImage: systemImage, color: color, size: 40)
+            if let glyph {
+                GlyphPin(glyph: glyph, color: color, size: 40)
+            } else {
+                MenuPinIcon(systemImage: systemImage, color: color, size: 40)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.headline.weight(.heavy))
@@ -309,9 +266,17 @@ private struct MenuWideTile: View {
                 }
             }
             Spacer(minLength: 0)
+            if badge > 0 {
+                Text("\(badge)")
+                    .font(.footnote.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(SpotrColors.rail, in: Capsule())
+            }
             Image(systemName: "chevron.right")
                 .font(.footnote.weight(.heavy))
-                .foregroundStyle(color)
+                .foregroundStyle(color == SpotrColors.drop ? SpotrColors.darkGlyph : color)
         }
         .padding(14)
         .background(color.opacity(0.13), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
