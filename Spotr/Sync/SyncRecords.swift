@@ -217,32 +217,53 @@ struct SpotFields: Codable, Equatable {
     }
 }
 
-/// Profil v iCloudu (zaznam "profile.me" v moji zone): prezdivka a na cem jezdim.
+/// Profil v iCloudu (zaznam "profile.me" v moji zone): prezdivka, na cem jezdim a profilovka.
+/// Profilovka (`avatar`, od buildu 11) je jen v mem soukromem iCloudu, nikdy ve verejne databazi.
 struct ProfileFields: Equatable {
     var nickname = ""
     /// `Sport.rawValue` v poradi, prvni = hlavni.
     var sports: [String] = []
+    /// Otisk profilovky (prazdny = bez fotky), jen kvuli otisku zaznamu.
+    var photoHash = ""
+    /// Soubor profilovky: pri nahravani muj soubor, pri stahovani soubor z iCloudu.
+    var photoURL: URL?
+    /// Fotka byla v iCloudu a v telefonu uz neni: smazat ji i v iCloudu.
+    var clearPhoto = false
 
-    var isEmpty: Bool { nickname.isEmpty && sports.isEmpty }
+    var isEmpty: Bool { nickname.isEmpty && sports.isEmpty && photoHash.isEmpty }
 
-    /// Bez sportu stejny otisk jako driv (jen prezdivka), at se profil po aktualizaci nenahrava zbytecne.
+    /// Bez sportu stejny otisk jako driv (jen prezdivka), bez fotky stejny jako pred buildem 11,
+    /// at se profil po aktualizaci nenahrava zbytecne.
     var fingerprint: String {
-        sports.isEmpty ? SyncHash.of(nickname) : SyncHash.of(nickname + "|" + sports.joined(separator: ","))
+        var text = sports.isEmpty ? nickname : nickname + "|" + sports.joined(separator: ",")
+        if !photoHash.isEmpty { text += "|p:" + photoHash }
+        return sports.isEmpty && photoHash.isEmpty ? SyncHash.of(nickname) : SyncHash.of(text)
     }
 
     func write(to record: CKRecord) {
         record["nickname"] = nickname
         record["sports"] = sports.isEmpty ? nil : sports
+        // Pole avatar se posila jen kdyz fotka je (nebo se maze), at profil bez fotky funguje i se
+        // schematem bez tohoto pole.
+        if let photoURL {
+            record["avatar"] = CKAsset(fileURL: photoURL)
+        } else if clearPhoto {
+            record["avatar"] = nil
+        }
     }
 
-    init(nickname: String, sports: [String]) {
+    init(nickname: String, sports: [String], photoHash: String = "", photoURL: URL? = nil, clearPhoto: Bool = false) {
         self.nickname = nickname
         self.sports = sports
+        self.photoHash = photoHash
+        self.photoURL = photoURL
+        self.clearPhoto = clearPhoto
     }
 
     init(record: CKRecord) {
         nickname = record["nickname"] as? String ?? ""
         sports = record["sports"] as? [String] ?? []
+        photoURL = (record["avatar"] as? CKAsset)?.fileURL
     }
 }
 

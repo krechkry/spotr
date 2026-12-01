@@ -12,6 +12,8 @@ Spotr je nekomerční appka s mapou street spotů. Nemá vlastní účty, reklam
 - **Fotky:** appka vidí jen fotky, které sám vybereš nebo pošleš přes Sdílet > Spotr. Polohu z fotky použije pro pin spotu a z uložené kopie fotky ji smaže.
 - **Tvoje poloha:** jen když ťukneš na tlačítko polohy, mapa se posune tam, kde stojíš. Poloha se nikam neukládá ani neposílá. Při stahování veřejných spotů appka posílá Applu jen výřez mapy, na který se díváš.
 - **Mapy a pohled z ulice:** mapa, satelit a Look Around jsou od Applu (Apple Maps). Tlačítka Navigovat a Otevřít ve Street View otevřou Apple Maps nebo Google Maps se souřadnicemi spotu, dál platí jejich podmínky.
+- **Profilovka:** když si dáš vlastní fotku, zůstane v telefonu a v tvém soukromém iCloudu (tvoje další zařízení). Ostatní jezdci ani komunita ji nevidí, vidí ikonku jezdce.
+- **Úspěchy (Cestovatel):** u tvých spotů s vlastní fotkou appka zjistí od Applu město a zemi podle polohy spotu (ne tvojí polohy). Výsledek zůstane jen v telefonu.
 - **Import:** když vložíš odkaz na mapu z Google, appka ho stáhne přímo z Googlu.
 - **Upozornění:** když zveřejníš spot, appka se zeptá na upozornění, aby ti dala vědět o nové fotce ke schválení.
 - **Nic neprodáváme.** Appka nesleduje, co děláš, a nemá žádné cizí knihovny. Data leží u Applu (iCloud, CloudKit).
@@ -30,6 +32,8 @@ Spotr is a non-commercial map of street spots. No own accounts, no ads, no analy
 - **Photos:** the app only sees photos you pick or share via Share > Spotr. It uses the photo location for the spot pin and removes it from the saved copy.
 - **Your location:** only when you tap the location button, to move the map to where you are. It is never stored or sent anywhere. To load public spots the app sends Apple only the map area you are looking at.
 - **Maps and street view:** maps, satellite and Look Around come from Apple Maps. Navigate and Open in Street View open Apple Maps or Google Maps with the spot coordinates, under their terms.
+- **Profile photo:** if you set your own photo, it stays on your phone and in your private iCloud (your other devices). Other riders and the community don't see it, they see a rider icon.
+- **Achievements (Traveller):** for your spots with your own photo the app asks Apple for the city and country of the spot location (not your location). The result stays on your phone.
 - **Import:** a pasted Google map link is downloaded directly from Google.
 - **Notifications:** when you share a spot, the app asks for notifications so it can tell you about new photos to approve.
 - **We do not sell anything.** No tracking, no third-party libraries. Data is stored by Apple (iCloud, CloudKit).

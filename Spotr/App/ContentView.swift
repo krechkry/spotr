@@ -280,6 +280,11 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
+        // `-avatarFile <cesta>`: profilovka z fotky na Macu (bez vyberu z galerie), `-noAvatar` ji smaze.
+        if let i = args.firstIndex(of: "-avatarFile"), i + 1 < args.count, let image = UIImage(contentsOfFile: args[i + 1]) {
+            ProfilePhoto.shared.set(image)
+        }
+        if args.contains("-noAvatar") { ProfilePhoto.shared.remove() }
         // `-demoTravel`: moje spoty s fotkou v Praze, Brne, Barcelone a New Yorku (mesto a zeme uz vyplnene).
         if args.contains("-demoTravel") { DemoCommunity.travel(in: context) }
         // `-badgeIntro` uvod jako po onboardingu, `-celebrate <id> [uroven]` oznameni odznaku (napr. `dialed 2`),

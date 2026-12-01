@@ -117,6 +117,7 @@ DEFINE SCHEMA
         "___modTime"    TIMESTAMP,
         "___modifiedBy" REFERENCE,
         "___recordID"   REFERENCE QUERYABLE,
+        avatar          ASSET,
         nickname        STRING,
         sports          LIST<STRING>,
         GRANT WRITE TO "_creator",

@@ -1,12 +1,15 @@
 import SwiftUI
+import PhotosUI
 
-/// Ucet v burger menu: zadna registrace, ucet = iCloud v telefonu. Jen prezdivka pro crew
+/// Ucet v burger menu: zadna registrace, ucet = iCloud v telefonu. Profilovka, prezdivka pro crew
 /// a stav zalohy do iCloudu.
 struct AccountView: View {
     private var sync: CloudSync { .shared }
 
     var body: some View {
         List {
+            ProfilePhotoSection()
+
             // Prezdivka a sporty se nastavi pri prvnim spusteni, tady jen radek, ktery se otevre k uprave.
             Section {
                 NavigationLink {
@@ -171,3 +174,169 @@ struct SyncStatusRow: View {
         }
     }
 }
+
+/// Profilovka nahore v Uctu: postava na hlavnim sportu, nebo vlastni fotka z galerie.
+private struct ProfilePhotoSection: View {
+    @State private var item: PhotosPickerItem?
+    @State private var picked: PickedImage?
+    private var photo: ProfilePhoto { .shared }
+
+    var body: some View {
+        Section {
+            HStack(spacing: 16) {
+                RiderAvatar(size: 76)
+                VStack(alignment: .leading, spacing: 10) {
+                    PhotosPicker(selection: $item, matching: .images, photoLibrary: .shared()) {
+                        Text(photo.image == nil ? "Choose a photo" : "Change photo")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    if photo.image != nil {
+                        Button("Use rider icon", role: .destructive) { photo.remove() }
+                            .font(.subheadline)
+                    }
+                }
+                .buttonStyle(.borderless)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 4)
+        } footer: {
+            Text("Without a photo you get a rider on your main sport. Your photo stays on your devices (your iCloud). Other riders see the rider icon.")
+        }
+        .onChange(of: item) { _, new in
+            guard let new else { return }
+            Task {
+                if let data = try? await new.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                    picked = PickedImage(image: Self.standard(image))
+                }
+                item = nil
+            }
+        }
+        .fullScreenCover(item: $picked) { picked in
+            AvatarCropper(image: picked.image) { cropped in
+                if let cropped { ProfilePhoto.shared.set(cropped) }
+                self.picked = nil
+            }
+        }
+    }
+
+    /// Zmensena kopie v beznem rozsahu barev (HDR fotka z iPhonu by jinak svitila i pres ztmaveni
+    /// pri orezu) a se spravnym natocenim.
+    static func standard(_ image: UIImage, max side: CGFloat = 2000) -> UIImage {
+        let k = min(1, side / max(image.size.width, image.size.height))
+        let size = CGSize(width: (image.size.width * k).rounded(), height: (image.size.height * k).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+}
+
+private struct PickedImage: Identifiable {
+    let id = UUID()
+    let image: UIImage
+}
+
+/// Oriznuti fotky do kruhu: posunout prstem, priblizit dvema prsty.
+struct AvatarCropper: View {
+    let image: UIImage
+    /// Hotovo (oriznuta ctvercova fotka) nebo zruseno (nil).
+    var finish: (UIImage?) -> Void
+
+    @State private var scale: CGFloat = 1
+    @State private var lastScale: CGFloat = 1
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+
+    private let side: CGFloat = 300
+
+    /// Meritko, pri kterem fotka prave vyplni ctverec.
+    private var fill: CGFloat { max(side / max(1, image.size.width), side / max(1, image.size.height)) }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 24) {
+                Spacer()
+                // Cela fotka ztlumena, v kruhu ostra (to je vysledna profilovka).
+                ZStack {
+                    photo.opacity(0.4)
+                    photo.mask(Circle().frame(width: side, height: side))
+                }
+                .frame(width: side, height: side)
+                .clipped()
+                .overlay(Circle().strokeBorder(.white.opacity(0.8), lineWidth: 1.5).allowsHitTesting(false))
+                .contentShape(Rectangle())
+                .gesture(drag.simultaneously(with: magnify))
+                Text("Move and zoom with your fingers.")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.7))
+                Spacer()
+            }
+            .frame(maxWidth: .infinity)
+            .background(Color.black.ignoresSafeArea())
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { finish(nil) }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Use") { finish(render()) }
+                        .fontWeight(.semibold)
+                }
+            }
+            .toolbarBackground(.black, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .fontDesign(.rounded)
+    }
+
+    private var photo: some View {
+        Image(uiImage: image)
+            .resizable()
+            .allowedDynamicRange(.standard)
+            .frame(width: image.size.width * fill * scale, height: image.size.height * fill * scale)
+            .offset(offset)
+    }
+
+    private var drag: some Gesture {
+        DragGesture()
+            .onChanged { value in
+                offset = clamped(CGSize(width: lastOffset.width + value.translation.width, height: lastOffset.height + value.translation.height), scale: scale)
+            }
+            .onEnded { _ in lastOffset = offset }
+    }
+
+    private var magnify: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                scale = min(6, max(1, lastScale * value.magnification))
+                offset = clamped(offset, scale: scale)
+            }
+            .onEnded { _ in
+                lastScale = scale
+                lastOffset = offset
+            }
+    }
+
+    /// Fotka musi porad zakryvat cely ctverec.
+    private func clamped(_ o: CGSize, scale: CGFloat) -> CGSize {
+        let maxX = max(0, (image.size.width * fill * scale - side) / 2)
+        let maxY = max(0, (image.size.height * fill * scale - side) / 2)
+        return CGSize(width: min(maxX, max(-maxX, o.width)), height: min(maxY, max(-maxY, o.height)))
+    }
+
+    /// Vyrez ve ctverci jako nova fotka (ctverec, kruh dela az zobrazeni).
+    private func render() -> UIImage {
+        let out = ProfilePhoto.side
+        let k = out / side
+        let w = image.size.width * fill * scale * k
+        let h = image.size.height * fill * scale * k
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: CGSize(width: out, height: out), format: format).image { _ in
+            image.draw(in: CGRect(x: (out - w) / 2 + offset.width * k, y: (out - h) / 2 + offset.height * k, width: w, height: h))
+        }
+    }
+}
+

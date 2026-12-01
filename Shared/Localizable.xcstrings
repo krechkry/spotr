@@ -1703,6 +1703,16 @@
         }
       }
     },
+    "Change photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit fotku"
+          }
+        }
+      }
+    },
     "Checking iCloud" : {
       "localizations" : {
         "cs" : {
@@ -1739,6 +1749,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vybrat soubor"
+          }
+        }
+      }
+    },
+    "Choose a photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat fotku"
           }
         }
       }
@@ -3663,6 +3683,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přesunout %1$@ do crew %2$@?"
+          }
+        }
+      }
+    },
+    "Move and zoom with your fingers." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posuň a přibliž prsty."
           }
         }
       }
@@ -6769,6 +6799,26 @@
         }
       }
     },
+    "Use" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít"
+          }
+        }
+      }
+    },
+    "Use rider icon" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpátky na jezdce"
+          }
+        }
+      }
+    },
     "Version %@ (%@)" : {
       "localizations" : {
         "cs" : {
@@ -6955,6 +7005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Široké schody, dopad na hladké dlaždice."
+          }
+        }
+      }
+    },
+    "Without a photo you get a rider on your main sport. Your photo stays on your devices (your iCloud). Other riders see the rider icon." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez fotky tu máš jezdce na svém hlavním sportu. Fotka zůstane jen na tvých zařízeních (v tvém iCloudu). Ostatní jezdci vidí ikonku jezdce."
           }
         }
       }

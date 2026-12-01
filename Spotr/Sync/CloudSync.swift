@@ -246,8 +246,12 @@ final class CloudSync: CKSyncEngineDelegate {
         scheduleScan()
     }
 
-    /// Profil pro iCloud (prezdivka a sporty).
-    var profileFields: ProfileFields { ProfileFields(nickname: nickname, sports: sports.map(\.rawValue)) }
+    /// Profil pro iCloud (prezdivka, sporty a profilovka).
+    var profileFields: ProfileFields {
+        let photo = ProfilePhoto.shared
+        return ProfileFields(nickname: nickname, sports: sports.map(\.rawValue), photoHash: photo.hash, photoURL: photo.uploadURL,
+                             clearPhoto: photo.hash.isEmpty && UserDefaults.standard.bool(forKey: ProfilePhoto.syncedKey))
+    }
 
     /// Id pro hodnoceni: iCloud id, bez iCloudu "me".
     var authorID: String { myID.isEmpty ? "me" : myID }
@@ -688,6 +692,14 @@ final class CloudSync: CKSyncEngineDelegate {
             UserDefaults.standard.set(remote.sports, forKey: Keys.sports)
             UserDefaults.standard.set(remoteDate, forKey: Keys.sportsDate)
         }
+        // Profilovka z jineho zarizeni (novejsi vyhrava). Bez pole avatar = smazana, ale jen kdyz uz v iCloudu byla.
+        if let url = remote.photoURL, let data = try? Data(contentsOf: url) {
+            ProfilePhoto.shared.applyRemote(data, date: remoteDate)
+            UserDefaults.standard.set(true, forKey: ProfilePhoto.syncedKey)
+        } else if UserDefaults.standard.bool(forKey: ProfilePhoto.syncedKey) {
+            ProfilePhoto.shared.applyRemote(nil, date: remoteDate)
+            UserDefaults.standard.set(false, forKey: ProfilePhoto.syncedKey)
+        }
         UserDefaults.standard.set(RecordArchive.encode(record), forKey: Keys.profileRecord)
         ledger[SyncRef(record.recordID).key] = profileFields.fingerprint
     }
@@ -918,6 +930,10 @@ final class CloudSync: CKSyncEngineDelegate {
             }
         case .profile:
             UserDefaults.standard.set(RecordArchive.encode(record), forKey: Keys.profileRecord)
+            // Ulozeny profil: je v nem ted profilovka? (kvuli pozdejsimu smazani i v iCloudu)
+            if record.allKeys().contains("avatar") || ProfilePhoto.shared.hash.isEmpty {
+                UserDefaults.standard.set(record["avatar"] != nil, forKey: ProfilePhoto.syncedKey)
+            }
         case .knowledge:
             if let uuid = UUID(uuidString: id), let item = cache.knowledge[uuid], item.zone == zone {
                 item.recordData = RecordArchive.encode(record)

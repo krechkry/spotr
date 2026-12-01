@@ -214,6 +214,58 @@ BADGES = [
 ]
 
 
+# Jezdci (2026-12-01, build 11): vychozi profilovka = postava na hlavnim sportu. Piktogram jako u
+# crew odznaku (plna hlava, trup a koncetiny silnou carou s kulatymi konci), vozitko tenci carou
+# ve stejnem tvaru jako ikonka sportu. Mrizka 48 x 48, zem y 42, hlava nahore kolem y 8.
+LIMB = 'stroke-width="4.4"'
+TORSO = 'stroke-width="5.6"'
+
+
+def _head(x, y, r=3.9):
+    return f'<circle cx="{x}" cy="{y}" r="{r}" {SPORT_FILL}/>'
+
+
+RIDERS = [
+    # BMX: stoji v pedalech, nakloneny k vysokym riditkum, maly ram.
+    {"id": "bmx", "glyph": f"""
+<circle cx="10" cy="36" r="6.5"/><circle cx="37" cy="36" r="6.5"/>
+<path d="M10 36 L21 37 L32 26 M14 28 L21 37 M10 36 L14 28 H31 M37 36 L32 22 L31.5 17.5 M28.5 17.5 H34.5" stroke-width="2.8"/>
+{_head(25, 7.5)}<path d="M23.5 13.5 L17.5 22.5" {TORSO}/>
+<path d="M23.5 14 L31 18" {LIMB}/><path d="M17.5 22.5 L26 27 L21 36" {LIMB}/>"""},
+    # Skate: bokem na desce, pokrcena kolena, ruce od tela.
+    {"id": "skate", "glyph": f"""
+<path d="M5.5 35 Q7 38.5 11 38.5 H37 Q41 38.5 42.5 35" stroke-width="3.4"/>
+<circle cx="15" cy="42.5" r="2.6" {SPORT_FILL}/><circle cx="33" cy="42.5" r="2.6" {SPORT_FILL}/>
+{_head(24.5, 6.5)}<path d="M24 12.5 L23 23.5" {TORSO}/>
+<path d="M24 14 L14.5 19.5 M24 14 L34 17.5" {LIMB}/>
+<path d="M23 23.5 L16 29 L15 36 M23 23.5 L30.5 29 L32.5 36" {LIMB}/>"""},
+    # Scoot: stoji na desce, ruce na T riditkach.
+    {"id": "scoot", "glyph": f"""
+<rect x="8" y="35" width="22" height="2.4" rx="1.1" {SPORT_FILL}/>
+<path d="M29 36.5 L34.5 33.5 M37.5 41.5 L33 12.5 M28.5 12.5 H37.5" stroke-width="2.8"/>
+<circle cx="11" cy="41.5" r="3" {SPORT_FILL}/><circle cx="37.5" cy="41.5" r="3" {SPORT_FILL}/>
+{_head(20.5, 6.5)}<path d="M21.5 12.5 L19.5 23.5" {TORSO}/>
+<path d="M22 14 L32 14.5" {LIMB}/>
+<path d="M19.5 23.5 L14.5 29 L14.5 33.5 M19.5 23.5 L24.5 28.5 L24 33.5" {LIMB}/>"""},
+    # Inline: v kroku, predkloneny, na obou nohach brusle s koleckama.
+    {"id": "inline", "glyph": f"""
+{_head(27, 6.5)}<path d="M25.5 12.5 L20 23" {TORSO}/>
+<path d="M25 14 L34 19.5 M25 14 L15 16" {LIMB}/>
+<path d="M20 23 L28.5 29 L30 35.5 M20 23 L14.5 30 L11.5 35.5" {LIMB}/>
+<path d="M26.5 37.5 H37 M6.5 37.5 H17" stroke-width="3"/>
+<circle cx="28" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="31.8" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="35.6" cy="41.5" r="1.4" {SPORT_FILL}/>
+<circle cx="8" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="11.8" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="15.6" cy="41.5" r="1.4" {SPORT_FILL}/>"""},
+    # MTB: sedi na velkem kole s hrubymi pneumatikami, nakloneny k riditkum.
+    {"id": "mtb", "glyph": f"""
+<circle cx="10.5" cy="35" r="6.2" stroke-width="2.8"/><circle cx="37.5" cy="35" r="6.2" stroke-width="2.8"/>
+<circle cx="10.5" cy="35" r="8.2" stroke-width="1.6" stroke-dasharray="1.2 1.9" stroke-linecap="butt"/>
+<circle cx="37.5" cy="35" r="8.2" stroke-width="1.6" stroke-dasharray="1.2 1.9" stroke-linecap="butt"/>
+<path d="M10.5 35 L23 35 L33 22 L18 23 L23 35 M10.5 35 L18 23 M37.5 35 L33.5 19 L35 16.5" stroke-width="2.8"/>
+{_head(27.5, 6.5)}<path d="M25.5 12.5 L17.5 21" {TORSO}/>
+<path d="M25.5 13.5 L34.5 17" {LIMB}/><path d="M17.5 21 L26 27 L23 35" {LIMB}/>"""},
+]
+
+
 def sport_svg(t, color="#000"):
     glyph = t["glyph"].strip().replace("#000", color)
     return (
@@ -307,6 +359,8 @@ def main():
         (out / f"sport-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
     for t in BADGES:
         (out / f"badge-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
+    for t in RIDERS:
+        (out / f"rider-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
     types = [{k: t[k] for k in ("id", "name", "cat", "color")} for t in TYPES]
     html = (HERE / "preview_template.html").read_text()
     html = html.replace("__ICONS__", json.dumps(icons, ensure_ascii=False))
@@ -316,6 +370,7 @@ def main():
     export_assets()
     export_templates("Sports", "sport", SPORTS)
     export_templates("Badges", "badge", BADGES)
+    export_templates("Riders", "rider", RIDERS)
     print(f"{len(icons)} ikonek + preview.html")
 
 
