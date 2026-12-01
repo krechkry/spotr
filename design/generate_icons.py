@@ -237,8 +237,9 @@ def _head(x, y, r=3.9):
 
 _RIDER_BMX = """<circle cx="10" cy="36" r="6.5"/><circle cx="37" cy="36" r="6.5"/>
 <path d="M10 36 L21 37 L32 26 M14 28 L21 37 M10 36 L14 28 H31 M37 36 L32 22 L31.5 17.5 M28.5 17.5 H34.5" stroke-width="2.8"/>"""
-_RIDER_MTB = """<circle cx="10.5" cy="35" r="7" stroke-width="3.4"/><circle cx="37.5" cy="35" r="7" stroke-width="3.4"/>
-<path d="M10.5 35 L23 35 L33 22 L18 23 L23 35 M10.5 35 L18 23 M37.5 35 L33.5 19 L35 16.5" stroke-width="2.8"/>"""
+# MTB pri whipu: zadni kolo vytocene na bok (elipsa), predni natocene k divakovi, siroka riditka.
+_RIDER_MTB = """<ellipse cx="10.5" cy="35" rx="4.2" ry="7" stroke-width="3.2"/><circle cx="37.5" cy="35" r="7" stroke-width="3.4"/>
+<path d="M10.5 35 L23 35 L33 22 L18 23 L23 35 M10.5 35 L18 23 M37.5 35 L33.5 19 L35 16.5 M31 15.5 L39.5 17.5" stroke-width="2.8"/>"""
 
 RIDERS = [
     # BMX tabletop: kolo ve vzduchu predkem trochu dolu, jezdec skrceny vodorovne nad nim.
@@ -269,11 +270,12 @@ RIDERS = [
 <path d="M24 17 L32 12 L33 5 M24 17 L14 20.5 L8 19" {LIMB}/>
 <path d="M25.5 25 L17 27 L18.5 33 M25.5 25 L33 28.5 L30.5 32" {LIMB}/>
 <path d="M13.5 34.5 H22 M26 33 H34.5" stroke-width="3.4"/>"""},
-    # MTB whip: ciste kolo (hladke silne pneumatiky) ve vzduchu predkem nahoru, jezdec stoji v pedalech.
+    # MTB whip: kolo ve vzduchu vytocene skoro na bok (zadek nahore vlevo, predek niz vpravo),
+    # jezdec stoji v pedalech, trup predkloneny nad riditky, loket ven.
     {"id": "mtb", "glyph": f"""
-<g transform="translate(0 -1) rotate(-16 24 34)">{_RIDER_MTB}</g>
-{_head(28.5, 5.5)}<path d="M26.5 11.5 L20 19" {TORSO}/>
-<path d="M26.5 12.5 L33 13" {LIMB}/><path d="M20 19 L27.5 23.5 L23.5 31" {LIMB}/>"""},
+<g transform="translate(0 -2) rotate(22 24 30)">{_RIDER_MTB}</g>
+{_head(34.5, 5.5)}<path d="M30 10.5 L20.5 15.5" {TORSO}/>
+<path d="M30 11 L36.5 10 L38.5 17.5" {LIMB}/><path d="M20.5 15.5 L27 23 L21.5 31.5" {LIMB}/>"""},
 ]
 
 
