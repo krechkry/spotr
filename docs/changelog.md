@@ -3,8 +3,8 @@
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
 ## Nové ikonky sportů a jezdci ve vzduchu (build 12, 2026-12-01)
-- BMX má jako ikonku řídítka, skate kolečka u konců desky, scoot je freestyle scoot (nízká široká řídítka s gripy, pevná deska, malá kolečka) a MTB je les se stromečky.
-- Profilovka bez fotky ukazuje jezdce ve vzduchu: BMX tabletop, skate ollie, scoot air, inline grind na zábradlí, MTB whip.
+- BMX má jako ikonku řídítka, skate kolečka u konců desky, scoot má menší kolečka v úrovni desky jako stunt scoot a MTB je les se stromečky.
+- Profilovka bez fotky ukazuje jezdce ve vzduchu: BMX tabletop, skate ollie, scoot grind na zábradlí, inline grind s kolečky pod botami, MTB whip.
 
 ## Level, Úspěchy a profilovka (build 11, 2026-12-01)
 - Level a body jsou zpátky jako hlavní věc. Nahoře v menu je tvoje profilovka, přezdívka, LVL, body a kolik chybí do dalšího levelu. Nic nevyprší a nic neklesá, level roste s body za všechno, co jsi kdy udělal.

@@ -103,8 +103,8 @@ Poznámky z kroků 3.1 až 3.6:
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
 
 ## Ikonky sportů a jezdci ve vzduchu (2026-12-01, build 12)
-- [x] Ikonky sportů podle Krystofa: BMX řídítka, skate kolečka u konců, freestyle scoot, MTB = les. Inline beze změny.
-- [x] Jezdci na profilovce ve vzduchu: BMX tabletop, skate ollie, scoot air, inline grind, MTB whip.
+- [x] Ikonky sportů podle Krystofa: BMX řídítka, skate kolečka u konců, scoot s menšími kolečky v úrovni desky, MTB = les. Inline beze změny.
+- [x] Jezdci na profilovce ve vzduchu: BMX tabletop, skate ollie, scoot grind, inline grind s kolečky, MTB whip.
 - Ověřeno v simulátoru (iPhone 17) česky: onboarding, menu s profilovkou (natočené kolo u MTB whip), Účet. 125 unit testů zeleně.
 - **Na telefonu vyzkoušet (Krystof):** sedí řídítka a scoot? Je les u MTB jasný? Čtou se jezdci ve vzduchu i v malém kolečku?
 

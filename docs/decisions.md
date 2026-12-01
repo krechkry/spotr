@@ -3,9 +3,9 @@
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-12-01 (ikonky sportů a jezdci, build 12)
-- **Ikonky sportů podruhé.** Krystof: "ikonky disciplín furt mid". BMX = jen řídítka zepředu (rovné gripy, strmé vzpěry do U, příčka), skate = trucky a kolečka u konců desky, scoot = freestyle scoot (pevná tyč bez kloubu s objímkou, široká T řídítka s gripy, nízká deska s krkem, malá plná kolečka, bez brzdy a stojánku, ne kick koloběžka). Inline beze změny.
+- **Ikonky sportů podruhé.** Krystof: "ikonky disciplín furt mid". BMX = jen řídítka zepředu (rovné gripy, strmé vzpěry do U, příčka), skate = trucky a kolečka u konců desky, scoot = tvar z první verze (Krystof: "Kolobrnda předtím lepší, jen ji zmenši kolečka"), jen menší kolečka s osou v úrovni desky jako u stunt scootu (deska jde do středu kolečka). Pokus o freestyle scoot se širokými řídítky s gripy a objímkou neprošel. Inline beze změny.
 - **MTB ikonka je les (tři smrky), ne kolo.** Krystofova pozdější změna v inboxu ("ikonka MTB = les, stromečky"). Čisté kolo se silnými hladkými pneumatikami zůstává jen u jezdce na profilovce.
-- **Jezdci na profilovce ve vzduchu podle obrysů z Krystofových fotek:** BMX tabletop, scoot air, skate ollie, inline grind na zábradlí, MTB whip (kolo vytočené skoro na bok, zadní kolo jako elipsa nahoře, jezdec předkloněný nad širokými řídítky, podle Krystofova popisu fotky). Jen obrys, fotky jsou v soukromém inboxu a do repa nikdy. Vozítka jsou natočená přes SVG `transform`, Apple ho v asset katalogu vykreslí správně (ověřeno v simulátoru).
+- **Jezdci na profilovce ve vzduchu podle obrysů z Krystofových fotek:** BMX tabletop, scoot grind (zepředu na desce napříč přes šikmé zábradlí, ruce do stran, řídítka svisle vedle, místo matoucího scoot air), skate ollie, inline grind na zábradlí s řadou koleček pod botami (ať to nevypadá jak snowboard), MTB whip (kolo vytočené skoro na bok, zadní kolo jako elipsa nahoře, jezdec předkloněný nad širokými řídítky, podle Krystofova popisu fotky). Jen obrys, fotky jsou v soukromém inboxu a do repa nikdy. Vozítka jsou natočená přes SVG `transform`, Apple ho v asset katalogu vykreslí správně (ověřeno v simulátoru).
 - Zdroj všeho je dál `design/generate_icons.py` (`SPORTS`, `RIDERS`, nová pomocná `_tree`).
 
 ## 2026-12-01 (level, Úspěchy a profilovka, build 11)
