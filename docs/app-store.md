@@ -255,6 +255,8 @@ Build 15 posílá nové typy **PublicKnowledge** (ABD a video party u veřejnýc
 4. V okně mají být nové typy **PublicKnowledge** a **ModQueue**, pole **note** u Report, **spotID** a **targetUserID** u Moderation a nové indexy u Moderation. Nic se nemaže.
 5. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
+Stav: nasazeno v produkci 2026-12-01, ověřeno `cktool export-schema`.
+
 ### Co testovat (komunita)
 Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba s buildem 6 z TestFlightu. Schéma v produkci je (2026-12-01).
 
