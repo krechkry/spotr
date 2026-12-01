@@ -5899,6 +5899,16 @@
         }
       }
     },
+    "To change the language, Spotr opens iPhone Settings: Apps > Spotr > Language." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk se mění v Nastavení iPhonu: Aplikace > Spotr > Jazyk. Spotr ho tam otevře."
+          }
+        }
+      }
+    },
     "To join someone else's crew, open the invite link they send you." : {
       "localizations" : {
         "cs" : {
@@ -6249,6 +6259,16 @@
         }
       }
     },
+    "Who adds the most" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdo přidává nejvíc"
+          }
+        }
+      }
+    },
     "Who shared it" : {
       "localizations" : {
         "cs" : {
@@ -6435,6 +6455,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neuvidíš jeho spoty, fotky ani hodnocení. Odblokovat jde v menu."
+          }
+        }
+      }
+    },
+    "You're #%lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsi %lld."
           }
         }
       }

@@ -920,7 +920,7 @@ final class Community {
 
     /// Moje misto v zebricku "Celkem" (kolik profilu ma vic bodu + 1). Jen kdyz mam body.
     func myRank() async -> Int? {
-        guard let points = contributions?.points, points > 0 else { return nil }
+        guard database != nil, let points = contributions?.points, points > 0 else { return nil }
         guard let above = try? await query(PublicRecord.profile, NSPredicate(format: "points > %d", points), desiredKeys: ["points"], limit: 1000) else { return nil }
         return above.count + 1
     }

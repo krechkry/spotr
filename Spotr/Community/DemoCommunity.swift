@@ -8,9 +8,13 @@ import SwiftData
 enum DemoCommunity {
     static func make(in context: ModelContext) {
         let existing = (try? context.fetchCount(FetchDescriptor<Spot>(predicate: #Predicate { $0.isCommunity }))) ?? 0
-        guard existing == 0 else { return }
         let now = Date()
         let day: TimeInterval = 86_400
+        guard existing == 0 else {
+            // Data uz jsou z minula, jen znovu body a level (nejsou v databazi).
+            setDemoStats(pending: [], now: now)
+            return
+        }
         let demo: [(String, SpotType, Double, Double, String, String, TimeInterval, SpotStatus?, [Int])] = [
             ("Letná handrail", .railDown, 50.0985, 14.4230, "Kuba", "Long kinked rail by the stairs, smooth run up. Security comes at night.", 3, .standing, [5, 5, 4]),
             ("Stalin ledges", .boxFlat, 50.0960, 14.4170, "Ema", "Marble ledges under the monument, waxed most days.", 40, .standing, [5, 4, 5, 5]),
@@ -52,10 +56,15 @@ enum DemoCommunity {
             }
         }
         try? context.save()
-        // Level: posledni 3 tydny v rade, pred mesicem velky import (strop 100 za tyden), jeste starsi par spotu.
-        let week = 7 * day
+        setDemoStats(pending: pending, now: now)
+    }
+
+    /// Body a level: posledni 3 tydny v rade, pred mesicem velky import (strop 100 za tyden), jeste starsi par spotu.
+    private static func setDemoStats(pending: [PendingPhoto], now: Date) {
+        let week: TimeInterval = 7 * 86_400
         let events = [(0, 30), (1, 45), (2, 20), (5, 150), (10, 40)].map { ContributionEvent(date: now.addingTimeInterval(-Double($0.0) * week), points: $0.1) }
         Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4), level: RiderLevel.compute(events, now: now))
+        BadgeTracker.shared.scheduleRefresh()
     }
 
     /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.
