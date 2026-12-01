@@ -2,6 +2,15 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Filtr fotek a poloha u fotek (build 14, 2026-12-01)
+- Do komunity jdou jen fotky, které vypadají jako spot. Screenshot, jídlo, zvíře, selfie, dokument, obrazovka, pokoj doma nebo květina zblízka se nezveřejní. Appka to pozná přímo v telefonu (nic se nikam neposílá) a když si není jistá, fotku pustí.
+- Při zveřejnění spotu hned uvidíš "Tohle nevypadá jako spot" a proč. Taková fotka zůstane jen u tebe, spot se zveřejní s ostatními. Fotka k cizímu spotu, která neprojde, se neodešle.
+- Soukromé spoty a crew se nehlídají, přidáš tam cokoli.
+- Ověřeno na místě: když má fotka polohu a je vyfocená přímo u pinu, spot dostane malou zelenou značku (vidí ji i komunita) a 2 body navíc.
+- Fotka vyfocená přes 1 km od pinu: appka se zeptá "Fotka je odjinud. Sedí pin?" a nabídne pin posunout na místo fotky, nebo nechat tak.
+- Nová obrazovka Zapni polohu u fotek: proč (spot z fotky se sám umístí, Ověřeno na místě) a jak krok za krokem (Nastavení > Soukromí a zabezpečení > Polohové služby > Fotoaparát). Ukáže se při prvním spuštění a jednou po aktualizaci, pak je v menu jako Poloha u fotek.
+- Když přidáš fotku bez polohy, nahoře je tip Zapni polohu u fotek (jde schovat křížkem). U screenshotů a když tvoje fotky polohu mají, se neukazuje.
+
 ## Oprava po buildu 13 (2026-12-01)
 - Pozvánka do crew poslaná do Instagramu, WhatsAppu nebo jiné appky dorazí jako text s odkazem, ne jako obrázek crew. Ve Zprávách přijde odkaz s náhledem, na kterém je obrázek crew.
 - Pozvánka do crew: v okně Sdílet je Kopírovat odkaz, které dá do schránky vždycky jen odkaz na crew. Dřív se místo odkazu vložil třeba obrázek nebo jen text bez odkazu.

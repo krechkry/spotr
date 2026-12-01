@@ -161,7 +161,27 @@ Build 13 posílá u typu **Crew** nová pole **image** (obrázek crew) a **image
 6. V okně mají být jen nová pole **image** a **imageDate** u typu **Crew** a **spotOwnerID** u typu **PublicRating**. Nic se nemaže.
 7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
+Stav: nasazeno v produkci (ověřeno `cktool export-schema` 2026-12-01).
+
+## Build 14: schéma (Ověřeno na místě)
+Build 14 posílá u typu **PublicSpot** nové pole **verifiedOnSite** (spot je ověřený fotkou s polohou u pinu, jen ano / ne, žádná poloha). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof. Bez nasazení appka funguje, spoty se zveřejní bez značky a po nasazení se doplní samy.
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
+4. Nahoře prostředí **Development**.
+5. Vlevo dole **Deploy Schema Changes...**
+6. V okně má být jen nové pole **verifiedOnSite** u typu **PublicSpot**. Nic se nemaže.
+7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
 Stav: v Development, čeká na Deploy (2026-12-01).
+
+### Co testovat (build 14)
+- Zveřejni spot s fotkou jídla, psa nebo se screenshotem: v okně Zveřejnit je "Tohle nevypadá jako spot", spot se zveřejní bez té fotky (kámoš ji neuvidí).
+- Zveřejni normální street spot (i noční fotku): fotky projdou.
+- Přidej fotku jídla k cizímu spotu: "Tohle nevypadá jako spot... Neodesláno."
+- Vyfoť spot s polohou a přidej ho z fotky: karta má zelené Ověřeno na místě. Přidej spot z fotky a posuň pin o víc než 1 km: otázka Fotka je odjinud.
+- Po aktualizaci se jednou ukáže Zapni polohu u fotek. Otevřít Nastavení, vrátit se, tlačítko je Hotovo. V menu je Poloha u fotek.
+- Fotka bez polohy (třeba stažená): nahoře tip Zapni polohu u fotek, křížek ho schová napořád.
 
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
