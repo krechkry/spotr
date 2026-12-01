@@ -118,7 +118,7 @@ enum MenuPage: Hashable {
     case rules
     case blocked
     case moderation
-    /// Odznaky ve vetvich (skilltree).
+    /// Uspechy: level, body a odznaky v kategoriich.
     case badges
 }
 

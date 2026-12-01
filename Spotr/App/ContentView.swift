@@ -280,10 +280,19 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
-        // `-badgeIntro` uvod do odznaku jako po onboardingu, `-celebrate <id>` oslava odznaku (napr. bedna).
+        // `-demoTravel`: moje spoty s fotkou v Praze, Brne, Barcelone a New Yorku (mesto a zeme uz vyplnene).
+        if args.contains("-demoTravel") { DemoCommunity.travel(in: context) }
+        // `-badgeIntro` uvod jako po onboardingu, `-celebrate <id> [uroven]` oznameni odznaku (napr. `dialed 2`),
+        // `-celebrate level <n>` oznameni noveho levelu.
         if args.contains("-badgeIntro") { BadgeTracker.shared.showIntro = true }
-        if let i = args.firstIndex(of: "-celebrate"), i + 1 < args.count, let badge = Badge(rawValue: args[i + 1]) {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { BadgeTracker.shared.celebrateForDemo(badge) }
+        if let i = args.firstIndex(of: "-celebrate"), i + 1 < args.count {
+            let number = i + 2 < args.count ? Int(args[i + 2]) : nil
+            let milestone: Milestone? = args[i + 1] == "level"
+                ? .riderLevel(number ?? 5)
+                : Badge(rawValue: args[i + 1]).map { .badge($0, level: number ?? 1) }
+            if let milestone {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { BadgeTracker.shared.celebrateForDemo(milestone) }
+            }
         }
         if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
             // `-menuPage account|lists|list|pending|leaderboard|rules|blocked|moderation` otevre menu na dane strance (list = prvni seznam).

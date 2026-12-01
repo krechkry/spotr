@@ -235,12 +235,32 @@
         }
       }
     },
+    "%lld of %lld levels" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld z %2$lld úrovní"
+          }
+        }
+      }
+    },
     "%lld of %lld photos have a location, opening Spotr" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Polohu má %1$lld z %2$lld fotek, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "%lld of your shared spots get Top from other riders." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tvých zveřejněných spotů dostane od ostatních Top."
           }
         }
       }
@@ -619,6 +639,16 @@
         }
       }
     },
+    "%lld to LVL %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do LVL %2$lld chybí %1$lld"
+          }
+        }
+      }
+    },
     "%lld weeks in a row" : {
       "localizations" : {
         "cs" : {
@@ -727,6 +757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. Jen vlastní fotky. Žádné obličeje lidí, kteří nesouhlasili, žádné SPZ."
+          }
+        }
+      }
+    },
+    "3 people from your crew rate the same spot, on %lld spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 lidi z crew ohodnotí stejný spot, a to u %lld spotů."
           }
         }
       }
@@ -871,6 +911,16 @@
         }
       }
     },
+    "ABD or video part" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABD nebo video part"
+          }
+        }
+      }
+    },
     "ABDs and video parts." : {
       "localizations" : {
         "cs" : {
@@ -891,12 +941,42 @@
         }
       }
     },
+    "Abroad" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za hranicemi"
+          }
+        }
+      }
+    },
     "Account" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Účet"
+          }
+        }
+      }
+    },
+    "Achievements" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úspěchy"
+          }
+        }
+      }
+    },
+    "Achievements come in five categories. First step in each:" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úspěchy jsou v pěti kategoriích. První krok v každé:"
           }
         }
       }
@@ -917,6 +997,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat %1$@ do %2$@"
+          }
+        }
+      }
+    },
+    "Add %lld spots in other countries." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej %lld spotů v jiných zemích."
+          }
+        }
+      }
+    },
+    "Add %lld video parts to spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej %lld video partů."
           }
         }
       }
@@ -961,6 +1061,26 @@
         }
       }
     },
+    "Add a spot in another country." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej spot v jiné zemi."
+          }
+        }
+      }
+    },
+    "Add a spot on another continent." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej spot na jiném světadílu."
+          }
+        }
+      }
+    },
     "Add a video part to a spot." : {
       "localizations" : {
         "cs" : {
@@ -987,6 +1107,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat další fotky"
+          }
+        }
+      }
+    },
+    "Add new photos to %lld spots older than half a year." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej novou fotku k %lld spotům starším než půl roku."
           }
         }
       }
@@ -1123,6 +1253,16 @@
         }
       }
     },
+    "Add your first spot from your own photo." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej první spot z vlastní fotky."
+          }
+        }
+      }
+    },
     "Added %lld" : {
       "localizations" : {
         "cs" : {
@@ -1213,6 +1353,16 @@
         }
       }
     },
+    "All of it is in the menu under Achievements." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechno je v menu pod Úspěchy."
+          }
+        }
+      }
+    },
     "All of it is in the menu under Badges." : {
       "localizations" : {
         "cs" : {
@@ -1283,12 +1433,32 @@
         }
       }
     },
+    "Approve %lld photos others added to your spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schval %lld fotek, které ostatní přidali k tvým spotům."
+          }
+        }
+      }
+    },
     "Approve a photo someone added to your spot." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schval fotku, kterou ti někdo přidal ke spotu."
+          }
+        }
+      }
+    },
+    "Approved photo from someone else" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválená fotka od někoho jiného"
           }
         }
       }
@@ -1369,6 +1539,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nahrnutá rovina, dá se jet z obou stran."
+          }
+        }
+      }
+    },
+    "Be in 3 crews at once." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buď ve 3 crews najednou."
           }
         }
       }
@@ -1513,6 +1693,16 @@
         }
       }
     },
+    "Caretaker" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Údržbář"
+          }
+        }
+      }
+    },
     "Checking iCloud" : {
       "localizations" : {
         "cs" : {
@@ -1629,6 +1819,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komunitní spot"
+          }
+        }
+      }
+    },
+    "Continents" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Světadíly"
           }
         }
       }
@@ -1859,6 +2059,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parta"
+          }
+        }
+      }
+    },
+    "Crew with you and at least one more rider" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crew, ve které jsi ty a aspoň jeden další jezdec"
           }
         }
       }
@@ -2214,6 +2424,16 @@
         }
       }
     },
+    "Every rider who joins your crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každý jezdec, který se přidá do tvojí crew"
+          }
+        }
+      }
+    },
     "Everyone in the crew sees it right away." : {
       "localizations" : {
         "cs" : {
@@ -2294,6 +2514,16 @@
         }
       }
     },
+    "Fill in %lld spots 6 out of 6." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyplň %lld spotů na 6 ze 6."
+          }
+        }
+      }
+    },
     "Fill in a spot 6 out of 6." : {
       "localizations" : {
         "cs" : {
@@ -2314,6 +2544,16 @@
         }
       }
     },
+    "Fill in what's missing on %lld spots that were already on the map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doplň, co chybí, u %lld spotů, které už byly v mapě."
+          }
+        }
+      }
+    },
     "Fill in what's missing on a spot that was already on the map." : {
       "localizations" : {
         "cs" : {
@@ -2330,6 +2570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doplněno"
+          }
+        }
+      }
+    },
+    "Filling in what was missing on a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doplnění toho, co u spotu chybělo"
           }
         }
       }
@@ -2414,6 +2664,16 @@
         }
       }
     },
+    "Founder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakladatel"
+          }
+        }
+      }
+    },
     "Fresh shot" : {
       "localizations" : {
         "cs" : {
@@ -2430,6 +2690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Z fotek"
+          }
+        }
+      }
+    },
+    "From the camera roll" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z galerie"
           }
         }
       }
@@ -2585,12 +2855,42 @@
         }
       }
     },
+    "Have spots in %lld different cities." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty v různých městech: %lld."
+          }
+        }
+      }
+    },
     "Have spots in 5 different cities." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spoty v 5 různých městech."
+          }
+        }
+      }
+    },
+    "Have spots on 3 continents." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty na 3 světadílech."
+          }
+        }
+      }
+    },
+    "Have spots on every continent. The ultimate one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty na všech světadílech. Ultimátní cíl."
           }
         }
       }
@@ -2651,6 +2951,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skrývat a mazat jde jen s rolí Moderator pro toto id v CloudKit Console (Public Database > Users). Obsah se 3 nahlášeními se skryje sám, dokud nerozhodneš."
+          }
+        }
+      }
+    },
+    "How points work" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za co jsou body"
           }
         }
       }
@@ -2772,6 +3082,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importováno"
+          }
+        }
+      }
+    },
+    "Imported spot, %lld points max in total" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot z importu, celkem nejvýš %lld bodů"
+          }
+        }
+      }
+    },
+    "In the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V komunitě"
           }
         }
       }
@@ -2916,6 +3246,16 @@
         }
       }
     },
+    "Leaderboard" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žebříček"
+          }
+        }
+      }
+    },
     "Leave" : {
       "localizations" : {
         "cs" : {
@@ -2992,6 +3332,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jedeme"
+          }
+        }
+      }
+    },
+    "Level grows with points for everything you've done. Nothing expires and nothing goes down." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level roste s body za všechno, co jsi udělal. Nic nevyprší a nic neklesá."
           }
         }
       }
@@ -3132,6 +3482,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poloha je vypnutá"
+          }
+        }
+      }
+    },
+    "Log %lld tricks that have already been done." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapiš %lld triků, které už se tam odjely."
           }
         }
       }
@@ -3417,6 +3777,16 @@
         }
       }
     },
+    "New level" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový level"
+          }
+        }
+      }
+    },
     "New list" : {
       "localizations" : {
         "cs" : {
@@ -3437,6 +3807,16 @@
         }
       }
     },
+    "New photo of a spot older than half a year" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová fotka spotu staršího než půl roku"
+          }
+        }
+      }
+    },
     "New spot" : {
       "localizations" : {
         "cs" : {
@@ -3453,6 +3833,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nové spoty: %lld"
+          }
+        }
+      }
+    },
+    "Next: LVL %lld at %lld points." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další: LVL %1$lld od %2$lld bodů."
           }
         }
       }
@@ -4127,12 +4517,42 @@
         }
       }
     },
+    "Points for everything you add and keep up to date. Nothing expires." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body za všechno, co přidáš a udržuješ aktuální. Nic nevyprší."
+          }
+        }
+      }
+    },
+    "Points for everything you've done, how you get them is under Achievements. Just for fun, no rewards." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body za všechno, co jsi udělal, za co přesně je v Úspěších. Jen pro radost, žádné odměny."
+          }
+        }
+      }
+    },
     "Points: spot %lld, photo %lld, description %lld, status update %lld. Just for fun, no rewards." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Body: spot %lld, fotka %lld, popis %lld, update stavu %lld. Jen pro radost, žádné odměny."
+          }
+        }
+      }
+    },
+    "Popular" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oblíbenec"
           }
         }
       }
@@ -4369,6 +4789,16 @@
         }
       }
     },
+    "Report the status of %lld spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlas stav u %lld spotů."
+          }
+        }
+      }
+    },
     "Restore" : {
       "localizations" : {
         "cs" : {
@@ -4529,6 +4959,16 @@
         }
       }
     },
+    "Send %lld spots or crew invites with Share." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošli přes Sdílet %lld spotů nebo pozvánek do crew."
+          }
+        }
+      }
+    },
     "Send a spot or a crew invite with Share." : {
       "localizations" : {
         "cs" : {
@@ -4615,6 +5055,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sdílet"
+          }
+        }
+      }
+    },
+    "Share %lld spots with the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejni %lld spotů pro komunitu."
           }
         }
       }
@@ -5089,12 +5539,32 @@
         }
       }
     },
+    "Spot filled in 6 out of 6" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot vyplněný na 6 ze 6"
+          }
+        }
+      }
+    },
     "Spot name" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Název spotu"
+          }
+        }
+      }
+    },
+    "Spot or invite sent with Share" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot nebo pozvánka poslaná přes Sdílet"
           }
         }
       }
@@ -5115,6 +5585,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotka spotu, ťukni pro zvětšení"
+          }
+        }
+      }
+    },
+    "Spot shared with the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot zveřejněný pro komunitu"
           }
         }
       }
@@ -5369,6 +5849,16 @@
         }
       }
     },
+    "Start your own crew and get 3 members." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Založ vlastní crew a získej 3 členy."
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "cs" : {
@@ -5385,6 +5875,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hlášení"
+          }
+        }
+      }
+    },
+    "Status update (still there, skatestopped, demolished)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlášení stavu (stojí, zmetalovaný, zbouraný)"
           }
         }
       }
@@ -5465,6 +5965,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Street knowledge pro 2 různé sporty."
+          }
+        }
+      }
+    },
+    "Street knowledge for 3 different sports." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street knowledge pro 3 různé sporty."
+          }
+        }
+      }
+    },
+    "Street knowledge on %lld different spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street knowledge u %lld různých spotů."
           }
         }
       }
@@ -6099,6 +6619,16 @@
         }
       }
     },
+    "Traveller" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cestovatel"
+          }
+        }
+      }
+    },
     "Trick, e.g. 360 tailwhip down the stairs" : {
       "localizations" : {
         "cs" : {
@@ -6589,6 +7119,16 @@
         }
       }
     },
+    "You're on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsi na mapě"
+          }
+        }
+      }
+    },
     "YouTube or Vimeo link" : {
       "localizations" : {
         "cs" : {
@@ -6679,6 +7219,36 @@
         }
       }
     },
+    "Your own spot with your own photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní spot s vlastní fotkou"
+          }
+        }
+      }
+    },
+    "Your own spot without a photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní spot bez fotky"
+          }
+        }
+      }
+    },
+    "Your own spots with your own photo, in other cities, countries and continents. Imports don't count." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní spoty s vlastní fotkou v jiných městech, zemích a na jiných světadílech. Importy se nepočítají."
+          }
+        }
+      }
+    },
     "Your photos waiting for approval: %lld" : {
       "localizations" : {
         "cs" : {
@@ -6695,6 +7265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tvoje hodnocení"
+          }
+        }
+      }
+    },
+    "Your shared spot gets Top" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj zveřejněný spot dostane Top"
           }
         }
       }

@@ -2,15 +2,15 @@ import SwiftUI
 import SwiftData
 import CoreLocation
 
-// Uspechy jako skilltree (2026-12-01). Krystof: "Muj cil neni aby lidi prispivali pravidelne.
-// Nechci aby ta appka byla otravna. Chci aby si zakladali crews, aby cestovali (...) a aby byli
-// s kamosema a shredili, aby to sdileli." a "chci aby vyplnovali spoty komplet a udrzovali je aktualni".
+// Level, body a uspechy (2026-12-01, oprava po buildu 10). Krystof: "ja chci furt jako hlavni vec
+// level a body. Jen jsem nechtel cilit na retention."
 //
-// Pravidla: zadny streak, nic nevyprsi a nic neklesa, pocita se co clovek udelal, ne jak casto.
-// Importy se do cestovani nepocitaji (nejdou nafarmit). Kazda vetev ma vlastni level = kolik
-// odznaku v ni mam, vetve se mezi sebou neporovnavaji. Rozhodnuti a duvody: docs/decisions.md.
+// Pravidla: level = body za celou dobu, nic nevyprsi a nic neklesa, zadne tydny v rade. Body jsou
+// za to, co clovek udelal (vlastni spot s fotkou, kompletni a aktualni spoty, street knowledge,
+// crew, sdileni), import dava malo a ma strop. Uspechy jsou odznaky s urovnemi v peti kategoriich
+// (Komunita, Cestovatel, Udrzbar, Street knowledge, Sdileni). Rozhodnuti a duvody: docs/decisions.md.
 
-/// Vetev skilltree. Kazda ma barvu z mapy a vlastni cestu odznaku.
+/// Kategorie uspechu. Kazda ma barvu z mapy a vlastni odznaky.
 enum SkillBranch: String, CaseIterable, Identifiable {
     case crew, trips, spots, knowledge, sharing
 
@@ -18,19 +18,19 @@ enum SkillBranch: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .crew: String(localized: "Crew", comment: "Skill branch")
-        case .trips: String(localized: "Trips", comment: "Skill branch")
-        case .spots: String(localized: "Spot care", comment: "Skill branch: spots filled in and up to date")
+        case .crew: String(localized: "Community", comment: "Achievement category: crews")
+        case .trips: String(localized: "Traveller", comment: "Achievement category: spots in other cities and countries")
+        case .spots: String(localized: "Caretaker", comment: "Achievement category: spots filled in and up to date")
         case .knowledge: String(localized: "Street knowledge", comment: "Skill branch")
         case .sharing: String(localized: "Sharing", comment: "Skill branch")
         }
     }
 
-    /// Jedna veta: co se v teto vetvi pocita.
+    /// Jedna veta: co se v teto kategorii pocita.
     var about: String {
         switch self {
         case .crew: String(localized: "Riding with your people.")
-        case .trips: String(localized: "Spots far from home. Imports don't count.")
+        case .trips: String(localized: "Your own spots with your own photo, in other cities, countries and continents. Imports don't count.")
         case .spots: String(localized: "Spots filled in and up to date.")
         case .knowledge: String(localized: "ABDs and video parts.")
         case .sharing: String(localized: "Spots that reach other riders.")
@@ -47,7 +47,7 @@ enum SkillBranch: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Ikonka vetve = ikonka jejiho typickeho odznaku.
+    /// Ikonka kategorie = ikonka jejiho typickeho odznaku.
     var glyph: String {
         switch self {
         case .crew: "badge-crewUp"
@@ -60,49 +60,78 @@ enum SkillBranch: String, CaseIterable, Identifiable {
 
     var badges: [Badge] { Badge.allCases.filter { $0.branch == self } }
 
-    /// Level vetve = pocet ziskanych odznaku v ni (nikdy neklesa, odznak se neodebira).
-    func level(_ stats: BadgeStats) -> Int { badges.filter { $0.isEarned(by: stats) }.count }
+    /// Kolik urovni odznaku v kategorii mam (nikdy neklesa).
+    func level(_ stats: BadgeStats) -> Int { badges.map { $0.level(stats) }.reduce(0, +) }
+
+    /// Kolik urovni v kategorii je celkem.
+    var maxLevel: Int { badges.map(\.maxLevel).reduce(0, +) }
 }
 
-/// Odznaky. Poradi v ramci vetve = cesta od snadneho k tezsimu.
+/// Odznaky s urovnemi. Poradi v kategorii = cesta od snadneho k tezsimu.
 enum Badge: String, CaseIterable, Identifiable {
     case profile
-    case crewUp, plusOne, fullCrew, session
-    case outOfTown, tripList, tour, longHaul
-    case dialed, filledIn, statusCheck, freshShot, spotBook
-    case abd, videoPart, bedna, noLabels
+    case crewUp, plusOne, founder, favorite, fullCrew, session
+    case firstShot, tour, abroad, continents
+    case dialed, filledIn, statusCheck, freshShot
+    case abd, videoPart, noLabels, bedna
     case passItOn, onTheMap, guestShot, topSpot
 
     var id: String { rawValue }
 
-    /// Profil je start, nepatri do zadne vetve.
+    /// Profil je start, nepatri do zadne kategorie.
     var branch: SkillBranch? {
         switch self {
         case .profile: nil
-        case .crewUp, .plusOne, .fullCrew, .session: .crew
-        case .outOfTown, .tripList, .tour, .longHaul: .trips
-        case .dialed, .filledIn, .statusCheck, .freshShot, .spotBook: .spots
-        case .abd, .videoPart, .bedna, .noLabels: .knowledge
+        case .crewUp, .plusOne, .founder, .favorite, .fullCrew, .session: .crew
+        case .firstShot, .tour, .abroad, .continents: .trips
+        case .dialed, .filledIn, .statusCheck, .freshShot: .spots
+        case .abd, .videoPart, .noLabels, .bedna: .knowledge
         case .passItOn, .onTheMap, .guestShot, .topSpot: .sharing
         }
     }
+
+    /// Hranice urovni (kolik je potreba na 1., 2., ... uroven). Udrzbar jde do velkych cisel:
+    /// "Jsou lidi co budou mit treba 1000 spotu a budou to pouzivat roky."
+    var tiers: [Int] {
+        switch self {
+        case .profile, .crewUp, .plusOne, .firstShot: [1]
+        case .founder, .favorite: [3]
+        case .fullCrew: [5]
+        case .session: [1, 10]
+        case .tour: [3, 5, 10, 25]
+        case .abroad: [1, 5, 20]
+        case .continents: [2, 3, 6]
+        case .dialed, .statusCheck: [1, 10, 50, 250, 1000]
+        case .filledIn: [1, 10, 50, 250]
+        case .freshShot: [1, 10, 50, 200]
+        case .abd, .videoPart: [1, 10, 50, 100]
+        case .noLabels: [2, 3]
+        case .bedna: [10, 50, 200]
+        case .passItOn, .onTheMap: [1, 10, 50, 200]
+        case .guestShot: [1, 10, 50]
+        case .topSpot: [1, 5, 25]
+        }
+    }
+
+    var maxLevel: Int { tiers.count }
 
     var name: String {
         switch self {
         case .profile: String(localized: "Profile", comment: "Badge")
         case .crewUp: String(localized: "Crew up", comment: "Badge")
         case .plusOne: String(localized: "Plus one", comment: "Badge")
+        case .founder: String(localized: "Founder", comment: "Badge: start a crew and get 3 members")
+        case .favorite: String(localized: "Popular", comment: "Badge: be in 3 crews at once")
         case .fullCrew: String(localized: "Full squad", comment: "Badge")
         case .session: String(localized: "Session", comment: "Badge")
-        case .outOfTown: String(localized: "Out of town", comment: "Badge")
-        case .tripList: String(localized: "Trip list", comment: "Badge")
+        case .firstShot: String(localized: "From the camera roll", comment: "Badge: first spot added from your own photo")
         case .tour: String(localized: "Tour", comment: "Badge")
-        case .longHaul: String(localized: "Long haul", comment: "Badge")
+        case .abroad: String(localized: "Abroad", comment: "Badge: spots in another country")
+        case .continents: String(localized: "Continents", comment: "Badge")
         case .dialed: String(localized: "Dialed", comment: "Badge: spot filled in completely")
         case .filledIn: String(localized: "Filled in", comment: "Badge")
         case .statusCheck: String(localized: "Status check", comment: "Badge")
         case .freshShot: String(localized: "Fresh shot", comment: "Badge")
-        case .spotBook: String(localized: "Spot book", comment: "Badge")
         case .abd: String(localized: "ABD", comment: "Badge")
         case .videoPart: String(localized: "Video part", comment: "Badge")
         case .bedna: String(localized: "Walking archive", comment: "Badge, Czech: Bedna (slang for a clever head)")
@@ -114,31 +143,76 @@ enum Badge: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Podminka jednou vetou.
-    var requirement: String {
+    /// Podminka jedne urovne jednou vetou (`need` = hranice z `tiers`).
+    func requirement(_ need: Int) -> String {
         switch self {
         case .profile: String(localized: "Pick a nickname and what you ride.", comment: "Badge requirement")
         case .crewUp: String(localized: "Start a crew or join one.", comment: "Badge requirement")
         case .plusOne: String(localized: "Someone joins your crew through your invite.", comment: "Badge requirement")
+        case .founder: String(localized: "Start your own crew and get 3 members.", comment: "Badge requirement")
+        case .favorite: String(localized: "Be in 3 crews at once.", comment: "Badge requirement")
         case .fullCrew: String(localized: "Be in a crew of 5 or more.", comment: "Badge requirement")
-        case .session: String(localized: "3 people from your crew rate the same spot.", comment: "Badge requirement")
-        case .outOfTown: String(localized: "Add or save a spot 100 km from where most of your spots are.", comment: "Badge requirement")
-        case .tripList: String(localized: "Make a list with 5 spots outside your city.", comment: "Badge requirement")
-        case .tour: String(localized: "Have spots in 5 different cities.", comment: "Badge requirement")
-        case .longHaul: String(localized: "Add or save a spot 1000 km from home.", comment: "Badge requirement")
-        case .dialed: String(localized: "Fill in a spot 6 out of 6.", comment: "Badge requirement")
-        case .filledIn: String(localized: "Fill in what's missing on a spot that was already on the map.", comment: "Badge requirement")
-        case .statusCheck: String(localized: "Report if a spot is still there, skatestopped or demolished.", comment: "Badge requirement")
-        case .freshShot: String(localized: "Add a new photo to a spot older than half a year.", comment: "Badge requirement")
-        case .spotBook: String(localized: "Have 10 spots filled in 6 out of 6.", comment: "Badge requirement")
-        case .abd: String(localized: "Log a trick that's already been done on a spot.", comment: "Badge requirement")
-        case .videoPart: String(localized: "Add a video part to a spot.", comment: "Badge requirement")
-        case .bedna: String(localized: "Street knowledge on 10 different spots.", comment: "Badge requirement")
-        case .noLabels: String(localized: "Street knowledge for 2 different sports.", comment: "Badge requirement")
-        case .passItOn: String(localized: "Send a spot or a crew invite with Share.", comment: "Badge requirement")
-        case .onTheMap: String(localized: "Share a spot with the community.", comment: "Badge requirement")
-        case .guestShot: String(localized: "Approve a photo someone added to your spot.", comment: "Badge requirement")
-        case .topSpot: String(localized: "Your shared spot gets Top from other riders.", comment: "Badge requirement")
+        case .session:
+            need == 1
+                ? String(localized: "3 people from your crew rate the same spot.", comment: "Badge requirement")
+                : String(localized: "3 people from your crew rate the same spot, on \(need) spots.", comment: "Badge requirement, plural")
+        case .firstShot: String(localized: "Add your first spot from your own photo.", comment: "Badge requirement")
+        case .tour: String(localized: "Have spots in \(need) different cities.", comment: "Badge requirement, plural")
+        case .abroad:
+            need == 1
+                ? String(localized: "Add a spot in another country.", comment: "Badge requirement")
+                : String(localized: "Add \(need) spots in other countries.", comment: "Badge requirement, plural")
+        case .continents:
+            switch need {
+            case 2: String(localized: "Add a spot on another continent.", comment: "Badge requirement")
+            case 3: String(localized: "Have spots on 3 continents.", comment: "Badge requirement")
+            default: String(localized: "Have spots on every continent. The ultimate one.", comment: "Badge requirement")
+            }
+        case .dialed:
+            need == 1
+                ? String(localized: "Fill in a spot 6 out of 6.", comment: "Badge requirement")
+                : String(localized: "Fill in \(need) spots 6 out of 6.", comment: "Badge requirement, plural")
+        case .filledIn:
+            need == 1
+                ? String(localized: "Fill in what's missing on a spot that was already on the map.", comment: "Badge requirement")
+                : String(localized: "Fill in what's missing on \(need) spots that were already on the map.", comment: "Badge requirement, plural")
+        case .statusCheck:
+            need == 1
+                ? String(localized: "Report if a spot is still there, skatestopped or demolished.", comment: "Badge requirement")
+                : String(localized: "Report the status of \(need) spots.", comment: "Badge requirement, plural")
+        case .freshShot:
+            need == 1
+                ? String(localized: "Add a new photo to a spot older than half a year.", comment: "Badge requirement")
+                : String(localized: "Add new photos to \(need) spots older than half a year.", comment: "Badge requirement, plural")
+        case .abd:
+            need == 1
+                ? String(localized: "Log a trick that's already been done on a spot.", comment: "Badge requirement")
+                : String(localized: "Log \(need) tricks that have already been done.", comment: "Badge requirement, plural")
+        case .videoPart:
+            need == 1
+                ? String(localized: "Add a video part to a spot.", comment: "Badge requirement")
+                : String(localized: "Add \(need) video parts to spots.", comment: "Badge requirement, plural")
+        case .noLabels:
+            need == 2
+                ? String(localized: "Street knowledge for 2 different sports.", comment: "Badge requirement")
+                : String(localized: "Street knowledge for 3 different sports.", comment: "Badge requirement")
+        case .bedna: String(localized: "Street knowledge on \(need) different spots.", comment: "Badge requirement, plural")
+        case .passItOn:
+            need == 1
+                ? String(localized: "Send a spot or a crew invite with Share.", comment: "Badge requirement")
+                : String(localized: "Send \(need) spots or crew invites with Share.", comment: "Badge requirement, plural")
+        case .onTheMap:
+            need == 1
+                ? String(localized: "Share a spot with the community.", comment: "Badge requirement")
+                : String(localized: "Share \(need) spots with the community.", comment: "Badge requirement, plural")
+        case .guestShot:
+            need == 1
+                ? String(localized: "Approve a photo someone added to your spot.", comment: "Badge requirement")
+                : String(localized: "Approve \(need) photos others added to your spots.", comment: "Badge requirement, plural")
+        case .topSpot:
+            need == 1
+                ? String(localized: "Your shared spot gets Top from other riders.", comment: "Badge requirement")
+                : String(localized: "\(need) of your shared spots get Top from other riders.", comment: "Badge requirement, plural")
         }
     }
 
@@ -149,59 +223,84 @@ enum Badge: String, CaseIterable, Identifiable {
 
     var glyphColor: Color { color == SpotrColors.drop ? SpotrColors.darkGlyph : .white }
 
-    /// Kolik mam a kolik je potreba.
-    func progress(_ s: BadgeStats) -> (have: Int, need: Int) {
+    /// Kolik toho mam (cislo, ktere se porovnava s `tiers`).
+    func count(_ s: BadgeStats) -> Int {
         switch self {
-        case .profile: (s.profileDone ? 1 : 0, 1)
-        case .crewUp: (s.crews, 1)
-        case .plusOne: (s.invitesAccepted, 1)
-        case .fullCrew: (s.biggestCrew, 5)
-        case .session: (s.crewSessions, 1)
-        case .outOfTown: (s.farthestKm >= 100 ? 1 : 0, 1)
-        case .tripList: (s.tripListSpots, 5)
-        case .tour: (s.cities, 5)
-        case .longHaul: (s.farthestKm >= 1000 ? 1 : 0, 1)
-        case .dialed: (s.completeSpots, 1)
-        case .filledIn: (s.filledIn, 1)
-        case .statusCheck: (s.statusUpdates, 1)
-        case .freshShot: (s.freshShots, 1)
-        case .spotBook: (s.completeSpots, 10)
-        case .abd: (s.abds, 1)
-        case .videoPart: (s.videoParts, 1)
-        case .bedna: (s.knowledgeSpots, 10)
-        case .noLabels: (s.knowledgeSports, 2)
-        case .passItOn: (s.shares, 1)
-        case .onTheMap: (s.published, 1)
-        case .guestShot: (s.guestShots, 1)
-        case .topSpot: (s.topSpots, 1)
+        case .profile: s.profileDone ? 1 : 0
+        case .crewUp: s.crews
+        case .plusOne: s.invitesAccepted
+        case .founder: s.ownCrewMembers
+        case .favorite: s.realCrews
+        case .fullCrew: s.biggestCrew
+        case .session: s.crewSessions
+        case .firstShot: s.photoSpots
+        case .tour: s.cities
+        case .abroad: s.abroadSpots
+        case .continents: s.continents
+        case .dialed: s.completeSpots
+        case .filledIn: s.filledIn
+        case .statusCheck: s.statusUpdates
+        case .freshShot: s.freshShots
+        case .abd: s.abds
+        case .videoPart: s.videoParts
+        case .noLabels: s.knowledgeSports
+        case .bedna: s.knowledgeSpots
+        case .passItOn: s.shares
+        case .onTheMap: s.published
+        case .guestShot: s.guestShots
+        case .topSpot: s.topSpots
         }
     }
 
-    func isEarned(by stats: BadgeStats) -> Bool {
-        let p = progress(stats)
-        return p.have >= p.need
+    /// Ziskana uroven (0 = jeste nic).
+    func level(_ s: BadgeStats) -> Int {
+        let have = count(s)
+        return tiers.filter { have >= $0 }.count
     }
 
+    /// Dalsi hranice, nil = vsechny urovne hotove.
+    func nextNeed(_ s: BadgeStats) -> Int? {
+        let have = count(s)
+        return tiers.first { have < $0 }
+    }
+
+    func isEarned(by stats: BadgeStats) -> Bool { level(stats) > 0 }
+
     static func earned(by stats: BadgeStats) -> [Badge] { allCases.filter { $0.isEarned(by: stats) } }
+
+    /// Vsechny urovne vsech odznaku (pro "12 z 80").
+    static var totalLevels: Int { allCases.map(\.maxLevel).reduce(0, +) }
+
+    static func earnedLevels(_ s: BadgeStats) -> Int { allCases.map { $0.level(s) }.reduce(0, +) }
 }
 
-/// Co se pro odznaky pocita. Vsechno z telefonu (moje spoty, seznamy, crew, hodnoceni, street
-/// knowledge, zapis `AchievementLog`) a z poctu ve verejne databazi (zverejnene spoty, updaty stavu).
+/// Co se pro body a odznaky pocita. Vsechno z telefonu (moje spoty, seznamy, crew, hodnoceni,
+/// street knowledge, zapis `AchievementLog`) a z poctu ve verejne databazi (zverejnene spoty, updaty stavu).
 struct BadgeStats: Equatable {
     var profileDone = false
-    // Crew
+    // Komunita (crew)
     var crews = 0
+    /// Crew, ve kterych je se mnou aspon jeden dalsi clovek.
+    var realCrews = 0
     /// Moje crew, do ktere se nekdo pridal na pozvanku (pocet takovych crew).
     var invitesAccepted = 0
+    /// Nejvic lidi, kteri se pridali do jedne moji crew (bez me).
+    var ownCrewMembers = 0
+    /// Vsichni lidi, kteri se pridali do mych crew (bez me), pro body.
+    var joinedPeople = 0
     var biggestCrew = 0
     /// Spoty v crew, ktere ohodnotili aspon 3 lidi z crew.
     var crewSessions = 0
-    // Cestovani (bez importu)
-    var farthestKm = 0
+    // Spoty a Cestovatel (jen vlastni spot s vlastni fotkou, ne import)
+    var photoSpots = 0
+    /// Moje spoty pridane v appce bez fotky (pro body).
+    var plainSpots = 0
+    /// Moje spoty z importu (pro body, se stropem).
+    var importedSpots = 0
     var cities = 0
-    /// Nejvic spotu mimo moje mesto v jednom seznamu.
-    var tripListSpots = 0
-    // Spoty
+    var abroadSpots = 0
+    var continents = 0
+    // Udrzbar
     var completeSpots = 0
     var filledIn = 0
     var statusUpdates = 0
@@ -217,6 +316,9 @@ struct BadgeStats: Equatable {
     var guestShots = 0
     var topSpots = 0
 
+    /// Body za celou dobu (z nich je level).
+    var points: Int { RiderPoints.total(self) }
+
     /// Spocita, co jde z databaze v telefonu a ze zapisu.
     @MainActor
     static func collect(context: ModelContext, myID: String, nickname: String, sports: [Sport],
@@ -226,10 +328,14 @@ struct BadgeStats: Equatable {
         let isMe: (String) -> Bool = { $0.isEmpty || $0 == me || $0 == myID }
         s.profileDone = !nickname.trimmingCharacters(in: .whitespaces).isEmpty && !sports.isEmpty
 
-        // Crew
+        // Komunita
         let crews = (try? context.fetch(FetchDescriptor<SpotCrew>())) ?? []
+        let ownCrews = crews.filter { !$0.isJoined }
         s.crews = crews.count
-        s.invitesAccepted = crews.filter { !$0.isJoined && $0.memberCount >= 2 }.count
+        s.realCrews = crews.filter { $0.memberCount >= 2 }.count
+        s.invitesAccepted = ownCrews.filter { $0.memberCount >= 2 }.count
+        s.ownCrewMembers = ownCrews.map { max(0, $0.memberCount - 1) }.max() ?? 0
+        s.joinedPeople = ownCrews.map { max(0, $0.memberCount - 1) }.reduce(0, +)
         s.biggestCrew = crews.map(\.memberCount).max() ?? 0
         let crewZones = Set(crews.map(\.zoneName))
         let ratings = (try? context.fetch(FetchDescriptor<SpotRating>())) ?? []
@@ -239,24 +345,23 @@ struct BadgeStats: Equatable {
         }
         s.crewSessions = raters.values.filter { $0.count >= 3 }.count
 
-        // Cestovani: domov = mesto (geohash 4) s nejvic mymi spoty (i z importu), daleko = muj spot
-        // pridany v appce nebo spot ulozeny do seznamu, ale nikdy z importu.
+        // Moje spoty: s vlastni fotkou (pridane v appce), bez fotky, z importu.
         let all = (try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { !$0.isSample }))) ?? []
         let mine = all.filter { !$0.isCommunity && !$0.isAddedByOther(myID: myID) }
-        let mineIDs = Set(mine.map(\.id))
-        let entries = (try? context.fetch(FetchDescriptor<ListEntry>())) ?? []
-        let byID = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let listed = Set(entries.map(\.spotID))
-        let travel = all.filter { $0.importSource.isEmpty && (listed.contains($0.id) || mineIDs.contains($0.id)) }
-        let lists = Dictionary(grouping: entries, by: \.listID).values.map { group in
-            group.compactMap { byID[$0.spotID] }.filter { $0.importSource.isEmpty }.map(\.coordinate)
-        }
-        let trip = TravelStats.compute(home: mine.map(\.coordinate), visited: travel.map(\.coordinate), lists: lists)
-        s.farthestKm = trip.farthestKm
-        s.cities = trip.cities
-        s.tripListSpots = trip.bestTripList
+        let own = mine.filter { $0.importSource.isEmpty }
+        let withPhoto = own.filter { !$0.photoIDs.isEmpty }.sorted { $0.createdAt < $1.createdAt }
+        s.photoSpots = withPhoto.count
+        s.plainSpots = own.count - withPhoto.count
+        s.importedSpots = mine.count - own.count
 
-        // Spoty
+        // Cestovatel: mesto, zeme a svetadil z polohy spotu (`PlaceResolver`, ulozene u spotu).
+        let places = withPhoto.compactMap(\.place)
+        let trip = TravelStats.compute(places)
+        s.cities = trip.cities
+        s.abroadSpots = trip.abroadSpots
+        s.continents = trip.continents
+
+        // Udrzbar
         s.completeSpots = mine.filter { SpotCompleteness(spot: $0).isComplete }.count
         s.filledIn = log.filledIn
         s.statusUpdates = max(log.statusUpdates, contributions?.updates ?? 0)
@@ -283,44 +388,96 @@ struct BadgeStats: Equatable {
     }
 }
 
-/// Cestovani jako cisty vypocet (testovatelny): domov, nejvzdalenejsi spot, pocet mest, trip list.
+/// Body za celou dobu. Nic nevyprsi, nic neklesa. Import dava malo a ma strop, at jeden import
+/// Google seznamu neudela krale.
+enum RiderPoints {
+    struct Rule: Identifiable {
+        let id: String
+        let points: Int
+        let text: String
+    }
+
+    static let photoSpot = 10, plainSpot = 3, importedSpot = 1, importCap = 50
+    static let completeSpot = 5, filledIn = 3, statusUpdate = 2, freshShot = 3
+    static let knowledge = 3
+    static let crew = 10, joinedPerson = 5
+    static let share = 2, published = 5, guestShot = 2, topSpot = 10
+
+    static func total(_ s: BadgeStats) -> Int {
+        var p = s.photoSpots * photoSpot + s.plainSpots * plainSpot
+        p += min(s.importedSpots * importedSpot, importCap)
+        p += s.completeSpots * completeSpot + s.filledIn * filledIn + s.statusUpdates * statusUpdate + s.freshShots * freshShot
+        p += (s.abds + s.videoParts) * knowledge
+        p += s.realCrews * crew + s.joinedPeople * joinedPerson
+        p += s.shares * share + s.published * published + s.guestShots * guestShot + s.topSpots * topSpot
+        return p
+    }
+
+    /// Za co jsou body, pro vysvetleni v Uspesich.
+    static var rules: [Rule] {
+        [
+            Rule(id: "photoSpot", points: photoSpot, text: String(localized: "Your own spot with your own photo")),
+            Rule(id: "plainSpot", points: plainSpot, text: String(localized: "Your own spot without a photo")),
+            Rule(id: "complete", points: completeSpot, text: String(localized: "Spot filled in 6 out of 6")),
+            Rule(id: "filledIn", points: filledIn, text: String(localized: "Filling in what was missing on a spot")),
+            Rule(id: "fresh", points: freshShot, text: String(localized: "New photo of a spot older than half a year")),
+            Rule(id: "status", points: statusUpdate, text: String(localized: "Status update (still there, skatestopped, demolished)")),
+            Rule(id: "knowledge", points: knowledge, text: String(localized: "ABD or video part")),
+            Rule(id: "crew", points: crew, text: String(localized: "Crew with you and at least one more rider")),
+            Rule(id: "joined", points: joinedPerson, text: String(localized: "Every rider who joins your crew")),
+            Rule(id: "published", points: published, text: String(localized: "Spot shared with the community")),
+            Rule(id: "share", points: share, text: String(localized: "Spot or invite sent with Share")),
+            Rule(id: "guest", points: guestShot, text: String(localized: "Approved photo from someone else")),
+            Rule(id: "top", points: topSpot, text: String(localized: "Your shared spot gets Top")),
+            Rule(id: "import", points: importedSpot, text: String(localized: "Imported spot, \(importCap) points max in total")),
+        ]
+    }
+}
+
+/// Level z bodu za celou dobu. Hranice 5 x n x (n - 1): level 2 = 10 bodu (prvni spot s fotkou),
+/// 3 = 30, 5 = 100, 10 = 450, 20 = 1900, 50 = 12 250. Bez stropu, roste porad, jen pomaleji.
+enum RiderLevel {
+    /// Kolik bodu je potreba na level `n` (level 1 = 0).
+    static func threshold(_ n: Int) -> Int { n <= 1 ? 0 : 5 * n * (n - 1) }
+
+    static func level(for points: Int) -> Int {
+        var n = 1
+        while threshold(n + 1) <= points { n += 1 }
+        return n
+    }
+
+    /// Postup k dalsimu levelu: kolik mam od zacatku levelu a kolik je potreba.
+    static func progress(_ points: Int) -> (level: Int, have: Int, need: Int) {
+        let n = level(for: points)
+        let start = threshold(n)
+        return (n, points - start, threshold(n + 1) - start)
+    }
+}
+
+/// Cestovatel jako cisty vypocet (testovatelny): mesta, spoty v cizine a svetadily.
 enum TravelStats {
     struct Result: Equatable {
-        var farthestKm = 0
+        var homeCountry: String?
         var cities = 0
-        var bestTripList = 0
+        var abroadSpots = 0
+        var continents = 0
     }
 
-    /// Mimo mesto = dal nez 50 km od domova.
-    static let outsideKm = 50.0
-
-    /// - Parameters:
-    ///   - home: moje spoty (i z importu), podle nich se urci domov (mesto s nejvic spoty).
-    ///   - visited: spoty, ktere se pocitaji do cestovani (bez importu).
-    ///   - lists: spoty v kazdem seznamu (bez importu).
-    static func compute(home: [CLLocationCoordinate2D], visited: [CLLocationCoordinate2D], lists: [[CLLocationCoordinate2D]]) -> Result {
+    /// - Parameter places: misto kazdeho spotu, ktery se pocita (vlastni s vlastni fotkou, bez importu),
+    ///   od nejstarsiho. Domov = zeme s nejvic spoty, pri shode ta, kde je prvni spot.
+    static func compute(_ places: [SpotPlace]) -> Result {
         var result = Result()
-        result.cities = Set(visited.map(cell)).count
-        guard let center = homeCenter(home) else { return result }
-        let homeLoc = CLLocation(latitude: center.latitude, longitude: center.longitude)
-        let km: (CLLocationCoordinate2D) -> Double = { CLLocation(latitude: $0.latitude, longitude: $0.longitude).distance(from: homeLoc) / 1000 }
-        result.farthestKm = Int(visited.map(km).max() ?? 0)
-        result.bestTripList = lists.map { $0.filter { km($0) > outsideKm }.count }.max() ?? 0
+        let countries = places.map(\.country).filter { !$0.isEmpty }
+        guard !countries.isEmpty else { return result }
+        var counts: [String: Int] = [:]
+        for c in countries { counts[c, default: 0] += 1 }
+        let best = counts.values.max() ?? 0
+        let home = countries.first { counts[$0] == best }
+        result.homeCountry = home
+        result.cities = Set(places.filter { !$0.city.isEmpty }.map { "\($0.country)|\($0.city)" }).count
+        result.abroadSpots = countries.filter { $0 != home }.count
+        result.continents = Set(countries.compactMap(Continent.of)).count
         return result
-    }
-
-    /// Mesto = dlazdice geohash 4 (zhruba 20 x 40 km).
-    static func cell(_ c: CLLocationCoordinate2D) -> String {
-        Geohash.encode(latitude: c.latitude, longitude: c.longitude, precision: 4)
-    }
-
-    /// Stred mesta s nejvic spoty (prumer spotu v nem). Nil = zadne spoty.
-    static func homeCenter(_ spots: [CLLocationCoordinate2D]) -> CLLocationCoordinate2D? {
-        let groups = Dictionary(grouping: spots, by: cell)
-        guard let best = groups.max(by: { $0.value.count == $1.value.count ? $0.key > $1.key : $0.value.count < $1.value.count })?.value else { return nil }
-        let lat = best.map(\.latitude).reduce(0, +) / Double(best.count)
-        let lon = best.map(\.longitude).reduce(0, +) / Double(best.count)
-        return CLLocationCoordinate2D(latitude: lat, longitude: lon)
     }
 }
 
@@ -373,34 +530,46 @@ enum AchievementLog {
     }
 }
 
-/// Ktere odznaky uz jsem videl (oznameni jen jednou) a fronta novych.
+/// Co se oznamuje: nova uroven odznaku, nebo novy level jezdce.
+enum Milestone: Equatable {
+    case badge(Badge, level: Int)
+    case riderLevel(Int)
+}
+
+/// Ktere urovne uz jsem videl (oznameni jen jednou) a fronta novych.
 @MainActor @Observable
 final class BadgeTracker {
     static let shared = BadgeTracker()
 
     private(set) var stats = BadgeStats()
-    /// Novy odznak, prave oznameny (maly prouzek nahore).
-    private(set) var celebrating: Badge?
-    /// Uvod do odznaku po prvnim spusteni (po onboardingu).
+    /// Prave oznamene (maly prouzek nahore).
+    private(set) var celebrating: Milestone?
+    /// Uvod po prvnim spusteni (po onboardingu).
     var showIntro = false
 
     @ObservationIgnored private var container: ModelContainer?
-    @ObservationIgnored private var queue: [Badge] = []
+    @ObservationIgnored private var queue: [Milestone] = []
     @ObservationIgnored private var seen: Set<String>
+    @ObservationIgnored private var seenLevel: Int
     @ObservationIgnored private var observer: NSObjectProtocol?
     @ObservationIgnored private var pending: Task<Void, Never>?
     /// Jeste nikdy nepocitano: co uz mam (stary uzivatel po aktualizaci), se oznamovat nebude.
     @ObservationIgnored private var isFirstRun: Bool
 
-    private static let seenKey = "badges.seen.v2"
+    /// Od buildu 11 "odznak.uroven" (v2 byly jen odznaky bez urovni).
+    private static let seenKey = "badges.seen.v3"
+    private static let levelKey = "badges.seenLevel"
 
     private init() {
         let stored = UserDefaults.standard.stringArray(forKey: Self.seenKey)
         seen = Set(stored ?? [])
+        seenLevel = UserDefaults.standard.integer(forKey: Self.levelKey)
         isFirstRun = stored == nil
     }
 
     var earned: [Badge] { Badge.earned(by: stats) }
+    var points: Int { stats.points }
+    var level: Int { RiderLevel.level(for: points) }
 
     func start(container: ModelContainer) {
         guard self.container == nil else { return }
@@ -427,17 +596,34 @@ final class BadgeTracker {
         let new = BadgeStats.collect(context: context, myID: sync.myID, nickname: sync.nickname, sports: sync.sports,
                                      contributions: Community.shared.contributions, log: AchievementLog.snapshot)
         if new != stats { stats = new }
-        let earnedNow = Set(Badge.earned(by: new).map(\.rawValue))
-        let fresh = Badge.allCases.filter { earnedNow.contains($0.rawValue) && !seen.contains($0.rawValue) }
-        guard !fresh.isEmpty || isFirstRun else { return }
-        seen.formUnion(earnedNow)
+        var reached = Set<String>()
+        var fresh: [Milestone] = []
+        for badge in Badge.allCases {
+            let level = badge.level(new)
+            guard level > 0 else { continue }
+            for l in 1...level {
+                let key = "\(badge.rawValue).\(l)"
+                reached.insert(key)
+                // Jen nejvyssi nova uroven (kdo preskoci dve naraz, uvidi jedno oznameni).
+                if !seen.contains(key) && l == level { fresh.append(.badge(badge, level: l)) }
+            }
+        }
+        let riderLevel = RiderLevel.level(for: new.points)
+        let newLevel = riderLevel > max(seenLevel, 1)
+        guard !fresh.isEmpty || newLevel || !reached.isSubset(of: seen) || isFirstRun else { return }
+        seen.formUnion(reached)
         UserDefaults.standard.set(Array(seen), forKey: Self.seenKey)
+        if riderLevel > seenLevel {
+            seenLevel = riderLevel
+            UserDefaults.standard.set(riderLevel, forKey: Self.levelKey)
+        }
         if isFirstRun {
             isFirstRun = false
             return
         }
         // Behem uvodu se profil ukaze primo v nem.
-        queue += fresh.filter { !(showIntro && $0 == .profile) }
+        queue += fresh.filter { !(showIntro && $0 == .badge(.profile, level: 1)) }
+        if newLevel { queue.append(.riderLevel(riderLevel)) }
         showNext()
     }
 
@@ -451,12 +637,12 @@ final class BadgeTracker {
 
     private func showNext() {
         guard celebrating == nil, !showIntro, !queue.isEmpty else { return }
-        let badge = queue.removeFirst()
-        celebrating = badge
-        CelebrationWindow.show(badge) { BadgeTracker.shared.dismissCelebration() }
+        let next = queue.removeFirst()
+        celebrating = next
+        CelebrationWindow.show(next) { BadgeTracker.shared.dismissCelebration() }
     }
 
-    /// Po onboardingu: uvod s prvnim odznakem (Profil) a vetvemi.
+    /// Po onboardingu: uvod s prvnim odznakem (Profil), levelem a kategoriemi.
     func onboardingFinished() {
         showIntro = true
         refresh()
@@ -468,9 +654,9 @@ final class BadgeTracker {
     }
 
     #if DEBUG
-    /// Jen simulator (`-celebrate <id>`): ukaze oznameni odznaku.
-    func celebrateForDemo(_ badge: Badge) {
-        queue.append(badge)
+    /// Jen simulator (`-celebrate <id>` nebo `-celebrate level`): ukaze oznameni.
+    func celebrateForDemo(_ milestone: Milestone) {
+        queue.append(milestone)
         showNext()
     }
     #endif

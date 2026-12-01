@@ -83,8 +83,8 @@ struct PendingPhotosView: View {
 
 // MARK: - Zebricek a odznaky
 
-/// Body z faze 3 a kdo prispel nejvic. Od 2026-12-01 nenapadne (radek dole v menu), Krystof
-/// nechce soutez ani tlak na pravidelnost. Hlavni jsou odznaky ve vetvich (`AchievementsView`).
+/// Zebricek: kdo ma nejvic bodu za celou dobu. Nenapadne (radek dole v menu), Krystof nechce
+/// soutez ani tlak na pravidelnost. Level a body jsou hlavne na karte profilu a v Uspesich.
 struct LeaderboardView: View {
     @State private var entries: [LeaderEntry] = []
     @State private var isLoading = true
@@ -95,7 +95,7 @@ struct LeaderboardView: View {
     var body: some View {
         List {
             Section {
-                MyPointsCard(contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
+                MyPointsCard(points: BadgeTracker.shared.points, contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
             }
             Section {
                 if isLoading {
@@ -116,12 +116,12 @@ struct LeaderboardView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(entry.nickname.isEmpty ? String(localized: "A rider") : entry.nickname)
                                 .font(.body.weight(entry.isMe ? .heavy : .semibold))
-                            Text(CountText.spots(entry.contributions.spots) + ", " + CountText.photos(entry.contributions.photos))
-                                .font(.footnote)
+                            Text(verbatim: "LVL \(entry.level)")
+                                .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text("\(entry.contributions.points)")
+                        Text("\(entry.points)")
                             .font(.body.weight(.heavy))
                             .monospacedDigit()
                     }
@@ -130,10 +130,10 @@ struct LeaderboardView: View {
             } header: {
                 Text("Top riders")
             } footer: {
-                Text("Points: spot \(Contributions.spotPoints), photo \(Contributions.photoPoints), description \(Contributions.notePoints), status update \(Contributions.updatePoints). Just for fun, no rewards.")
+                Text("Points for everything you've done, how you get them is under Achievements. Just for fun, no rewards.")
             }
         }
-        .navigationTitle("Points")
+        .navigationTitle("Leaderboard")
         .navigationBarTitleDisplayMode(.inline)
         .fontDesign(.rounded)
         .refreshable { await load() }
@@ -153,20 +153,16 @@ struct LeaderboardView: View {
 }
 
 private struct MyPointsCard: View {
+    let points: Int
     let contributions: Contributions
     let canContribute: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(contributions.points)")
-                    .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                Text("points")
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            LevelProgress(points: points, compact: true)
+            Text("In the community")
+                .font(.caption.weight(.heavy))
+                .foregroundStyle(.secondary)
             HStack(spacing: 16) {
                 stat(contributions.spots, "Spots")
                 stat(contributions.photos, "Photos")

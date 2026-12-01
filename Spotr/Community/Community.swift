@@ -856,11 +856,15 @@ final class Community {
             contributions = counts
             if let data = try? JSONEncoder().encode(counts) { UserDefaults.standard.set(data, forKey: Keys.contributions) }
 
-            BadgeTracker.shared.scheduleRefresh()
+            // Body a level jsou za vsechno, co jsem udelal (i crew, street knowledge, udrzba), ne jen
+            // za verejnou databazi. Spocita je `BadgeTracker` z telefonu (od buildu 11).
+            BadgeTracker.shared.refresh()
+            let points = BadgeTracker.shared.points
 
             let profile = CKRecord(recordType: PublicRecord.profile, recordID: CKRecord.ID(recordName: PublicRecord.profileName(me)))
             profile["nickname"] = nickname
-            profile["points"] = Int64(counts.points)
+            profile["points"] = Int64(points)
+            profile["level"] = Int64(RiderLevel.level(for: points))
             profile["spots"] = Int64(counts.spots)
             profile["photos"] = Int64(counts.photos)
             profile["notes"] = Int64(counts.notes)
@@ -883,9 +887,10 @@ final class Community {
             counts.photos = Int(record["photos"] as? Int64 ?? 0)
             counts.notes = Int(record["notes"] as? Int64 ?? 0)
             counts.updates = Int(record["updates"] as? Int64 ?? 0)
-            return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, isMe: id == myID)
+            let points = Int(record["points"] as? Int64 ?? Int64(counts.points))
+            return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, points: points, isMe: id == myID)
         }
-        .sorted { $0.contributions.points > $1.contributions.points }
+        .sorted { $0.points > $1.points }
     }
 
     // MARK: - Dotazy
@@ -936,5 +941,9 @@ struct LeaderEntry: Identifiable, Equatable {
     let id: String
     let nickname: String
     let contributions: Contributions
+    /// Body za celou dobu (z verejneho profilu), level se z nich spocita.
+    let points: Int
     let isMe: Bool
+
+    var level: Int { RiderLevel.level(for: points) }
 }

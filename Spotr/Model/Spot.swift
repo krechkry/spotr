@@ -77,6 +77,11 @@ final class Spot {
     var statusRaw: String = ""
     var statusAt: Date? = nil
     var statusBy: String = ""
+    /// Mesto a zeme (ISO kod) z polohy spotu pro Cestovatele (`PlaceResolver`, jen v telefonu,
+    /// nesynchronizuje se). `placeKey` = geohash polohy, pro kterou plati (posunuty spot = znovu).
+    var placeCity: String = ""
+    var placeCountry: String = ""
+    var placeKey: String = ""
 
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()

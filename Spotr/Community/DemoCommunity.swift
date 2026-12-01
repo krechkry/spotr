@@ -65,6 +65,28 @@ enum DemoCommunity {
         BadgeTracker.shared.scheduleRefresh()
     }
 
+    /// Moje spoty s vlastni fotkou v ruznych mestech a zemich (Cestovatel), misto uz dohledane.
+    static func travel(in context: ModelContext) {
+        let existing = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        guard !existing.contains(where: { $0.name == "Demo trip Barcelona" }) else { return }
+        let trips: [(String, Double, Double, String, String)] = [
+            ("Demo trip Prague", 50.0870, 14.4210, "Prague", "CZ"),
+            ("Demo trip Brno", 49.1950, 16.6080, "Brno", "CZ"),
+            ("Demo trip Barcelona", 41.3870, 2.1700, "Barcelona", "ES"),
+            ("Demo trip New York", 40.7130, -74.0060, "New York", "US"),
+        ]
+        for (index, trip) in trips.enumerated() {
+            let spot = Spot(name: trip.0, type: .railFlat, latitude: trip.1, longitude: trip.2)
+            spot.createdAt = Date().addingTimeInterval(Double(index - 10) * 86_400)
+            if let photo = makePhoto(hue: 0.1 + CGFloat(index) * 0.2) { spot.photoIDs = [photo] }
+            spot.placeCity = trip.3
+            spot.placeCountry = trip.4
+            spot.placeKey = spot.placeLookupKey
+            context.insert(spot)
+        }
+        try? context.save()
+    }
+
     /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.
     private static func makePhoto(hue: CGFloat) -> String? {
         let size = CGSize(width: 1200, height: 900)

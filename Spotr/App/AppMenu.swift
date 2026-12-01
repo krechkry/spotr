@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 
 /// Burger menu vlevo nahore. Vyjede zleva pres celou obrazovku, zavira se krizkem vlevo nahore
-/// nebo tahem doleva. Od 2026-12-01 hrave ve stylu mapy: nahore karta mojeho profilu se skilltree
-/// (pet vetvi odznaku), pod ni barevne dlazdice v pinech (seznamy, crew, fotky ke schvaleni,
-/// odznaky, import) a nastaveni nenapadne dole (i body a zebricek z faze 3).
+/// nebo tahem doleva. Od 2026-12-01 hrave ve stylu mapy: nahore karta mojeho profilu (profilovka,
+/// prezdivka, level a body), pod ni barevne dlazdice v pinech (seznamy, crew, fotky ke schvaleni,
+/// uspechy, import) a nastaveni nenapadne dole (i zebricek).
 struct AppMenu: View {
     /// Zavre menu (s animaci doleva).
     var close: () -> Void
@@ -44,7 +44,7 @@ struct AppMenu: View {
                             MenuTile(title: "Photos to approve", subtitle: pendingSubtitle, systemImage: "photo.badge.checkmark.fill", color: Color(red: 0.91, green: 0.33, blue: 0.55), badge: community.pending.count)
                         }
                         NavigationLink(value: MenuPage.badges) {
-                            MenuTile(title: "Badges", subtitle: badgesSubtitle, systemImage: "", glyph: "badge-topSpot", color: SpotrColors.drop)
+                            MenuTile(title: "Achievements", subtitle: badgesSubtitle, systemImage: "", glyph: "badge-topSpot", color: SpotrColors.drop)
                         }
                     }
                     .buttonStyle(PressableStyle())
@@ -77,7 +77,7 @@ struct AppMenu: View {
                         }
                         Divider().padding(.leading, 44)
                         NavigationLink(value: MenuPage.leaderboard) {
-                            SettingsRow(title: "Points", value: pointsValue, systemImage: "list.number")
+                            SettingsRow(title: "Leaderboard", value: nil, systemImage: "list.number")
                         }
                         Divider().padding(.leading, 44)
                         NavigationLink(value: MenuPage.rules) {
@@ -175,12 +175,7 @@ struct AppMenu: View {
     }
 
     private var badgesSubtitle: String {
-        String(localized: "\(BadgeTracker.shared.earned.count) of \(Badge.allCases.count)")
-    }
-
-    private var pointsValue: String? {
-        guard let points = community.contributions?.points, points > 0 else { return nil }
-        return "\(points)"
+        String(localized: "\(Badge.earnedLevels(BadgeTracker.shared.stats)) of \(Badge.totalLevels) levels", comment: "Achievements tile in the menu")
     }
 
     /// U Uctu jen stav iCloudu, kdyz neni v poradku (prezdivka je nahore v profilu).
@@ -203,16 +198,16 @@ struct AppMenu: View {
     }
 }
 
-/// Velka karta mojeho profilu nahore v menu: prezdivka, sporty a skilltree (pet vetvi, kazda
-/// s vlastnim levelem). Zadny celkovy level ani poradi, vetve se mezi sebou neporovnavaji.
+/// Karta mojeho profilu nahore v menu: profilovka, prezdivka, sporty a level s body. Cisto, bez
+/// ozdob (Krystof: ne letak na detskou oslavu). Tuk otevre Uspechy.
 private struct ProfileCard: View {
     private var sync: CloudSync { .shared }
     private var tracker: BadgeTracker { .shared }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 12) {
-                BadgePin(badge: .profile, earned: tracker.stats.profileDone, size: 46)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 14) {
+                RiderAvatar(size: 64)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(sync.nickname.isEmpty ? String(localized: "Rider") : sync.nickname)
                         .font(.title.weight(.heavy))
@@ -220,44 +215,26 @@ private struct ProfileCard: View {
                         .minimumScaleFactor(0.6)
                     HStack(spacing: 8) {
                         ForEach(sync.sports.prefix(3)) { sport in
-                            SportIcon(sport: sport, size: 24)
+                            SportIcon(sport: sport, size: 22)
                         }
                     }
-                    .foregroundStyle(.primary.opacity(0.75))
+                    .foregroundStyle(.primary.opacity(0.6))
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.heavy))
                     .foregroundStyle(.tertiary)
             }
-            VStack(spacing: 10) {
-                ForEach(SkillBranch.allCases) { branch in
-                    SkillBranchRow(branch: branch, stats: tracker.stats)
-                }
-            }
+            LevelProgress(points: tracker.points, compact: true)
         }
         .padding(18)
         .foregroundStyle(.primary)
         .background {
             RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(Color(uiColor: .systemBackground))
-                .overlay(alignment: .topTrailing) { CardConfetti().clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous)) }
                 .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
         }
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-    }
-}
-
-/// Barevne tecky a kolecka v rohu karty (barvy typu spotu), jako shluk na mape.
-private struct CardConfetti: View {
-    var body: some View {
-        ZStack {
-            Circle().fill(SpotrColors.drop.opacity(0.35)).frame(width: 90).offset(x: 40, y: -40)
-            Circle().fill(SpotrColors.trans.opacity(0.25)).frame(width: 34).offset(x: -18, y: 18)
-            Circle().fill(SpotrColors.rail.opacity(0.3)).frame(width: 16).offset(x: 6, y: 52)
-        }
-        .frame(width: 120, height: 100, alignment: .topTrailing)
-        .allowsHitTesting(false)
     }
 }
 

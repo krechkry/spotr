@@ -147,20 +147,31 @@ BADGES = [
     {"id": "session", "glyph": f"""
 <path d="M7 29 H41 M13 29 V40 M35 29 V40" stroke-width="4"/>
 <circle cx="13" cy="18" r="4" {SPORT_FILL}/><circle cx="24" cy="12" r="4" {SPORT_FILL}/><circle cx="35" cy="18" r="4" {SPORT_FILL}/>"""},
-    # Trip: pin daleko od tecky, seznam s cestou, tri piny na trase, dodavka.
-    {"id": "outOfTown", "glyph": f"""
+    # Komunita navic (2026-12-01, build 11): jezdec s vlajkou (Zakladatel), tri prekryte kruhy crew
+    # (Oblibenec: ve trech crew najednou).
+    {"id": "founder", "glyph": _rider(14, 19, 4.4, 28, 41, 7.5) + f"""
+<path d="M31 41 V7" stroke-width="3.4"/><path d="M32 8 H44 L40.5 13.5 L44 19 H32 Z" {SPORT_FILL}/>"""},
+    {"id": "favorite", "glyph": f"""
+<circle cx="24" cy="15.5" r="9.5" stroke-width="3.2"/><circle cx="14.5" cy="31.5" r="9.5" stroke-width="3.2"/><circle cx="33.5" cy="31.5" r="9.5" stroke-width="3.2"/>"""},
+    # Cestovatel: fotka s pinem (prvni spot z galerie), tri piny na trase (mesta), pin daleko od
+    # tecky (jina zeme), zemekoule (svetadily), dodavka (ikonka kategorie).
+    {"id": "firstShot", "glyph": f"""
+<path d="M28 33 H8 Q5 33 5 30 V11 Q5 8 8 8 H32 Q35 8 35 11 V14" stroke-width="3.2"/>
+<path d="M9 28 L16 20 L21 25 L24 22" stroke-width="3"/>
+<path d="{_pin(36, 21, 8)} M36 18.5 A3 3 0 1 0 36.01 18.5 Z" {SPORT_FILL} {EO}/>"""},
+    {"id": "abroad", "glyph": f"""
 <circle cx="9" cy="38" r="3.5" {SPORT_FILL}/><path d="M12 35 Q16 20 27 22" stroke-width="3" stroke-dasharray="3.5 3.5"/>
 <path d="{_pin(35, 10, 8)}" {SPORT_FILL}/>"""},
-    {"id": "tripList", "glyph": f"""
-<path d="M12 6 H36 V42 L24 33 L12 42 Z" stroke-width="3.5"/>
-<path d="M19 13 Q31 16 23 22 Q16 27 29 29" stroke-width="3" stroke-dasharray="3 3"/>"""},
+    {"id": "continents", "glyph": f"""
+<circle cx="24" cy="24" r="17" stroke-width="3.5"/><ellipse cx="24" cy="24" rx="7.5" ry="17" stroke-width="3"/>
+<path d="M7 24 H41 M10 15 H38 M10 33 H38" stroke-width="2.6"/>"""},
     {"id": "tour", "glyph": f"""
 <path d="M4 33 Q24 46 44 33" stroke-width="3" stroke-dasharray="3.5 3.5"/>
 <path d="{_pin(9, 17, 5)}" {SPORT_FILL}/><path d="{_pin(24, 8, 5.5)}" {SPORT_FILL}/><path d="{_pin(39, 17, 5)}" {SPORT_FILL}/>"""},
     {"id": "longHaul", "glyph": f"""
 <path d="M4 33 V17 Q4 12 9 12 H30 L39 21 Q44 22 44 27 V33 Z M30.5 15.5 H33 L37.5 21 H30.5 Z M9 16 H15 V22 H9 Z M18 16 H25 V22 H18 Z" {SPORT_FILL} {EO}/>
 <circle cx="13" cy="36" r="5" {SPORT_FILL}/><circle cx="35" cy="36" r="5" {SPORT_FILL}/>"""},
-    # Spoty: ukazatel vyplneni 6 z 6, tuzka, kuzel, fotak, kartoteka.
+    # Udrzbar: ukazatel vyplneni 6 z 6, tuzka, kuzel, fotak.
     {"id": "dialed", "glyph": f"""
 <circle cx="24" cy="24" r="16" stroke-width="4.5" stroke-dasharray="14.8 2" stroke-linecap="butt"/>
 <path d="M16 24.5 L22 30.5 L33 18" stroke-width="4.5"/>"""},
@@ -173,9 +184,6 @@ BADGES = [
     {"id": "freshShot", "glyph": f"""
 <path d="M5 16 Q5 13 8 13 H14 L17 8 H31 L34 13 H40 Q43 13 43 16 V37 Q43 40 40 40 H8 Q5 40 5 37 Z M24 18.5 A8 8 0 1 0 24.01 18.5 Z" {SPORT_FILL} {EO}/>
 <circle cx="24" cy="26.5" r="3.6" {SPORT_FILL}/>"""},
-    {"id": "spotBook", "glyph": f"""
-<rect x="15" y="6" width="27" height="21" rx="3" stroke-width="3"/><rect x="10.5" y="11.5" width="27" height="21" rx="3" stroke-width="3"/>
-<rect x="6" y="17" width="27" height="23" rx="3" {SPORT_FILL}/>"""},
     # Street knowledge: bedna se skokem, kamera VX, bedna s latkami, dve kola (dva sporty).
     {"id": "abd", "glyph": f"""
 <path d="M4 39 H44" stroke-width="3"/><rect x="11" y="27" width="26" height="10" rx="1" {SPORT_FILL}/>
