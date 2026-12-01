@@ -84,6 +84,7 @@ struct PendingPhotosView: View {
 // MARK: - Zebricek a odznaky
 
 struct LeaderboardView: View {
+    @State private var period: LeaderPeriod = .recent
     @State private var entries: [LeaderEntry] = []
     @State private var isLoading = true
     @State private var failed = false
@@ -93,36 +94,22 @@ struct LeaderboardView: View {
     var body: some View {
         List {
             Section {
-                MyPointsCard(contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
+                MyLevelCard(level: community.level ?? RiderLevel(), contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
+            } footer: {
+                LevelRuleText()
             }
             Section {
-                ForEach(Badge.allCases) { badge in
-                    let earned = badge.isEarned(by: community.contributions ?? Contributions())
-                    HStack(spacing: 12) {
-                        Image(systemName: badge.systemImage)
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 34, height: 34)
-                            .background(earned ? badge.color : Color(uiColor: .systemGray3), in: Circle())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(badge.name)
-                                .font(.body.weight(.semibold))
-                            Text(badge.requirement)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if earned {
-                            Image(systemName: "checkmark.seal.fill")
-                                .foregroundStyle(badge.color)
-                        }
-                    }
-                    .opacity(earned ? 1 : 0.6)
-                }
+                BadgeList()
             } header: {
                 Text("Badges")
             }
             Section {
+                Picker("Leaderboard", selection: $period) {
+                    ForEach(LeaderPeriod.allCases) { Text($0.name).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
                 if isLoading {
                     ProgressView().frame(maxWidth: .infinity)
                 } else if failed {
@@ -133,48 +120,28 @@ struct LeaderboardView: View {
                         .foregroundStyle(.secondary)
                 }
                 ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                    HStack(spacing: 12) {
-                        Text("\(index + 1).")
-                            .font(.body.weight(.heavy))
-                            .monospacedDigit()
-                            .frame(width: 34, alignment: .trailing)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.nickname.isEmpty ? String(localized: "A rider") : entry.nickname)
-                                .font(.body.weight(entry.isMe ? .heavy : .semibold))
-                            Text(CountText.spots(entry.contributions.spots) + ", " + CountText.photos(entry.contributions.photos))
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text("\(entry.contributions.points)")
-                            .font(.body.weight(.heavy))
-                            .monospacedDigit()
-                        HStack(spacing: 2) {
-                            ForEach(Badge.earned(by: entry.contributions).suffix(3)) { badge in
-                                Image(systemName: badge.systemImage)
-                                    .font(.system(size: 11, weight: .bold))
-                                    .foregroundStyle(badge.color)
-                            }
-                        }
-                    }
-                    .listRowBackground(entry.isMe ? Color.accentColor.opacity(0.12) : nil)
+                    LeaderRow(rank: index + 1, entry: entry, period: period)
                 }
             } header: {
                 Text("Top riders")
             } footer: {
-                Text("Points: spot \(Contributions.spotPoints), photo \(Contributions.photoPoints), description \(Contributions.notePoints), status update \(Contributions.updatePoints). Just for fun, no rewards.")
+                Text(period == .recent
+                     ? String(localized: "XP from the last 4 weeks, at most \(RiderLevel.weeklyCap) per week.")
+                     : String(localized: "Points: spot \(Contributions.spotPoints), photo \(Contributions.photoPoints), description \(Contributions.notePoints), status update \(Contributions.updatePoints). Just for fun, no rewards."))
             }
         }
         .navigationTitle("Leaderboard")
         .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await load() }
-        .task { await load() }
+        .fontDesign(.rounded)
+        .refreshable { await load(refresh: true) }
+        .task { await load(refresh: true) }
+        .onChange(of: period) { Task { await load(refresh: false) } }
     }
 
-    private func load() async {
-        await community.refreshContributions()
+    private func load(refresh: Bool) async {
+        if refresh { await community.refreshContributions() }
         do {
-            entries = try await community.leaderboard()
+            entries = try await community.leaderboard(period)
             failed = false
         } catch {
             failed = community.isAvailable
@@ -183,20 +150,69 @@ struct LeaderboardView: View {
     }
 }
 
-private struct MyPointsCard: View {
+private struct LeaderRow: View {
+    let rank: Int
+    let entry: LeaderEntry
+    let period: LeaderPeriod
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text("\(rank).")
+                .font(.body.weight(.heavy))
+                .monospacedDigit()
+                .foregroundStyle(rank <= 3 ? medal : .primary)
+                .frame(width: 34, alignment: .trailing)
+            LevelBadge(level: entry.level, size: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.nickname.isEmpty ? String(localized: "A rider") : entry.nickname)
+                    .font(.body.weight(entry.isMe ? .heavy : .semibold))
+                Text(CountText.spots(entry.contributions.spots) + ", " + CountText.photos(entry.contributions.photos))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("\(period == .recent ? entry.level.recentXP : entry.contributions.points)")
+                    .font(.body.weight(.heavy))
+                    .monospacedDigit()
+                Text(period == .recent ? "XP" : String(localized: "pts", comment: "Points, short"))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .listRowBackground(entry.isMe ? SpotrColors.box.opacity(0.12) : nil)
+    }
+
+    private var medal: Color {
+        switch rank {
+        case 1: SpotrColors.drop
+        case 2: SpotrColors.other
+        default: Color(red: 0.75, green: 0.45, blue: 0.2)
+        }
+    }
+}
+
+/// Muj level a body nahore v zebricku.
+private struct MyLevelCard: View {
+    let level: RiderLevel
     let contributions: Contributions
     let canContribute: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(contributions.points)")
-                    .font(.system(size: 40, weight: .heavy, design: .rounded))
-                    .monospacedDigit()
-                Text("points")
-                    .font(.headline)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                LevelBadge(level: level, size: 72)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(level.title)
+                        .font(.title2.weight(.heavy))
+                    LevelProgressBar(level: level)
+                }
+            }
+            HStack(spacing: 8) {
+                StreakPill(weeks: level.streak)
+                Text("\(contributions.points) points in total")
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                Spacer()
             }
             HStack(spacing: 16) {
                 stat(contributions.spots, "Spots")
@@ -223,6 +239,37 @@ private struct MyPointsCard: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+        }
+    }
+}
+
+/// Odznaky (zatim podle prispevku do komunity).
+private struct BadgeList: View {
+    private var community: Community { Community.shared }
+
+    var body: some View {
+        ForEach(Badge.allCases) { badge in
+            let earned = badge.isEarned(by: community.contributions ?? Contributions())
+            HStack(spacing: 12) {
+                Image(systemName: badge.systemImage)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(earned ? badge.color : Color(uiColor: .systemGray3), in: Circle())
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(badge.name)
+                        .font(.body.weight(.semibold))
+                    Text(badge.requirement)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if earned {
+                    Image(systemName: "checkmark.seal.fill")
+                        .foregroundStyle(badge.color)
+                }
+            }
+            .opacity(earned ? 1 : 0.6)
         }
     }
 }

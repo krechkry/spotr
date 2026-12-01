@@ -52,7 +52,10 @@ enum DemoCommunity {
             }
         }
         try? context.save()
-        Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4))
+        // Level: posledni 3 tydny v rade, pred mesicem velky import (strop 100 za tyden), jeste starsi par spotu.
+        let week = 7 * day
+        let events = [(0, 30), (1, 45), (2, 20), (5, 150), (10, 40)].map { ContributionEvent(date: now.addingTimeInterval(-Double($0.0) * week), points: $0.1) }
+        Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4), level: RiderLevel.compute(events, now: now))
     }
 
     /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.

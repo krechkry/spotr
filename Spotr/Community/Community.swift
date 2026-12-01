@@ -33,6 +33,8 @@ final class Community {
     private(set) var blockedUsers: [String: String]
     /// Moje body a prispevky (posledni spocitane).
     private(set) var contributions: Contributions?
+    /// Muj level (XP s tydennim stropem, tydny v rade), posledni spocitany. `RiderLevel`.
+    private(set) var level: RiderLevel?
     /// Jednorazova hlaska pro uzivatele (toast na mape).
     var notice: String?
 
@@ -74,6 +76,7 @@ final class Community {
         static let suggestions = "community.suggestions"
         static let subscribed = "community.subscribedFor"
         static let contributions = "community.contributions"
+        static let level = "community.level"
     }
 
     static let subscriptionID = "photos-for-my-spots"
@@ -86,6 +89,9 @@ final class Community {
         myReports = Set(defaults.stringArray(forKey: Keys.reports) ?? [])
         if let data = defaults.data(forKey: Keys.contributions) {
             contributions = try? JSONDecoder().decode(Contributions.self, from: data)
+        }
+        if let data = defaults.data(forKey: Keys.level) {
+            level = try? JSONDecoder().decode(RiderLevel.self, from: data)
         }
         recomputeHidden()
     }
@@ -118,6 +124,8 @@ final class Community {
             await refreshModeration()
             await refreshPending()
             schedulePublishSync()
+            // Level a tydny v rade se meni i bez prispevku (cas bezi), proto pri kazdem startu.
+            await refreshContributions()
         }
     }
 
@@ -817,7 +825,7 @@ final class Community {
         guard let database, !myID.isEmpty else { return }
         let me = myID
         do {
-            let spots = try await query(PublicRecord.spot, NSPredicate(format: "authorID == %@", me), desiredKeys: ["note", "photoIDs"])
+            let spots = try await query(PublicRecord.spot, NSPredicate(format: "authorID == %@", me), desiredKeys: ["note", "photoIDs", "publishedAt"])
             let photos = try await query(PublicRecord.photo, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
             let updates = try await query(PublicRecord.update, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
             // Fotka se pocita, kdyz je u spotu (moje spoty, nebo schvalena u ciziho).
@@ -851,6 +859,18 @@ final class Community {
             contributions = counts
             if let data = try? JSONEncoder().encode(counts) { UserDefaults.standard.set(data, forKey: Keys.contributions) }
 
+            // Level: stejne body, ale s datem (tydenni strop, poslednich 52 tydnu, tydny v rade).
+            var events: [ContributionEvent] = spots.map { record in
+                let note = Contributions.countsAsNote(record["note"] as? String ?? "")
+                return ContributionEvent(date: record["publishedAt"] as? Date ?? record.creationDate ?? Date(),
+                                         points: Contributions.spotPoints + (note ? Contributions.notePoints : 0))
+            }
+            events += approved.map { ContributionEvent(date: $0.creationDate ?? Date(), points: Contributions.photoPoints) }
+            events += updates.map { ContributionEvent(date: $0.creationDate ?? Date(), points: Contributions.updatePoints) }
+            let newLevel = RiderLevel.compute(events)
+            level = newLevel
+            if let data = try? JSONEncoder().encode(newLevel) { UserDefaults.standard.set(data, forKey: Keys.level) }
+
             let profile = CKRecord(recordType: PublicRecord.profile, recordID: CKRecord.ID(recordName: PublicRecord.profileName(me)))
             profile["nickname"] = nickname
             profile["points"] = Int64(counts.points)
@@ -858,6 +878,10 @@ final class Community {
             profile["photos"] = Int64(counts.photos)
             profile["notes"] = Int64(counts.notes)
             profile["updates"] = Int64(counts.updates)
+            profile["xp"] = Int64(newLevel.xp)
+            profile["recentXP"] = Int64(newLevel.recentXP)
+            profile["level"] = Int64(newLevel.level)
+            profile["streak"] = Int64(newLevel.streak)
             profile["updatedAt"] = Date()
             try await save(profile)
         } catch {
@@ -865,9 +889,17 @@ final class Community {
         }
     }
 
-    /// Nejlepsi prispevatele (jen s prezdivkou a aspon jednim bodem).
-    func leaderboard() async throws -> [LeaderEntry] {
-        let records = try await query(PublicRecord.profile, NSPredicate(format: "points > 0"), sort: [NSSortDescriptor(key: "points", ascending: false)], limit: 50)
+    /// Nejlepsi prispevatele: celkem podle bodu, nebo za posledni 4 tydny podle XP (jen profily
+    /// obnovene v poslednich 4 tydnech, jinak by tam zustal kdo uz davno neprispiva).
+    func leaderboard(_ period: LeaderPeriod = .allTime) async throws -> [LeaderEntry] {
+        let records: [CKRecord]
+        switch period {
+        case .allTime:
+            records = try await query(PublicRecord.profile, NSPredicate(format: "points > 0"), sort: [NSSortDescriptor(key: "points", ascending: false)], limit: 50)
+        case .recent:
+            let since = Date().addingTimeInterval(-Double(RiderLevel.recentWeeks) * 7 * 86_400)
+            records = try await query(PublicRecord.profile, NSPredicate(format: "recentXP > 0 AND updatedAt > %@", since as NSDate), sort: [NSSortDescriptor(key: "recentXP", ascending: false)], limit: 50)
+        }
         return records.compactMap { record in
             let id = String(record.recordID.recordName.dropFirst("profile.".count))
             guard blockedUsers[id] == nil else { return nil }
@@ -876,9 +908,20 @@ final class Community {
             counts.photos = Int(record["photos"] as? Int64 ?? 0)
             counts.notes = Int(record["notes"] as? Int64 ?? 0)
             counts.updates = Int(record["updates"] as? Int64 ?? 0)
-            return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, isMe: id == myID)
+            var level = RiderLevel()
+            level.xp = Int(record["xp"] as? Int64 ?? 0)
+            level.recentXP = Int(record["recentXP"] as? Int64 ?? 0)
+            level.streak = Int(record["streak"] as? Int64 ?? 0)
+            return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, level: level, isMe: id == myID)
         }
-        .sorted { $0.contributions.points > $1.contributions.points }
+        .sorted { period == .allTime ? $0.contributions.points > $1.contributions.points : $0.level.recentXP > $1.level.recentXP }
+    }
+
+    /// Moje misto v zebricku "Celkem" (kolik profilu ma vic bodu + 1). Jen kdyz mam body.
+    func myRank() async -> Int? {
+        guard let points = contributions?.points, points > 0 else { return nil }
+        guard let above = try? await query(PublicRecord.profile, NSPredicate(format: "points > %d", points), desiredKeys: ["points"], limit: 1000) else { return nil }
+        return above.count + 1
     }
 
     // MARK: - Dotazy
@@ -900,10 +943,11 @@ final class Community {
 
     #if DEBUG
     /// Jen simulator (`-demoCommunity`): ukazkova data bez verejne databaze.
-    func setDemo(pending: [PendingPhoto], reports: [String: Set<String>], contributions: Contributions) {
+    func setDemo(pending: [PendingPhoto], reports: [String: Set<String>], contributions: Contributions, level: RiderLevel? = nil) {
         self.pending = pending
         reporters = reports
         self.contributions = contributions
+        self.level = level
         recomputeHidden()
     }
     #endif
@@ -929,5 +973,17 @@ struct LeaderEntry: Identifiable, Equatable {
     let id: String
     let nickname: String
     let contributions: Contributions
+    var level = RiderLevel()
     let isMe: Bool
+}
+
+enum LeaderPeriod: String, CaseIterable, Identifiable {
+    case recent, allTime
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .recent: String(localized: "Last 4 weeks")
+        case .allTime: String(localized: "All time")
+        }
+    }
 }

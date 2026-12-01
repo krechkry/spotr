@@ -91,6 +91,16 @@
         }
       }
     },
+    "%lld XP to level %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ještě %1$lld XP do levelu %2$lld"
+          }
+        }
+      }
+    },
     "%lld changes" : {
       "localizations" : {
         "cs" : {
@@ -381,6 +391,16 @@
         }
       }
     },
+    "%lld points in total" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celkem bodů: %lld"
+          }
+        }
+      }
+    },
     "%lld ratings" : {
       "localizations" : {
         "cs" : {
@@ -582,6 +602,58 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld stars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld weeks in a row" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld týdny v řadě"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld týdne v řadě"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld týden v řadě"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld týdnů v řadě"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks in a row"
                 }
               }
             }
@@ -1087,6 +1159,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Všechny spoty, které projdou filtrem."
+          }
+        }
+      }
+    },
+    "All time" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celkem"
           }
         }
       }
@@ -2052,6 +2134,16 @@
         }
       }
     },
+    "Explorer" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Průzkumník"
+          }
+        }
+      }
+    },
     "File" : {
       "localizations" : {
         "cs" : {
@@ -2574,6 +2666,16 @@
         }
       }
     },
+    "Last 4 weeks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední 4 týdny"
+          }
+        }
+      }
+    },
     "Last sync %@" : {
       "localizations" : {
         "cs" : {
@@ -2690,6 +2792,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jedeme"
+          }
+        }
+      }
+    },
+    "Level %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %lld"
           }
         }
       }
@@ -2820,6 +2932,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Načítám fotku"
+          }
+        }
+      }
+    },
+    "Local" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místňák"
           }
         }
       }
@@ -3445,6 +3567,16 @@
         }
       }
     },
+    "OG" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OG"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "cs" : {
@@ -4013,6 +4145,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jezdec"
+          }
+        }
+      }
+    },
+    "Rookie" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nováček"
           }
         }
       }
@@ -5667,6 +5809,16 @@
         }
       }
     },
+    "Veteran" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veterán"
+          }
+        }
+      }
+    },
     "Video part" : {
       "localizations" : {
         "cs" : {
@@ -5853,6 +6005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napiš čas jako minuty:sekundy, třeba 1:23."
+          }
+        }
+      }
+    },
+    "XP from the last 4 weeks, at most %lld per week." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XP z posledních 4 týdnů, z jednoho týdne nejvýš %lld."
           }
         }
       }
@@ -6063,6 +6225,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tvůj iCloud je plný. Spoty zůstávají v telefonu."
+          }
+        }
+      }
+    },
+    "Your level grows with points from the last 52 weeks, at most %lld per week. Riding in regularly beats one big import." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level roste za body z posledních 52 týdnů, z jednoho týdne se počítá nejvýš %lld. Pravidelné přispívání vyhraje nad jedním velkým importem."
           }
         }
       }
@@ -6484,6 +6656,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bodů"
+          }
+        }
+      }
+    },
+    "pts" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "b."
           }
         }
       }
