@@ -1,5 +1,7 @@
 import XCTest
 import SwiftData
+import CloudKit
+import UIKit
 @testable import Spotr
 
 /// Crew jako skupina: vic seznamu v jedne zone, clenstvi v zone crew, prevod starych crew seznamu.
@@ -117,5 +119,60 @@ final class CrewTests: XCTestCase {
         defaults.removePersistentDomain(forName: "CrewTests")
         filter.save(to: defaults)
         XCTAssertEqual(SpotFilter.load(from: defaults).crewID, filter.crewID)
+    }
+
+    // MARK: Obrazek crew
+
+    private func record(for crew: SpotCrew, imageDate: Date?, imageData: Data?) throws -> CKRecord {
+        let record = CKRecord(recordType: "Crew", recordID: CKRecord.ID(recordName: "Crew.\(crew.id.uuidString)"))
+        record["name"] = crew.name
+        if let imageDate { record["imageDate"] = imageDate }
+        if let imageData {
+            let url = FileManager.default.temporaryDirectory.appending(path: "crew-test-\(UUID().uuidString).jpg")
+            try imageData.write(to: url)
+            record["image"] = CKAsset(fileURL: url)
+        }
+        return record
+    }
+
+    private func testJPEG(_ color: UIColor) -> Data {
+        UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }.jpegData(compressionQuality: 0.9)!
+    }
+
+    func testCrewWithoutImageKeepsFingerprintAndSendsNoImageFields() throws {
+        let crew = SpotCrew(name: "Crew")
+        let before = CloudSync.crewFingerprint(crew)
+        let record = try record(for: crew, imageDate: nil, imageData: nil)
+        CrewImage.write(crew, to: record)
+        XCTAssertFalse(record.allKeys().contains("image"))
+        XCTAssertFalse(record.allKeys().contains("imageDate"))
+        XCTAssertEqual(CloudSync.crewFingerprint(crew), before)
+    }
+
+    func testNewerRemoteCrewImageWinsOlderDoesNot() throws {
+        let crew = SpotCrew(name: "Crew")
+        defer { CrewImage.deleteFile(for: crew.id) }
+        let fingerprint = CloudSync.crewFingerprint(crew)
+        let red = testJPEG(.red)
+        CrewImage.merge(try record(for: crew, imageDate: Date(timeIntervalSince1970: 100), imageData: red), into: crew)
+        XCTAssertEqual(crew.imageHash, ProfilePhoto.hash(of: red))
+        XCTAssertNotNil(CrewImage.image(for: crew))
+        XCTAssertNotEqual(CloudSync.crewFingerprint(crew), fingerprint)
+
+        // Starsi zmena z iCloudu nic neprepise.
+        CrewImage.merge(try record(for: crew, imageDate: Date(timeIntervalSince1970: 50), imageData: testJPEG(.blue)), into: crew)
+        XCTAssertEqual(crew.imageHash, ProfilePhoto.hash(of: red))
+
+        // Novejsi zaznam bez obrazku = smazany.
+        CrewImage.merge(try record(for: crew, imageDate: Date(timeIntervalSince1970: 200), imageData: nil), into: crew)
+        XCTAssertEqual(crew.imageHash, "")
+        XCTAssertNil(CrewImage.image(for: crew))
+        let out = try record(for: crew, imageDate: nil, imageData: nil)
+        CrewImage.write(crew, to: out)
+        XCTAssertTrue(out.allKeys().contains("imageDate"))
+        XCTAssertNil(out["image"])
     }
 }

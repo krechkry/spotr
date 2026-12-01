@@ -71,6 +71,10 @@ final class SpotCrew {
     var memberCount: Int = 0
     var ownerNickname: String = ""
     var recordData: Data? = nil
+    /// Otisk obrazku crew (prazdne = bez obrazku, oranzova ikonka). Soubor je v `CrewImage`.
+    var imageHash: String = ""
+    /// Kdy se obrazek naposled zmenil (nil = nikdy, pole se pak do iCloudu neposilaji).
+    var imageDate: Date? = nil
 
     init(name: String) {
         let id = UUID()

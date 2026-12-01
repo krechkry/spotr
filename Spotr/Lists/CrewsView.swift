@@ -49,7 +49,7 @@ struct CrewsView: View {
                     ForEach(crews) { crew in
                         NavigationLink(value: MenuPage.crew(crew.id)) {
                             HStack(spacing: 14) {
-                                CrewIcon()
+                                CrewAvatar(crew: crew)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(crew.name)
                                         .foregroundStyle(Color.primary)
@@ -149,6 +149,8 @@ struct CrewDetailView: View {
         let privateLists = lists.filter { !$0.isCrew }
         let count = ListActions.spotIDs(in: crew, spots: spots).count
         List {
+            CrewImageSection(crew: crew)
+
             Section {
                 Button {
                     showOnMap(crew.id)
@@ -289,7 +291,10 @@ struct CrewDetailView: View {
                 // Obycejne tlacitko misto ShareLink: ShareLink s gestem pro odznak v radku seznamu nereagoval (build 10 az 12).
                 Button {
                     AchievementLog.record(.share, crew.id.uuidString)
-                    SystemShare.present([String(localized: "Join my Spotr crew \(crew.name)"), url], subject: crew.name)
+                    // S obrazkem crew, kdyz ho ma (Zpravy ho poslou spolu s odkazem).
+                    var items: [Any] = [String(localized: "Join my Spotr crew \(crew.name)"), url]
+                    if let image = CrewImage.image(for: crew) { items.append(image) }
+                    SystemShare.present(items, subject: crew.name)
                 } label: {
                     Label("Invite to the crew", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold)

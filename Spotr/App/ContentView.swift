@@ -285,6 +285,11 @@ struct ContentView: View {
             ProfilePhoto.shared.set(image)
         }
         if args.contains("-noAvatar") { ProfilePhoto.shared.remove() }
+        // `-crewPhotoFile <cesta>`: fotka z Macu jako obrazek moji prvni crew (zkouseni obrazku crew).
+        if let i = args.firstIndex(of: "-crewPhotoFile"), i + 1 < args.count, let image = UIImage(contentsOfFile: args[i + 1]),
+           let crew = ((try? context.fetch(FetchDescriptor<SpotCrew>(sortBy: [SortDescriptor(\.name)]))) ?? []).first(where: { !$0.isJoined }) {
+            CrewImage.set(image, for: crew, in: context)
+        }
         // `-demoTravel`: moje spoty s fotkou v Praze, Brne, Barcelone a New Yorku (mesto a zeme uz vyplnene).
         if args.contains("-demoTravel") { DemoCommunity.travel(in: context) }
         // `-badgeIntro` uvod jako po onboardingu, `-celebrate <id> [uroven]` oznameni odznaku (napr. `dialed 2`),

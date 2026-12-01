@@ -206,7 +206,7 @@ private struct ProfilePhotoSection: View {
             guard let new else { return }
             Task {
                 if let data = try? await new.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                    picked = PickedImage(image: Self.standard(image))
+                    picked = PickedImage(image: AvatarCropper.standard(image))
                 }
                 item = nil
             }
@@ -218,22 +218,9 @@ private struct ProfilePhotoSection: View {
             }
         }
     }
-
-    /// Zmensena kopie v beznem rozsahu barev (HDR fotka z iPhonu by jinak svitila i pres ztmaveni
-    /// pri orezu) a se spravnym natocenim.
-    static func standard(_ image: UIImage, max side: CGFloat = 2000) -> UIImage {
-        let k = min(1, side / max(image.size.width, image.size.height))
-        let size = CGSize(width: (image.size.width * k).rounded(), height: (image.size.height * k).rounded())
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.preferredRange = .standard
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            image.draw(in: CGRect(origin: .zero, size: size))
-        }
-    }
 }
 
-private struct PickedImage: Identifiable {
+struct PickedImage: Identifiable {
     let id = UUID()
     let image: UIImage
 }
@@ -253,6 +240,19 @@ struct AvatarCropper: View {
 
     /// Meritko, pri kterem fotka prave vyplni ctverec.
     private var fill: CGFloat { max(side / max(1, image.size.width), side / max(1, image.size.height)) }
+
+    /// Zmensena kopie v beznem rozsahu barev (HDR fotka z iPhonu by jinak svitila i pres ztmaveni
+    /// pri orezu) a se spravnym natocenim.
+    static func standard(_ image: UIImage, max side: CGFloat = 2000) -> UIImage {
+        let k = min(1, side / max(image.size.width, image.size.height))
+        let size = CGSize(width: (image.size.width * k).rounded(), height: (image.size.height * k).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
 
     var body: some View {
         NavigationStack {

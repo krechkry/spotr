@@ -157,6 +157,8 @@ DEFINE SCHEMA
         "___modifiedBy" REFERENCE,
         "___recordID"   REFERENCE QUERYABLE,
         createdAt       TIMESTAMP,
+        image           ASSET,
+        imageDate       TIMESTAMP,
         name            STRING,
         ownerNickname   STRING,
         GRANT WRITE TO "_creator",

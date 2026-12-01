@@ -375,7 +375,10 @@ final class CloudSync: CKSyncEngineDelegate {
     }
 
     static func crewFingerprint(_ crew: SpotCrew) -> String {
-        SyncHash.of("\(crew.name)|\(crew.ownerNickname)|\(crew.createdAt.timeIntervalSince1970)")
+        var text = "\(crew.name)|\(crew.ownerNickname)|\(crew.createdAt.timeIntervalSince1970)"
+        // Obrazek jen kdyz ho nekdo nekdy nastavil, at se crew bez obrazku po aktualizaci neposilaji znovu.
+        if let date = crew.imageDate { text += "|\(crew.imageHash)|\(date.timeIntervalSince1970)" }
+        return SyncHash.of(text)
     }
 
     static func entryRecordID(_ listID: UUID, _ spotID: UUID) -> String { "\(listID.uuidString).\(spotID.uuidString)" }
@@ -647,6 +650,7 @@ final class CloudSync: CKSyncEngineDelegate {
         crew.name = record["name"] as? String ?? crew.name
         crew.createdAt = record["createdAt"] as? Date ?? crew.createdAt
         crew.ownerNickname = record["ownerNickname"] as? String ?? ""
+        CrewImage.merge(record, into: crew)
         crew.zoneName = zone.name
         crew.zoneOwner = zone.owner
         crew.recordData = RecordArchive.encode(record)
@@ -841,6 +845,7 @@ final class CloudSync: CKSyncEngineDelegate {
             context.delete(entry)
         }
         for crew in (try? context.fetch(FetchDescriptor<SpotCrew>())) ?? [] where crew.zone == zone {
+            CrewImage.deleteFile(for: crew.id)
             context.delete(crew)
         }
     }
@@ -971,7 +976,12 @@ final class CloudSync: CKSyncEngineDelegate {
             let serverPhotos = SpotFields(record: server).photoIDs
             spot.photoIDs = SpotFields.mergedPhotos(server: serverPhotos, local: spot.photoIDs)
             return true
-        case .list, .rating, .profile, .knowledge, .crew:
+        case .crew:
+            // Obrazek od nekoho jineho, kdyz je novejsi (jinak by ho moje odeslani prepsalo), zbytek jako u seznamu.
+            if let uuid = UUID(uuidString: id), let crew = cache.crews[uuid] { CrewImage.merge(server, into: crew) }
+            storeSystemFields(server, cache: &cache)
+            return true
+        case .list, .rating, .profile, .knowledge:
             // Vzit znacku verze ze serveru a poslat moje hodnoty znovu (u prezdivky i hodnoceni vyhrava moje zmena).
             storeSystemFields(server, cache: &cache)
             return true
@@ -1083,6 +1093,7 @@ final class CloudSync: CKSyncEngineDelegate {
             item.zone = .main
             item.recordData = nil
         }
+        CrewImage.deleteFile(for: crew.id)
         context.delete(crew)
         ledger.removeZone(zone)
         removePending(in: zone, engine: privateEngine)
@@ -1262,6 +1273,7 @@ private struct RecordBuilder {
             record["name"] = crew.name
             record["createdAt"] = crew.createdAt
             record["ownerNickname"] = crew.ownerNickname
+            CrewImage.write(crew, to: record)
             return record
         case .profile:
             let profile = CloudSync.shared.profileFields

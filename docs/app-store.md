@@ -151,6 +151,18 @@ Testovací scénář navíc (Krystof sám, dvě zařízení se stejným iCloudem
 - Úprava spotu na jednom zařízení se objeví na druhém.
 - Odhlášení z iCloudu: spoty v telefonu zůstanou, zmizí jen cizí crew seznamy.
 
+## Obrázek crew: schéma
+Build 13 posílá u typu **Crew** nová pole **image** (obrázek crew) a **imageDate** (kdy se změnil). Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-01). Do produkce je nasadí Krystof, jinak se obrázek crew v TestFlightu neuloží do iCloudu a ostatní v crew ho neuvidí (crew bez obrázku a všechno ostatní funguje i bez toho).
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
+4. Nahoře prostředí **Development**.
+5. Vlevo dole **Deploy Schema Changes...**
+6. V okně mají být jen nová pole **image** a **imageDate** u typu **Crew**. Nic se nemaže.
+7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+Stav: v Development, čeká na Deploy (2026-12-01).
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
@@ -161,7 +173,7 @@ Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve výv
 6. V okně má být jen nové pole **avatar** u typu **Profile**. Nic se nemaže.
 7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
-Stav: v Development, čeká na Deploy (2026-12-01).
+Stav: nasazeno, pole avatar je v produkci (ověřeno 2026-12-01).
 
 ## Inbox z buildu 5: schéma
 Build 7 posílá do iCloudu nové věci: typ **Knowledge** (ABD a video party), pole **sports** u typu Profile a pole **bestTimeTags** u typů Spot a PublicSpot. Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-01). Než se build 7 začne testovat, je musí Krystof nasadit do produkce, jinak iCloud odmítne uložit spot s bublinkami, sporty i street knowledge (v telefonu zůstanou, nahrají se po nasazení).

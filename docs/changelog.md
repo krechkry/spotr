@@ -6,7 +6,8 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Cestovatel píše kontinenty místo světadílů: Evropa, Asie, Afrika, Severní Amerika, Jižní Amerika a Austrálie a Oceánie. Všech šest je ultimátní cíl.
 - U odznaku Kontinenty je vidět, na kterých kontinentech už máš spot.
 
-## Oprava po buildu 12 (2026-12-01)
+## Oprava a obrázek crew po buildu 12 (2026-12-01)
+- Crew má svůj obrázek: v detailu crew nahoře vyber fotku z galerie a ořízni ji do kruhu. Vidí ho všichni v crew a každý ho může změnit nebo odebrat. Ukáže se v přehledu crew, v detailu, v řádku Crew v menu a pošle se spolu s pozvánkou. Bez fotky zůstává oranžová ikonka.
 - Pozvat do crew zase funguje: v detailu sdílené crew se po ťuknutí otevře Sdílet s odkazem na crew (v buildech 10 až 12 se nestalo nic).
 
 ## Nové ikonky sportů a jezdci ve vzduchu (build 12, 2026-12-01)

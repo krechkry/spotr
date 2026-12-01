@@ -98,13 +98,7 @@ final class ProfilePhoto {
 
     /// Nova fotka z vyberu (uz oriznuta do ctverce).
     func set(_ picked: UIImage) {
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.preferredRange = .standard
-        let square = UIGraphicsImageRenderer(size: CGSize(width: Self.side, height: Self.side), format: format).image { _ in
-            picked.draw(in: CGRect(x: 0, y: 0, width: Self.side, height: Self.side))
-        }
-        guard let data = square.jpegData(compressionQuality: 0.85) else { return }
+        guard let data = Self.squareJPEG(picked) else { return }
         store(data, date: Date())
         CloudSync.shared.scheduleScan()
     }
@@ -139,6 +133,17 @@ final class ProfilePhoto {
         hash = Self.hash(of: data)
         defaults.set(hash, forKey: Keys.hash)
         defaults.set(date, forKey: Keys.date)
+    }
+
+    /// Ctverec `side` x `side` jako JPEG (profilovka i obrazek crew).
+    static func squareJPEG(_ picked: UIImage) -> Data? {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            picked.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+        return square.jpegData(compressionQuality: 0.85)
     }
 
     nonisolated static func hash(of data: Data) -> String {

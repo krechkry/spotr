@@ -39,7 +39,8 @@ struct AppMenu: View {
                             MenuWideTile(title: "Lists", subtitle: listsSubtitle, systemImage: "bookmark.fill", color: SpotrColors.trans)
                         }
                         NavigationLink(value: MenuPage.crews) {
-                            MenuWideTile(title: "Crews", subtitle: crewsSubtitle, systemImage: "person.3.fill", color: Color(red: 0.96, green: 0.55, blue: 0.15))
+                            MenuWideTile(title: "Crews", subtitle: crewsSubtitle, systemImage: "person.3.fill", color: Color(red: 0.96, green: 0.55, blue: 0.15),
+                                         image: crews.sorted { $0.name < $1.name }.lazy.compactMap { CrewImage.image(for: $0) }.first)
                         }
                         NavigationLink(value: MenuPage.pending) {
                             MenuWideTile(title: "Photos to approve", subtitle: pendingSubtitle, systemImage: "photo.badge.checkmark.fill", color: Color(red: 0.91, green: 0.33, blue: 0.55), badge: community.pending.count)
@@ -246,10 +247,20 @@ private struct MenuWideTile: View {
     var glyph: String? = nil
     let color: Color
     var badge = 0
+    /// Fotka misto ikonky (obrazek crew).
+    var image: UIImage? = nil
 
     var body: some View {
         HStack(spacing: 14) {
-            if let glyph {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .allowedDynamicRange(.standard)
+                    .scaledToFill()
+                    .frame(width: 40, height: 40)
+                    .clipShape(Circle())
+                    .overlay(Circle().strokeBorder(color, lineWidth: 2))
+            } else if let glyph {
                 GlyphPin(glyph: glyph, color: color, size: 40)
             } else {
                 MenuPinIcon(systemImage: systemImage, color: color, size: 40)

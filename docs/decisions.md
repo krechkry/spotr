@@ -7,6 +7,11 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Hraniční země podle hlavního města:** Rusko = Evropa (Moskva), Turecko, Kazachstan, Gruzie, Arménie a Ázerbájdžán = Asie, Egypt = Afrika. Kypr = Evropa (EU, i když leží u Asie). Střední Amerika a Karibik = Severní Amerika. Zámořská území podle polohy (Grónsko Severní Amerika, Réunion Afrika), australské Kokosové a Vánoční ostrovy = Austrálie a Oceánie. Tabulka je zkontrolovaná proti všem kódům zemí v iOS, žádná skutečná země nechybí.
 - **U odznaku Kontinenty je vidět, kde už spot mám:** šest kontinentů ve dvou sloupcích, navštívené s fajfkou v barvě Cestovatele. Počítá se dál jen můj spot s vlastní fotkou, ne import.
 
+## 2026-12-01 (obrázek crew)
+- **Crew má obrázek, měnit ho může každý člen.** Krystof: "Crews by měly mít svůj obrázek." Fotka z galerie, stejný ořez do kruhu jako profilovka (`AvatarCropper`), čtverec 512 px JPEG. V telefonu soubor (`CrewImage`, `Application Support/CrewImages`), v iCloudu asset `image` a čas `imageDate` u záznamu Crew ve sdílené zóně, takže ho vidí všichni členové (crew je soukromá skupina, moderace netřeba). Zóna crew je pro členy zapisovatelná (sdílení `readWrite`), proto ho může měnit každý, stejně jako seznamy v crew. Přejmenovat crew dál jen zakladatel. Při souběžné změně vyhraje novější `imageDate`, i při konfliktu na serveru.
+- **Pole obrázku se posílají, jen když ho někdo někdy nastavil.** Crew bez obrázku se tak dál ukládají i se schématem bez nových polí (před Deploy) a otisk se jim nemění, takže se po aktualizaci nic znovu neposílá.
+- **Při zakládání crew se obrázek vybírá hned v detailu**, který se po založení sám otevře (výběr je nahoře). Zakládací okno zůstává jen se jménem.
+
 ## 2026-12-01 (oprava Pozvat do crew)
 - **Sdílení v řádku seznamu přes obyčejné tlačítko, ne `ShareLink` s gestem.** Odznaky (build 10) přidaly na `ShareLink` "Pozvat do crew" `simultaneousGesture(TapGesture)` kvůli zápisu odznaku Pošli dál. V řádku `List` na iOS 18+ to gesto spolkne ťuknutí a sdílení se vůbec neotevře. Teď tlačítko zapíše odznak a otevře systémové Sdílet přes `SystemShare.present` (`UIActivityViewController`). Tlačítko Sdílet na kartě spotu (není v `List`) fungovalo, zůstává. Pravidlo: do řádků `List` nedávat gesta na `ShareLink` ani `Button`.
 

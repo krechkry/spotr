@@ -1743,6 +1743,16 @@
         }
       }
     },
+    "Choose a crew photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat fotku crew"
+          }
+        }
+      }
+    },
     "Choose a file" : {
       "localizations" : {
         "cs" : {
@@ -2460,6 +2470,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hned ho uvidí všichni v crew."
+          }
+        }
+      }
+    },
+    "Everyone in the crew sees the photo and can change it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotku vidí všichni v crew a každý ji může změnit."
           }
         }
       }
