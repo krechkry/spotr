@@ -15,7 +15,7 @@ Spotr je nekomerční appka s mapou street spotů. Nemá vlastní účty, reklam
 - **Profilovka:** když si dáš vlastní fotku, zůstane v telefonu a v tvém soukromém iCloudu (tvoje další zařízení). Ostatní jezdci ani komunita ji nevidí, vidí ikonku jezdce.
 - **Úspěchy (Cestovatel):** u tvých spotů s vlastní fotkou appka zjistí od Applu město a zemi podle polohy spotu (ne tvojí polohy). Výsledek zůstane jen v telefonu.
 - **Import:** když vložíš odkaz na mapu z Google, appka ho stáhne přímo z Googlu.
-- **Upozornění:** když zveřejníš spot, appka se zeptá na upozornění, aby ti dala vědět o nové fotce ke schválení.
+- **Upozornění:** seznam upozornění (hodnocení a fotky k tvým spotům, schválené fotky, noví členové crew) je jen v telefonu. Na upozornění na telefonu (push) se appka zeptá po prvním zveřejnění spotu nebo když si je zapneš sama. Push posílá Apple (iCloud) podle odběrů, které appka uloží k tvému anonymnímu id. U hodnocení se ve veřejné databázi ukládá i anonymní id autora spotu, aby mu upozornění přišlo. V menu > Upozornění jde všechno vypnout.
 - **Nic neprodáváme.** Appka nesleduje, co děláš, a nemá žádné cizí knihovny. Data leží u Applu (iCloud, CloudKit).
 
 Smazání veřejných dat: zruš zveřejnění u spotu, nebo napiš přes GitHub Issues a smažeme je do 30 dnů.
@@ -35,7 +35,7 @@ Spotr is a non-commercial map of street spots. No own accounts, no ads, no analy
 - **Profile photo:** if you set your own photo, it stays on your phone and in your private iCloud (your other devices). Other riders and the community don't see it, they see a rider icon.
 - **Achievements (Traveller):** for your spots with your own photo the app asks Apple for the city and country of the spot location (not your location). The result stays on your phone.
 - **Import:** a pasted Google map link is downloaded directly from Google.
-- **Notifications:** when you share a spot, the app asks for notifications so it can tell you about new photos to approve.
+- **Notifications:** the list of notifications (ratings and photos for your spots, approved photos, new crew members) stays on your phone. The app asks for push notifications after you first share a spot, or when you turn them on yourself. Pushes are sent by Apple (iCloud) based on subscriptions the app saves with your anonymous ID. Ratings in the public database also carry the anonymous ID of the spot's author so the notification reaches them. You can turn everything off in Menu > Notifications.
 - **We do not sell anything.** No tracking, no third-party libraries. Data is stored by Apple (iCloud, CloudKit).
 
 Deleting public data: stop sharing the spot, or ask via GitHub Issues and we delete it within 30 days.

@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Upozornění a žebříček (build 13, 2026-12-01)
+- Na mapě vpravo nahoře je zvonek. Červená tečka znamená, že se stalo něco nového: někdo ohodnotil tvůj zveřejněný spot, přidal k němu fotku ke schválení, schválil tvoji fotku u svého spotu, nebo se někdo přidal do tvé crew.
+- Ťuk na upozornění tě vezme rovnou na spot, k fotkám ke schválení nebo do crew.
+- Upozornění jdou vypnout v menu > Upozornění, všechna najednou nebo každý druh zvlášť. Spotr ti nikdy nepřipomíná, ať se vrátíš.
+- Upozornění na telefonu (push) si můžeš povolit v seznamu upozornění nebo v nastavení. Appka se nezeptá hned po spuštění.
+- V profilu nahoře v menu vidíš, kolikátý jsi v žebříčku. Ťuk na level otevře žebříček.
+- Žebříček je v menu jako velký řádek, Import mapy je malý řádek dole u nastavení (spoty i mapy jde přidat velkým plusem na mapě).
+
 ## Kontinenty (build 13, 2026-12-01)
 - Cestovatel píše kontinenty místo světadílů: Evropa, Asie, Afrika, Severní Amerika, Jižní Amerika a Austrálie a Oceánie. Všech šest je ultimátní cíl.
 - U odznaku Kontinenty je vidět, na kterých kontinentech už máš spot.

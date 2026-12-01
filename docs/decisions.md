@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (upozornění a žebříček, build 13)
+- **Centrum upozornění se zvonkem na mapě** (Krystof, inbox po buildu 12). Kulaté tlačítko vlevo od přepínače mapy, červená tečka = nepřečtené. Seznam je uložený v telefonu (`AlertFeed`, nejvíc 100 položek), takže tečka funguje i bez povolených push notifikací. Po otevření seznamu je všechno přečtené.
+- **Jen věci kolem mých spotů a crew, žádná retention:** hodnocení mého zveřejněného spotu, fotka k mému spotu ke schválení, moje fotka u cizího spotu schválená, nový člen v mojí crew, pro moderátora nové nahlášení. Žádné připomínky typu "dlouho jsi nic nepřidal". Odmítnutá fotka upozornění nedostane (zbytečně negativní).
+- **Žádost o úpravu cizího spotu ve Spotru není** (fáze 3 má u cizích spotů jen Přidat fotky se schválením). Nový systém návrhů úprav se nestaví, je zapsaný v roadmap jako nápad.
+- **Pozvánka a žádost o přidání do crew upozornění nemají:** pozvánka do crew je odkaz (Zprávy, WhatsApp), appka o ní neví, dokud ho jezdec neotevře, a s odkazem se do crew vstoupí rovnou, bez žádosti. Upozornění proto chodí, až se někdo do crew opravdu přidá (všem v crew kromě něj). Jméno je křestní jméno, které o sobě iCloud prozradí ve sdílení, jinak "Jezdec".
+- **Push:** veřejná databáze má odběry `CKQuerySubscription` (`PushTopic`: fotky k mým spotům, hodnocení mých spotů, nahlášení pro moderátora) s textem v appce (`push.newPhoto`, `push.newRating`, `push.newReport`). Vypnutý druh se v iCloudu odhlásí (žádný push). Crew jde přes tichý push od CKSyncEngine, appka pak pošle vlastní (lokální) upozornění, jen když není otevřená. Když je appka otevřená, banner se neukazuje, stačí tečka. Číslo na ikoně appky = nepřečtená upozornění.
+- **Na push se appka ptá rozumně:** po prvním zveřejnění spotu (jako dřív) nebo tlačítkem Povolit v seznamu upozornění a v nastavení. Nikdy hned po spuštění.
+- **Hodnocení nese `spotOwnerID`** (nové pole u `PublicRating`, QUERYABLE), podle něj jde odebírat hodnocení mých spotů. Hodnocení ze starších buildů ho nemají a upozornění nedají. Dokud pole není v produkci, appka hodnocení uloží bez něj (pojistka). Při prvním načtení po aktualizaci se stará hodnocení uloží jako přečtená, ať nevyskočí jako nová.
+- **Místo v žebříčku:** kolik jezdců má ve veřejném profilu víc bodů než já, plus jedna (bez zablokovaných), pamatuje se v telefonu. Ukazuje se na kartě profilu ("12. místo v žebříčku") a v žebříčku. Ťuk na level na kartě profilu otevře žebříček, ťuk na jméno dál Úspěchy.
+- **Menu:** Žebříček je velký řádek s pohárem (modrý, po Importu), Import mapy je malý šedý řádek dole u nastavení (velké plus na mapě ho umí taky). Nový řádek Upozornění pod Účtem.
+
 ## 2026-12-01 (kontinenty, do buildu 13)
 - **Kontinent místo světadílu.** Krystof: "Jo a místo světadílu asi kontinent co. Evropa, Asie, Jižní a Severní Amerika, Afrika". Česky všude "kontinent" (odznak Kontinenty, podmínky, popis Cestovatele). Kontinentů je šest: Evropa, Asie, Afrika, Severní Amerika, Jižní Amerika, Austrálie a Oceánie. Antarktida se nepočítá, ultimátní cíl = všech 6.
 - **Hraniční země podle hlavního města:** Rusko = Evropa (Moskva), Turecko, Kazachstan, Gruzie, Arménie a Ázerbájdžán = Asie, Egypt = Afrika. Kypr = Evropa (EU, i když leží u Asie). Střední Amerika a Karibik = Severní Amerika. Zámořská území podle polohy (Grónsko Severní Amerika, Réunion Afrika), australské Kokosové a Vánoční ostrovy = Austrálie a Oceánie. Tabulka je zkontrolovaná proti všem kódům zemí v iOS, žádná skutečná země nechybí.
