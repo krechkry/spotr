@@ -104,9 +104,10 @@ final class AlertTests: XCTestCase {
     // MARK: Zebricek
 
     func testRankCountsRidersAbove() {
-        XCTAssertEqual(LeaderRank.rank(above: [], blocked: [], me: "me"), 1)
-        XCTAssertEqual(LeaderRank.rank(above: ["a", "b", "c"], blocked: ["b"], me: "me"), 3)
-        XCTAssertEqual(LeaderRank.rank(above: ["a", "a", "me"], blocked: [], me: "me"), 2)
+        XCTAssertEqual(LeaderRank.rank(above: [], me: "me"), 1)
+        // Blokovani v poradi nehraje roli: kazdy jezdec s vic body se pocita.
+        XCTAssertEqual(LeaderRank.rank(above: ["a", "b", "c"], me: "me"), 4)
+        XCTAssertEqual(LeaderRank.rank(above: ["a", "a", "me"], me: "me"), 2)
     }
 
     // MARK: Texty

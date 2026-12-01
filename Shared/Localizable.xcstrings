@@ -1533,12 +1533,22 @@
         }
       }
     },
-    "Anyone can report a spot or photo, or block a rider. Reported content is checked within 24 hours." : {
+    "Also block this rider" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kdokoli může nahlásit spot nebo fotku, nebo zablokovat jezdce. Nahlášený obsah kontrolujeme do 24 hodin."
+            "value" : "Zároveň zablokovat jezdce"
+          }
+        }
+      }
+    },
+    "Anyone can report a spot, photo or street knowledge and block its author while reporting. Reported content is checked within 24 hours." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdokoli může nahlásit spot, fotku nebo street knowledge a při tom zablokovat autora. Nahlášený obsah kontrolujeme do 24 hodin."
           }
         }
       }
@@ -1713,46 +1723,6 @@
         }
       }
     },
-    "Block" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zablokovat"
-          }
-        }
-      }
-    },
-    "Block a rider from a community spot card. You won't see their spots, photos and ratings." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jezdce zablokuješ na kartě komunitního spotu. Neuvidíš jeho spoty, fotky ani hodnocení."
-          }
-        }
-      }
-    },
-    "Block this rider" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zablokovat jezdce"
-          }
-        }
-      }
-    },
-    "Block this rider?" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zablokovat jezdce?"
-          }
-        }
-      }
-    },
     "Blocked riders" : {
       "localizations" : {
         "cs" : {
@@ -1769,6 +1739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zablokováno. Jeho spoty a fotky už neuvidíš."
+          }
+        }
+      }
+    },
+    "Blocking hides their spots, photos and street knowledge for you. The leaderboard stays the same." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zablokování ti schová jeho spoty, fotky a street knowledge. Žebříček zůstane stejný."
           }
         }
       }
@@ -3271,6 +3251,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skryté"
+          }
+        }
+      }
+    },
+    "Hidden and blocked for you. Sign in to iCloud to report it to the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skryto a zablokováno u tebe. Pro nahlášení komunitě se přihlas k iCloudu."
           }
         }
       }
@@ -5537,6 +5527,56 @@
         }
       }
     },
+    "Reject and block this rider" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odmítnout a zablokovat jezdce"
+          }
+        }
+      }
+    },
+    "Reject this photo?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odmítnout fotku?"
+          }
+        }
+      }
+    },
+    "Thanks. Reported, and the rider is blocked for you." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Díky. Nahlášeno a jezdec je u tebe zablokovaný."
+          }
+        }
+      }
+    },
+    "You can block a rider when you report their spot, photo or street knowledge. You won't see their content, the leaderboard stays the same." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdce můžeš zablokovat, když nahlásíš jeho spot, fotku nebo street knowledge. Jeho obsah neuvidíš, žebříček zůstane stejný."
+          }
+        }
+      }
+    },
+    "You won't see their spots, photos and street knowledge. The leaderboard stays the same for everyone. Unblock anytime in the menu." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuvidíš jeho spoty, fotky ani street knowledge. Žebříček zůstane pro všechny stejný. Odblokovat jde kdykoli v menu."
+          }
+        }
+      }
+    },
     "push.newKnowledge" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5849,16 +5889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nahlas, jestli spot stojí, je zmetalovaný, nebo zbouraný."
-          }
-        }
-      }
-    },
-    "Report or block" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nahlásit nebo zablokovat"
           }
         }
       }
@@ -8549,16 +8579,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spoty tohoto seznamu vidíš na mapě a můžeš přidávat spoty a fotky. Crew u nich uvidí tvoji přezdívku."
-          }
-        }
-      }
-    },
-    "You won't see their spots, photos and ratings. You can unblock them in the menu." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neuvidíš jeho spoty, fotky ani hodnocení. Odblokovat jde v menu."
           }
         }
       }

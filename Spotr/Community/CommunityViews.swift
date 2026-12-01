@@ -4,7 +4,7 @@ import SwiftData
 // MARK: - Karta spotu: stav a komunita
 
 /// Cast karty spotu pro fazi 3: stav spotu (stoji / zmetalovany / zbourany), zverejneni mojeho spotu,
-/// autor ciziho spotu a nahlaseni nebo zablokovani.
+/// autor ciziho spotu a nahlaseni (zablokovat jezdce jde jen v okne nahlaseni).
 struct CommunityCardSection: View {
     let spot: Spot
     /// Fotka, na ktere karta zrovna je (kvuli nahlaseni fotky).
@@ -13,7 +13,6 @@ struct CommunityCardSection: View {
     @State private var isPublishing = false
     @State private var isReporting = false
     @State private var isConfirmingUnpublish = false
-    @State private var isConfirmingBlock = false
     @State private var rulesThen: RulesAction?
 
     private var community: Community { Community.shared }
@@ -51,10 +50,16 @@ struct CommunityCardSection: View {
             try? await Task.sleep(for: .seconds(1))
             isPublishing = true
         }
+        // `-openReport`: rovnou okno Nahlasit u otevreneho ciziho spotu (zkouseni Zaroven zablokovat jezdce).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-openReport"), spot.isCommunity else { return }
+            try? await Task.sleep(for: .seconds(1))
+            isReporting = true
+        }
         #endif
         .sheet(isPresented: $isReporting) {
             ReportSheet(spot: spot, photoID: currentPhotoID)
-                .presentationDetents([.medium, .large])
+                .presentationDetents(reportDetents)
         }
         .sheet(item: $rulesThen) { action in
             CommunityRulesSheet {
@@ -68,12 +73,14 @@ struct CommunityCardSection: View {
         } message: {
             Text("The spot stays on your map. Other riders won't see it anymore.")
         }
-        .confirmationDialog("Block this rider?", isPresented: $isConfirmingBlock, titleVisibility: .visible) {
-            Button("Block", role: .destructive) { community.block(userID: spot.addedByID, name: spot.addedByName) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("You won't see their spots, photos and ratings. You can unblock them in the menu.")
-        }
+    }
+
+    /// V Debug s `-openReport` rovnou cele okno (at je videt i prepinac Zaroven zablokovat dole).
+    private var reportDetents: Set<PresentationDetent> {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-openReport") { return [.large] }
+        #endif
+        return [.medium, .large]
     }
 
     // MARK: Stav
@@ -216,25 +223,16 @@ struct CommunityCardSection: View {
         }
     }
 
+    /// Jen Nahlasit. Zablokovat jezdce jde az v okne nahlaseni, at neni na ocich (Krystof 2026-12-01).
     private var reportMenu: some View {
-        Menu {
-            Button {
-                isReporting = true
-            } label: {
-                Label("Report", systemImage: "flag.fill")
-            }
-            if !spot.addedByID.isEmpty && spot.addedByID != CloudSync.shared.myID {
-                Button(role: .destructive) {
-                    isConfirmingBlock = true
-                } label: {
-                    Label("Block this rider", systemImage: "hand.raised.slash.fill")
-                }
-            }
+        Button {
+            isReporting = true
         } label: {
-            Label("Report or block", systemImage: "flag")
+            Label("Report", systemImage: "flag")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
+        .buttonStyle(.plain)
     }
 
     // MARK: Pravidla napred
@@ -449,6 +447,8 @@ struct ReportSheet: View {
     @State private var reason: ReportReason?
     @State private var note = ""
     @State private var onlyPhoto = false
+    /// Zaroven zablokovat autora (jedine misto, kde jde zablokovat jezdce).
+    @State private var alsoBlock = false
     @FocusState private var isNoteFocused: Bool
 
     var body: some View {
@@ -495,9 +495,24 @@ struct ReportSheet: View {
                 } footer: {
                     Text("It's hidden for you right away. After 3 reports from different riders it's hidden for everyone and a moderator decides. Nothing is deleted on its own. Reports are checked within 24 hours.")
                 }
+                if canBlock {
+                    Section {
+                        Toggle("Also block this rider", isOn: $alsoBlock)
+                    } footer: {
+                        Text("You won't see their spots, photos and street knowledge. The leaderboard stays the same for everyone. Unblock anytime in the menu.")
+                    }
+                }
             }
             .navigationTitle("Report")
             .navigationBarTitleDisplayMode(.inline)
+            #if DEBUG
+            // `-reportPhoto` (s `-openReport`): rovnou nahlaseni fotky, `-reportBlock` zapne Zaroven zablokovat.
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                if args.contains("-reportPhoto"), photoID != nil { onlyPhoto = true }
+                if args.contains("-reportBlock") { alsoBlock = true }
+            }
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -519,6 +534,17 @@ struct ReportSheet: View {
         return ReportReason.choices
     }
 
+    /// Autor toho, co se nahlasuje (u fotky ho dohleda `Community.report`). Ne ja a ne anonym.
+    private var blockTarget: String {
+        if let knowledge { return knowledge.authorID }
+        return onlyPhoto ? "" : spot.addedByID
+    }
+
+    private var canBlock: Bool {
+        if onlyPhoto && knowledge == nil { return true }
+        return !blockTarget.isEmpty && blockTarget != CloudSync.shared.myID
+    }
+
     private var trimmedNote: String { note.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     private var canSend: Bool {
@@ -529,12 +555,15 @@ struct ReportSheet: View {
     private func send() {
         guard let reason, canSend else { return }
         let text = reason.needsNote ? trimmedNote : ""
+        let block = alsoBlock && canBlock
         if let knowledge {
-            Community.shared.report(kind: "knowledge", targetID: knowledge.id.uuidString, spot: spot, targetUserID: knowledge.authorID, reason: reason, note: text)
+            Community.shared.report(kind: "knowledge", targetID: knowledge.id.uuidString, spot: spot, targetUserID: knowledge.authorID,
+                                    targetUserName: knowledge.authorName, reason: reason, note: text, alsoBlock: block)
         } else if onlyPhoto, let photoID {
-            Community.shared.report(kind: "photo", targetID: photoID, spot: spot, targetUserID: "", reason: reason, note: text)
+            Community.shared.report(kind: "photo", targetID: photoID, spot: spot, targetUserID: "", reason: reason, note: text, alsoBlock: block)
         } else {
-            Community.shared.report(kind: "spot", targetID: spot.id.uuidString, spot: spot, targetUserID: spot.addedByID, reason: reason, note: text)
+            Community.shared.report(kind: "spot", targetID: spot.id.uuidString, spot: spot, targetUserID: spot.addedByID,
+                                    targetUserName: spot.addedByName, reason: reason, note: text, alsoBlock: block)
         }
         dismiss()
     }
@@ -602,7 +631,7 @@ private struct RulesList: View {
             Text("3. No hate, harassment, violence or sexual content. Zero tolerance: content is removed and the account is blocked.")
             Text("4. Respect locals and property. Don't share spots inside private homes or places that put people in danger.")
             Text("5. Spot info belongs to the community. What you share can be shown to everyone and exported as open data.")
-            Text("Anyone can report a spot or photo, or block a rider. Reported content is checked within 24 hours.")
+            Text("Anyone can report a spot, photo or street knowledge and block its author while reporting. Reported content is checked within 24 hours.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }

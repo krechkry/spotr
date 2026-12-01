@@ -9,6 +9,8 @@ import SwiftData
 struct PendingPhotosView: View {
     @Query private var spots: [Spot]
     @State private var viewer: PendingPhoto?
+    /// Zamitnuti s volbou zablokovat autora (samostatne tlacitko Zablokovat neni, Krystof 2026-12-01).
+    @State private var rejecting: PendingPhoto?
 
     private var community: Community { Community.shared }
 
@@ -40,7 +42,7 @@ struct PendingPhotosView: View {
                             .buttonStyle(.borderedProminent)
                             .tint(.green)
                             Button(role: .destructive) {
-                                community.reject(photo)
+                                if photo.authorID.isEmpty { community.reject(photo) } else { rejecting = photo }
                             } label: {
                                 Label("Reject", systemImage: "xmark")
                                     .font(.subheadline.weight(.bold))
@@ -52,16 +54,17 @@ struct PendingPhotosView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                .swipeActions {
-                    if !photo.authorID.isEmpty {
-                        Button(role: .destructive) {
-                            community.block(userID: photo.authorID, name: photo.authorName)
-                        } label: {
-                            Label("Block", systemImage: "hand.raised.slash.fill")
-                        }
-                    }
-                }
             }
+        }
+        .confirmationDialog("Reject this photo?", isPresented: Binding(get: { rejecting != nil }, set: { if !$0 { rejecting = nil } }), titleVisibility: .visible, presenting: rejecting) { photo in
+            Button("Reject", role: .destructive) { community.reject(photo) }
+            Button("Reject and block this rider", role: .destructive) {
+                community.reject(photo)
+                community.block(userID: photo.authorID, name: photo.authorName)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Blocking hides their spots, photos and street knowledge for you. The leaderboard stays the same.")
         }
         .refreshable { await community.refreshPending() }
         .navigationTitle("Photos to approve")
@@ -205,7 +208,7 @@ struct BlockedUsersView: View {
     var body: some View {
         List {
             if community.blockedUsers.isEmpty {
-                ContentUnavailableView("Nobody blocked", systemImage: "hand.raised", description: Text("Block a rider from a community spot card. You won't see their spots, photos and ratings."))
+                ContentUnavailableView("Nobody blocked", systemImage: "hand.raised", description: Text("You can block a rider when you report their spot, photo or street knowledge. You won't see their content, the leaderboard stays the same."))
             }
             ForEach(community.blockedUsers.sorted { $0.value < $1.value }, id: \.key) { id, name in
                 HStack {

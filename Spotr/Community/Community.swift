@@ -785,12 +785,24 @@ final class Community {
     /// Nahlasi spot, fotku nebo zapis street knowledge. U me se skryje hned, pro ostatni po 3 nahlasenich
     /// od ruznych lidi, dokud moderator nerozhodne. Nic se nemaze.
     /// - Parameter note: kratky text (povinny u duvodu Jine).
-    func report(kind: String, targetID: String, spot: Spot, targetUserID: String, reason: ReportReason, note: String = "") {
+    /// - Parameter alsoBlock: zaroven zablokovat autora (jinak blokovat nejde, Krystof 2026-12-01).
+    ///   U fotky se autor dohleda ve verejne databazi.
+    func report(kind: String, targetID: String, spot: Spot, targetUserID: String, targetUserName: String = "",
+                reason: ReportReason, note: String = "", alsoBlock: Bool = false) {
         myReports.insert(targetID)
         UserDefaults.standard.set(Array(myReports), forKey: Keys.reports)
         recomputeHidden()
+        if alsoBlock {
+            if !targetUserID.isEmpty {
+                block(userID: targetUserID, name: targetUserName)
+            } else if kind == "photo" {
+                Task { await blockPhotoAuthor(targetID) }
+            }
+        }
         guard canContribute else {
-            notice = String(localized: "Hidden for you. Sign in to iCloud to report it to the community.")
+            notice = alsoBlock
+                ? String(localized: "Hidden and blocked for you. Sign in to iCloud to report it to the community.")
+                : String(localized: "Hidden for you. Sign in to iCloud to report it to the community.")
             return
         }
         let record = CKRecord(recordType: PublicRecord.report, recordID: CKRecord.ID(recordName: PublicRecord.reportName(kind: kind, targetID: targetID, reporterID: myID)))
@@ -816,7 +828,9 @@ final class Community {
                     notice = String(localized: "Removed. Nobody will see it at your spot.")
                     return
                 }
-                notice = String(localized: "Thanks. Reported and hidden for you.")
+                notice = alsoBlock
+                    ? String(localized: "Thanks. Reported, and the rider is blocked for you.")
+                    : String(localized: "Thanks. Reported and hidden for you.")
                 await queueIfNeeded(kind: kind, targetID: targetID, spot: spot, targetUserID: targetUserID, me: me)
             } catch {
                 notice = String(localized: "Hidden for you. The report couldn't be sent, try again later.")
@@ -849,7 +863,9 @@ final class Community {
         do { try await save(queue) } catch { print("Queue not saved: \(error)") }
     }
 
-    /// Zablokuje jezdce: jeho spoty, fotky a hodnoceni uz neuvidim. Jde vratit v menu.
+    /// Zablokuje jezdce: jeho spoty, fotky, street knowledge a hodnoceni uz neuvidim. Jde vratit v menu.
+    /// Jen schovani obsahu u me: zebricek a poradi to nemeni. Nabizi se jen pri nahlaseni a zamitnuti fotky,
+    /// zustava kvuli App Store (pravidlo 1.2: appka s obsahem od lidi musi umet zablokovat uzivatele).
     func block(userID: String, name: String) {
         guard !userID.isEmpty, userID != myID else { return }
         blockedUsers[userID] = name
@@ -861,6 +877,21 @@ final class Community {
         }
         pending.removeAll { $0.authorID == userID }
         notice = String(localized: "Blocked. You won't see their spots and photos.")
+    }
+
+    /// Autor nahlasene fotky z verejne databaze (u fotky na karte ho telefon nezna).
+    private func blockPhotoAuthor(_ photoID: String) async {
+        guard let database else { return }
+        let recordID = CKRecord.ID(recordName: PublicRecord.photoName(photoID))
+        do {
+            let results = try await database.records(for: [recordID], desiredKeys: ["authorID", "authorName"])
+            let record = try results[recordID]?.get()
+            if let author = record?["authorID"] as? String, !author.isEmpty {
+                block(userID: author, name: record?["authorName"] as? String ?? "")
+            }
+        } catch {
+            print("Photo author not found: \(error)")
+        }
     }
 
     func unblock(_ userID: String) {
@@ -1045,9 +1076,9 @@ final class Community {
     /// Nejlepsi prispevatele (jen s prezdivkou a aspon jednim bodem).
     func leaderboard() async throws -> [LeaderEntry] {
         let records = try await query(PublicRecord.profile, NSPredicate(format: "points > 0"), sort: [NSSortDescriptor(key: "points", ascending: false)], limit: 50)
-        let entries: [LeaderEntry] = records.compactMap { record -> LeaderEntry? in
+        let entries: [LeaderEntry] = records.map { record -> LeaderEntry in
+            // Zablokovani jezdci v zebricku zustavaji: poradi je pro vsechny stejne.
             let id = String(record.recordID.recordName.dropFirst("profile.".count))
-            guard blockedUsers[id] == nil else { return nil }
             var counts = Contributions()
             counts.spots = Int(record["spots"] as? Int64 ?? 0)
             counts.photos = Int(record["photos"] as? Int64 ?? 0)
@@ -1068,7 +1099,7 @@ final class Community {
         do {
             let above = try await query(PublicRecord.profile, NSPredicate(format: "points > %d", points), desiredKeys: ["points"], limit: 3000)
             let ids = above.map { String($0.recordID.recordName.dropFirst("profile.".count)) }
-            setRank(LeaderRank.rank(above: ids, blocked: Set(blockedUsers.keys), me: myID))
+            setRank(LeaderRank.rank(above: ids, me: myID))
         } catch {
             print("Rank failed: \(error)")
         }
