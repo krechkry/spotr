@@ -811,6 +811,16 @@
         }
       }
     },
+    "A community spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komunitní spot"
+          }
+        }
+      }
+    },
     "A crew is your riding group. Invite your friends once and everyone in the crew sees its lists and spots on the map and can add their own. Spots outside the crew stay private." : {
       "localizations" : {
         "cs" : {
@@ -1389,6 +1399,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Všechny spoty, které projdou filtrem."
+          }
+        }
+      }
+    },
+    "Allow push notifications" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit upozornění na telefonu"
           }
         }
       }
@@ -2784,6 +2804,16 @@
         }
       }
     },
+    "Get a push when someone rates your spot, adds a photo or joins your crew. Nothing else, no reminders." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostaneš upozornění, když někdo ohodnotí tvůj spot, přidá k němu fotku nebo se přidá do tvé crew. Nic jiného, žádné připomínky."
+          }
+        }
+      }
+    },
     "Going by the photo locations, that looks like %@. Photos within 30 m of each other count as one spot, you can check them before saving." : {
       "localizations" : {
         "cs" : {
@@ -3827,6 +3857,26 @@
         }
       }
     },
+    "New crew members" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noví členové crew"
+          }
+        }
+      }
+    },
+    "New in your crew" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový člen crew"
+          }
+        }
+      }
+    },
     "New level" : {
       "localizations" : {
         "cs" : {
@@ -3863,6 +3913,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nová fotka spotu staršího než půl roku"
+          }
+        }
+      }
+    },
+    "New rating" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové hodnocení"
+          }
+        }
+      }
+    },
+    "New report" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové nahlášení"
           }
         }
       }
@@ -4023,6 +4093,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zatím bez přezdívky"
+          }
+        }
+      }
+    },
+    "No notifications" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná upozornění"
           }
         }
       }
@@ -4207,12 +4287,72 @@
         }
       }
     },
+    "Notification settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení upozornění"
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění"
+          }
+        }
+      }
+    },
+    "Notifications are off." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění jsou vypnutá."
+          }
+        }
+      }
+    },
+    "Notifications, new" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění, nová"
+          }
+        }
+      }
+    },
+    "Notify me about" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dej mi vědět o"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnuto"
           }
         }
       }
@@ -4297,6 +4437,16 @@
         }
       }
     },
+    "Only things about your spots and crews. Spotr never reminds you to come back." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen věci kolem tvých spotů a crew. Spotr ti nikdy nepřipomíná, ať se vrátíš."
+          }
+        }
+      }
+    },
     "Only you can see this spot" : {
       "localizations" : {
         "cs" : {
@@ -4307,12 +4457,32 @@
         }
       }
     },
+    "Open Moderation in the menu" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevři Moderaci v menu"
+          }
+        }
+      }
+    },
     "Open Spotr" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otevřít Spotr"
+          }
+        }
+      }
+    },
+    "Open iPhone Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Nastavení iPhonu"
           }
         }
       }
@@ -4407,6 +4577,16 @@
         }
       }
     },
+    "Photo to approve" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka ke schválení"
+          }
+        }
+      }
+    },
     "Photos" : {
       "localizations" : {
         "cs" : {
@@ -4443,6 +4623,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky se stahují (%lld)"
+          }
+        }
+      }
+    },
+    "Photos for your spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky k tvým spotům"
           }
         }
       }
@@ -4647,6 +4837,36 @@
         }
       }
     },
+    "Push" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na telefonu"
+          }
+        }
+      }
+    },
+    "Push notifications are off in iPhone Settings. The red dot on the bell still works." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění na telefonu jsou vypnutá v Nastavení iPhonu. Červená tečka na zvonku funguje dál."
+          }
+        }
+      }
+    },
+    "Push notifications are on" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění na telefonu jsou zapnutá"
+          }
+        }
+      }
+    },
     "Put spots into lists like \"Prague street\" or \"Barcelona trip\". Lists in a crew are shared with everyone in it." : {
       "localizations" : {
         "cs" : {
@@ -4693,6 +4913,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hodnocení"
+          }
+        }
+      }
+    },
+    "Ratings and photos for your shared spots and news from your crews show up here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tady se objeví hodnocení a fotky k tvým sdíleným spotům a novinky z tvých crew."
+          }
+        }
+      }
+    },
+    "Ratings of your spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnocení tvých spotů"
           }
         }
       }
@@ -4845,6 +5085,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nahlas stav u %lld spotů."
+          }
+        }
+      }
+    },
+    "Reports for moderators" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlášení (pro moderátory)"
           }
         }
       }
@@ -6569,6 +6819,16 @@
         }
       }
     },
+    "This spot isn't on your map right now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle spot teď na mapě nemáš."
+          }
+        }
+      }
+    },
     "Time in the video, e.g. 1:23" : {
       "localizations" : {
         "cs" : {
@@ -6735,6 +6995,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vyzkoušet odkaz"
+          }
+        }
+      }
+    },
+    "Turn on notifications" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapnout upozornění"
           }
         }
       }
@@ -7329,6 +7599,26 @@
         }
       }
     },
+    "Your photo was approved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje fotka je schválená"
+          }
+        }
+      }
+    },
+    "Your photos approved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválené tvoje fotky"
+          }
+        }
+      }
+    },
     "Your photos waiting for approval: %lld" : {
       "localizations" : {
         "cs" : {
@@ -7773,6 +8063,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A rider sent a photo of your spot. Open Spotr to approve it."
+          }
+        }
+      }
+    },
+    "push.newRating" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Někdo ohodnotil tvůj spot. Otevři Spotr a podívej se."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rider rated your spot. Open Spotr to see it."
+          }
+        }
+      }
+    },
+    "push.newReport" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Někdo nahlásil spot nebo fotku. Otevři Moderaci ve Spotru."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A spot or photo was reported. Open Moderation in Spotr."
           }
         }
       }

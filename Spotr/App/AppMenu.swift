@@ -70,6 +70,10 @@ struct AppMenu: View {
                             SettingsRow(title: "Account", value: accountSubtitle, systemImage: "person.crop.circle")
                         }
                         Divider().padding(.leading, 44)
+                        NavigationLink(value: MenuPage.notifications) {
+                            SettingsRow(title: "Notifications", value: notificationsValue, systemImage: "bell")
+                        }
+                        Divider().padding(.leading, 44)
                         // iOS umi prepnout jazyk jen pro jednu appku: Nastaveni > Spotr > Jazyk.
                         // Appka sama jazyk neprepina, jen tam otevre nastaveni.
                         Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
@@ -128,6 +132,7 @@ struct AppMenu: View {
                 case .rules: CommunityRulesPage()
                 case .blocked: BlockedUsersView()
                 case .moderation: ModerationView()
+                case .notifications: AlertSettingsView()
                 }
             }
             .toolbar {
@@ -176,6 +181,11 @@ struct AppMenu: View {
 
     private var badgesSubtitle: String {
         String(localized: "\(Badge.earnedLevels(BadgeTracker.shared.stats)) of \(Badge.totalLevels) levels", comment: "Achievements tile in the menu")
+    }
+
+    /// U Upozorneni jen "vypnuto", kdyz jsou vypnuta.
+    private var notificationsValue: String? {
+        AlertCenter.shared.settings.isOn ? nil : String(localized: "Off")
     }
 
     /// U Uctu jen stav iCloudu, kdyz neni v poradku (prezdivka je nahore v profilu).

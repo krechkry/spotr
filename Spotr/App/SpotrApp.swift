@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import CloudKit
+import UserNotifications
 
 @main
 struct SpotrApp: App {
@@ -59,8 +60,23 @@ struct SpotrApp: App {
 }
 
 /// Push od iCloudu (zmeny od crew) a otevreni odkazu na crew seznam.
-final class AppDelegate: NSObject, UIApplicationDelegate {
-    /// Push o nove fotce k mym verejnym spotum (komunita). Ostatni pushe si bere CKSyncEngine sam.
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    /// Tuk na upozorneni na zamcene obrazovce: appka otevre centrum upozorneni.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        await MainActor.run { AlertCenter.shared.openRequested = true }
+    }
+
+    /// Kdyz je appka otevrena, banner se neukazuje: staci cervena tecka na zvonku.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        []
+    }
+
+    /// Push o nove fotce, hodnoceni nebo nahlaseni (komunita). Ostatni pushe si bere CKSyncEngine sam.
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         let handled = await MainActor.run { Community.shared.handlePush(userInfo) }
         return handled ? .newData : .noData

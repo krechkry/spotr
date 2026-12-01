@@ -1,0 +1,241 @@
+import Foundation
+import UIKit
+import UserNotifications
+
+/// Centrum upozorneni: ulozeny seznam (`AlertFeed`), nastaveni (`AlertSettings`), cervena tecka na zvonku
+/// a odbery push upozorneni z iCloudu.
+///
+/// - Seznam se plni z verejne databaze pri spusteni, po navratu do appky, po pushi a tahem v seznamu
+///   (hodnoceni mych spotu, fotky ke schvaleni, moje schvalene fotky, nahlaseni pro moderatora).
+///   Tecka tak funguje i bez povolenych push notifikaci.
+/// - Crew: kdo se nove pridal, pozna `CloudSync` ze sdileni crew (`crewMembers`). Push od iCloudu je u crew
+///   tichy, appka pak posle vlastni (lokalni) upozorneni.
+/// - Vypnuty druh se neukazuje a jeho odber v iCloudu se smaze (zadny push).
+@MainActor
+@Observable
+final class AlertCenter {
+    static let shared = AlertCenter()
+
+    private(set) var feed: AlertFeed
+    var settings: AlertSettings {
+        didSet {
+            guard settings != oldValue else { return }
+            if let data = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(data, forKey: Keys.settings) }
+            updateBadge()
+            updateSubscriptions()
+        }
+    }
+    private(set) var isLoading = false
+    /// Povoleni push notifikaci v iPhonu.
+    private(set) var permission: UNAuthorizationStatus = .notDetermined
+    /// Tuk na push upozorneni: mapa otevre centrum upozorneni.
+    var openRequested = false
+
+    @ObservationIgnored private var subscriptionTask: Task<Void, Never>?
+
+    private enum Keys {
+        static let feed = "alerts.feed"
+        static let settings = "alerts.settings"
+        static let firstCheck = "alerts.firstCheckDone"
+        static let crewMembers = "alerts.crewMembers"
+    }
+
+    private init() {
+        let defaults = UserDefaults.standard
+        feed = defaults.data(forKey: Keys.feed).flatMap { try? JSONDecoder().decode(AlertFeed.self, from: $0) } ?? AlertFeed()
+        settings = defaults.data(forKey: Keys.settings).flatMap { try? JSONDecoder().decode(AlertSettings.self, from: $0) } ?? AlertSettings()
+        Task { await refreshPermission() }
+    }
+
+    var unreadCount: Int { feed.unreadCount(settings) }
+    var visible: [SpotrAlert] { feed.visible(settings) }
+
+    /// Druhy, ktere jdou v nastaveni zapnout (nahlaseni jen moderator).
+    var kinds: [AlertKind] { AlertKind.available(isModerator: Community.shared.isModerator) }
+
+    // MARK: - Nacteni
+
+    /// Stahne nove udalosti z verejne databaze. Bez iCloudu (nebo v simulatoru bez podpisu) nic nedela.
+    func refresh() async {
+        let community = Community.shared
+        guard community.isAvailable, !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        var rest: [SpotrAlert] = []
+        var complete = true
+        do { rest += try await community.ratingAlerts() } catch { complete = false; print("Rating alerts failed: \(error)") }
+        do { rest += try await community.approvedAlerts() } catch { complete = false; print("Approved alerts failed: \(error)") }
+        do { rest += try await community.reportAlerts() } catch { complete = false; print("Report alerts failed: \(error)") }
+        // Fotky ke schvaleni jsou vzdy nove (je potreba je schvalit). Zbytek pri uplne prvnim nacteni
+        // potichu, at po aktualizaci nevyskoci stara hodnoceni jako nova.
+        feed.add(community.pendingAlerts(), settings: settings)
+        let quiet = !UserDefaults.standard.bool(forKey: Keys.firstCheck)
+        feed.add(rest, settings: settings, quiet: quiet)
+        if complete { UserDefaults.standard.set(true, forKey: Keys.firstCheck) }
+        saveFeed()
+    }
+
+    /// Zmenil se seznam fotek ke schvaleni (po stazeni, schvaleni, odmitnuti).
+    func pendingChanged() {
+        feed.add(Community.shared.pendingAlerts(), settings: settings)
+        saveFeed()
+    }
+
+    /// Seznam otevreny: vsechno prectene, tecka zmizi.
+    func markAllRead() {
+        guard unreadCount > 0 || feed.items.contains(where: { !$0.isRead }) else { return }
+        feed.markAllRead()
+        saveFeed()
+    }
+
+    private func saveFeed() {
+        if let data = try? JSONEncoder().encode(feed) { UserDefaults.standard.set(data, forKey: Keys.feed) }
+        updateBadge()
+    }
+
+    /// Cislo na ikone appky = neprectena upozorneni.
+    private func updateBadge() {
+        UNUserNotificationCenter.current().setBadgeCount(unreadCount)
+    }
+
+    // MARK: - Crew
+
+    /// Clenove crew (iCloud id -> jmeno) podle sdileni. Kdo je novy, toho oznami (crew vidim poprve = nic).
+    func crewMembers(crewID: UUID, zoneKey: String, title: String, members: [String: String]) {
+        var known = UserDefaults.standard.dictionary(forKey: Keys.crewMembers) as? [String: [String]] ?? [:]
+        let fresh = CrewMembership.newMembers(current: Set(members.keys), known: known[zoneKey].map(Set.init), me: CloudSync.shared.myID)
+        known[zoneKey] = Array(members.keys).sorted()
+        UserDefaults.standard.set(known, forKey: Keys.crewMembers)
+        guard !fresh.isEmpty else { return }
+        let alerts = fresh.sorted().map { SpotrAlert.crewJoined(crewID: crewID, memberID: $0, actor: members[$0] ?? "", title: title, date: Date()) }
+        let added = feed.add(alerts, settings: settings)
+        saveFeed()
+        postLocal(added)
+    }
+
+    /// Vlastni upozorneni na zamcenou obrazovku (crew nema push s textem od iCloudu). Jen kdyz appka neni otevrena.
+    private func postLocal(_ alerts: [SpotrAlert]) {
+        guard UIApplication.shared.applicationState != .active else { return }
+        for alert in alerts where settings.allows(alert.kind) {
+            let content = UNMutableNotificationContent()
+            content.title = AlertText.title(alert)
+            content.body = AlertText.detail(alert)
+            content.sound = .default
+            content.badge = NSNumber(value: unreadCount)
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: alert.id, content: content, trigger: nil))
+        }
+    }
+
+    // MARK: - Push
+
+    /// Stav povoleni v iPhonu (Nastaveni > Spotr > Oznameni).
+    func refreshPermission() async {
+        permission = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// Zepta se na push upozorneni, kdyz jeste nebylo rozhodnuto (po prvnim zverejneni nebo tlacitkem
+    /// v centru upozorneni, nikdy hned po spusteni). Pak zalozi odbery.
+    func requestPermissionIfNeeded() async {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demoNotifications") { return }
+        #endif
+        await refreshPermission()
+        if permission == .notDetermined {
+            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            await refreshPermission()
+            if !granted { return }
+        }
+        if Self.canPush(permission) {
+            UIApplication.shared.registerForRemoteNotifications()
+            updateSubscriptions()
+        }
+    }
+
+    private static func canPush(_ status: UNAuthorizationStatus) -> Bool {
+        status == .authorized || status == .provisional || status == .ephemeral
+    }
+
+    /// Srovna odbery v iCloudu s nastavenim (chvili pocka, at prepinani vypinacu neposila dotaz po kazdem tuku).
+    func updateSubscriptions() {
+        let community = Community.shared
+        guard community.canContribute, Self.canPush(permission) else { return }
+        var wanted = Set<PushTopic>()
+        for topic in PushTopic.allCases where settings.allows(topic.kind) { wanted.insert(topic) }
+        if !community.isModerator { wanted.remove(.reports) }
+        subscriptionTask?.cancel()
+        subscriptionTask = Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            await community.syncSubscriptions(wanted: wanted)
+        }
+    }
+
+    #if DEBUG
+    /// Jen simulator (`-demoNotifications`): ukazkova upozorneni ke spotum a crew v telefonu.
+    func makeDemo(spots: [Spot], crews: [SpotCrew]) {
+        feed.removeAll()
+        let now = Date()
+        let mine = spots.filter { !$0.isCommunity }.sorted { $0.name < $1.name }
+        let foreign = spots.filter(\.isCommunity).sorted { $0.name < $1.name }
+        let spot = mine.first(where: \.isPublished) ?? mine.first
+        let other = foreign.first ?? spot
+        var fresh: [SpotrAlert] = []
+        if let spot {
+            fresh.append(.rating(spotID: spot.id, authorID: "_demoKuba", actor: "Kuba", title: spot.name, stars: 5, date: now.addingTimeInterval(-6 * 60)))
+            fresh.append(.photoToApprove(photoID: "_demoPhoto", spotID: spot.id, actor: "Ema", title: spot.name, date: now.addingTimeInterval(-50 * 60)))
+        }
+        if let crew = crews.first {
+            fresh.append(.crewJoined(crewID: crew.id, memberID: "_demoLucka", actor: "Lucka", title: crew.name, date: now.addingTimeInterval(-3 * 3600)))
+        }
+        var old: [SpotrAlert] = []
+        if let other {
+            old.append(.photoApproved(photoID: "_demoMine", spotID: other.id, title: other.name, date: now.addingTimeInterval(-26 * 3600)))
+        }
+        if let spot {
+            old.append(.rating(spotID: spot.id, authorID: "_demoPetr", actor: "Petr", title: spot.name, stars: 4, date: now.addingTimeInterval(-3 * 86_400)))
+        }
+        if Community.shared.isModerator, let other {
+            old.append(.report(targetID: "_demoReport", spotID: other.id, title: other.name, date: now.addingTimeInterval(-4 * 86_400)))
+        }
+        feed.add(fresh, settings: settings)
+        feed.add(old, settings: settings, quiet: true)
+        saveFeed()
+    }
+    #endif
+}
+
+/// Texty upozorneni: nadpis podle druhu, pod nim spot nebo crew a kdo. Bez sloves v minulem case,
+/// at cestina nemusi resit rod ("ohodnotil / ohodnotila").
+enum AlertText {
+    static func title(_ alert: SpotrAlert) -> String {
+        switch alert.kind {
+        case .rating: String(localized: "New rating")
+        case .photoToApprove: String(localized: "Photo to approve")
+        case .photoApproved: String(localized: "Your photo was approved")
+        case .crewJoined: String(localized: "New in your crew")
+        case .report: String(localized: "New report")
+        }
+    }
+
+    static func detail(_ alert: SpotrAlert) -> String {
+        let actor = alert.actor.isEmpty ? String(localized: "A rider") : alert.actor
+        let spot = alert.title.isEmpty ? String(localized: "Your spot") : alert.title
+        switch alert.kind {
+        case .rating, .photoToApprove: return "\(spot) · \(actor)"
+        case .photoApproved: return alert.title.isEmpty ? String(localized: "A community spot") : alert.title
+        case .crewJoined: return alert.title.isEmpty ? actor : "\(actor) · \(alert.title)"
+        case .report: return alert.title.isEmpty ? String(localized: "Open Moderation in the menu") : alert.title
+        }
+    }
+
+    /// Nazev druhu v nastaveni.
+    static func kindName(_ kind: AlertKind) -> String {
+        switch kind {
+        case .rating: String(localized: "Ratings of your spots")
+        case .photoToApprove: String(localized: "Photos for your spots")
+        case .photoApproved: String(localized: "Your photos approved")
+        case .crewJoined: String(localized: "New crew members")
+        case .report: String(localized: "Reports for moderators")
+        }
+    }
+}

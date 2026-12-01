@@ -54,6 +54,8 @@ struct ContentView: View {
     @State private var bulkRequest: BulkSelectRequest?
     /// Prvni spusteni: prezdivka a na cem jezdis (jednou, i po aktualizaci).
     @State private var isOnboarding = Onboarding.shouldShow
+    /// Centrum upozorneni (zvonek vpravo nahore).
+    @State private var isAlertsOpen = false
 
     /// Letecka mapa, appka si volbu pamatuje.
     @AppStorage("map.isAerial") private var isAerial = false
@@ -111,6 +113,15 @@ struct ContentView: View {
         .sheet(isPresented: isBadgeIntro) {
             BadgeIntroView { BadgeTracker.shared.introFinished() }
                 .interactiveDismissDisabled()
+        }
+        .sheet(isPresented: $isAlertsOpen) {
+            AlertsView { alert in openAlert(alert) }
+        }
+        // Tuk na push upozorneni: centrum upozorneni se otevre.
+        .onChange(of: AlertCenter.shared.openRequested) { _, requested in
+            guard requested else { return }
+            AlertCenter.shared.openRequested = false
+            if !isAlertsOpen { openSheet { isAlertsOpen = true } }
         }
         .sheet(item: $bulkRequest) { request in
             BulkSelectSheet(request: request) { message in
@@ -280,6 +291,15 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
+        // `-demoNotifications`: ukazkova upozorneni (hodnoceni, fotka ke schvaleni, crew...), `-openNotifications` otevre seznam.
+        if args.contains("-demoNotifications") {
+            let allSpots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+            let allCrews = (try? context.fetch(FetchDescriptor<SpotCrew>())) ?? []
+            AlertCenter.shared.makeDemo(spots: allSpots, crews: allCrews)
+        }
+        if args.contains("-openNotifications") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isAlertsOpen = true }
+        }
         // `-avatarFile <cesta>`: profilovka z fotky na Macu (bez vyberu z galerie), `-noAvatar` ji smaze.
         if let i = args.firstIndex(of: "-avatarFile"), i + 1 < args.count, let image = UIImage(contentsOfFile: args[i + 1]) {
             ProfilePhoto.shared.set(image)
@@ -311,6 +331,7 @@ struct ContentView: View {
             case "pending": menuStartPage = .pending
             case "leaderboard": menuStartPage = .leaderboard
             case "badges": menuStartPage = .badges
+            case "notifications": menuStartPage = .notifications
             case "rules": menuStartPage = .rules
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation
@@ -405,6 +426,7 @@ struct ContentView: View {
             HStack(spacing: 10) {
                 MenuButton { openSheet { setMenu(open: true) } }
                 Spacer()
+                BellButton { openSheet { isAlertsOpen = true } }
                 MapStyleButton(isAerial: $isAerial)
                 FilterButton(filter: filter) { openFilter() }
             }
@@ -538,6 +560,40 @@ struct ContentView: View {
 
     private func setMenu(open: Bool) {
         withAnimation(.smooth(duration: 0.3)) { isMenuOpen = open }
+        // Stranka pro otevreni (z upozorneni) plati jen jednou.
+        if !open { menuStartPage = nil }
+    }
+
+    /// Tuk na upozorneni: spot na mape s kartou, fotky ke schvaleni, crew nebo moderace v menu.
+    private func openAlert(_ alert: SpotrAlert) {
+        isAlertsOpen = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+            switch alert.kind {
+            case .photoToApprove:
+                openMenu(at: .pending)
+            case .report:
+                openMenu(at: .moderation)
+            case .crewJoined:
+                if let id = alert.crewID, crews.contains(where: { $0.id == id }) {
+                    openMenu(at: .crew(id))
+                } else {
+                    openMenu(at: .crews)
+                }
+            case .rating, .photoApproved:
+                if let id = alert.spotID, let spot = spots.first(where: { $0.id == id }) {
+                    mapFocus = MapFocus(region: MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 900, longitudinalMeters: 900))
+                    detent = .medium
+                    selectedID = id
+                } else {
+                    showToast(String(localized: "This spot isn't on your map right now."))
+                }
+            }
+        }
+    }
+
+    private func openMenu(at page: MenuPage) {
+        menuStartPage = page
+        setMenu(open: true)
     }
 
     private func openFilter() {

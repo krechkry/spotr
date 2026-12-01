@@ -33,6 +33,8 @@ final class Community {
     private(set) var blockedUsers: [String: String]
     /// Moje body a prispevky (posledni spocitane).
     private(set) var contributions: Contributions?
+    /// Kolikaty jsem v zebricku (nil = nevim, nebo nemam body).
+    private(set) var myRank: Int?
     /// Jednorazova hlaska pro uzivatele (toast na mape).
     var notice: String?
 
@@ -72,11 +74,10 @@ final class Community {
         static let reports = "community.myReports"
         static let pushed = "community.pushedSpots"
         static let suggestions = "community.suggestions"
-        static let subscribed = "community.subscribedFor"
         static let contributions = "community.contributions"
+        static let rank = "community.myRank"
     }
 
-    static let subscriptionID = "photos-for-my-spots"
 
     private init() {
         let defaults = UserDefaults.standard
@@ -87,6 +88,8 @@ final class Community {
         if let data = defaults.data(forKey: Keys.contributions) {
             contributions = try? JSONDecoder().decode(Contributions.self, from: data)
         }
+        let rank = defaults.integer(forKey: Keys.rank)
+        myRank = rank > 0 ? rank : nil
         recomputeHidden()
     }
 
@@ -117,6 +120,8 @@ final class Community {
         Task {
             await refreshModeration()
             await refreshPending()
+            await AlertCenter.shared.refresh()
+            AlertCenter.shared.updateSubscriptions()
             schedulePublishSync()
             // Pocty pro odznaky (zverejnene spoty, updaty stavu).
             await refreshContributions()
@@ -128,6 +133,7 @@ final class Community {
         guard database != nil else { return }
         Task {
             await refreshPending()
+            await AlertCenter.shared.refresh()
             if let lastRegion { await refresh(region: lastRegion, force: false) }
         }
     }
@@ -531,42 +537,27 @@ final class Community {
         ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []).first
     }
 
+    /// Fotky ke schvaleni jdou i do centra upozorneni (cislo na ikone appky = neprectena upozorneni).
     private func updateBadge() {
-        UNUserNotificationCenter.current().setBadgeCount(pending.count)
+        AlertCenter.shared.pendingChanged()
     }
 
-    /// Push o nove fotce k mym spotum. Zalozi se po prvnim zverejneni a zepta se na upozorneni.
+    /// Po prvnim zverejneni: zepta se na push upozorneni a zalozi odbery (fotky, hodnoceni).
     func ensureSubscription() {
-        guard let database, !myID.isEmpty else { return }
-        let me = myID
-        guard UserDefaults.standard.string(forKey: Keys.subscribed) != me else { return }
         Task {
-            let granted = (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) ?? false
-            if granted { UIApplication.shared.registerForRemoteNotifications() }
-            let subscription = CKQuerySubscription(
-                recordType: PublicRecord.photo,
-                predicate: NSPredicate(format: "spotOwnerID == %@", me),
-                subscriptionID: Self.subscriptionID,
-                options: [.firesOnRecordCreation]
-            )
-            let info = CKSubscription.NotificationInfo()
-            info.alertLocalizationKey = "push.newPhoto"
-            info.soundName = "default"
-            info.shouldSendContentAvailable = true
-            subscription.notificationInfo = info
-            do {
-                _ = try await database.save(subscription)
-                UserDefaults.standard.set(me, forKey: Keys.subscribed)
-            } catch {
-                print("Subscription failed: \(error)")
-            }
+            await AlertCenter.shared.requestPermissionIfNeeded()
+            AlertCenter.shared.updateSubscriptions()
         }
     }
 
-    /// Push z iCloudu: kdyz je o fotce k mym spotum, obnovi seznam ke schvaleni.
+    /// Push z iCloudu: kdyz je z mych odberu (fotky, hodnoceni, nahlaseni), obnovi seznam a upozorneni.
     func handlePush(_ userInfo: [AnyHashable: Any]) -> Bool {
-        guard let note = CKNotification(fromRemoteNotificationDictionary: userInfo), note.subscriptionID == Self.subscriptionID else { return false }
-        Task { await refreshPending() }
+        guard let note = CKNotification(fromRemoteNotificationDictionary: userInfo),
+              let id = note.subscriptionID, PushTopic(rawValue: id) != nil else { return false }
+        Task {
+            await refreshPending()
+            await AlertCenter.shared.refresh()
+        }
         return true
     }
 
@@ -654,6 +645,8 @@ final class Community {
                     record["authorName"] = nickname
                     record["stars"] = Int64(stars)
                     record["updatedAt"] = Date()
+                    // Autor spotu (od buildu 13): podle nej mu prijde upozorneni o hodnoceni.
+                    record["spotOwnerID"] = spot.isCommunity ? spot.addedByID : myID
                     record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
                     try await save(record)
                 }
@@ -871,6 +864,7 @@ final class Community {
             profile["updates"] = Int64(counts.updates)
             profile["updatedAt"] = Date()
             try await save(profile)
+            await refreshRank(points: points)
         } catch {
             print("Contributions failed: \(error)")
         }
@@ -879,7 +873,7 @@ final class Community {
     /// Nejlepsi prispevatele (jen s prezdivkou a aspon jednim bodem).
     func leaderboard() async throws -> [LeaderEntry] {
         let records = try await query(PublicRecord.profile, NSPredicate(format: "points > 0"), sort: [NSSortDescriptor(key: "points", ascending: false)], limit: 50)
-        return records.compactMap { record in
+        let entries: [LeaderEntry] = records.compactMap { record -> LeaderEntry? in
             let id = String(record.recordID.recordName.dropFirst("profile.".count))
             guard blockedUsers[id] == nil else { return nil }
             var counts = Contributions()
@@ -891,6 +885,26 @@ final class Community {
             return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, points: points, isMe: id == myID)
         }
         .sorted { $0.points > $1.points }
+        if let index = entries.firstIndex(where: { $0.isMe }) { setRank(index + 1) }
+        return entries
+    }
+
+    /// Kolikaty jsem: kolik jezdcu ma vic bodu nez ja, plus jedna. Bez bodu v zebricku nejsem.
+    func refreshRank(points: Int) async {
+        guard database != nil else { return }
+        guard points > 0 else { setRank(nil); return }
+        do {
+            let above = try await query(PublicRecord.profile, NSPredicate(format: "points > %d", points), desiredKeys: ["points"], limit: 3000)
+            let ids = above.map { String($0.recordID.recordName.dropFirst("profile.".count)) }
+            setRank(LeaderRank.rank(above: ids, blocked: Set(blockedUsers.keys), me: myID))
+        } catch {
+            print("Rank failed: \(error)")
+        }
+    }
+
+    private func setRank(_ rank: Int?) {
+        myRank = rank
+        UserDefaults.standard.set(rank ?? 0, forKey: Keys.rank)
     }
 
     // MARK: - Dotazy
@@ -912,13 +926,130 @@ final class Community {
 
     #if DEBUG
     /// Jen simulator (`-demoCommunity`): ukazkova data bez verejne databaze.
-    func setDemo(pending: [PendingPhoto], reports: [String: Set<String>], contributions: Contributions) {
+    func setDemo(pending: [PendingPhoto], reports: [String: Set<String>], contributions: Contributions, rank: Int? = 12) {
         self.pending = pending
         reporters = reports
         self.contributions = contributions
+        myRank = rank
         recomputeHidden()
     }
     #endif
+}
+
+// MARK: - Upozorneni (centrum upozorneni na mape)
+
+/// Odbery push upozorneni z verejne databaze. Hodnota = id odberu v iCloudu.
+enum PushTopic: String, CaseIterable {
+    /// Nova fotka k memu spotu (id z faze 3, zustava kvuli uz zalozenym odberum).
+    case photos = "photos-for-my-spots"
+    case ratings = "ratings-for-my-spots"
+    case reports = "reports-for-moderators"
+
+    var kind: AlertKind {
+        switch self {
+        case .photos: .photoToApprove
+        case .ratings: .rating
+        case .reports: .report
+        }
+    }
+}
+
+extension Community {
+    /// Nazvy spotu v telefonu (pro texty upozorneni).
+    private func spotNames() -> [UUID: String] {
+        guard let context else { return [:] }
+        var names: [UUID: String] = [:]
+        for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] { names[spot.id] = spot.name }
+        return names
+    }
+
+    /// Fotky ke schvaleni jako upozorneni.
+    func pendingAlerts() -> [SpotrAlert] {
+        let names = spotNames()
+        return pending.map { .photoToApprove(photoID: $0.id, spotID: $0.spotID, actor: $0.authorName, title: names[$0.spotID] ?? "", date: $0.date) }
+    }
+
+    /// Hodnoceni mych verejnych spotu od ostatnich (hodnoceni z buildu 13 a novejsich, maji `spotOwnerID`).
+    func ratingAlerts() async throws -> [SpotrAlert] {
+        guard database != nil, !myID.isEmpty else { return [] }
+        let me = myID
+        let records = try await query(PublicRecord.rating, NSPredicate(format: "spotOwnerID == %@", me), desiredKeys: ["spotID", "authorID", "authorName", "stars", "updatedAt"], limit: 400)
+        let names = spotNames()
+        return records.compactMap { record in
+            guard let text = record["spotID"] as? String, let spotID = UUID(uuidString: text),
+                  let author = record["authorID"] as? String, !author.isEmpty, author != me,
+                  blockedUsers[author] == nil else { return nil }
+            return .rating(spotID: spotID, authorID: author, actor: record["authorName"] as? String ?? "", title: names[spotID] ?? "",
+                           stars: Int(record["stars"] as? Int64 ?? 0), date: record["updatedAt"] as? Date ?? record.creationDate ?? Date())
+        }
+    }
+
+    /// Moje fotky u cizich spotu, ktere autor schvalil (jsou v seznamu fotek spotu).
+    func approvedAlerts() async throws -> [SpotrAlert] {
+        guard let database, !suggestions.isEmpty else { return [] }
+        let ids = suggestions.keys.compactMap(UUID.init(uuidString:)).map { CKRecord.ID(recordName: PublicRecord.spotName($0)) }
+        var alerts: [SpotrAlert] = []
+        for chunk in stride(from: 0, to: ids.count, by: 100).map({ Array(ids[$0..<min($0 + 100, ids.count)]) }) {
+            let results = try await database.records(for: chunk, desiredKeys: ["photoIDs", "name"])
+            for (id, result) in results {
+                guard let record = try? result.get(), let spotID = PublicRecord.spotID(fromName: id.recordName) else { continue }
+                let photos = Set(record["photoIDs"] as? [String] ?? [])
+                for photo in suggestions[spotID.uuidString] ?? [] where photos.contains(photo) {
+                    alerts.append(.photoApproved(photoID: photo, spotID: spotID, title: record["name"] as? String ?? "", date: record.modificationDate ?? Date()))
+                }
+            }
+        }
+        return alerts
+    }
+
+    /// Nova nahlaseni za posledni 2 tydny (jen moderator), jedno upozorneni na nahlaseny spot nebo fotku.
+    func reportAlerts() async throws -> [SpotrAlert] {
+        guard database != nil, isModerator else { return [] }
+        let since = Date().addingTimeInterval(-14 * 86_400)
+        let records = try await query(PublicRecord.report, NSPredicate(format: "createdAt > %@", since as NSDate), desiredKeys: ["targetID", "spotID", "createdAt"], sort: [NSSortDescriptor(key: "createdAt", ascending: false)], limit: 200)
+        let names = spotNames()
+        var seen = Set<String>()
+        return records.compactMap { record in
+            guard let target = record["targetID"] as? String, seen.insert(target).inserted else { return nil }
+            let spotID = UUID(uuidString: record["spotID"] as? String ?? "")
+            return .report(targetID: target, spotID: spotID, title: spotID.flatMap { names[$0] } ?? "", date: record["createdAt"] as? Date ?? Date())
+        }
+    }
+
+    /// Srovna odbery v iCloudu s nastavenim: chtene zalozi, vypnute smaze.
+    func syncSubscriptions(wanted: Set<PushTopic>) async {
+        guard let database, !myID.isEmpty else { return }
+        let me = myID
+        do {
+            let existing = Set(try await database.allSubscriptions().map(\.subscriptionID))
+            for topic in PushTopic.allCases {
+                let has = existing.contains(topic.rawValue)
+                if wanted.contains(topic), !has {
+                    _ = try await database.save(Self.subscription(topic, me: me))
+                } else if !wanted.contains(topic), has {
+                    _ = try await database.deleteSubscription(withID: topic.rawValue)
+                }
+            }
+        } catch {
+            // Pred nasazenim schematu (spotOwnerID u hodnoceni) nebo bez internetu: zkusi se pri dalsim spusteni.
+            print("Subscriptions failed: \(error)")
+        }
+    }
+
+    private static func subscription(_ topic: PushTopic, me: String) -> CKQuerySubscription {
+        let (type, predicate, key): (String, NSPredicate, String) = switch topic {
+        case .photos: (PublicRecord.photo, NSPredicate(format: "spotOwnerID == %@", me), "push.newPhoto")
+        case .ratings: (PublicRecord.rating, NSPredicate(format: "spotOwnerID == %@", me), "push.newRating")
+        case .reports: (PublicRecord.report, NSPredicate(value: true), "push.newReport")
+        }
+        let subscription = CKQuerySubscription(recordType: type, predicate: predicate, subscriptionID: topic.rawValue, options: [.firesOnRecordCreation])
+        let info = CKSubscription.NotificationInfo()
+        info.alertLocalizationKey = key
+        info.soundName = "default"
+        info.shouldSendContentAvailable = true
+        subscription.notificationInfo = info
+        return subscription
+    }
 }
 
 /// Nahlaseny spot nebo fotka pro moderatora.

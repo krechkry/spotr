@@ -139,6 +139,8 @@ enum MenuPage: Hashable {
     case moderation
     /// Uspechy: level, body a odznaky v kategoriich.
     case badges
+    /// Nastaveni upozorneni (zvonek na mape).
+    case notifications
 }
 
 /// Jeden seznam: spoty, prejmenovani, presun do crew, smazani.

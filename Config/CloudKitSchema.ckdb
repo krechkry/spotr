@@ -244,6 +244,7 @@ DEFINE SCHEMA
         authorName      STRING,
         geohash         STRING QUERYABLE,
         spotID          STRING QUERYABLE,
+        spotOwnerID     STRING QUERYABLE,
         stars           INT64,
         updatedAt       TIMESTAMP,
         GRANT WRITE TO "_creator",

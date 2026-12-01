@@ -615,12 +615,26 @@ final class CloudSync: CKSyncEngineDelegate {
             crew.shareURL = share.url?.absoluteString ?? ""
             crew.memberCount = share.participants.count
             if crew.name.isEmpty { crew.name = share[CKShare.SystemFieldKey.title] as? String ?? "" }
+            // Centrum upozorneni: kdo se nove pridal do crew.
+            AlertCenter.shared.crewMembers(crewID: crew.id, zoneKey: zone.key, title: crew.name, members: Self.members(of: share))
         } else if let list = cache.lists.values.first(where: { $0.zoneName == zone.name && $0.zoneOwner == zone.owner }) {
             list.shareURL = share.url?.absoluteString ?? ""
             list.memberCount = share.participants.count
         } else {
             orphanShares[zone.key] = share
         }
+    }
+
+    /// Prijati clenove sdileni (iCloud id -> krestni jmeno, kdyz ho iCloud prozradi).
+    private static func members(of share: CKShare) -> [String: String] {
+        var result: [String: String] = [:]
+        for participant in share.participants where participant.acceptanceStatus == .accepted {
+            guard let id = participant.userIdentity.userRecordID?.recordName, id != CKCurrentUserDefaultName,
+                  participant.userIdentity.userRecordID != share.currentUserParticipant?.userIdentity.userRecordID else { continue }
+            let name = participant.userIdentity.nameComponents?.givenName ?? ""
+            result[id] = name
+        }
+        return result
     }
 
     private func applyEntry(id: String, ref: SyncRef, cache: inout LocalCache) {

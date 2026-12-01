@@ -374,3 +374,12 @@ enum PublicRecord {
         return UUID(uuidString: String(name.dropFirst(5)))
     }
 }
+
+// MARK: - Misto v zebricku
+
+/// Kolikaty jsem v zebricku: jezdci s vic body nez ja (bez zablokovanych a beze me) plus jedna.
+enum LeaderRank {
+    static func rank(above ids: [String], blocked: Set<String>, me: String) -> Int {
+        Set(ids).subtracting(blocked).subtracting([me]).count + 1
+    }
+}
