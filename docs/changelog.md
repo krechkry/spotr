@@ -9,6 +9,9 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Crew jde ukázat celou na mapě. Nový spot přidaný, když je crew na mapě, patří do crew.
 - Dosavadní crew seznamy se samy změní na crew se stejným jménem a se stejnými lidmi, nic se neposílá znovu.
 
+## Po buildu 8 (2026-12-01)
+- Přidání víc spotů do seznamu je srozumitelnější: + > Přidat do seznamu, napřed vybereš seznam (nebo nový), pak spoty ("Přidat do seznamu Praha street", tlačítko "Přidat 5 spotů do Praha street"). Spoty, které už v seznamu jsou, se nenabízí. Kulaté tlačítko nahoře na mapě a "Přidat spoty" v detailu seznamu jsou pryč.
+
 ## Inbox z buildu 5 (build 7, 2026-12-01)
 - Víc spotů najednou do seznamu: nahoře na mapě nové tlačítko se seznamem (Vybrat spoty), spoty na mapě nebo všechny podle filtru, hledání, Vybrat vše, pak do seznamu nebo do nového seznamu. Při zapnutém filtru i "Do seznamu" vedle "Zobrazeno X z Y". V detailu seznamu Přidat spoty.
 - Import seznamu z Google Map nebo mapy z My Maps nabídne "Vytvořit z toho seznam" se stejným názvem, naimportované spoty jsou pak pohromadě. Stejná mapa podruhé přidá spoty do stejného seznamu.

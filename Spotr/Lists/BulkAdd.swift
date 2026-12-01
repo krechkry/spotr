@@ -2,16 +2,14 @@ import SwiftUI
 import SwiftData
 import MapKit
 
-/// Vic spotu najednou do seznamu: z mapy (spoty ve vyrezu nebo vsechny, co projdou filtrem)
-/// a z detailu seznamu (Pridat spoty).
+/// Vic spotu najednou do seznamu (z menu + na mape a z "Do seznamu" u filtru). Napred se vybere
+/// seznam, pak spoty: od prvniho kroku je jasne, kam se pridava (Krystof 2026-12-01).
 struct BulkSelectRequest: Identifiable {
     let id = UUID()
     /// Spoty, ze kterych se vybira (uz po filtru), v poradi, jak se maji ukazat.
     let candidates: [UUID]
-    /// Spoty ve vyrezu mapy. Nil = vyber neni z mapy (z detailu seznamu).
+    /// Spoty ve vyrezu mapy. Nil = jen vsechny vyfiltrovane (z "Do seznamu" u filtru).
     var inView: Set<UUID>? = nil
-    /// Rovnou do tohoto seznamu (z detailu seznamu). Nil = seznam se vybere po vyberu spotu.
-    var targetListID: UUID? = nil
     /// Na zacatku vybrane vsechny (vysledek filtru).
     var selectAll = false
 }
@@ -63,74 +61,102 @@ extension ListActions {
     }
 }
 
-/// Vyber spotu zaskrtavanim, pak seznam. Hledani podle jmena, Vybrat vse.
+/// Pridani do seznamu: napred seznam (nebo novy), pak spoty zaskrtavanim.
 struct BulkSelectSheet: View {
     let request: BulkSelectRequest
-    /// Hotovo: hlaska pro mapu (nil = nic se nepridalo).
+    /// Hotovo: hlaska pro mapu.
     var onDone: (String?) -> Void
 
-    @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query private var spots: [Spot]
-    @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
-    @State private var selected: Set<UUID> = []
-    @State private var onlyInView = true
-    @State private var search = ""
-    @State private var isChoosingList = false
-    @State private var didStart = false
+    @State private var chosenListID: UUID?
 
     var body: some View {
         NavigationStack {
-            List {
-                if request.inView != nil {
-                    Section {
-                        Picker("Spots", selection: $onlyInView) {
-                            Text("On the map (\(inViewCount))").tag(true)
-                            Text("All (\(request.candidates.count))").tag(false)
-                        }
-                        .pickerStyle(.segmented)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                    } footer: {
-                        Text(onlyInView ? "Spots in the part of the map you're looking at, after the filter." : "All spots that pass the filter.")
+            ListChooser { list in chosenListID = list.id }
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel") { dismiss() }
                     }
                 }
-                Section {
-                    if shown.isEmpty {
-                        Text(search.isEmpty ? "No spots here. Move the map or switch to All." : "Nothing found.")
-                            .foregroundStyle(.secondary)
-                    }
-                    ForEach(shown) { spot in
-                        Button { toggle(spot.id) } label: { row(spot) }
-                    }
-                } header: {
-                    if !shown.isEmpty {
-                        HStack {
-                            Text(CountText.spots(shown.count))
-                            Spacer()
-                            Button(allShownSelected ? "Deselect all" : "Select all") { toggleAll() }
-                                .font(.subheadline.weight(.semibold))
-                                .textCase(nil)
-                        }
+                .navigationDestination(item: $chosenListID) { id in
+                    SpotSelection(request: request, listID: id) { message in
+                        onDone(message)
+                        dismiss()
                     }
                 }
-            }
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search spots"))
-            .navigationTitle(request.targetListID == nil ? "Select spots" : "Add spots")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-            }
-            .safeAreaInset(edge: .bottom) { addButton }
-            .navigationDestination(isPresented: $isChoosingList) {
-                ListChooser(selectedCount: selected.count) { list in finish(list) }
-            }
         }
         .fontDesign(.rounded)
+    }
+}
+
+/// Spoty do vybraneho seznamu: zaskrtavani, hledani, Vybrat vse. Spoty, ktere uz v seznamu jsou, tu nejsou.
+private struct SpotSelection: View {
+    let request: BulkSelectRequest
+    let listID: UUID
+    var finish: (String) -> Void
+
+    @Environment(\.modelContext) private var context
+    @Query private var spots: [Spot]
+    @Query private var lists: [SpotList]
+    @Query private var entries: [ListEntry]
+    @State private var selected: Set<UUID> = []
+    @State private var onlyInView = true
+    @State private var search = ""
+    @State private var didStart = false
+
+    private var list: SpotList? { lists.first { $0.id == listID } }
+
+    var body: some View {
+        List {
+            if request.inView != nil {
+                Section {
+                    Picker("Spots", selection: $onlyInView) {
+                        Text("On the map (\(inViewIDs.count))").tag(true)
+                        Text("All (\(candidateIDs.count))").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } footer: {
+                    Text(onlyInView ? "Spots in the part of the map you're looking at, after the filter." : "All spots that pass the filter.")
+                }
+            }
+            Section {
+                if shown.isEmpty {
+                    Text(search.isEmpty ? emptyText : String(localized: "Nothing found."))
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(shown) { spot in
+                    Button { toggle(spot.id) } label: { row(spot) }
+                }
+            } header: {
+                if !shown.isEmpty {
+                    HStack {
+                        Text(CountText.spots(shown.count))
+                        Spacer()
+                        Button(allShownSelected ? "Deselect all" : "Select all") { toggleAll() }
+                            .font(.subheadline.weight(.semibold))
+                            .textCase(nil)
+                    }
+                }
+            } footer: {
+                if alreadyInList > 0 {
+                    Text("Spots already in the list aren't shown: \(alreadyInList).")
+                }
+            }
+        }
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search spots"))
+        .navigationTitle(String(localized: "Add to \(list?.name ?? "")"))
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) { addButton }
         .onAppear(perform: start)
         .sensoryFeedback(.selection, trigger: selected.count)
+    }
+
+    private var emptyText: String {
+        request.inView != nil && onlyInView
+            ? String(localized: "No spots here. Move the map or switch to All.")
+            : String(localized: "No more spots to add.")
     }
 
     private func row(_ spot: Spot) -> some View {
@@ -160,14 +186,10 @@ struct BulkSelectSheet: View {
     }
 
     private var addButton: some View {
-        Button {
-            if let id = request.targetListID, let list = lists.first(where: { $0.id == id }) {
-                finish(list)
-            } else {
-                isChoosingList = true
-            }
-        } label: {
-            Text(selected.isEmpty ? String(localized: "Select spots") : buttonTitle)
+        Button(action: add) {
+            Text(selected.isEmpty
+                 ? String(localized: "Tap the spots to add")
+                 : String(localized: "Add \(CountText.spots(selected.count)) to \(list?.name ?? "")"))
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -175,17 +197,10 @@ struct BulkSelectSheet: View {
         .buttonStyle(.borderedProminent)
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-        .disabled(selected.isEmpty)
+        .disabled(selected.isEmpty || list == nil)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(.bar)
-    }
-
-    private var buttonTitle: String {
-        if let id = request.targetListID, let list = lists.first(where: { $0.id == id }) {
-            return String(localized: "Add \(CountText.spots(selected.count)) to \(list.name)")
-        }
-        return String(localized: "Add \(CountText.spots(selected.count)) to a list")
     }
 
     // MARK: Logika
@@ -194,13 +209,28 @@ struct BulkSelectSheet: View {
         Dictionary(spots.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
-    private var inViewCount: Int { request.inView?.count ?? 0 }
+    /// Spoty, ktere uz v seznamu jsou.
+    private var members: Set<UUID> {
+        guard let list else { return [] }
+        return ListActions.spotIDs(in: list, spots: spots, entries: entries)
+    }
 
-    /// Spoty v seznamu podle prepinace a hledani.
+    private var candidateIDs: [UUID] {
+        let inList = members
+        return request.candidates.filter { !inList.contains($0) }
+    }
+
+    private var inViewIDs: [UUID] {
+        guard let inView = request.inView else { return [] }
+        return candidateIDs.filter { inView.contains($0) }
+    }
+
+    private var alreadyInList: Int { request.candidates.count - candidateIDs.count }
+
+    /// Spoty podle prepinace a hledani.
     private var shown: [Spot] {
         let map = byID
-        var ids = request.candidates
-        if let inView = request.inView, onlyInView { ids = ids.filter { inView.contains($0) } }
+        let ids = request.inView != nil && onlyInView ? inViewIDs : candidateIDs
         let all = ids.compactMap { map[$0] }
         let query = search.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return all }
@@ -218,7 +248,7 @@ struct BulkSelectSheet: View {
         guard !didStart else { return }
         didStart = true
         // Ve vyrezu nic neni: rovnou vsechny.
-        if let inView = request.inView, inView.isEmpty { onlyInView = false }
+        if request.inView != nil, inViewIDs.isEmpty { onlyInView = false }
         if request.selectAll { selected = Set(shown.map(\.id)) }
     }
 
@@ -231,19 +261,18 @@ struct BulkSelectSheet: View {
         if allShownSelected { selected.subtract(ids) } else { selected.formUnion(ids) }
     }
 
-    private func finish(_ list: SpotList) {
+    private func add() {
+        guard let list else { return }
         let map = byID
         // Poradi jako v seznamu, at se spoty pridaji, jak je clovek videl.
         let chosen = request.candidates.compactMap { selected.contains($0) ? map[$0] : nil }
         let result = ListActions.add(chosen, to: list, myID: CloudSync.shared.myID, in: context)
-        onDone(ListActions.message(result, listName: list.name))
-        dismiss()
+        finish(ListActions.message(result, listName: list.name))
     }
 }
 
-/// Do ktereho seznamu: vsechny seznamy a Novy seznam.
+/// Prvni krok pridani do seznamu: do ktereho seznamu (nebo novy).
 struct ListChooser: View {
-    let selectedCount: Int
     var choose: (SpotList) -> Void
 
     @Environment(\.modelContext) private var context
@@ -261,6 +290,9 @@ struct ListChooser: View {
                     Label("New list", systemImage: "plus.circle.fill")
                         .fontWeight(.semibold)
                 }
+            } header: {
+                Text("Which list do you want to add spots to?")
+                    .textCase(nil)
             }
             if !lists.isEmpty {
                 Section {
@@ -285,11 +317,11 @@ struct ListChooser: View {
                         }
                     }
                 } footer: {
-                    Text("A spot can be in many lists, but only in one crew list. Spots already in another crew list stay where they are.")
+                    Text("Then you pick the spots. A spot can be in many lists, but only in one crew list.")
                 }
             }
         }
-        .navigationTitle(CountText.spots(selectedCount))
+        .navigationTitle("Add to a list")
         .navigationBarTitleDisplayMode(.inline)
         .alert("New list", isPresented: $isCreating) {
             TextField("Name", text: $newName)
@@ -302,24 +334,5 @@ struct ListChooser: View {
         } message: {
             Text("For example Prague street, Barcelona trip, Crew.")
         }
-    }
-}
-
-/// Kulate tlacitko na mape: vybrat vic spotu a dat je do seznamu.
-struct SelectSpotsButton: View {
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "checklist")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(Color.primary)
-                .frame(width: 44, height: 44)
-                .background(.regularMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Select spots for a list")
     }
 }

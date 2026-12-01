@@ -135,8 +135,6 @@ struct ListDetailView: View {
     @State private var newName = ""
     @State private var isConfirmingDelete = false
     @State private var moveTarget: SpotCrew?
-    @State private var bulkRequest: BulkSelectRequest?
-    @State private var bulkMessage: String?
 
     private var sync: CloudSync { .shared }
 
@@ -171,19 +169,8 @@ struct ListDetailView: View {
             crewSection(list)
 
             Section {
-                Button {
-                    bulkRequest = BulkSelectRequest(candidates: spots.filter { !memberIDs.contains($0.id) }.map(\.id), targetListID: list.id)
-                } label: {
-                    Label("Add spots", systemImage: "plus.circle.fill")
-                        .fontWeight(.semibold)
-                }
-                if let bulkMessage {
-                    Text(bulkMessage)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
                 if listSpots.isEmpty {
-                    Text("Pick spots here, or add them from the spot card: tap a pin on the map, then Lists.")
+                    Text("Add spots on the map: + > Add to a list, or from the spot card: tap a pin, then Lists.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -222,9 +209,6 @@ struct ListDetailView: View {
             }
         }
         .navigationTitle(list.name)
-        .sheet(item: $bulkRequest) { request in
-            BulkSelectSheet(request: request) { bulkMessage = $0 }
-        }
         .alert("Rename the list", isPresented: $isRenaming) {
             TextField("Name", text: $newName)
             Button("Cancel", role: .cancel) {}

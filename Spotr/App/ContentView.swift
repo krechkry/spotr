@@ -82,6 +82,8 @@ struct ContentView: View {
                 startAdding(photo: nil)
             } importMap: {
                 startImport(file: nil)
+            } addToList: {
+                openSheet { startBulkSelect(selectAll: false) }
             }
             .padding(.trailing, 18)
             .padding(.bottom, 12)
@@ -356,7 +358,6 @@ struct ContentView: View {
             HStack(spacing: 10) {
                 MenuButton { openSheet { setMenu(open: true) } }
                 Spacer()
-                SelectSpotsButton { openSheet { startBulkSelect(selectAll: false) } }
                 MapStyleButton(isAerial: $isAerial)
                 FilterButton(filter: filter) { openFilter() }
             }
@@ -851,6 +852,7 @@ private struct AddSpotButton: View {
     var fromPhoto: () -> Void
     var fromMap: () -> Void
     var importMap: () -> Void
+    var addToList: () -> Void
 
     var body: some View {
         Menu {
@@ -863,6 +865,9 @@ private struct AddSpotButton: View {
             Section {
                 Button(action: importMap) {
                     Label("Import a map", systemImage: "square.and.arrow.down.on.square")
+                }
+                Button(action: addToList) {
+                    Label("Add to a list", systemImage: "text.badge.plus")
                 }
             }
         } label: {

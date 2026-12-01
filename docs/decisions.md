@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (oprava po buildu 8)
+- **Přidat do seznamu: napřed seznam, pak spoty** (Krystof: výběr spotů z mapy bez cíle byl matoucí, "Přidat spoty" v detailu seznamu nikdo nepoužije). Vstup je pojmenovaná položka v menu + (Přidat do seznamu) a "Do seznamu" u zapnutého filtru, kulaté tlačítko nahoře zmizelo. V detailu seznamu se spoty nepřidávají, jen tam je nápověda, kde to jde.
+
 ## 2026-12-01 (inbox z buildu 5)
 - **Hromadně do seznamu přes výběrový list, ne ťukáním na piny:** tlačítko nahoře na mapě otevře seznam spotů ve výřezu mapy (nejbližší středu první) nebo všech podle filtru, se zaškrtáváním a hledáním. Výběr ťukáním přímo na mapě by se tloukl s otevíráním karty a se shluky. Spot, který už je v jiném crew seznamu (nebo je cizí z crew), se přeskočí a hláška řekne kolik.
 - **Seznam z importu má stejné jméno jako mapa nebo seznam Google** a je ve výchozím stavu zapnutý jen u odkazu na Google seznam a My Maps (u souboru vypnutý). Soukromý seznam se stejným jménem se použije znovu, takže opakovaný import stejné mapy nevyrábí kopie seznamu. Do seznamu jdou i sloučené spoty.

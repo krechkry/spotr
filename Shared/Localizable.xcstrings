@@ -729,16 +729,6 @@
         }
       }
     },
-    "A spot can be in many lists, but only in one crew list. Spots already in another crew list stay where they are." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spot může být v mnoha seznamech, ale jen v jednom crew seznamu. Spoty, které už jsou v jiném crew seznamu, zůstanou, kde jsou."
-          }
-        }
-      }
-    },
     "A spot can be in many lists, but only in the lists of one crew." : {
       "localizations" : {
         "cs" : {
@@ -815,16 +805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat %1$@ do %2$@"
-          }
-        }
-      }
-    },
-    "Add %@ to a list" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přidat %@ do seznamu"
           }
         }
       }
@@ -961,12 +941,12 @@
         }
       }
     },
-    "Add spots" : {
+    "Add spots on the map: + > Add to a list, or from the spot card: tap a pin, then Lists." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přidat spoty"
+            "value" : "Spoty přidáš na mapě: + > Přidat do seznamu, nebo z karty spotu: ťukni na pin a pak Seznamy."
           }
         }
       }
@@ -977,6 +957,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat fotky k němu"
+          }
+        }
+      }
+    },
+    "Add to %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat do seznamu %@"
+          }
+        }
+      }
+    },
+    "Add to a list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat do seznamu"
           }
         }
       }
@@ -3225,6 +3225,16 @@
         }
       }
     },
+    "No more spots to add." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné další spoty k přidání."
+          }
+        }
+      }
+    },
     "No name" : {
       "localizations" : {
         "cs" : {
@@ -3705,16 +3715,6 @@
         }
       }
     },
-    "Pick spots here, or add them from the spot card: tap a pin on the map, then Lists." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vyber spoty tady, nebo je přidej z karty spotu: ťukni na pin na mapě a pak Seznamy."
-          }
-        }
-      }
-    },
     "Pin on the map" : {
       "localizations" : {
         "cs" : {
@@ -4123,26 +4123,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vybrat vše"
-          }
-        }
-      }
-    },
-    "Select spots" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vybrat spoty"
-          }
-        }
-      }
-    },
-    "Select spots for a list" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vybrat spoty do seznamu"
           }
         }
       }
@@ -4797,6 +4777,16 @@
         }
       }
     },
+    "Spots already in the list aren't shown: %lld." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty, které už v seznamu jsou, tu nejsou: %lld."
+          }
+        }
+      }
+    },
     "Spots are only on this iPhone" : {
       "localizations" : {
         "cs" : {
@@ -5003,6 +4993,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronizuju s iCloudem"
+          }
+        }
+      }
+    },
+    "Tap the spots to add" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni na spoty, které chceš přidat"
           }
         }
       }
@@ -5363,6 +5363,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spoty ti na mapě zůstanou, zmizí jen seznam."
+          }
+        }
+      }
+    },
+    "Then you pick the spots. A spot can be in many lists, but only in one crew list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pak vybereš spoty. Spot může být v mnoha seznamech, ale jen v jednom crew seznamu."
           }
         }
       }
@@ -5793,6 +5803,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kdy: rok nebo datum, třeba 2019"
+          }
+        }
+      }
+    },
+    "Which list do you want to add spots to?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do kterého seznamu chceš přidat spoty?"
           }
         }
       }
