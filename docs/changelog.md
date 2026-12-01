@@ -2,6 +2,10 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Tip Zapni polohu u fotek jednodušeji (další build, 2026-12-01)
+- Tip Zapni polohu u fotek se ukazuje, jen dokud Spotr neviděl žádnou tvoji fotku s polohou. Jakmile jednou přidáš fotku s polohou, už tě neotravuje, ani u pozdější fotky bez polohy.
+- Do té doby ti ho Spotr připomene při každém přidání spotu, i přes plus bez fotky ("Tip: fotka s polohou dá spot na mapu sama"). Ťuk otevře návod, křížek ho schová napořád.
+
 ## Street knowledge pro všechny a nahlašování s důvody (build 15, 2026-12-01)
 - ABD a video party u zveřejněných spotů teď vidí všichni. Přidat je může kdokoli, i k cizímu spotu, s přezdívkou nebo anonymně.
 - Upravit a smazat jde jen to, co jsi přidal ty. Cizí zápis u svého spotu můžeš odstranit (podrž ho), u cizího spotu ho můžeš nahlásit.

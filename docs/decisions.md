@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (tip Zapni polohu u fotek jednodušeji)
+- **Stačí jedna fotka s polohou.** Krystof: "jen to zapamatování podle toho jestli už jsem přidal někdy fotku s polohou stačí. A když ne tak mi to ještě připomeň při přidávání spotu". Jakmile appka někdy viděla moji fotku s polohou, tip se už neukáže nikdy, ani u novější fotky bez polohy (pravidlo s datem poslední fotky s polohou z buildu 14 je pryč). Dokud ne, tip se ukáže při každém přidání spotu, i přes plus bez fotky, s vlastním textem "Tip: fotka s polohou dá spot na mapu sama". U fotky s polohou, u screenshotu a po schování křížkem ne.
+- **Kontrola fotky tlačítkem ne.** Krystof ji nechce, appka se dál řídí jen fotkami, které sama viděla.
+- Zapamatování je ve stejném klíči jako v buildu 14 (`photoLocation.lastLocated`), takže kdo už fotku s polohou přidal, tip po aktualizaci neuvidí. Zapisuje se u všech cest, kudy přijde moje fotka: přidání z fotky, víc fotek najednou, Sdílet > Spotr, fotky přidané při doladění pinu, na kartě a v úpravě spotu. Onboarding a stránka v menu zůstávají.
+
 ## 2026-12-01 (nahlašování a moderace, street knowledge veřejně, build 15)
 - **Nahlášení má povinný důvod.** Krystof: "Nahlašování by mělo mít důvody." K původním čtyřem (nevhodný obsah, soukromý pozemek, nebezpečné, spam) přibyly Není to spot, Špatná poloha, Duplicitní spot a Jiné s krátkým textem (povinný, nejvýš 300 znaků, pole `note` u `Report`). U fotky a zápisu street knowledge se nenabízí důvody jen pro spot (Není to spot, Špatná poloha, Duplicita, Soukromý pozemek).
 - **Nic se samo nesmaže.** Krystof: "neměl by se smazat". Nahlášené se u nahlašovatele skryje hned, všem po 3 nahlášeních od různých lidí, dokud moderátor nerozhodne. Tlačítko Smazat spot v Moderaci je pryč, moderátor jen rozhoduje.
