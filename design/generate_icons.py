@@ -70,39 +70,47 @@ TYPES = [
 ]
 
 
-# Sporty (2026-12-01): vlastni siluety pro vyber "Na cem jezdis?", Ucet, street knowledge a profil.
-# Jen jedna barva (v appce jako sablona, barvu dava pouziti), stejna mrizka 48x48 jako typy spotu:
-# - objekt x 4..44, kola stoji na y 40, vysoke casti (riditka, bota) nahoru do y 6
-# - kola a ram: cara 3,2 px s kulatymi konci (silnejsi trubky az 5,5 px), plne plochy (deska, bota) s 2 px obrysem pro kulate rohy
+# Sporty (2026-12-01, prekreslene podle Krystofa): vlastni siluety pro vyber "Na cem jezdis?", Ucet,
+# street knowledge a profil. Jen jedna barva (v appce jako sablona, barvu dava pouziti), mrizka 48x48:
+# - objekt x 4..44, kola stoji kolem y 38, vysoke casti (riditka, bota) nahoru do y 7
+# - trubky cara 3,2 az 3,8 px s kulatymi konci, gripy o kus silnejsi, plne plochy (deska, kolecka) s 2 px obrysem
 # - zadna zem ani kontext, at jsou citelne i ve 14 bodech vedle textu
-# Tvary: BMX maly ram a vysoka riditka, scoot T riditka a mala kolecka, skate deska z boku s koly,
-# MTB celoodpruzene kolo s plnym ramem, hrubymi pneumatikami (carkovany obrys) a vysokym sedlem, inline brusle se 4 kolecky.
+# Tvary: BMX jen riditka zepredu (rovne gripy, strme vzpery do U, pricka), skate deska z boku s trucky
+# u konci, scoot freestyle (pevna tyc bez kloubu, objimka, siroka T riditka s gripy, nizka plna deska
+# s krkem, mala plna kolecka, bez brzdy a stojanku), MTB ciste kolo se silnymi hladkymi pneumatikami
+# (jen u jezdce), MTB ikonka = les (tri smrky), inline brusle se 4 kolecky.
 SPORT_FILL = 'fill="#000" stroke="#000" stroke-width="2"'
+
+
+def _tree(cx, top, base, half):
+    """Smrk ze tri pater s kmenem (MTB = les)."""
+    h = base - top
+    pts = [(cx, top), (cx + half * .5, top + h * .36), (cx + half * .28, top + h * .36), (cx + half * .78, top + h * .7),
+           (cx + half * .5, top + h * .7), (cx + half, base), (cx - half, base), (cx - half * .5, top + h * .7),
+           (cx - half * .78, top + h * .7), (cx - half * .28, top + h * .36), (cx - half * .5, top + h * .36)]
+    d = "M" + " L".join(f"{round(x, 2):g} {round(y, 2):g}" for x, y in pts) + " Z"
+    return f'<path d="{d}" fill="#000" stroke="#000" stroke-width="1.4"/><path d="M{cx} {base} V{base + 4.5}" stroke-width="3"/>'
 SPORTS = [
     {"id": "bmx", "name": "BMX", "glyph": f"""
-<circle cx="11" cy="31" r="8.5"/><circle cx="37" cy="31" r="8.5"/>
-<path d="M11 31 L21.5 32 L32 21 M17 21 L21.5 32 M11 31 L17 21 H31.5 M37 31 L32 18.5 L30 8.5 M26.5 8.5 H33"/>
-<path d="M12.5 17.5 H19.5" stroke-width="4"/><circle cx="21.5" cy="32" r="2.4" {SPORT_FILL}/>"""},
+<path d="M4 15 H11 Q13.6 15 14.4 17.6 L18 29.8 Q19 32.6 21.6 32.6 H26.4 Q29 32.6 30 29.8 L33.6 17.6 Q34.4 15 37 15 H44" stroke-width="4"/>
+<path d="M15.1 19.8 H32.9" stroke-width="3.2"/><path d="M4.6 15 H9.6 M38.4 15 H43.4" stroke-width="5.4"/>"""},
     {"id": "skate", "name": "Skate", "glyph": f"""
-<path d="M4.5 22.5 Q6 27.5 11 27.5 H37 Q42 27.5 43.5 22.5" stroke-width="4"/>
-<path d="M12.5 29.5 L14.5 32.5 H19.5 L21.5 29.5 Z M26.5 29.5 L28.5 32.5 H33.5 L35.5 29.5 Z" {SPORT_FILL}/>
-<circle cx="17" cy="36" r="3.6" {SPORT_FILL}/><circle cx="31" cy="36" r="3.6" {SPORT_FILL}/>"""},
+<path d="M4 21 Q5.5 27.5 10.5 27.5 H37.5 Q42.5 27.5 44 21" stroke-width="4"/>
+<path d="M9.5 29.5 L11.2 32.3 H14.8 L16.5 29.5 Z M31.5 29.5 L33.2 32.3 H36.8 L38.5 29.5 Z" {SPORT_FILL}/>
+<circle cx="13" cy="35.6" r="3.3" {SPORT_FILL}/><circle cx="35" cy="35.6" r="3.3" {SPORT_FILL}/>"""},
     {"id": "scoot", "name": "Scoot", "glyph": f"""
-<rect x="7.5" y="30.5" width="23" height="3.5" rx="1.5" {SPORT_FILL}/>
-<path d="M29 32.5 L35 28.5 M38.5 37.5 L33 8.5 M27.5 8.5 H38.5"/>
-<circle cx="10.5" cy="37.5" r="3.7" {SPORT_FILL}/><circle cx="38.5" cy="37.5" r="3.7" {SPORT_FILL}/>"""},
+<rect x="5" y="31.5" width="25" height="3.6" rx="1.6" {SPORT_FILL}/>
+<path d="M28.5 33.3 L35 25.8" stroke-width="3.8"/>
+<path d="M38.5 37.5 L34.2 12.5" stroke-width="3.8"/><path d="M36.25 24.4 L35.75 21.5" stroke-width="5.8" stroke-linecap="butt"/>
+<path d="M27 12 H41" stroke-width="3.2"/><path d="M27 12 H30.5 M37.5 12 H41" stroke-width="4.8"/>
+<circle cx="9.5" cy="37.5" r="3.7" {SPORT_FILL}/><circle cx="38.5" cy="37.5" r="3.7" {SPORT_FILL}/>"""},
     {"id": "inline", "name": "Inline", "glyph": f"""
 <path d="M13 7 H25 L26 19 L35 21.5 Q41 23 41 28 V30 H11 L12 19 Z" {SPORT_FILL}/>
 <path d="M11.5 33.5 H40.5"/>
 <circle cx="14.5" cy="38.5" r="3.4" {SPORT_FILL}/><circle cx="22.5" cy="38.5" r="3.4" {SPORT_FILL}/>
 <circle cx="30.5" cy="38.5" r="3.4" {SPORT_FILL}/><circle cx="38.5" cy="38.5" r="3.4" {SPORT_FILL}/>"""},
-    {"id": "mtb", "name": "MTB", "glyph": f"""
-<circle cx="11.5" cy="30" r="7.6"/><circle cx="36.5" cy="30" r="7.6"/>
-<circle cx="11.5" cy="30" r="9.6" stroke-width="1.8" stroke-dasharray="1.3 2" stroke-linecap="butt"/>
-<circle cx="36.5" cy="30" r="9.6" stroke-width="1.8" stroke-dasharray="1.3 2" stroke-linecap="butt"/>
-<path d="M22 30 L32.5 16 L19.5 17 Z" {SPORT_FILL}/>
-<path d="M11.5 30 L22 30 M11.5 30 L19.5 21 M19.5 17 L18.5 10.5 M14 10 H22.5 M33 13.5 L34 10.5 M31.5 10.5 H38"/>
-<path d="M33 13.5 L36.5 30" stroke-width="4.5"/>"""},
+    # MTB (2026-12-01, Krystof): les se stromecky, ne kolo.
+    {"id": "mtb", "name": "MTB", "glyph": _tree(24, 5, 34, 8.5) + _tree(9.5, 15, 34, 5.8) + _tree(38.5, 15, 34, 5.8)},
 ]
 
 
@@ -214,9 +222,11 @@ BADGES = [
 ]
 
 
-# Jezdci (2026-12-01, build 11): vychozi profilovka = postava na hlavnim sportu. Piktogram jako u
-# crew odznaku (plna hlava, trup a koncetiny silnou carou s kulatymi konci), vozitko tenci carou
-# ve stejnem tvaru jako ikonka sportu. Mrizka 48 x 48, zem y 42, hlava nahore kolem y 8.
+# Jezdci (2026-12-01, build 11, pozy ve vzduchu od buildu 12): vychozi profilovka = postava na hlavnim
+# sportu. Piktogram jako u crew odznaku (plna hlava, trup a koncetiny silnou carou s kulatymi konci),
+# vozitko tenci carou ve stejnem tvaru jako ikonka sportu. Pozy podle obrysu z Krystofovych fotek (jen
+# tvar, fotky nikdy do repa): BMX tabletop, scoot air, skate ollie, inline grind na zabradli, MTB whip.
+# Mrizka 48 x 48, vozitka natocena pres transform (Apple SVG ho umi).
 LIMB = 'stroke-width="4.4"'
 TORSO = 'stroke-width="5.6"'
 
@@ -225,44 +235,45 @@ def _head(x, y, r=3.9):
     return f'<circle cx="{x}" cy="{y}" r="{r}" {SPORT_FILL}/>'
 
 
+_RIDER_BMX = """<circle cx="10" cy="36" r="6.5"/><circle cx="37" cy="36" r="6.5"/>
+<path d="M10 36 L21 37 L32 26 M14 28 L21 37 M10 36 L14 28 H31 M37 36 L32 22 L31.5 17.5 M28.5 17.5 H34.5" stroke-width="2.8"/>"""
+_RIDER_MTB = """<circle cx="10.5" cy="35" r="7" stroke-width="3.4"/><circle cx="37.5" cy="35" r="7" stroke-width="3.4"/>
+<path d="M10.5 35 L23 35 L33 22 L18 23 L23 35 M10.5 35 L18 23 M37.5 35 L33.5 19 L35 16.5" stroke-width="2.8"/>"""
+
 RIDERS = [
-    # BMX: stoji v pedalech, nakloneny k vysokym riditkum, maly ram.
+    # BMX tabletop: kolo ve vzduchu predkem trochu dolu, jezdec skrceny vodorovne nad nim.
     {"id": "bmx", "glyph": f"""
-<circle cx="10" cy="36" r="6.5"/><circle cx="37" cy="36" r="6.5"/>
-<path d="M10 36 L21 37 L32 26 M14 28 L21 37 M10 36 L14 28 H31 M37 36 L32 22 L31.5 17.5 M28.5 17.5 H34.5" stroke-width="2.8"/>
-{_head(25, 7.5)}<path d="M23.5 13.5 L17.5 22.5" {TORSO}/>
-<path d="M23.5 14 L31 18" {LIMB}/><path d="M17.5 22.5 L26 27 L21 36" {LIMB}/>"""},
-    # Skate: bokem na desce, pokrcena kolena, ruce od tela.
+<g transform="translate(0 -5) rotate(8 24 36)">{_RIDER_BMX}</g>
+{_head(34, 6.5)}<path d="M29 11.5 L18 14.5" {TORSO}/>
+<path d="M29 12 L34 14.5" {LIMB}/><path d="M18 14.5 L26 21 L21 30.5" {LIMB}/>"""},
+    # Skate ollie: deska nakloplna ve vzduchu, pokrcena kolena, ruce od tela.
     {"id": "skate", "glyph": f"""
-<path d="M5.5 35 Q7 38.5 11 38.5 H37 Q41 38.5 42.5 35" stroke-width="3.4"/>
-<circle cx="15" cy="42.5" r="2.6" {SPORT_FILL}/><circle cx="33" cy="42.5" r="2.6" {SPORT_FILL}/>
-{_head(24.5, 6.5)}<path d="M24 12.5 L23 23.5" {TORSO}/>
-<path d="M24 14 L14.5 19.5 M24 14 L34 17.5" {LIMB}/>
-<path d="M23 23.5 L16 29 L15 36 M23 23.5 L30.5 29 L32.5 36" {LIMB}/>"""},
-    # Scoot: stoji na desce, ruce na T riditkach.
+<g transform="rotate(9 24 33)"><path d="M5.5 31 Q7 34.5 11 34.5 H37 Q41 34.5 42.5 31" stroke-width="3.4"/>
+<path d="M9 36.1 L10.4 37.8 H13.6 L15 36.1 Z M33 36.1 L34.4 37.8 H37.6 L39 36.1 Z" {SPORT_FILL}/>
+<circle cx="12" cy="39.5" r="2.4" {SPORT_FILL}/><circle cx="36" cy="39.5" r="2.4" {SPORT_FILL}/></g>
+{_head(25, 5.5)}<path d="M24.5 11.5 L24 20" {TORSO}/>
+<path d="M24.5 13 L15 17.5 L12 22 M24.5 13 L33 18 L37 22" {LIMB}/>
+<path d="M24 20 L15.5 24 L16.5 29.5 M24 20 L32.5 26 L31.5 33.5" {LIMB}/>"""},
+    # Scoot air: freestyle scoot natoceny bokem (tyc vodorovne, deska sikmo dolu), jezdec drzi gripy a krci nohy k desce.
     {"id": "scoot", "glyph": f"""
-<rect x="8" y="35" width="22" height="2.4" rx="1.1" {SPORT_FILL}/>
-<path d="M29 36.5 L34.5 33.5 M37.5 41.5 L33 12.5 M28.5 12.5 H37.5" stroke-width="2.8"/>
-<circle cx="11" cy="41.5" r="3" {SPORT_FILL}/><circle cx="37.5" cy="41.5" r="3" {SPORT_FILL}/>
-{_head(20.5, 6.5)}<path d="M21.5 12.5 L19.5 23.5" {TORSO}/>
-<path d="M22 14 L32 14.5" {LIMB}/>
-<path d="M19.5 23.5 L14.5 29 L14.5 33.5 M19.5 23.5 L24.5 28.5 L24 33.5" {LIMB}/>"""},
-    # Inline: v kroku, predkloneny, na obou nohach brusle s koleckama.
+<path d="M21 17 H38" stroke-width="3.2"/><path d="M31.5 17 H34" stroke-width="5" stroke-linecap="butt"/>
+<path d="M21 12.5 V21.5" stroke-width="2.8"/><path d="M21 12.5 V15 M21 19 V21.5" stroke-width="4"/>
+<path d="M36 17.5 L34.5 23" stroke-width="3.2"/><path d="M35 22 L29.5 40.5" stroke-width="3.4"/>
+<circle cx="41.3" cy="17" r="3.1" {SPORT_FILL}/><circle cx="28.8" cy="42.6" r="3.1" {SPORT_FILL}/>
+{_head(10.5, 8.5)}<path d="M12 14.5 L12.5 25.5" {TORSO}/>
+<path d="M12.5 15.5 L20 17" {LIMB}/><path d="M12.5 25.5 L21 22 L31.5 26.5 M12.5 25.5 L19 32.5 L29.5 34" {LIMB}/>"""},
+    # Inline: grind na zabradli v podrepu, jedna ruka nahoru, druha do strany.
     {"id": "inline", "glyph": f"""
-{_head(27, 6.5)}<path d="M25.5 12.5 L20 23" {TORSO}/>
-<path d="M25 14 L34 19.5 M25 14 L15 16" {LIMB}/>
-<path d="M20 23 L28.5 29 L30 35.5 M20 23 L14.5 30 L11.5 35.5" {LIMB}/>
-<path d="M26.5 37.5 H37 M6.5 37.5 H17" stroke-width="3"/>
-<circle cx="28" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="31.8" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="35.6" cy="41.5" r="1.4" {SPORT_FILL}/>
-<circle cx="8" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="11.8" cy="41.5" r="1.4" {SPORT_FILL}/><circle cx="15.6" cy="41.5" r="1.4" {SPORT_FILL}/>"""},
-    # MTB: sedi na velkem kole s hrubymi pneumatikami, nakloneny k riditkum.
+<path d="M3 38.5 L45 34.5 M10 37.8 V46" stroke-width="2.6"/>
+{_head(24, 10)}<path d="M24 16 L25.5 25" {TORSO}/>
+<path d="M24 17 L32 12 L33 5 M24 17 L14 20.5 L8 19" {LIMB}/>
+<path d="M25.5 25 L17 27 L18.5 33 M25.5 25 L33 28.5 L30.5 32" {LIMB}/>
+<path d="M13.5 34.5 H22 M26 33 H34.5" stroke-width="3.4"/>"""},
+    # MTB whip: ciste kolo (hladke silne pneumatiky) ve vzduchu predkem nahoru, jezdec stoji v pedalech.
     {"id": "mtb", "glyph": f"""
-<circle cx="10.5" cy="35" r="6.2" stroke-width="2.8"/><circle cx="37.5" cy="35" r="6.2" stroke-width="2.8"/>
-<circle cx="10.5" cy="35" r="8.2" stroke-width="1.6" stroke-dasharray="1.2 1.9" stroke-linecap="butt"/>
-<circle cx="37.5" cy="35" r="8.2" stroke-width="1.6" stroke-dasharray="1.2 1.9" stroke-linecap="butt"/>
-<path d="M10.5 35 L23 35 L33 22 L18 23 L23 35 M10.5 35 L18 23 M37.5 35 L33.5 19 L35 16.5" stroke-width="2.8"/>
-{_head(27.5, 6.5)}<path d="M25.5 12.5 L17.5 21" {TORSO}/>
-<path d="M25.5 13.5 L34.5 17" {LIMB}/><path d="M17.5 21 L26 27 L23 35" {LIMB}/>"""},
+<g transform="translate(0 -1) rotate(-16 24 34)">{_RIDER_MTB}</g>
+{_head(28.5, 5.5)}<path d="M26.5 11.5 L20 19" {TORSO}/>
+<path d="M26.5 12.5 L33 13" {LIMB}/><path d="M20 19 L27.5 23.5 L23.5 31" {LIMB}/>"""},
 ]
 
 

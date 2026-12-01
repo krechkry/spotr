@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (level a body zpátky nahoře, Úspěchy s úrovněmi, Cestovatel podle zemí a světadílů, profilovka, build 11, čeká na Deploy Schema Changes. Předtím odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (nové ikonky sportů a jezdci ve vzduchu, build 12. Předtím level a body zpátky nahoře, Úspěchy s úrovněmi, Cestovatel podle zemí a světadílů, profilovka, build 11, čeká na Deploy Schema Changes. Předtím odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -101,6 +101,12 @@ Poznámky z kroků 3.1 až 3.6:
 - Poloha je už teď `CLLocation`, ve veřejné databázi podle ní půjde hledat spoty v okolí (dotaz podle vzdálenosti, případně dlaždice podle geohashe).
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
+
+## Ikonky sportů a jezdci ve vzduchu (2026-12-01, build 12)
+- [x] Ikonky sportů podle Krystofa: BMX řídítka, skate kolečka u konců, freestyle scoot, MTB = les. Inline beze změny.
+- [x] Jezdci na profilovce ve vzduchu: BMX tabletop, skate ollie, scoot air, inline grind, MTB whip.
+- Ověřeno v simulátoru (iPhone 17) česky: onboarding, menu s profilovkou (natočené kolo u MTB whip), Účet. 125 unit testů zeleně.
+- **Na telefonu vyzkoušet (Krystof):** sedí řídítka a scoot? Je les u MTB jasný? Čtou se jezdci ve vzduchu i v malém kolečku?
 
 ## Level, Úspěchy a profilovka (2026-12-01, build 11, z inboxu po buildu 10)
 - [x] Level a body zpátky jako hlavní věc: karta profilu v menu (profilovka, přezdívka, LVL, body, postup), skilltree do stránky Úspěchy, bez barevných kruhů. Level = body za celou dobu, import max 50 bodů. Odznaky s úrovněmi, přejmenované kategorie (Komunita, Cestovatel, Údržbář), Cestovatel podle měst, zemí a světadílů, Zakladatel a Oblíbenec, delší Údržbář, Street knowledge a Sdílení. Žebříček podle nových bodů. Commit fd2de96.

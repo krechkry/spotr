@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (ikonky sportů a jezdci, build 12)
+- **Ikonky sportů podruhé.** Krystof: "ikonky disciplín furt mid". BMX = jen řídítka zepředu (rovné gripy, strmé vzpěry do U, příčka), skate = trucky a kolečka u konců desky, scoot = freestyle scoot (pevná tyč bez kloubu s objímkou, široká T řídítka s gripy, nízká deska s krkem, malá plná kolečka, bez brzdy a stojánku, ne kick koloběžka). Inline beze změny.
+- **MTB ikonka je les (tři smrky), ne kolo.** Krystofova pozdější změna v inboxu ("ikonka MTB = les, stromečky"). Čisté kolo se silnými hladkými pneumatikami zůstává jen u jezdce na profilovce.
+- **Jezdci na profilovce ve vzduchu podle obrysů z Krystofových fotek:** BMX tabletop, scoot air, skate ollie, inline grind na zábradlí, MTB whip. Jen obrys, fotky jsou v soukromém inboxu a do repa nikdy. Vozítka jsou natočená přes SVG `transform`, Apple ho v asset katalogu vykreslí správně (ověřeno v simulátoru).
+- Zdroj všeho je dál `design/generate_icons.py` (`SPORTS`, `RIDERS`, nová pomocná `_tree`).
+
 ## 2026-12-01 (level, Úspěchy a profilovka, build 11)
 - **Level a body jsou zpátky jako hlavní věc, skilltree jde do Úspěchů.** Krystof po buildu 10: "Neee nepochopeno.. já chci furt jako hlavní věc level a body. Jen jsem nechtěl cílit na retention." Karta profilu nahoře v menu má jen profilovku, přezdívku, sporty, LVL, body a postup k dalšímu levelu. Skilltree s pěti větvemi je na stránce Úspěchy (dlaždice v menu). Barevné kruhy v rohu karty ("vypadá jak leták na dětskou oslavu") jsou pryč, piny odznaků mají plnou barvu bez přechodu, úvod po onboardingu nemá barevná pozadí.
 - **Level = body za celou dobu, žádná retention.** Nic nevyprší, nic neklesá, žádné týdny v řadě ani okno 52 týdnů (z commitu 6d1a98e v kódu nezbylo nic, jen nepoužívaná pole `xp`, `recentXP`, `streak` ve veřejném profilu). Hranice levelů 5 x n x (n - 1): LVL 2 = 10 bodů (první spot s fotkou), 5 = 100, 10 = 450, 20 = 1900, 50 = 12 250. Bez stropu, jen to jde pomaleji.
