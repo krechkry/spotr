@@ -38,15 +38,19 @@ struct SpotrApp: App {
 
     var body: some Scene {
         WindowGroup {
-            #if DEBUG
-            if IconSheet.isRequested {
-                IconSheet()
-            } else {
+            Group {
+                #if DEBUG
+                if IconSheet.isRequested {
+                    IconSheet()
+                } else {
+                    ContentView()
+                }
+                #else
                 ContentView()
+                #endif
             }
-            #else
-            ContentView()
-            #endif
+            // Jen svetly vzhled (2026-12-01), pojistka k UIUserInterfaceStyle = Light v Info.plist.
+            .preferredColorScheme(.light)
         }
         .modelContainer(container)
     }

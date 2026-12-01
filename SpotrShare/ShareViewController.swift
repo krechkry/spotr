@@ -14,6 +14,8 @@ final class ShareViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Jen svetly vzhled jako appka (Info.plist plati jen pro okna extension, ne vzdy pro list sdileni).
+        overrideUserInterfaceStyle = .light
         model.onOpenApp = { [weak self] in self?.openAppAndFinish() }
         model.onCancel = { [weak self] in self?.finish() }
 

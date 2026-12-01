@@ -48,6 +48,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: "Spotr"
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # Jen svetly vzhled (2026-12-01): mapa a barvy pinu jsou delane na svetlo.
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Only when you tap the location button: the map moves to where you are. Your location is never saved or sent anywhere."
@@ -79,6 +81,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: SpotrShare/Info.plist
         INFOPLIST_KEY_CFBundleDisplayName: "Spotr"
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
         SKIP_INSTALL: YES
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
