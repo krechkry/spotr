@@ -2,6 +2,15 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Level, odznaky a nové menu (build 9, 2026-12-01)
+- Menu je nově hravé: nahoře tvůj profil s přezdívkou, sportem, levelem, plamínkem za týdny v řadě, místem v žebříčku a odznaky. Pod tím barevné dlaždice Seznamy, Crew, Fotky ke schválení, Žebříček a Import mapy. Nastavení je dole.
+- Level: roste za body z posledních 52 týdnů, z jednoho týdne se počítá nejvýš 100. Kdo přispívá pravidelně, roste nejrychleji, velký import se počítá jako jeden silný týden.
+- Žebříček má dvě části: Poslední 4 týdny a Celkem. U jezdců je vidět jejich level.
+- 18 odznaků, první jsou snadné: Profil hotový, Sběratel (spot v seznamu), První spot, Bedna (ABD nebo video part), Crew, Porotce a další, i za týdny v řadě. Nový odznak vyskočí s malou oslavou. Po prvním spuštění ukáže appka první odznak a co dál.
+- Vlastní ikonky sportů BMX, skate, scoot, inline a MTB.
+- První spuštění nejde přeskočit: stačí přezdívka a na čem jezdíš.
+- Appka je vždycky světlá, i když má telefon tmavý režim.
+
 ## Crew jako skupiny (build 8, 2026-12-01)
 - Nová položka v menu: Crew. Crew je tvoje parta: pozveš kámoše jednou a všechny seznamy v crew i jejich spoty pak vidí všichni a můžou je upravovat. Žádné posílání odkazu ke každému seznamu zvlášť.
 - V crew můžeš založit nový seznam, nebo do ní přesunout svůj soukromý seznam.

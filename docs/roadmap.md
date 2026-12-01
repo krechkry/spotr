@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (inbox z buildu 5 hotový: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (inbox z buildu 7 a 8 hotový: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -84,7 +84,7 @@ Technika a důvody v [decisions.md](decisions.md) (2026-12-01, Fáze 3). Krátce
 - [x] **3.3 Stav spotu** (2026-12-01): Stojí / Zmetalovaný / Zbouraný s datem a přezdívkou, u veřejných spotů pro všechny (záznam `SpotUpdate`, vyhrává poslední), u soukromých jen u mě a v mém iCloudu. Zmetalovaný a zbouraný spot má vybledlý pin.
 - [x] **3.4 Hodnocení, Nové a Top** (2026-12-01): hvězdy u veřejných spotů pro všechny (jedno hodnocení na člověka). Nové = zveřejněné za 14 dní, Top = průměr aspoň 4,5 od aspoň 3 lidí. Štítky na kartě a na pinu, volby Nové a Top ve filtru.
 - [x] **3.5 Nahlašování, blokování a moderace** (2026-12-01): Nahlásit spot nebo fotku (nevhodné, soukromý pozemek, nebezpečné, spam), u mě se skryje hned, všem po 3 nahlášeních od různých lidí. Zablokovat jezdce (jeho spoty, fotky a hodnocení zmizí, odblokovat v menu). Pravidla komunity se odsouhlasí před prvním příspěvkem. Moderace (7× ťuk na verzi v O appce): nahlášení, Skrýt / Vrátit / Smazat spot, role Moderator v CloudKit Console.
-- [x] **3.6 Body, odznaky a žebříček** (2026-12-01): spot 10, fotka 3 (schválená), popis 2 (od 20 znaků), update stavu 2. Sedm odznaků (První spot, Lovec spotů, Mapař, Fotograf, Vypravěč, Hlídač, Místní legenda). Menu > Žebříček a odznaky, top 50 podle bodů. Anonymní spoty body nedávají.
+- [x] **3.6 Body, odznaky a žebříček** (2026-12-01): spot 10, fotka 3 (schválená), popis 2 (od 20 znaků), update stavu 2. Sedm odznaků (První spot, Lovec spotů, Mapař, Fotograf, Vypravěč, Hlídač, Místní legenda). Menu > Žebříček a odznaky, top 50 podle bodů. Anonymní spoty body nedávají. Rozšířeno v inboxu z buildu 7 a 8: level s týdenním stropem, žebříček za 4 týdny, 18 odznaků.
 - [ ] **3.7 Příprava na App Store:** checklist v [app-store.md](app-store.md#checklist-app-store-veřejné-vydání-krok-37). V appce hotové nahlašování, blokování, pravidla, zásady soukromí a privacy manifest. Chybí finální ikona, screenshoty, texty, štítky soukromí a věková kategorie v App Store Connect (Krystof).
 - [ ] **3.8 Test (na řadě):** schéma fáze 3 je v produkci (Krystof ho nasadil spolu s opravou sdílení crew, ověřeno 2026-12-01), build 6 nahraný do TestFlightu (2026-12-01, 00:21, zpracovává se). Test se dvěma iCloud účty podle "Co testovat (komunita)". Role moderátora pro Krystofa.
 
@@ -101,6 +101,16 @@ Poznámky z kroků 3.1 až 3.6:
 - Poloha je už teď `CLLocation`, ve veřejné databázi podle ní půjde hledat spoty v okolí (dotaz podle vzdálenosti, případně dlaždice podle geohashe).
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
+
+## Inbox z buildu 7 a 8 (2026-12-01)
+- [x] Vlastní ikonky sportů (BMX, skate, scoot, inline, MTB) v onboardingu, Účtu, street knowledge a profilu, onboarding bez Přeskočit. Commit 50ffb31.
+- [x] Menu hravě ve stylu mapy: karta profilu (přezdívka, sport, level s postupem, týdny v řadě, místo v žebříčku, odznaky, další odznak), barevné dlaždice v pinech, nastavení nenápadně dole. Commit 480d0e4.
+- [x] Jen světlý vzhled (appka, mapa, Sdílet > Spotr). Commit f569e56.
+- [x] Level podle pravidelnosti: body s týdenním stropem 100 za posledních 52 týdnů, týdny v řadě, žebříček Poslední 4 týdny a Celkem. Pole ve veřejném profilu (xp, recentXP, level, streak) jsou ve vývojovém i produkčním schématu (ověřeno `cktool export-schema`). Commit 6d1a98e.
+- [x] 18 odznaků jako cesta od snadných (Profil hotový, Sběratel, Bedna za street knowledge, Crew, Porotce, týdny v řadě...), úvod po prvním spuštění, oslava s animací a haptikou. Commit 7bed716.
+- Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky: onboarding (bez přezdívky a sportu nejde dál), úvod do odznaků po onboardingu, oslava odznaku Bedna, menu s profilem (ukázková data `-demoCommunity`), žebříček s levelem a mřížkou odznaků, světlý vzhled při tmavém režimu telefonu. 114 unit testů zeleně (nové: výpočet levelu, cesta odznaků).
+- **Na telefonu vyzkoušet (Krystof):** líbí se ikonky sportů (hlavně MTB a skate)? Je karta profilu v menu dost hravá? Dávají smysl jména odznaků a levelů (Nováček, Místňák, Průzkumník, Veterán, OG)?
+- Nápady na později: úvod do odznaků s tlačítkem, které rovnou otevře první úkol (třeba výběr spotů do seznamu), odznaky ostatních jezdců v žebříčku (teď jen level), oslava i pro level up.
 
 ## Inbox z buildu 5 (2026-12-01)
 - [x] Hromadně do seznamu: tlačítko Vybrat spoty nahoře na mapě (ve výřezu / všechny podle filtru), "Do seznamu" u zapnutého filtru, Přidat spoty v detailu seznamu, seznam z importu Google seznamu a My Maps. Commit 06081b3.
