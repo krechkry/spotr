@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Odznaky ve větvích a legenda barev (build 10, 2026-12-01)
+- Vlevo dole na mapě je legenda barev: Rail, Bedna, Schody a gapy, Transition, Random jib. Ťuknutím se sbalí na tečky.
+- Místo levelu a žebříčku jsou odznaky v pěti větvích: Crew, Výjezdy, Údržba, Street knowledge a Sdílení. Každá větev má svůj level. Nic nevyprší a nic se neodebírá, počítá se jen to, co uděláš. Importy se do výjezdů nepočítají.
+- Karta profilu v menu ukazuje všech pět větví. Celý seznam odznaků s podmínkami je v menu pod Odznaky.
+- Nový odznak se ukáže jako malý proužek nahoře.
+- Body a žebříček jsou dál, ale jen jako řádek Body dole v menu.
+
 ## Level, odznaky a nové menu (build 9, 2026-12-01)
 - Menu je nově hravé: nahoře tvůj profil s přezdívkou, sportem, levelem, plamínkem za týdny v řadě, místem v žebříčku a odznaky. Pod tím barevné dlaždice Seznamy, Crew, Fotky ke schválení, Žebříček a Import mapy. Nastavení je dole.
 - Level: roste za body z posledních 52 týdnů, z jednoho týdne se počítá nejvýš 100. Kdo přispívá pravidelně, roste nejrychleji, velký import se počítá jako jeden silný týden.

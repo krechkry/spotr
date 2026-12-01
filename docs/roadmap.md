@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (inbox z buildu 7 a 8 hotový: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -102,12 +102,19 @@ Poznámky z kroků 3.1 až 3.6:
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
 
+## Úspěchy bez retention a legenda (2026-12-01, build 10)
+- [x] Legenda barev vlevo dole na mapě, sbalitelná. Commit db78d6c.
+- [x] Odznaky jako skilltree: 5 větví (Crew, Výjezdy, Údržba, Street knowledge, Sdílení) + Profil, 22 odznaků s vlastními ikonkami, level po větvích, nic neklesá, bez streaků a bez žebříčku za týdny. Koncept a důvody v [decisions.md](decisions.md). Commit d78ca71.
+- Ověřeno v simulátoru česky i anglicky: karta profilu se skilltree, stránka Odznaky, úvod po onboardingu, proužek nového odznaku, legenda rozbalená i sbalená. 112 unit testů zeleně (nové: větve, cestování z domova, čerstvá fotka).
+- **Krystof ráno:** projít koncept v decisions.md (názvy, podmínky), na telefonu menu > Odznaky. Deploy Schema Changes netřeba, schéma se nemění.
+- Nápady: odznaky Session a Celá banda ověřit na víc telefonech s crew (počet lidí v crew se bere z iCloudu), "Daleko od baráku" možná podle země místo vzdálenosti.
+
 ## Inbox z buildu 7 a 8 (2026-12-01)
 - [x] Vlastní ikonky sportů (BMX, skate, scoot, inline, MTB) v onboardingu, Účtu, street knowledge a profilu, onboarding bez Přeskočit. Commit 50ffb31.
 - [x] Menu hravě ve stylu mapy: karta profilu (přezdívka, sport, level s postupem, týdny v řadě, místo v žebříčku, odznaky, další odznak), barevné dlaždice v pinech, nastavení nenápadně dole. Commit 480d0e4.
 - [x] Jen světlý vzhled (appka, mapa, Sdílet > Spotr). Commit f569e56.
-- [x] Level podle pravidelnosti: body s týdenním stropem 100 za posledních 52 týdnů, týdny v řadě, žebříček Poslední 4 týdny a Celkem. Pole ve veřejném profilu (xp, recentXP, level, streak) jsou ve vývojovém i produkčním schématu (ověřeno `cktool export-schema`). Commit 6d1a98e.
-- [x] 18 odznaků jako cesta od snadných (Profil hotový, Sběratel, Bedna za street knowledge, Crew, Porotce, týdny v řadě...), úvod po prvním spuštění, oslava s animací a haptikou. Commit 7bed716.
+- [x] (Nahrazeno skilltree v buildu 10.) Level podle pravidelnosti: body s týdenním stropem 100 za posledních 52 týdnů, týdny v řadě, žebříček Poslední 4 týdny a Celkem. Pole ve veřejném profilu (xp, recentXP, level, streak) jsou ve vývojovém i produkčním schématu (ověřeno `cktool export-schema`). Commit 6d1a98e.
+- [x] (Nahrazeno skilltree v buildu 10.) 18 odznaků jako cesta od snadných (Profil hotový, Sběratel, Bedna za street knowledge, Crew, Porotce, týdny v řadě...), úvod po prvním spuštění, oslava s animací a haptikou. Commit 7bed716.
 - Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky: onboarding (bez přezdívky a sportu nejde dál), úvod do odznaků po onboardingu, oslava odznaku Bedna, menu s profilem (ukázková data `-demoCommunity`), žebříček s levelem a mřížkou odznaků, světlý vzhled při tmavém režimu telefonu. 114 unit testů zeleně (nové: výpočet levelu, cesta odznaků).
 - Build 9 nahraný do TestFlightu (2026-12-01). Schéma (nová pole veřejného profilu) je už v produkci, Deploy Schema Changes netřeba.
 - **Na telefonu vyzkoušet (Krystof):** líbí se ikonky sportů (hlavně MTB a skate)? Je karta profilu v menu dost hravá? Dávají smysl jména odznaků a levelů (Nováček, Místňák, Průzkumník, Veterán, OG)?
