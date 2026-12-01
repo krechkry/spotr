@@ -404,12 +404,12 @@ struct ContentView: View {
             }
             .padding(.horizontal, 14)
             if let list = activeList {
-                ListFilterChip(name: list.name, isCrew: list.isCrew) {
+                ListFilterChip(name: list.name, listColor: ListColor.of(list.id)) {
                     withAnimation(.snappy(duration: 0.2)) { filter.listID = nil }
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
             } else if let crew = activeCrew {
-                ListFilterChip(name: crew.name, isCrew: true) {
+                ListFilterChip(name: crew.name, listColor: nil) {
                     withAnimation(.snappy(duration: 0.2)) { filter.crewID = nil }
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
@@ -932,19 +932,20 @@ private struct AddSpotButton: View {
     }
 }
 
-/// Vybrany seznam na mape: nazev a krizek (zpet na vsechny spoty).
+/// Vybrany seznam (zalozka v barve seznamu) nebo cela crew (oranzovi lidi) na mape: nazev a krizek.
 private struct ListFilterChip: View {
     let name: String
-    let isCrew: Bool
+    /// Barva seznamu, nil = cela crew.
+    let listColor: Color?
     var clear: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: isCrew ? "person.3.fill" : "bookmark.fill")
+            Image(systemName: listColor == nil ? "person.3.fill" : "bookmark.fill")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(listColor == SpotrColors.drop ? SpotrColors.darkGlyph : .white)
                 .frame(width: 22, height: 22)
-                .background(isCrew ? Color.orange : Color.accentColor, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .background(listColor ?? Color.orange, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .accessibilityHidden(true)
             Text(name)
                 .lineLimit(1)

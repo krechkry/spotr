@@ -70,4 +70,12 @@ final class ListTests: XCTestCase {
         Loc.testLanguage = "cs"
         XCTAssertEqual(ListActions.message(result, listName: "Praha"), "Přidáno do Praha: 12 spotů, už tam bylo: 3")
     }
+
+    func testListColorIsStableAndSpread() {
+        let id = UUID()
+        XCTAssertEqual(ListColor.index(id), ListColor.index(id), "Stejny seznam = stejna barva vsude")
+        let used = Set((0..<200).map { _ in ListColor.index(UUID()) })
+        XCTAssertGreaterThan(used.count, 5, "Barvy se rozlozi do palety")
+        XCTAssertTrue(used.allSatisfy { (0..<ListColor.palette.count).contains($0) })
+    }
 }

@@ -1,19 +1,38 @@
 import SwiftUI
 import SwiftData
 
-/// Ikonka seznamu: soukromy seznam = zalozka, crew seznam = lidi.
+/// Ikonka seznamu: vzdy zalozka, kazdy seznam ve sve barve (at se vic seznamu rozlisi a nepletou
+/// se s crew, ta ma oranzove lidi).
 struct ListIcon: View {
     let list: SpotList
     var size: CGFloat = 30
 
     var body: some View {
-        Image(systemName: list.isCrew ? "person.2.fill" : "bookmark.fill")
+        let color = ListColor.of(list.id)
+        Image(systemName: "bookmark.fill")
             .font(.system(size: size * 0.45, weight: .bold))
-            .foregroundStyle(.white)
+            .foregroundStyle(color == SpotrColors.drop ? SpotrColors.darkGlyph : .white)
             .frame(width: size, height: size)
-            .background(list.isCrew ? Color.orange : Color.accentColor, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
+            .background(color, in: RoundedRectangle(cornerRadius: size * 0.27, style: .continuous))
             .accessibilityHidden(true)
     }
+}
+
+/// Barva seznamu: nahodna, ale pevna podle id (stejna na vsech zarizenich i u cele crew, nic se
+/// neuklada). Bez oranzove, ta patri crew.
+enum ListColor {
+    static let palette: [Color] = [
+        SpotrColors.trans, SpotrColors.box, SpotrColors.rail, SpotrColors.drop,
+        Color(red: 0.13, green: 0.66, blue: 0.42), Color(red: 0.91, green: 0.33, blue: 0.55),
+        Color(red: 0.07, green: 0.62, blue: 0.70), Color(red: 0.36, green: 0.36, blue: 0.84),
+    ]
+
+    static func index(_ id: UUID) -> Int {
+        let bytes = withUnsafeBytes(of: id.uuid) { Array($0) }
+        return bytes.reduce(0) { ($0 &* 31 &+ Int($1)) % 9973 } % palette.count
+    }
+
+    static func of(_ id: UUID) -> Color { palette[index(id)] }
 }
 
 /// Vsechny seznamy (z burger menu): moje soukrome a seznamy mych crew. Novy soukromy seznam.
