@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (level a body zpátky nahoře, Úspěchy s úrovněmi, Cestovatel podle zemí a světadílů, profilovka, build 11, čeká na Deploy Schema Changes. Předtím odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -102,9 +102,16 @@ Poznámky z kroků 3.1 až 3.6:
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
 
+## Level, Úspěchy a profilovka (2026-12-01, build 11, z inboxu po buildu 10)
+- [x] Level a body zpátky jako hlavní věc: karta profilu v menu (profilovka, přezdívka, LVL, body, postup), skilltree do stránky Úspěchy, bez barevných kruhů. Level = body za celou dobu, import max 50 bodů. Odznaky s úrovněmi, přejmenované kategorie (Komunita, Cestovatel, Údržbář), Cestovatel podle měst, zemí a světadílů, Zakladatel a Oblíbenec, delší Údržbář, Street knowledge a Sdílení. Žebříček podle nových bodů. Commit 7e9e1da.
+- [x] Profilovka: jezdec na hlavním sportu (5 nových siluet), nebo vlastní fotka z galerie oříznutá do kruhu, jen v mém iCloudu. Commit 9348e51.
+- Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky: menu s kartou profilu, Úspěchy se všemi kategoriemi (s `-demoTravel` 4 města, 2 země navíc, 2 světadíly), oznámení odznaku a levelu, Účet s výběrem fotky, ořez do kruhu, profilovka v menu. 124 unit testů zeleně (nové: body a levely, strop importu, Cestovatel podle zemí a světadílů, tabulka světadílů, profil s fotkou).
+- **Krystof: Deploy Schema Changes** v kontejneru `iCloud.cz.krechler.spotr` (pozor, ne Bombocut): nové pole `avatar` u typu Profile. Bez toho se v TestFlightu vlastní profilovka neuloží do iCloudu (profil bez fotky funguje). Postup v [app-store.md](app-store.md#inbox-z-buildu-10-schéma).
+- Nápady: profilovka i pro crew (profil do zóny crew), ikonka jezdce u ostatních v žebříčku (sport do veřejného profilu), město a země u spotu ukázat i na kartě.
+
 ## Úspěchy bez retention a legenda (2026-12-01, build 10)
 - [x] Legenda barev vlevo dole na mapě, sbalitelná. Commit db78d6c.
-- [x] Odznaky jako skilltree: 5 větví (Crew, Výjezdy, Údržba, Street knowledge, Sdílení) + Profil, 22 odznaků s vlastními ikonkami, level po větvích, nic neklesá, bez streaků a bez žebříčku za týdny. Koncept a důvody v [decisions.md](decisions.md). Commit d78ca71.
+- [x] (Opraveno v buildu 11.) Odznaky jako skilltree: 5 větví (Crew, Výjezdy, Údržba, Street knowledge, Sdílení) + Profil, 22 odznaků s vlastními ikonkami, level po větvích, nic neklesá, bez streaků a bez žebříčku za týdny. Koncept a důvody v [decisions.md](decisions.md). Commit d78ca71.
 - Ověřeno v simulátoru česky i anglicky: karta profilu se skilltree, stránka Odznaky, úvod po onboardingu, proužek nového odznaku, legenda rozbalená i sbalená. 112 unit testů zeleně (nové: větve, cestování z domova, čerstvá fotka).
 - Build 10 nahraný do TestFlightu a zpracovaný u Applu (stav VALID, 2026-12-01 kolem 02:30). Nahrával se přes API klíč, Xcode na Macu teď nemá platné přihlášení k účtu Apple (Xcode > Settings > Accounts, přihlásit znovu, jinak `scripts/testflight.sh` skončí na exportu; s `SPOTR_API_KEY=1` jde nahrát i bez toho).
 - **Krystof ráno:** projít koncept v decisions.md (názvy, podmínky), na telefonu menu > Odznaky. Deploy Schema Changes netřeba, schéma se nemění.

@@ -2,6 +2,16 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Level, Úspěchy a profilovka (build 11, 2026-12-01)
+- Level a body jsou zpátky jako hlavní věc. Nahoře v menu je tvoje profilovka, přezdívka, LVL, body a kolik chybí do dalšího levelu. Nic nevyprší a nic neklesá, level roste s body za všechno, co jsi kdy udělal.
+- Body za vlastní spoty s fotkou, kompletní a aktuální spoty, hlášení stavu, street knowledge, crew a sdílení. Import dá dohromady nejvýš 50 bodů. Za co přesně, je v Úspěších pod Za co jsou body.
+- Nová stránka Úspěchy (místo Odznaků): pět kategorií Komunita, Cestovatel, Údržbář, Street knowledge a Sdílení. Odznaky mají víc úrovní, třeba Komplet až do 1000 spotů nebo Part do 100 video partů.
+- Cestovatel: první spot z galerie, spoty v různých městech, v jiných zemích a na jiných světadílech, až po všechny světadíly. Počítají se jen tvoje spoty s vlastní fotkou, ne import.
+- Nové odznaky Zakladatel (crew se 3 členy) a Oblíbenec (ve 3 crews najednou).
+- Nový level se ukáže jako malý proužek nahoře.
+- Profilovka: bez fotky jezdec na tvém hlavním sportu (BMX, skate, scoot, inline, MTB). V menu > Účet si můžeš dát vlastní fotku z galerie a oříznout ji do kruhu. Fotku vidíš jen ty na svých zařízeních, ostatní vidí jezdce.
+- Žebříček je dole v menu a řadí podle stejných bodů, u jezdců je vidět jejich LVL.
+
 ## Odznaky ve větvích a legenda barev (build 10, 2026-12-01)
 - Vlevo dole na mapě je legenda barev: Rail, Bedna, Schody a gapy, Transition, Random jib. Ťuknutím se sbalí na tečky.
 - Místo levelu a žebříčku jsou odznaky v pěti větvích: Crew, Výjezdy, Údržba, Street knowledge a Sdílení. Každá větev má svůj level. Nic nevyprší a nic se neodebírá, počítá se jen to, co uděláš. Importy se do výjezdů nepočítají.
