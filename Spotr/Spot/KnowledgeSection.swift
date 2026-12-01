@@ -88,8 +88,7 @@ private struct SportHeader: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: sport.systemImage)
-                .font(.system(size: 13, weight: .bold))
+            SportIcon(sport: sport, size: 20)
             Text(sport.name)
                 .font(.subheadline.weight(.heavy))
             if CloudSync.shared.sports.first == sport {
@@ -176,7 +175,7 @@ struct KnowledgeEditorRows: View {
                     if KnowledgeActions.canModify(item, spot: spot) { editing = KnowledgeEditRequest(item: item) }
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: item.sport.systemImage)
+                        SportIcon(sport: item.sport, size: 22)
                             .foregroundStyle(.secondary)
                             .frame(width: 26)
                         KnowledgeRowLabel(item: item)
@@ -428,8 +427,7 @@ private struct SportSingleChoice: View {
                 let isOn = selection == sport
                 Button { selection = sport } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: sport.systemImage)
-                            .font(.system(size: 14, weight: .semibold))
+                        SportIcon(sport: sport, size: 22)
                         Text(sport.name)
                             .font(.subheadline.weight(.bold))
                     }

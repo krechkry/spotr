@@ -17,7 +17,17 @@ struct AccountView: View {
                 NavigationLink {
                     SportsEditor()
                 } label: {
-                    LabeledContent("I ride", value: sync.sports.isEmpty ? String(localized: "Not set") : sync.sports.map(\.name).joined(separator: ", "))
+                    LabeledContent("I ride") {
+                        if sync.sports.isEmpty {
+                            Text("Not set")
+                        } else {
+                            HStack(spacing: 6) {
+                                ForEach(sync.sports) { SportIcon(sport: $0, size: 22) }
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(sync.sports.map(\.name).joined(separator: ", "))
+                        }
+                    }
                 }
             } footer: {
                 Text("Your crew sees your nickname next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone.")

@@ -17,15 +17,8 @@ enum Sport: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var systemImage: String {
-        switch self {
-        case .bmx: "bicycle"
-        case .skate: "skateboard"
-        case .scoot: "scooter"
-        case .inline: "figure.skating"
-        case .mtb: "mountain.2.fill"
-        }
-    }
+    /// Vlastni silueta (`design/generate_icons.py`, asset `sport-<id>`), kresli se jako sablona v barve textu.
+    var imageName: String { "sport-\(rawValue)" }
 
     /// Sporty z textu (neznama id se zahodi, duplicity taky), poradi zustava.
     static func list(_ raw: [String]) -> [Sport] {
@@ -36,6 +29,21 @@ enum Sport: String, CaseIterable, Identifiable, Codable {
     /// Poradi sportu pro zobrazeni: moje sporty napred (hlavni prvni), pak ostatni v obvyklem poradi.
     static func ordered(mine: [Sport]) -> [Sport] {
         mine + allCases.filter { !mine.contains($0) }
+    }
+}
+
+/// Ikonka sportu v dane velikosti (v bodech), barvu bere z `foregroundStyle`.
+struct SportIcon: View {
+    let sport: Sport
+    var size: CGFloat = 20
+
+    var body: some View {
+        Image(sport.imageName)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 
@@ -71,8 +79,7 @@ struct SportPicker: View {
             if let index { selection.remove(at: index) } else { selection.append(sport) }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: sport.systemImage)
-                    .font(.system(size: 15, weight: .semibold))
+                SportIcon(sport: sport, size: 26)
                 Text(sport.name)
                     .font(.subheadline.weight(.bold))
                 if let index {

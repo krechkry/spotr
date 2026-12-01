@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Prvni spusteni: prezdivka a "Na cem jezdis?" (hlavni sport a dalsi). Jde preskocit, zmenit
-/// se da v menu > Ucet. Stavajici uzivatele ho uvidi jednou po aktualizaci (priznak jeste nemaji).
+/// Prvni spusteni: prezdivka a "Na cem jezdis?" (hlavni sport a dalsi). Neda se preskocit
+/// (od 2026-12-01): bez prezdivky a hlavniho sportu nejde dal. Zmenit se da v menu > Ucet. Stavajici uzivatele ho uvidi jednou po aktualizaci (priznak jeste nemaji).
 enum Onboarding {
     static let doneKey = "onboarding.done"
 
@@ -86,12 +86,11 @@ struct OnboardingView: View {
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
-                Button("Skip", action: skip)
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.vertical, 6)
-                Text("You can change this anytime in menu > Account.")
+                .disabled(!isReady)
+                Text(isReady ? String(localized: "You can change this anytime in menu > Account.") : missingHint)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 10)
@@ -101,14 +100,21 @@ struct OnboardingView: View {
         .background(Color(uiColor: .systemBackground))
     }
 
-    private func save() {
-        CloudSync.shared.setNickname(nickname)
-        CloudSync.shared.setSports(sports)
-        Onboarding.markDone()
-        finish()
+    private var trimmedNickname: String { nickname.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Prezdivka a aspon jeden sport (prvni = hlavni). Nic dalsiho neni potreba.
+    private var isReady: Bool { !trimmedNickname.isEmpty && !sports.isEmpty }
+
+    private var missingHint: String {
+        if trimmedNickname.isEmpty && sports.isEmpty { return String(localized: "Pick a nickname and tap what you ride.") }
+        if trimmedNickname.isEmpty { return String(localized: "Pick a nickname, any will do.") }
+        return String(localized: "Tap what you ride.")
     }
 
-    private func skip() {
+    private func save() {
+        guard isReady else { return }
+        CloudSync.shared.setNickname(trimmedNickname)
+        CloudSync.shared.setSports(sports)
         Onboarding.markDone()
         finish()
     }

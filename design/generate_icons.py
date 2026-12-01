@@ -70,6 +70,71 @@ TYPES = [
 ]
 
 
+# Sporty (2026-12-01): vlastni siluety pro vyber "Na cem jezdis?", Ucet, street knowledge a profil.
+# Jen jedna barva (v appce jako sablona, barvu dava pouziti), stejna mrizka 48x48 jako typy spotu:
+# - objekt x 4..44, kola stoji na y 40, vysoke casti (riditka, bota) nahoru do y 6
+# - kola a ram: cara 3,2 px s kulatymi konci (silnejsi trubky az 5,5 px), plne plochy (deska, bota) s 2 px obrysem pro kulate rohy
+# - zadna zem ani kontext, at jsou citelne i ve 14 bodech vedle textu
+# Tvary: BMX maly ram a vysoka riditka, scoot T riditka a mala kolecka, skate deska z boku s koly,
+# MTB celoodpruzene kolo s plnym ramem, hrubymi pneumatikami (carkovany obrys) a vysokym sedlem, inline brusle se 4 kolecky.
+SPORT_FILL = 'fill="#000" stroke="#000" stroke-width="2"'
+SPORTS = [
+    {"id": "bmx", "name": "BMX", "glyph": f"""
+<circle cx="11" cy="31" r="8.5"/><circle cx="37" cy="31" r="8.5"/>
+<path d="M11 31 L21.5 32 L32 21 M17 21 L21.5 32 M11 31 L17 21 H31.5 M37 31 L32 18.5 L30 8.5 M26.5 8.5 H33"/>
+<path d="M12.5 17.5 H19.5" stroke-width="4"/><circle cx="21.5" cy="32" r="2.4" {SPORT_FILL}/>"""},
+    {"id": "skate", "name": "Skate", "glyph": f"""
+<path d="M4.5 22.5 Q6 27.5 11 27.5 H37 Q42 27.5 43.5 22.5" stroke-width="4"/>
+<path d="M12.5 29.5 L14.5 32.5 H19.5 L21.5 29.5 Z M26.5 29.5 L28.5 32.5 H33.5 L35.5 29.5 Z" {SPORT_FILL}/>
+<circle cx="17" cy="36" r="3.6" {SPORT_FILL}/><circle cx="31" cy="36" r="3.6" {SPORT_FILL}/>"""},
+    {"id": "scoot", "name": "Scoot", "glyph": f"""
+<rect x="7.5" y="30.5" width="23" height="3.5" rx="1.5" {SPORT_FILL}/>
+<path d="M29 32.5 L35 28.5 M38.5 37.5 L33 8.5 M27.5 8.5 H38.5"/>
+<circle cx="10.5" cy="37.5" r="3.7" {SPORT_FILL}/><circle cx="38.5" cy="37.5" r="3.7" {SPORT_FILL}/>"""},
+    {"id": "inline", "name": "Inline", "glyph": f"""
+<path d="M13 7 H25 L26 19 L35 21.5 Q41 23 41 28 V30 H11 L12 19 Z" {SPORT_FILL}/>
+<path d="M11.5 33.5 H40.5"/>
+<circle cx="14.5" cy="38.5" r="3.4" {SPORT_FILL}/><circle cx="22.5" cy="38.5" r="3.4" {SPORT_FILL}/>
+<circle cx="30.5" cy="38.5" r="3.4" {SPORT_FILL}/><circle cx="38.5" cy="38.5" r="3.4" {SPORT_FILL}/>"""},
+    {"id": "mtb", "name": "MTB", "glyph": f"""
+<circle cx="11.5" cy="30" r="7.6"/><circle cx="36.5" cy="30" r="7.6"/>
+<circle cx="11.5" cy="30" r="9.6" stroke-width="1.8" stroke-dasharray="1.3 2" stroke-linecap="butt"/>
+<circle cx="36.5" cy="30" r="9.6" stroke-width="1.8" stroke-dasharray="1.3 2" stroke-linecap="butt"/>
+<path d="M22 30 L32.5 16 L19.5 17 Z" {SPORT_FILL}/>
+<path d="M11.5 30 L22 30 M11.5 30 L19.5 21 M19.5 17 L18.5 10.5 M14 10 H22.5 M33 13.5 L34 10.5 M31.5 10.5 H38"/>
+<path d="M33 13.5 L36.5 30" stroke-width="4.5"/>"""},
+]
+
+
+def sport_svg(t, color="#000"):
+    glyph = t["glyph"].strip().replace("#000", color)
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">'
+        f'<g fill="none" stroke="{color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'
+        f'{glyph}</g></svg>'
+    )
+
+
+def export_sports():
+    """Sporty do asset katalogu jako sablony (barvu jim dava appka)."""
+    sports = HERE.parent / "Spotr" / "Assets.xcassets" / "Sports"
+    if not sports.parent.exists():
+        return
+    sports.mkdir(exist_ok=True)
+    (sports / "Contents.json").write_text(json.dumps(
+        {"info": {"author": "xcode", "version": 1}, "properties": {"provides-namespace": False}}, indent=2) + "\n")
+    for t in SPORTS:
+        sid = t["id"]
+        d = sports / f"sport-{sid}.imageset"
+        d.mkdir(exist_ok=True)
+        (d / f"sport-{sid}.svg").write_text(sport_svg(t) + "\n")
+        (d / "Contents.json").write_text(json.dumps({
+            "images": [{"filename": f"sport-{sid}.svg", "idiom": "universal"}],
+            "info": {"author": "xcode", "version": 1},
+            "properties": {"preserves-vector-representation": True, "template-rendering-intent": "template"},
+        }, indent=2) + "\n")
+
+
 def glyph_color(t):
     return DARK_GLYPH if t["cat"] == "drop" else "#FFFFFF"
 
@@ -130,6 +195,8 @@ def main():
         svg = pin_svg(t)
         icons[t["id"]] = svg
         (out / f"{t['id']}.svg").write_text(svg + "\n")
+    for t in SPORTS:
+        (out / f"sport-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
     types = [{k: t[k] for k in ("id", "name", "cat", "color")} for t in TYPES]
     html = (HERE / "preview_template.html").read_text()
     html = html.replace("__ICONS__", json.dumps(icons, ensure_ascii=False))
@@ -137,6 +204,7 @@ def main():
     html = html.replace("__CATS__", json.dumps(CATS, ensure_ascii=False))
     (HERE / "preview.html").write_text(html)
     export_assets()
+    export_sports()
     print(f"{len(icons)} ikonek + preview.html")
 
 
