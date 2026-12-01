@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (blokování neovlivní žebříček)
+- **Žebříček a pořadí bez blokování.** Krystof: "Blokování nedává smysl ne, to nemůže pak objektivně ukazovat pořadí." Žebříček ukazuje všechny jezdce s přezdívkou i když je mám zablokované, moje pořadí je počítá (`LeaderRank.rank(above:me:)` bez seznamu zablokovaných). Všichni vidí stejné pořadí.
+- **Blokování zůstává, ale schované.** Krystof by ho zrušil úplně ("Já bych neblokoval"), jenže Apple u appek s obsahem od lidí vyžaduje možnost zablokovat uživatele (App Store Review Guideline 1.2). Kompromis ("Okej. Fér."): blokování jen schová spoty, fotky a street knowledge toho jezdce u mě, nic jiného.
+- **Zablokovat jen přes nahlášení.** Z menu karty cizího spotu je pryč (místo Nahlásit nebo zablokovat jen Nahlásit). V okně nahlášení spotu, fotky i zápisu street knowledge je přepínač Zároveň zablokovat jezdce. U fotky na kartě telefon autora nezná, dohledá ho ve veřejné databázi (anonymní fotku zablokovat nejde). U fotek ke schválení zmizelo tlačítko Block z potažení, Odmítnout se zeptá Odmítnout / Odmítnout a zablokovat jezdce. Stránka Zablokovaní jezdci v menu zůstává (jen když někoho blokuju), kvůli odblokování.
+
 ## 2026-12-01 (tip Zapni polohu u fotek jednodušeji)
 - **Stačí jedna fotka s polohou.** Krystof: "jen to zapamatování podle toho jestli už jsem přidal někdy fotku s polohou stačí. A když ne tak mi to ještě připomeň při přidávání spotu". Jakmile appka někdy viděla moji fotku s polohou, tip se už neukáže nikdy, ani u novější fotky bez polohy (pravidlo s datem poslední fotky s polohou z buildu 14 je pryč). Dokud ne, tip se ukáže při každém přidání spotu, i přes plus bez fotky, s vlastním textem "Tip: fotka s polohou dá spot na mapu sama". U fotky s polohou, u screenshotu a po schování křížkem ne.
 - **Kontrola fotky tlačítkem ne.** Krystof ji nechce, appka se dál řídí jen fotkami, které sama viděla.

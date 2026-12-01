@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Blokování neovlivní žebříček (další build, 2026-12-01)
+- Žebříček a tvoje pořadí jsou pro všechny stejné. Zablokovaný jezdec v žebříčku zůstane i s přezdívkou a počítá se do tvého pořadí.
+- Zablokovat jezdce jde jen při nahlášení: v okně Nahlásit je přepínač Zároveň zablokovat jezdce (u spotu, fotky i zápisu street knowledge). Na kartě je místo Nahlásit nebo zablokovat jen Nahlásit.
+- U fotek ke schválení se zablokování nabídne až při Odmítnout (Odmítnout a zablokovat jezdce). Samostatné tlačítko Zablokovat je pryč.
+- Blokování dál jen schová spoty, fotky a street knowledge toho jezdce u tebe. Odblokovat jde v menu > Zablokovaní jezdci.
+
 ## Tip Zapni polohu u fotek jednodušeji (další build, 2026-12-01)
 - Tip Zapni polohu u fotek se ukazuje, jen dokud Spotr neviděl žádnou tvoji fotku s polohou. Jakmile jednou přidáš fotku s polohou, už tě neotravuje, ani u pozdější fotky bez polohy.
 - Do té doby ti ho Spotr připomene při každém přidání spotu, i přes plus bez fotky ("Tip: fotka s polohou dá spot na mapu sama"). Ťuk otevře návod, křížek ho schová napořád.

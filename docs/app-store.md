@@ -262,17 +262,17 @@ Dva telefony se dvěma různými iCloud účty (ty a kamarád), oba s buildem 6 
 
 Česky (pro testery):
 
-> Spotr má komunitu: spoty jde zveřejnit pro všechny. Vyzkoušej: 1) Na kartě svého spotu dole Zveřejnit pro komunitu (poprvé odsouhlasíš pravidla). Vyber přezdívku nebo anonymně. 2) Kámoš si posune mapu na stejné místo: objeví se mu tvůj spot do minuty? Má štítek Nové? 3) Kámoš na kartě tvého spotu ťukne Přidat fotky a pošle fotku. Přijde ti upozornění? V menu > Fotky ke schválení ji schval. Objeví se mu u spotu? 4) Kámoš změní stav spotu (Stav > Změnit, třeba Zmetalovaný). Vidíš to u sebe i s jeho přezdívkou? 5) Oba ohodnoťte spot. 6) Kámoš spot nahlásí (Nahlásit nebo zablokovat): u něj zmizí. 7) Menu > Žebříček a odznaky: máš body? 8) Zruš zveřejnění: zmizí spot kámošovi? Co nefunguje, pošli screenshot.
+> Spotr má komunitu: spoty jde zveřejnit pro všechny. Vyzkoušej: 1) Na kartě svého spotu dole Zveřejnit pro komunitu (poprvé odsouhlasíš pravidla). Vyber přezdívku nebo anonymně. 2) Kámoš si posune mapu na stejné místo: objeví se mu tvůj spot do minuty? Má štítek Nové? 3) Kámoš na kartě tvého spotu ťukne Přidat fotky a pošle fotku. Přijde ti upozornění? V menu > Fotky ke schválení ji schval. Objeví se mu u spotu? 4) Kámoš změní stav spotu (Stav > Změnit, třeba Zmetalovaný). Vidíš to u sebe i s jeho přezdívkou? 5) Oba ohodnoťte spot. 6) Kámoš spot nahlásí (Nahlásit, v okně jde zároveň zablokovat jezdce): u něj zmizí. 7) Menu > Žebříček a odznaky: máš body? 8) Zruš zveřejnění: zmizí spot kámošovi? Co nefunguje, pošli screenshot.
 
 Anglicky (What to Test):
 
-> Spotr now has a community: you can share spots with everyone. Try this: 1) On one of your spot cards, tap Share with the community (agree to the rules the first time). Pick a nickname or share anonymously. 2) Your friend moves the map to the same place: does your spot show up within a minute? Does it have the New badge? 3) Your friend taps Add photos on your spot and sends a photo. Do you get a notification? Approve it in Menu > Photos to approve. Does your friend see it on the spot? 4) Your friend updates the status (Status > Update, e.g. Skatestopped). Do you see it with their nickname? 5) Both rate the spot. 6) Your friend reports the spot (Report or block): it disappears for them. 7) Menu > Leaderboard and badges: do you have points? 8) Stop sharing: does the spot disappear for your friend? If something breaks, send a screenshot.
+> Spotr now has a community: you can share spots with everyone. Try this: 1) On one of your spot cards, tap Share with the community (agree to the rules the first time). Pick a nickname or share anonymously. 2) Your friend moves the map to the same place: does your spot show up within a minute? Does it have the New badge? 3) Your friend taps Add photos on your spot and sends a photo. Do you get a notification? Approve it in Menu > Photos to approve. Does your friend see it on the spot? 4) Your friend updates the status (Status > Update, e.g. Skatestopped). Do you see it with their nickname? 5) Both rate the spot. 6) Your friend reports the spot (Report, blocking the rider is an option there): it disappears for them. 7) Menu > Leaderboard and badges: do you have points? 8) Stop sharing: does the spot disappear for your friend? If something breaks, send a screenshot.
 
 ## Checklist: App Store (veřejné vydání), krok 3.7
 Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01.
 
 ### Hotovo v appce (Claude)
-- [x] Nahlašování spotů a fotek, blokování jezdců, skrytí po 3 nahlášeních, moderátorský pohled (App Review pravidlo 1.2 pro obsah od lidí).
+- [x] Nahlašování spotů, fotek a street knowledge, blokování jezdců (od 2026-12-01 jen v okně nahlášení a při odmítnutí fotky, žebříček neovlivní), skrytí po 3 nahlášeních, moderátorský pohled (App Review pravidlo 1.2 pro obsah od lidí).
 - [x] Pravidla komunity (podmínky pro obsah od lidí, nulová tolerance) se odsouhlasí před prvním příspěvkem, jdou si přečíst v menu.
 - [x] Zásady soukromí česky i anglicky s komunitou: [docs/privacy.md](privacy.md).
 - [x] Privacy manifest (`Spotr/PrivacyInfo.xcprivacy`): id uživatele, fotky a obsah od uživatele, jen pro funkci appky, žádné sledování.
@@ -285,7 +285,7 @@ Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01.
 - [ ] **Štítky soukromí v App Store Connect** (App Privacy): Data Linked to You > Identifiers (User ID), User Content (Photos, Other User Content), účel App Functionality, Tracking: No. Odpovídá privacy manifestu.
 - [ ] **Věková kategorie** (Age Rating): otázka na obsah od uživatelů = ano (spoty, fotky, přezdívky), bez filtrování webu. Nejspíš vyjde 12+ nebo podle nového dotazníku 13+.
 - [ ] **EULA:** stačí standardní Apple EULA, pravidla komunity jsou v appce. Volitelně odkaz na pravidla do popisu.
-- [ ] **Kontakt pro App Review:** jméno, telefon a e-mail se vyplňují jen v App Store Connect (ne do repa). Do poznámky pro App Review: "Content is user-generated. Report: spot card > Report or block. Block: same menu. Moderation: hidden view for the developer. Sign in to iCloud on the device to contribute."
+- [ ] **Kontakt pro App Review:** jméno, telefon a e-mail se vyplňují jen v App Store Connect (ne do repa). Do poznámky pro App Review: "Content is user-generated. Report: spot card > Report (also street knowledge: hold a note). Block: the Also block this rider switch in the report sheet, or Reject and block in Photos to approve. Unblock: menu > Blocked riders. Moderation: hidden view for the developer. Sign in to iCloud on the device to contribute."
 - [ ] **Support URL a Privacy Policy URL:** GitHub repo a `docs/privacy.md` (odkaz na GitHub stačí).
 - [x] Schéma fáze 3 v produkci (2026-12-01).
 - [ ] Role moderátora pro Krystofův iCloud účet a další moderátory (postup výš v Role moderátora).
