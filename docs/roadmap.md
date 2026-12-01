@@ -93,6 +93,7 @@ Poznámky z kroků 3.1 až 3.6:
 - 76 unit testů zeleně (11 nových: geohash a dlaždice, veřejný spot bez zdroje importu, anonymně, otisk soukromých spotů beze změny, stav, Nové a Top, filtr, pravidlo skrytí, body a odznaky, fotky ke schválení).
 - Zápis do veřejné databáze (zveřejnění, fotka, stav, hodnocení, nahlášení, žebříček) jde ověřit až na telefonech s iCloudem (simulátor není přihlášený). To je test 3.8.
 - Omezení: spot přesunutý o víc než pár km zůstane u starých hodnocení a nahlášení v původní dlaždici (vzácné). Fotky od ostatních k mému spotu po zrušení zveřejnění zůstanou ve veřejné databázi bez spotu (nikde se neukazují, smazat je může jen autor nebo moderátor). Body si appka počítá sama z veřejné databáze, kdo by chtěl podvádět, může (nic se za ně nedostává).
+- Street knowledge (ABD a video party, inbox 2026-12-01) je zatím jen u mých a crew spotů. U veřejných spotů navrhuju typ `PublicKnowledge` se stejnými poli plus `geohash` a `spotID` (QUERYABLE), stahovat po dlaždicích jako hodnocení, nahlašovat po jednom příspěvku.
 - Nápady na později: "Není to jeden z těchhle?" při přidávání spotu poblíž komunitních (duplicity mezi lidmi), komentáře u hodnocení, "Hot" spoty, upozornění na nové spoty v okolí, export GeoJSON (fáze 4).
 
 ### Plán na fázi 3 (veřejná komunitní databáze), navazuje na fázi 2 (původní plán, hotové v krocích 3.1 až 3.6)
