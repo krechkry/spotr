@@ -53,7 +53,9 @@ struct ContentView: View {
     /// Vyber vic spotu do seznamu (z mapy nebo z vysledku filtru).
     @State private var bulkRequest: BulkSelectRequest?
     /// Prvni spusteni: prezdivka a na cem jezdis (jednou, i po aktualizaci).
-    @State private var isOnboarding = Onboarding.shouldShow
+    @State private var isOnboarding = Onboarding.shouldShow || PhotoLocationGuide.shouldShowIntro
+    /// Onboarding uz probehl, chybi jen navod "Poloha u fotek" (stavajici uzivatel po aktualizaci).
+    private let onlyPhotoLocation = !Onboarding.shouldShow
     #if DEBUG
     private let photoFilterTestFolder: String? = {
         let args = ProcessInfo.processInfo.arguments
@@ -114,7 +116,7 @@ struct ContentView: View {
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $isOnboarding) {
-            OnboardingView { isOnboarding = false }
+            OnboardingView(onlyPhotoLocation: onlyPhotoLocation) { isOnboarding = false }
         }
         #if DEBUG
         // `-photoFilterTest <slozka>`: filtr fotek na vsech fotkach ze slozky na Macu.
@@ -345,6 +347,7 @@ struct ContentView: View {
             case "leaderboard": menuStartPage = .leaderboard
             case "badges": menuStartPage = .badges
             case "notifications": menuStartPage = .notifications
+            case "photolocation": menuStartPage = .photoLocation
             case "rules": menuStartPage = .rules
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation

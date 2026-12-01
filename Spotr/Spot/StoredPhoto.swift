@@ -62,6 +62,7 @@ enum PhotoImport {
                 guard let id = PhotoStore.save(imageData: data) else { return nil }
                 let source = CGImageSourceCreateWithData(data as CFData, nil)
                 let coordinate = source.flatMap { PhotoLocation.coordinate(in: $0) }
+                if coordinate != nil { PhotoLocationGuide.noteLocatedPhoto(date: nil) }
                 return Saved(id: id, coordinate: coordinate)
             }.value
             if let result { saved.append(result) }

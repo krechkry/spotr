@@ -141,6 +141,8 @@ enum MenuPage: Hashable {
     case badges
     /// Nastaveni upozorneni (zvonek na mape).
     case notifications
+    /// Navod "Poloha u fotek" (jak ji zapnout ve Fotoaparatu).
+    case photoLocation
 }
 
 /// Jeden seznam: spoty, prejmenovani, presun do crew, smazani.

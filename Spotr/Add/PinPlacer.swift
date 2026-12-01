@@ -60,6 +60,9 @@ struct PinPlacer: View {
     /// Fotka je pres 1 km od pinu: zeptat se, jestli sedi pin (jednou, pak uz ulozit).
     @State private var farQuestion: FarPhotoQuestion?
     @State private var confirmedFar = false
+    /// Navod "Poloha u fotek" (tip u fotky bez polohy).
+    @State private var isShowingLocationGuide = false
+    @State private var isLocationTipDismissed = PhotoLocationGuide.isTipDismissed
 
     @State private var searchText = ""
     @StateObject private var search = AddressSearch()
@@ -117,6 +120,9 @@ struct PinPlacer: View {
         } keep: {
             confirmedFar = true
             save()
+        }
+        .sheet(isPresented: $isShowingLocationGuide) {
+            PhotoLocationGuideSheet()
         }
         .alert("Location is off", isPresented: $locator.isDenied) {
             Button("Settings") {
@@ -266,6 +272,15 @@ struct PinPlacer: View {
             } else if focus != .search {
                 HintChip(text: hintText, systemImage: hintIcon)
             }
+            if showsLocationTip && search.suggestions.isEmpty && search.results.isEmpty {
+                LocationTipChip {
+                    hideKeyboard()
+                    isShowingLocationGuide = true
+                } dismiss: {
+                    withAnimation { isLocationTipDismissed = true }
+                    PhotoLocationGuide.dismissTip()
+                }
+            }
         }
         .padding(.horizontal, 12)
         .padding(.top, 6)
@@ -355,6 +370,15 @@ struct PinPlacer: View {
         if hasLocation || didFindPlace { return "Move the map so the pin sits right on the obstacle." }
         if request.photo != nil { return "The photo has no location. Find the spot on the map or search for an address." }
         return "Move the map to the spot or search for an address."
+    }
+
+    /// Tip "Zapni polohu u fotek" u fotky bez polohy (ne u screenshotu, ne kdyz fotky polohu maji).
+    private var showsLocationTip: Bool {
+        guard let photo = request.photo else { return false }
+        return LocationTipRule.shouldShow(
+            photoHasLocation: photo.coordinate != nil, isScreenshot: photo.isScreenshot, photoDate: photo.date,
+            lastLocatedPhotoDate: PhotoLocationGuide.lastLocatedPhotoDate, dismissed: isLocationTipDismissed
+        )
     }
 
     private var hintIcon: String {
@@ -800,6 +824,35 @@ private struct HintChip: View {
             .padding(.vertical, 8)
             .background(.regularMaterial, in: Capsule())
             .transition(.opacity)
+    }
+}
+
+/// Tip pod napovedou: fotka nema polohu, tuk otevre navod "Poloha u fotek", krizek ho schova naporad.
+private struct LocationTipChip: View {
+    var open: () -> Void
+    var dismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Button(action: open) {
+                Label("Tip: turn on location for photos", systemImage: "camera.fill")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(Color.accentColor)
+            }
+            Button(action: dismiss) {
+                Image(systemName: "xmark")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+            }
+            .accessibilityLabel("Hide tip")
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .padding(.vertical, 4)
+        .background(.regularMaterial, in: Capsule())
+        .transition(.opacity)
     }
 }
 

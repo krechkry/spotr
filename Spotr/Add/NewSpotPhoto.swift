@@ -34,6 +34,8 @@ struct NewSpotPhoto {
                 date: PhotoLocation.captureDate(in: file),
                 isScreenshot: CGImageSourceCreateWithURL(file as CFURL, nil).map(PhotoStore.isScreenshot) ?? false
             )
+            // Fotka s polohou: poloha u fotek je zapnuta, tip "Zapni polohu" neni potreba.
+            if photo.coordinate != nil { PhotoLocationGuide.noteLocatedPhoto(date: photo.date) }
             return photo
         }.value
     }

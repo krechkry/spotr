@@ -881,6 +881,16 @@
         }
       }
     },
+    "A photo taken right at the spot gives it Verified on site." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka přímo ze spotu mu dá značku Ověřeno na místě."
+          }
+        }
+      }
+    },
     "A photo with location was taken right at the pin." : {
       "localizations" : {
         "cs" : {
@@ -917,6 +927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot může být v mnoha seznamech, ale jen v seznamech jedné crew."
+          }
+        }
+      }
+    },
+    "A spot from a photo puts itself on the map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot z fotky se sám umístí na mapu."
           }
         }
       }
@@ -1699,6 +1719,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vyhazování"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoaparát"
           }
         }
       }
@@ -3075,6 +3105,16 @@
         }
       }
     },
+    "Hide tip" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schovat tip"
+          }
+        }
+      }
+    },
     "Hiding and deleting needs the Moderator role for this ID in CloudKit Console (Public Database > Users). Content with 3 reports is hidden automatically until you decide." : {
       "localizations" : {
         "cs" : {
@@ -3091,6 +3131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Za co jsou body"
+          }
+        }
+      }
+    },
+    "How to turn it on" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak ji zapnout"
           }
         }
       }
@@ -3456,6 +3506,16 @@
         }
       }
     },
+    "Later" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Později"
+          }
+        }
+      }
+    },
     "Layers and colors to types" : {
       "localizations" : {
         "cs" : {
@@ -3706,6 +3766,16 @@
         }
       }
     },
+    "Location Services" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polohové služby"
+          }
+        }
+      }
+    },
     "Log %lld tricks that have already been done." : {
       "localizations" : {
         "cs" : {
@@ -3732,6 +3802,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daleko od baráku"
+          }
+        }
+      }
+    },
+    "Lots of people don't know it's off. With it, adding spots is way faster." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spousta lidí neví, že ji má vypnutou. S ní je přidávání spotů mnohem rychlejší."
           }
         }
       }
@@ -4647,6 +4727,16 @@
         }
       }
     },
+    "Open Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Nastavení"
+          }
+        }
+      }
+    },
     "Open Spotr" : {
       "localizations" : {
         "cs" : {
@@ -4753,6 +4843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotka %lld, ťukni pro zvětšení"
+          }
+        }
+      }
+    },
+    "Photo location" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha u fotek"
           }
         }
       }
@@ -4973,6 +5073,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oblíbenec"
+          }
+        }
+      }
+    },
+    "Privacy & Security" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soukromí a zabezpečení"
           }
         }
       }
@@ -5515,6 +5625,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nastavení"
+          }
+        }
+      }
+    },
+    "Settings open on Spotr's page. Apple doesn't let apps jump straight to Camera, so go back to the main Settings page and follow the steps." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení se otevře na stránce Spotru. Přímo do Fotoaparátu appky skočit nesmí, vrať se proto na hlavní stránku Nastavení a jdi podle kroků."
           }
         }
       }
@@ -6145,6 +6265,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotr je jen street. Skatepark a halu appka pozná podle názvu, popisu nebo vrstvy (skatepark, hala, indoor, DIY park)."
+          }
+        }
+      }
+    },
+    "Spotr only uses a photo's location to place the pin. The saved photo has no location and nothing is shared." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr polohu z fotky použije jen na umístění pinu. Uložená fotka polohu nemá a nic se nesdílí."
           }
         }
       }
@@ -7089,6 +7219,16 @@
         }
       }
     },
+    "Tip: turn on location for photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip: zapni polohu u fotek"
+          }
+        }
+      }
+    },
     "To a list" : {
       "localizations" : {
         "cs" : {
@@ -7245,6 +7385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vyzkoušet odkaz"
+          }
+        }
+      }
+    },
+    "Turn on location for photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapni polohu u fotek"
           }
         }
       }
@@ -7525,6 +7675,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do kterého seznamu chceš přidat spoty?"
+          }
+        }
+      }
+    },
+    "While Using the App + Precise Location on" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Při používání aplikace + zapnout Přesná poloha"
           }
         }
       }

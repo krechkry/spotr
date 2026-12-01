@@ -68,6 +68,10 @@ struct AppMenu: View {
                             SettingsRow(title: "Notifications", value: notificationsValue, systemImage: "bell")
                         }
                         Divider().padding(.leading, 44)
+                        NavigationLink(value: MenuPage.photoLocation) {
+                            SettingsRow(title: "Photo location", value: nil, systemImage: "location.viewfinder")
+                        }
+                        Divider().padding(.leading, 44)
                         // iOS umi prepnout jazyk jen pro jednu appku: Nastaveni > Spotr > Jazyk.
                         // Appka sama jazyk neprepina, jen tam otevre nastaveni.
                         Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
@@ -131,6 +135,7 @@ struct AppMenu: View {
                 case .blocked: BlockedUsersView()
                 case .moderation: ModerationView()
                 case .notifications: AlertSettingsView()
+                case .photoLocation: MenuPhotoLocationPage()
                 }
             }
             .toolbar {
@@ -360,6 +365,16 @@ private struct MenuPinIcon: View {
 }
 
 /// Nenapadny radek nastaveni dole v menu.
+/// Navod "Poloha u fotek" v menu: Hotovo / Pozdeji vrati zpet do menu.
+private struct MenuPhotoLocationPage: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        PhotoLocationGuideView { dismiss() }
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
 private struct SettingsRow: View {
     let title: LocalizedStringKey
     let value: String?
