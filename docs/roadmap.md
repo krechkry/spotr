@@ -106,6 +106,7 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Legenda barev vlevo dole na mapě, sbalitelná. Commit db78d6c.
 - [x] Odznaky jako skilltree: 5 větví (Crew, Výjezdy, Údržba, Street knowledge, Sdílení) + Profil, 22 odznaků s vlastními ikonkami, level po větvích, nic neklesá, bez streaků a bez žebříčku za týdny. Koncept a důvody v [decisions.md](decisions.md). Commit d78ca71.
 - Ověřeno v simulátoru česky i anglicky: karta profilu se skilltree, stránka Odznaky, úvod po onboardingu, proužek nového odznaku, legenda rozbalená i sbalená. 112 unit testů zeleně (nové: větve, cestování z domova, čerstvá fotka).
+- Build 10 nahraný do TestFlightu a zpracovaný u Applu (stav VALID, 2026-12-01 kolem 02:30). Nahrával se přes API klíč, Xcode na Macu teď nemá platné přihlášení k účtu Apple (Xcode > Settings > Accounts, přihlásit znovu, jinak `scripts/testflight.sh` skončí na exportu; s `SPOTR_API_KEY=1` jde nahrát i bez toho).
 - **Krystof ráno:** projít koncept v decisions.md (názvy, podmínky), na telefonu menu > Odznaky. Deploy Schema Changes netřeba, schéma se nemění.
 - Nápady: odznaky Session a Celá banda ověřit na víc telefonech s crew (počet lidí v crew se bere z iCloudu), "Daleko od baráku" možná podle země místo vzdálenosti.
 
