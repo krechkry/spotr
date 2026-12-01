@@ -164,7 +164,7 @@ Build 13 posílá u typu **Crew** nová pole **image** (obrázek crew) a **image
 Stav: nasazeno v produkci (ověřeno `cktool export-schema` 2026-12-01).
 
 ## Build 14: schéma (Ověřeno na místě)
-Build 14 posílá u typu **PublicSpot** nové pole **verifiedOnSite** (spot je ověřený fotkou s polohou u pinu, jen ano / ne, žádná poloha). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof. Bez nasazení appka funguje, spoty se zveřejní bez značky a po nasazení se doplní samy.
+Build 14 posílá u typu **PublicSpot** nové pole **verifiedOnSite** (spot je ověřený fotkou s polohou u pinu, jen ano / ne, žádná poloha). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Krystof ho nasadil do produkce 2026-12-01 (ověřeno `cktool export-schema`).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
 2. Dlaždice **CloudKit Database**.
 3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
@@ -173,7 +173,7 @@ Build 14 posílá u typu **PublicSpot** nové pole **verifiedOnSite** (spot je o
 6. V okně má být jen nové pole **verifiedOnSite** u typu **PublicSpot**. Nic se nemaže.
 7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
-Stav: v Development, čeká na Deploy (2026-12-01).
+Stav: nasazeno v produkci (ověřeno 2026-12-01).
 
 ### Co testovat (build 14)
 - Zveřejni spot s fotkou jídla, psa nebo se screenshotem: v okně Zveřejnit je "Tohle nevypadá jako spot", spot se zveřejní bez té fotky (kámoš ji neuvidí).

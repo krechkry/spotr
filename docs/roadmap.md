@@ -123,7 +123,8 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Poloha u fotek: obrazovka v onboardingu (i jednou po aktualizaci), řádek v menu, tip u fotky bez polohy. Commit 2d4caa5.
 - Ověřeno: 154 unit testů zeleně (14 nových v `PhotoCheckTests`), filtr stejným kódem na Macu na 484 skutečných fotkách spotů (všechny projdou) a na ne-spotech (jídlo, zvíře, květina, faktura, screenshot neprojdou). V simulátoru (vlastní "Spotr filtr", iPhone 17) česky: onboarding Poloha u fotek, tip u fotky bez polohy, otázka Fotka je odjinud, značka Ověřeno na místě, okno Zveřejnit se screenshotem. Vision v simulátoru nefunguje, rozpoznání obrázku jde vidět až na telefonu.
 - Build 14 nahraný do TestFlightu (2026-12-01 kolem 14:02, přes API klíč).
-- **Krystof: Deploy Schema Changes** (pole `verifiedOnSite` u `PublicSpot`), postup v [app-store.md](app-store.md#build-14-schéma-ověřeno-na-místě). Bez toho se spoty zveřejní bez značky.
+- [x] Pole `verifiedOnSite` u `PublicSpot` je v produkci (Krystof nasadil, ověřeno `cktool export-schema` 2026-12-01).
+- Build 15 nahraný do TestFlightu (2026-12-01 kolem 14:20) se spoty veřejně jako výchozí, povinnými údaji a rozpracovanými spoty.
 - **Na telefonu vyzkoušet:** seznam "Co testovat (build 14)" v [app-store.md](app-store.md#co-testovat-build-14). Hlavně: neblokuje to normální spoty? Kdyby ano, napiš do inboxu, která fotka (prahy se dají snadno posunout).
 - Nápady: značka Ověřeno na místě i na pinu na mapě nebo ve filtru, ověření cizího spotu mojí fotkou s polohou (teď jen u mých spotů).
 
