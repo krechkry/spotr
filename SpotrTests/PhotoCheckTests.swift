@@ -128,17 +128,13 @@ final class PhotoCheckTests: XCTestCase {
     // MARK: Tip "Zapni polohu u fotek"
 
     func testLocationTipRule() {
-        let now = Date()
-        // Appka jeste nevidela fotku s polohou: tip.
-        XCTAssertTrue(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, photoDate: now, lastLocatedPhotoDate: nil, dismissed: false))
+        // Appka jeste nevidela moji fotku s polohou: tip u fotky bez polohy i u pridani bez fotky (obe false).
+        XCTAssertTrue(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, hasSeenLocatedPhoto: false, dismissed: false))
         // Fotka polohu ma, screenshot, schovany tip: nic.
-        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: true, isScreenshot: false, photoDate: now, lastLocatedPhotoDate: nil, dismissed: false))
-        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: true, photoDate: now, lastLocatedPhotoDate: nil, dismissed: false))
-        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, photoDate: now, lastLocatedPhotoDate: nil, dismissed: true))
-        // Poloha byla zapnuta: stara fotka bez polohy tip nedostane, novejsi ano (asi polohu vypnul).
-        let earlier = now.addingTimeInterval(-86_400)
-        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, photoDate: earlier, lastLocatedPhotoDate: now, dismissed: false))
-        XCTAssertTrue(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, photoDate: now, lastLocatedPhotoDate: earlier, dismissed: false))
-        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, photoDate: nil, lastLocatedPhotoDate: earlier, dismissed: false))
+        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: true, isScreenshot: false, hasSeenLocatedPhoto: false, dismissed: false))
+        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: true, hasSeenLocatedPhoto: false, dismissed: false))
+        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, hasSeenLocatedPhoto: false, dismissed: true))
+        // Uz nekdy videla fotku s polohou: tip nikdy, ani u novejsi fotky bez polohy.
+        XCTAssertFalse(LocationTipRule.shouldShow(photoHasLocation: false, isScreenshot: false, hasSeenLocatedPhoto: true, dismissed: false))
     }
 }

@@ -283,7 +283,7 @@ struct PinPlacer: View {
                 HintChip(text: hintText, systemImage: hintIcon)
             }
             if showsLocationTip && search.suggestions.isEmpty && search.results.isEmpty {
-                LocationTipChip {
+                LocationTipChip(hasPhoto: request.photo != nil) {
                     hideKeyboard()
                     isShowingLocationGuide = true
                 } dismiss: {
@@ -382,12 +382,12 @@ struct PinPlacer: View {
         return "Move the map to the spot or search for an address."
     }
 
-    /// Tip "Zapni polohu u fotek" u fotky bez polohy (ne u screenshotu, ne kdyz fotky polohu maji).
+    /// Tip "Zapni polohu u fotek", dokud appka nevidela moji fotku s polohou: u fotky bez polohy
+    /// (ne u screenshotu) i u pridani bez fotky (pripominka na priste).
     private var showsLocationTip: Bool {
-        guard let photo = request.photo else { return false }
-        return LocationTipRule.shouldShow(
-            photoHasLocation: photo.coordinate != nil, isScreenshot: photo.isScreenshot, photoDate: photo.date,
-            lastLocatedPhotoDate: PhotoLocationGuide.lastLocatedPhotoDate, dismissed: isLocationTipDismissed
+        LocationTipRule.shouldShow(
+            photoHasLocation: request.photo?.coordinate != nil, isScreenshot: request.photo?.isScreenshot ?? false,
+            hasSeenLocatedPhoto: PhotoLocationGuide.hasSeenLocatedPhoto, dismissed: isLocationTipDismissed
         )
     }
 
@@ -851,15 +851,22 @@ private struct HintChip: View {
     }
 }
 
-/// Tip pod napovedou: fotka nema polohu, tuk otevre navod "Poloha u fotek", krizek ho schova naporad.
+/// Tip pod napovedou: fotka nema polohu (nebo spot vznika bez fotky), tuk otevre navod "Poloha u fotek",
+/// krizek ho schova naporad.
 private struct LocationTipChip: View {
+    /// Spot z fotky (bez polohy). Bez fotky jiny text: proc polohu zapnout na priste.
+    var hasPhoto: Bool
     var open: () -> Void
     var dismiss: () -> Void
+
+    private var title: LocalizedStringKey {
+        hasPhoto ? "Tip: turn on location for photos" : "Tip: photos with location put the spot on the map"
+    }
 
     var body: some View {
         HStack(spacing: 4) {
             Button(action: open) {
-                Label("Tip: turn on location for photos", systemImage: "camera.fill")
+                Label(title, systemImage: "camera.fill")
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(Color.accentColor)
             }

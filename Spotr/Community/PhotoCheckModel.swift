@@ -152,16 +152,14 @@ enum OnSiteCheck {
     }
 }
 
-/// Kdy ukazat tip "Zapni polohu u fotek" po pridani fotky bez polohy.
+/// Kdy ukazat tip "Zapni polohu u fotek" pri pridavani spotu.
 /// Jestli ma Fotoaparat povolenou polohu, zjistit nejde (iOS appce nerekne opravneni jine appky),
-/// proto se appka ridi fotkami, ktere uz videla: fotka s polohou = poloha byla zapnuta.
+/// proto se appka ridi fotkami, ktere uz videla: aspon jedna moje fotka s polohou = poloha je zapnuta
+/// a tip uz se nikdy neukaze (ani u pozdejsi fotky bez polohy). Pridani bez fotky: `photoHasLocation`
+/// i `isScreenshot` jsou false, tip pripomene polohu na priste.
 enum LocationTipRule {
-    static func shouldShow(photoHasLocation: Bool, isScreenshot: Bool, photoDate: Date?, lastLocatedPhotoDate: Date?, dismissed: Bool) -> Bool {
-        if photoHasLocation || isScreenshot || dismissed { return false }
-        guard let last = lastLocatedPhotoDate else { return true }
-        // Poloha zapnuta byla. Tip jen u fotky novejsi nez posledni fotka s polohou (asi ji mezitim vypnul).
-        guard let photoDate else { return false }
-        return photoDate > last
+    static func shouldShow(photoHasLocation: Bool, isScreenshot: Bool, hasSeenLocatedPhoto: Bool, dismissed: Bool) -> Bool {
+        !(photoHasLocation || isScreenshot || hasSeenLocatedPhoto || dismissed)
     }
 }
 

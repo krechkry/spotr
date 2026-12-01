@@ -7843,6 +7843,16 @@
         }
       }
     },
+    "Tip: photos with location put the spot on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip: fotka s polohou dá spot na mapu sama"
+          }
+        }
+      }
+    },
     "Tip: turn on location for photos" : {
       "localizations" : {
         "cs" : {

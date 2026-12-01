@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Navod "Zapni polohu u fotek" (od 2026-12-01): v onboardingu (i jednou po aktualizaci), v menu a jako tip
-/// po pridani fotky bez polohy. Jestli ma Fotoaparat polohu zapnutou, iOS appce nerekne, proto si appka
-/// pamatuje jen to, kdy naposled videla fotku s polohou (datum, ne polohu).
+/// pri pridavani spotu. Jestli ma Fotoaparat polohu zapnutou, iOS appce nerekne, proto si appka
+/// pamatuje jen to, ze uz nekdy videla moji fotku s polohou (datum, ne polohu).
 enum PhotoLocationGuide {
     private static let introKey = "photoLocation.introSeen"
     private static let tipKey = "photoLocation.tipDismissed"
@@ -22,14 +22,14 @@ enum PhotoLocationGuide {
     static var isTipDismissed: Bool { UserDefaults.standard.bool(forKey: tipKey) }
     static func dismissTip() { UserDefaults.standard.set(true, forKey: tipKey) }
 
-    /// Kdy byla vyfocena posledni fotka s polohou, kterou appka videla.
-    static var lastLocatedPhotoDate: Date? { UserDefaults.standard.object(forKey: lastLocatedKey) as? Date }
+    /// Appka uz nekdy videla moji fotku s polohou (pak se tip uz nikdy neukaze).
+    /// Klic zustava z buildu 14, kde se ukladalo datum posledni takove fotky.
+    static var hasSeenLocatedPhoto: Bool { UserDefaults.standard.object(forKey: lastLocatedKey) != nil }
 
-    /// Prisla fotka s polohou. `date` = kdy byla vyfocena (nil = ted).
-    static func noteLocatedPhoto(date: Date?) {
-        let date = date ?? Date()
-        if let last = lastLocatedPhotoDate, last >= date { return }
-        UserDefaults.standard.set(date, forKey: lastLocatedKey)
+    /// Prisla moje fotka s polohou: poloha u fotek je zapnuta.
+    static func noteLocatedPhoto() {
+        guard !hasSeenLocatedPhoto else { return }
+        UserDefaults.standard.set(Date(), forKey: lastLocatedKey)
     }
 }
 
