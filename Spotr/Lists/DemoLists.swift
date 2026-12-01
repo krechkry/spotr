@@ -41,6 +41,18 @@ enum DemoLists {
             context.insert(SpotRating(spotID: spot.id, authorID: "_demoOwner", authorName: "Honza", stars: 5, zone: zone))
             context.insert(SpotRating(spotID: spot.id, authorID: "_demoPetr", authorName: "Petr", stars: 3 + index % 2, zone: zone))
         }
+        // Moje crew uz sdilena (jako po "Vytvorit pozvanku"), at jde zkouset "Pozvat do crew" (`-menuPage mycrew`).
+        let mine = SpotCrew(name: "Test crew")
+        mine.shareURL = "https://www.icloud.com/share/0demo_spotr_crew"
+        mine.memberCount = 1
+        context.insert(mine)
+        let mineList = SpotList(name: "Test seznam 1")
+        mineList.zoneName = mine.zoneName
+        context.insert(mineList)
+        for spot in spots.dropFirst(8).prefix(2) {
+            spot.zone = mine.zone
+            context.insert(ListEntry(listID: mineList.id, spotID: spot.id, zone: mine.zone))
+        }
         try? context.save()
     }
 

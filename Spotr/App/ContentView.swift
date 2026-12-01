@@ -312,6 +312,7 @@ struct ContentView: View {
             case "lists": menuStartPage = .lists
             case "crews": menuStartPage = .crews
             case "crew": menuStartPage = crews.first.map { .crew($0.id) }
+            case "mycrew": menuStartPage = crews.first { !$0.isJoined }.map { .crew($0.id) }
             default: menuStartPage = lists.first.map { .list($0.id) }
             }
             setMenu(open: true)

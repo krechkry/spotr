@@ -286,11 +286,14 @@ struct CrewDetailView: View {
             }
         } else if let url = URL(string: crew.shareURL), !crew.shareURL.isEmpty {
             Section {
-                ShareLink(item: url, subject: Text(crew.name), message: Text("Join my Spotr crew \(crew.name)")) {
+                // Obycejne tlacitko misto ShareLink: ShareLink s gestem pro odznak v radku seznamu nereagoval (build 10 az 12).
+                Button {
+                    AchievementLog.record(.share, crew.id.uuidString)
+                    SystemShare.present([String(localized: "Join my Spotr crew \(crew.name)"), url], subject: crew.name)
+                } label: {
                     Label("Invite to the crew", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold)
                 }
-                .simultaneousGesture(TapGesture().onEnded { AchievementLog.record(.share, crew.id.uuidString) })
                 memberRow(crew)
                 Button("Stop sharing", role: .destructive) { isConfirmingStop = true }
             } header: {

@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (oprava Pozvat do crew)
+- **Sdílení v řádku seznamu přes obyčejné tlačítko, ne `ShareLink` s gestem.** Odznaky (build 10) přidaly na `ShareLink` "Pozvat do crew" `simultaneousGesture(TapGesture)` kvůli zápisu odznaku Pošli dál. V řádku `List` na iOS 18+ to gesto spolkne ťuknutí a sdílení se vůbec neotevře. Teď tlačítko zapíše odznak a otevře systémové Sdílet přes `SystemShare.present` (`UIActivityViewController`). Tlačítko Sdílet na kartě spotu (není v `List`) fungovalo, zůstává. Pravidlo: do řádků `List` nedávat gesta na `ShareLink` ani `Button`.
+
 ## 2026-12-01 (ikonky sportů a jezdci, build 12)
 - **Ikonky sportů podruhé.** Krystof: "ikonky disciplín furt mid". BMX = jen řídítka zepředu (rovné gripy, strmé vzpěry do U, příčka), skate = trucky a kolečka u konců desky, scoot = tvar z první verze (Krystof: "Kolobrnda předtím lepší, jen ji zmenši kolečka"), jen menší kolečka s osou v úrovni desky jako u stunt scootu (deska jde do středu kolečka). Pokus o freestyle scoot se širokými řídítky s gripy a objímkou neprošel. Inline beze změny.
 - **MTB ikonka je les (tři smrky), ne kolo.** Krystofova pozdější změna v inboxu ("ikonka MTB = les, stromečky"). Čisté kolo se silnými hladkými pneumatikami zůstává jen u jezdce na profilovce.
