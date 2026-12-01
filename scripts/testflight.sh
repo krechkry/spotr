@@ -5,9 +5,10 @@
 #   scripts/testflight.sh --jen-archiv   jen archiv do ../backups (nic se nenahrava, cislo buildu se nemeni)
 #
 # Podpis: osobni tym z Config/Local.xcconfig (neni v gitu), automaticke podepisovani.
-# Export a nahrani: ucet prihlaseny v Xcode (Settings > Accounts), automaticky podpis vcetne iCloudu
-# (Config/ExportOptions.plist). API klic z ~/.appstoreconnect jen s SPOTR_API_KEY=1: nema prava Admin,
-# takze nove App Store profily (napr. po pridani iCloudu) s nim nevzniknou.
+# Archiv, export a nahrani: API klic s pravy Admin z ~/.appstoreconnect (ASC_KEY_ID a ASC_ISSUER_ID
+# v ~/.appstoreconnect/spotr.env, klic v private_keys/AuthKey_<ID>.p8, nic z toho neni v gitu).
+# Admin umi vyrobit i profily s iCloudem, takze neni potreba prihlaseni v Xcode.
+# SPOTR_API_KEY=0 misto klice pouzije ucet prihlaseny v Xcode (Settings > Accounts).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -27,23 +28,25 @@ fi
 ARCHIVE="../backups/Spotr-$VERSION-build$BUILD.xcarchive"
 echo "Spotr $VERSION ($BUILD) -> $ARCHIVE"
 
+AUTH=(-allowProvisioningUpdates)
+[[ -f ~/.appstoreconnect/spotr.env ]] && source ~/.appstoreconnect/spotr.env
+KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID:-none}.p8
+if [[ "${SPOTR_API_KEY:-1}" == "1" && -f "$KEY" && -n "${ASC_ISSUER_ID:-}" ]]; then
+  AUTH+=(-authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+  echo "Podpis a nahrani pres API klic $ASC_KEY_ID."
+else
+  echo "Podpis a nahrani pres ucet v Xcode."
+fi
+
 xcodegen generate
 xcodebuild -project Spotr.xcodeproj -scheme Spotr -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath build/dd-archive \
-  -archivePath "$ARCHIVE" -allowProvisioningUpdates archive | grep -E "error:|warning: .*signing|ARCHIVE (SUCCEEDED|FAILED)" || true
+  -archivePath "$ARCHIVE" "${AUTH[@]}" archive | grep -E "error:|warning: .*signing|ARCHIVE (SUCCEEDED|FAILED)" || true
 [[ -d "$ARCHIVE" ]] || { echo "Archiv se nepovedl."; exit 1; }
 
 if [[ $ONLY_ARCHIVE -eq 1 ]]; then
   echo "Hotovo, jen archiv."
   exit 0
-fi
-
-AUTH=(-allowProvisioningUpdates)
-[[ "${SPOTR_API_KEY:-0}" == "1" ]] && [[ -z "${ASC_ISSUER_ID:-}" && -f ~/.appstoreconnect/spotr.env ]] && source ~/.appstoreconnect/spotr.env
-KEY=$(ls ~/.appstoreconnect/private_keys/AuthKey_*.p8 2>/dev/null | head -1 || true)
-if [[ "${SPOTR_API_KEY:-0}" == "1" && -n "$KEY" && -n "${ASC_ISSUER_ID:-}" ]]; then
-  KEY_ID=$(basename "$KEY" .p8 | sed 's/^AuthKey_//')
-  AUTH+=(-authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 fi
 
 xcodebuild -exportArchive -archivePath "$ARCHIVE" \
