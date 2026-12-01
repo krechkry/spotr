@@ -2,6 +2,17 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spoty veřejně, povinné údaje a rozpracované spoty (build 15, 2026-12-01)
+- Nový spot se po uložení rovnou zveřejní pro komunitu. Kdo nechce, zapne na konci přidání Nesdílet veřejně a vybere Jen pro mě, nebo jednu ze svých crew.
+- Spot v crew zůstane jen pro crew, sám se nezveřejní nikdy. Veřejné spoty jde do crew seznamů přidávat dál.
+- Pravidla komunity odsouhlasíš jen jednou, při prvním uložení veřejného spotu.
+- V menu > Účet jde zapnout Zveřejňovat nové spoty anonymně (bez přezdívky).
+- Nový spot potřebuje typ, název, fotku a popis. Dokud něco chybí, tlačítko Uložit napíše co. Vyhazování a nejlepší doba jsou bonus.
+- Ukazatel vyplnění: Vyplněno 2 z 4, pak Hotovo a bonus 1 z 2.
+- Rozpracovaný spot (třeba z importu mapy, nebo z víc fotek najednou bez popisu) vidíš jen ty: na mapě má u pinu malou šedou tužku, v seznamu taky, a karta hned ukáže, co doplnit. Jakmile ho doplníš, sám se zveřejní a appka napíše Spot je teď veřejný.
+- Import mapy vyplní, co jde (název, typ, popis, vyhazování). Fotky z cizí mapy se nikdy nezveřejní a za fotku spotu se nepočítají: veřejný spot potřebuje tvoji skutečnou fotku. Import proto nikdy nezveřejní stovky spotů najednou.
+- Starší spoty zůstávají, jak byly. Hotový neveřejný spot jde zveřejnit tlačítkem Sdílet s komunitou na kartě, zrušit zveřejnění jde dál tlačítkem Zrušit.
+
 ## Filtr fotek a poloha u fotek (build 14, 2026-12-01)
 - Do komunity jdou jen fotky, které vypadají jako spot. Screenshot, jídlo, zvíře, selfie, dokument, obrazovka, pokoj doma nebo květina zblízka se nezveřejní. Appka to pozná přímo v telefonu (nic se nikam neposílá) a když si není jistá, fotku pustí.
 - Při zveřejnění spotu hned uvidíš "Tohle nevypadá jako spot" a proč. Taková fotka zůstane jen u tebe, spot se zveřejní s ostatními. Fotka k cizímu spotu, která neprojde, se neodešle.

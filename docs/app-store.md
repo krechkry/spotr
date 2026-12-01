@@ -183,6 +183,14 @@ Stav: v Development, čeká na Deploy (2026-12-01).
 - Po aktualizaci se jednou ukáže Zapni polohu u fotek. Otevřít Nastavení, vrátit se, tlačítko je Hotovo. V menu je Poloha u fotek.
 - Fotka bez polohy (třeba stažená): nahoře tip Zapni polohu u fotek, křížek ho schová napořád.
 
+### Co testovat (build 15)
+- Přidej spot z fotky: bez typu a popisu Uložit nejde (Ještě doplň: typ, popis). Po vyplnění Uložit a zveřejnit, poprvé pravidla komunity, pak Spot je teď veřejný. Kámoš ho vidí na mapě.
+- Zapni Nesdílet veřejně > vyber crew: spot je jen v crew, nikdy veřejně, ani po doplnění.
+- Víc fotek najednou bez popisu: uloží se jako rozpracované (šedá tužka u pinu), po doplnění popisu se samy zveřejní.
+- Import mapy: spoty mají tužku, nic se nezveřejní. Přidej k jednomu vlastní fotku (a popis, kdyby chyběl): zveřejní se jen s tvojí fotkou, fotky z mapy ne.
+- Menu > Účet > Zveřejňovat nové spoty anonymně: další spot je bez přezdívky.
+- Zveřejněný spot > Zrušit: už se sám znovu nezveřejní.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
