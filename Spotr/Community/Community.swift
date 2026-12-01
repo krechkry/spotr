@@ -639,16 +639,25 @@ final class Community {
                 if stars <= 0 {
                     _ = try await database?.modifyRecords(saving: [], deleting: [id])
                 } else {
-                    let record = CKRecord(recordType: PublicRecord.rating, recordID: id)
-                    record["spotID"] = spot.id.uuidString
-                    record["authorID"] = myID
-                    record["authorName"] = nickname
-                    record["stars"] = Int64(stars)
-                    record["updatedAt"] = Date()
-                    // Autor spotu (od buildu 13): podle nej mu prijde upozorneni o hodnoceni.
-                    record["spotOwnerID"] = spot.isCommunity ? spot.addedByID : myID
-                    record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
-                    try await save(record)
+                    let owner = spot.isCommunity ? spot.addedByID : myID
+                    let make = { (withOwner: Bool) -> CKRecord in
+                        let record = CKRecord(recordType: PublicRecord.rating, recordID: id)
+                        record["spotID"] = spot.id.uuidString
+                        record["authorID"] = self.myID
+                        record["authorName"] = self.nickname
+                        record["stars"] = Int64(stars)
+                        record["updatedAt"] = Date()
+                        record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+                        // Autor spotu (od buildu 13): podle nej mu prijde upozorneni o hodnoceni.
+                        if withOwner { record["spotOwnerID"] = owner }
+                        return record
+                    }
+                    do {
+                        try await save(make(true))
+                    } catch {
+                        // Pojistka, dokud pole neni nasazene v produkcnim schematu: hodnoceni bez nej.
+                        try await save(make(false))
+                    }
                 }
             } catch {
                 notice = String(localized: "Couldn't send the rating. Check your connection and try again.")
@@ -1024,10 +1033,14 @@ extension Community {
             let existing = Set(try await database.allSubscriptions().map(\.subscriptionID))
             for topic in PushTopic.allCases {
                 let has = existing.contains(topic.rawValue)
-                if wanted.contains(topic), !has {
-                    _ = try await database.save(Self.subscription(topic, me: me))
-                } else if !wanted.contains(topic), has {
-                    _ = try await database.deleteSubscription(withID: topic.rawValue)
+                do {
+                    if wanted.contains(topic), !has {
+                        _ = try await database.save(Self.subscription(topic, me: me))
+                    } else if !wanted.contains(topic), has {
+                        _ = try await database.deleteSubscription(withID: topic.rawValue)
+                    }
+                } catch {
+                    print("Subscription \(topic.rawValue) failed: \(error)")
                 }
             }
         } catch {
