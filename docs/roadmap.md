@@ -107,6 +107,7 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Level na kartě profilu vede na žebříček, karta ukazuje moje místo ("12. místo v žebříčku"). Commit 8419c48.
 - [x] Menu: Žebříček velký řádek, Import mapy malý řádek dole u nastavení. Commit 13278d3.
 - Ověřeno v simulátoru (vlastní simulátor "Spotr upozorneni", iPhone 17) česky: zvonek s tečkou, seznam upozornění, nastavení, menu s místem v žebříčku. 140 unit testů zeleně po sloučení s obrázkem crew (13 nových v `AlertTests`).
+- Build 13 nahraný do TestFlightu (2026-12-01 kolem 13:06, přes API klíč), obsahuje i kontinenty a obrázek crew.
 - **Krystof: Deploy Schema Changes** (nové pole `spotOwnerID` u `PublicRating`), postup v [app-store.md](app-store.md#build-13-schéma-obrázek-crew-a-upozornění). Bez toho chodí upozornění na fotky a crew, jen ne na hodnocení.
 - **Na telefonu vyzkoušet (jen se dvěma iCloud účty):** kámoš ohodnotí tvůj zveřejněný spot (přijde push a tečka?), přidá k němu fotku (push, ťuk vede na Fotky ke schválení), schválíš jeho fotku (u něj Tvoje fotka je schválená), přidá se do tvé crew odkazem (Nový člen crew). Vypni v menu > Upozornění třeba hodnocení a zkus znovu: push ani tečka nesmí přijít.
 - Nápad (zapsáno, nestaví se): návrh úpravy cizího spotu (cizí jezdec navrhne opravu názvu, typu, popisu, autor ji schválí jako fotku). Teď jde u cizích spotů jen přidat fotku a nahlásit stav.
