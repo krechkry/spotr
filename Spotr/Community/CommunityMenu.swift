@@ -83,8 +83,8 @@ struct PendingPhotosView: View {
 
 // MARK: - Zebricek a odznaky
 
-/// Zebricek: kdo ma nejvic bodu za celou dobu. Nenapadne (radek dole v menu), Krystof nechce
-/// soutez ani tlak na pravidelnost. Level a body jsou hlavne na karte profilu a v Uspesich.
+/// Zebricek: kdo ma nejvic bodu za celou dobu. Od buildu 13 velky radek v menu a proklik z levelu
+/// na karte profilu (Krystof 2026-12-01). Porad bez tlaku na pravidelnost: body nikdy neklesaji.
 struct LeaderboardView: View {
     @State private var entries: [LeaderEntry] = []
     @State private var isLoading = true

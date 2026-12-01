@@ -3,8 +3,8 @@ import SwiftData
 
 /// Burger menu vlevo nahore. Vyjede zleva pres celou obrazovku, zavira se krizkem vlevo nahore
 /// nebo tahem doleva. Od 2026-12-01 hrave ve stylu mapy: nahore karta mojeho profilu (profilovka,
-/// prezdivka, level a body), pod ni barevne dlazdice v pinech (seznamy, crew, fotky ke schvaleni,
-/// uspechy, import) a nastaveni nenapadne dole (i zebricek).
+/// prezdivka, level a body), pod ni barevne radky v pinech (seznamy, crew, fotky ke schvaleni,
+/// uspechy, zebricek) a nastaveni nenapadne dole (ucet, upozorneni, jazyk, import mapy...).
 struct AppMenu: View {
     /// Zavre menu (s animaci doleva).
     var close: () -> Void
@@ -45,11 +45,8 @@ struct AppMenu: View {
                         NavigationLink(value: MenuPage.badges) {
                             MenuWideTile(title: "Achievements", subtitle: badgesSubtitle, systemImage: "", glyph: "badge-topSpot", color: SpotrColors.drop)
                         }
-                        Button {
-                            close()
-                            importMap()
-                        } label: {
-                            MenuWideTile(title: "Import a map", subtitle: "Google My Maps, KML, KMZ, GPX, GeoJSON, CSV", systemImage: "square.and.arrow.down.on.square", color: SpotrColors.box)
+                        NavigationLink(value: MenuPage.leaderboard) {
+                            MenuWideTile(title: "Leaderboard", subtitle: leaderboardSubtitle, systemImage: "trophy.fill", color: SpotrColors.box)
                         }
                     }
                     .buttonStyle(PressableStyle())
@@ -77,8 +74,12 @@ struct AppMenu: View {
                             SettingsRow(title: "Language", value: AppInfo.languageName, systemImage: "globe", isExternal: true)
                         }
                         Divider().padding(.leading, 44)
-                        NavigationLink(value: MenuPage.leaderboard) {
-                            SettingsRow(title: "Leaderboard", value: nil, systemImage: "list.number")
+                        // Import mapy jen jako maly radek (na mape je velke plus, ktere ho umi taky).
+                        Button {
+                            close()
+                            importMap()
+                        } label: {
+                            SettingsRow(title: "Import a map", value: nil, systemImage: "square.and.arrow.down.on.square")
                         }
                         Divider().padding(.leading, 44)
                         NavigationLink(value: MenuPage.rules) {
@@ -174,6 +175,13 @@ struct AppMenu: View {
         community.pending.isEmpty
             ? String(localized: "Photos riders add to your shared spots")
             : CountText.photos(community.pending.count)
+    }
+
+    private var leaderboardSubtitle: String {
+        if let rank = community.myRank {
+            return String(localized: "#\(rank) in the leaderboard", comment: "My place in the leaderboard, on the profile card")
+        }
+        return String(localized: "Riders who share the most")
     }
 
     private var badgesSubtitle: String {
