@@ -871,16 +871,6 @@
         }
       }
     },
-    "A moderator removed it from the community. It stays on your map." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moderátor ho odstranil z komunity. Na tvojí mapě zůstává."
-          }
-        }
-      }
-    },
     "A moderator removed this spot from the community. It stays on your map." : {
       "localizations" : {
         "cs" : {
@@ -1007,6 +997,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ABD nebo video part"
+          }
+        }
+      }
+    },
+    "ABDs and video parts at your spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ABD a video party u tvých spotů"
           }
         }
       }
@@ -1177,6 +1177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej ke spotu video part."
+          }
+        }
+      }
+    },
+    "Add anonymously" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat anonymně"
           }
         }
       }
@@ -2704,6 +2714,36 @@
         }
       }
     },
+    "Everyone sees it with your nickname %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všichni to uvidí s tvojí přezdívkou %@."
+          }
+        }
+      }
+    },
+    "Everyone sees it without your nickname." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všichni to uvidí bez tvojí přezdívky."
+          }
+        }
+      }
+    },
+    "Everyone sees street knowledge at community spots. You can edit and delete only yours, hold someone else's to report it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street knowledge u komunitních spotů vidí všichni. Upravit a smazat jde jen tvoje, cizí zápis podrž a nahlas."
+          }
+        }
+      }
+    },
     "Everyone with Spotr will see this spot on the map: name, types, description, bust, best time and photos. Your exact location is never shared, only the spot." : {
       "localizations" : {
         "cs" : {
@@ -4197,6 +4237,16 @@
         }
       }
     },
+    "New ABD or video part" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové ABD nebo video part"
+          }
+        }
+      }
+    },
     "New crew" : {
       "localizations" : {
         "cs" : {
@@ -4523,6 +4573,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Už to nikdo neuvidí. Později to jde vrátit."
+          }
+        }
+      }
+    },
+    "Nobody will see it at your spot anymore." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U tvého spotu to už nikdo neuvidí."
           }
         }
       }
@@ -5307,6 +5367,23 @@
         }
       }
     },
+    "push.newKnowledge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rider added an ABD or video part to your spot."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdec přidal ABD nebo video part k tvému spotu."
+          }
+        }
+      }
+    },
     "push.spotRemoved" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5466,6 +5543,26 @@
         }
       }
     },
+    "Remove from my spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit u mého spotu"
+          }
+        }
+      }
+    },
+    "Remove from your spot?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit u tvého spotu?"
+          }
+        }
+      }
+    },
     "Remove photo" : {
       "localizations" : {
         "cs" : {
@@ -5486,12 +5583,32 @@
         }
       }
     },
+    "Removed by a moderator, still on your map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranil ho moderátor, na mapě ti zůstává."
+          }
+        }
+      }
+    },
     "Removed by the spot's author" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odstranil autor spotu"
+          }
+        }
+      }
+    },
+    "Removed. Nobody will see it at your spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstraněno. U tvého spotu to už nikdo neuvidí."
           }
         }
       }
@@ -6112,6 +6229,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro přidání fotek ke komunitním spotům se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to add street knowledge to community spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro přidání street knowledge ke komunitním spotům se přihlas do iCloudu."
           }
         }
       }
@@ -6886,6 +7013,16 @@
         }
       }
     },
+    "Take down (moderator)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit (moderátor)"
+          }
+        }
+      }
+    },
     "Take down for everyone?" : {
       "localizations" : {
         "cs" : {
@@ -7422,6 +7559,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot je z importované mapy. Zveřejni jen fotky, které jsi fotil sám."
+          }
+        }
+      }
+    },
+    "This spot is shared anonymously, so is your street knowledge." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot je zveřejněný anonymně, tvoje street knowledge taky."
+          }
+        }
+      }
+    },
+    "This spot is shared, everyone will see it with your nickname." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot je veřejný, všichni to uvidí s tvojí přezdívkou."
+          }
+        }
+      }
+    },
+    "This spot is shared, so everyone sees its street knowledge and riders can add theirs. Hold someone else's to remove it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot je veřejný, takže jeho street knowledge vidí všichni a jezdci můžou přidat svoje. Cizí zápis podrž a odstraň."
           }
         }
       }

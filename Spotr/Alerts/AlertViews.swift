@@ -190,6 +190,7 @@ struct AlertIcon: View {
         case .crewJoined: "person.3.fill"
         case .report: "flag.fill"
         case .spotRemoved: "eye.slash.fill"
+        case .knowledge: "flame.fill"
         }
     }
 
@@ -201,6 +202,7 @@ struct AlertIcon: View {
         case .crewJoined: Color(red: 0.96, green: 0.55, blue: 0.15)
         case .report: SpotrColors.rail
         case .spotRemoved: Color(red: 0.45, green: 0.47, blue: 0.52)
+        case .knowledge: SpotrColors.trans
         }
     }
 }

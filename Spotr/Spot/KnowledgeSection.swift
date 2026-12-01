@@ -2,67 +2,109 @@ import SwiftUI
 import SwiftData
 
 /// Street knowledge na karte spotu: ABD a video party rozdelene podle sportu, muj sport napred.
-/// Tuk na video ho otevre na spravnem case.
+/// Tuk na video ho otevre na spravnem case. U verejneho spotu (i ciziho) je vidi a pridava kazdy,
+/// upravit a smazat jde jen svoje, autor spotu cizi zapis odstrani, ostatni ho nahlasi.
 struct KnowledgeSection: View {
     let spot: Spot
     @Environment(\.modelContext) private var context
-    @Query private var items: [SpotKnowledge]
+    @Query private var allItems: [SpotKnowledge]
     @State private var editing: KnowledgeEditRequest?
+    @State private var reporting: SpotKnowledge?
+    @State private var confirmRemove: SpotKnowledge?
+    @State private var showRules = false
+
+    private var community: Community { Community.shared }
+    /// Bez skrytych (nahlasenych, odstranenych, od zablokovanych).
+    private var items: [SpotKnowledge] { allItems.filter { !community.isHidden($0) } }
 
     init(spot: Spot) {
         self.spot = spot
         let id = spot.id
-        _items = Query(filter: #Predicate<SpotKnowledge> { $0.spotID == id })
+        _allItems = Query(filter: #Predicate<SpotKnowledge> { $0.spotID == id })
     }
 
     var body: some View {
-        // Cizi verejny spot zatim street knowledge nema (prijde s verejnou databazi).
-        if !spot.isCommunity || !items.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Image(systemName: "flame.fill")
-                        .foregroundStyle(.orange)
-                        .frame(width: 22)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Street knowledge")
-                            .font(.subheadline.weight(.semibold))
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(.orange)
+                    .frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Street knowledge")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    if items.isEmpty {
+                        Text("Tricks already done here (ABD) and video parts filmed at this spot.")
+                            .font(.body.weight(.medium))
                             .foregroundStyle(.secondary)
-                        if items.isEmpty {
-                            Text("Tricks already done here (ABD) and video parts filmed at this spot.")
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                ForEach(KnowledgeOrder.groups(items, mySports: CloudSync.shared.sports), id: \.0) { sport, list in
-                    VStack(alignment: .leading, spacing: 8) {
-                        SportHeader(sport: sport)
-                        ForEach(list) { item in
-                            KnowledgeRow(item: item)
-                                .contextMenu { menu(for: item) }
-                        }
-                    }
-                    .padding(.leading, 34)
-                }
-                if !spot.isCommunity {
-                    Button {
-                        editing = KnowledgeEditRequest(item: nil)
-                    } label: {
-                        Label("Add ABD or video part", systemImage: "plus.circle.fill")
-                            .font(.subheadline.weight(.bold))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 42)
-                            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
                 }
             }
-            .sheet(item: $editing) { request in
-                KnowledgeEditor(spot: spot, item: request.item)
+            ForEach(KnowledgeOrder.groups(items, mySports: CloudSync.shared.sports), id: \.0) { sport, list in
+                VStack(alignment: .leading, spacing: 8) {
+                    SportHeader(sport: sport)
+                    ForEach(list) { item in
+                        KnowledgeRow(item: item)
+                            .contextMenu { menu(for: item) }
+                    }
+                }
+                .padding(.leading, 34)
+            }
+            Button {
+                add()
+            } label: {
+                Label("Add ABD or video part", systemImage: "plus.circle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 42)
+                    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.accentColor)
+            if spot.isPublic {
+                Text(spot.isCommunity
+                     ? "Everyone sees street knowledge at community spots. You can edit and delete only yours, hold someone else's to report it."
+                     : "This spot is shared, so everyone sees its street knowledge and riders can add theirs. Hold someone else's to remove it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .sheet(item: $editing) { request in
+            KnowledgeEditor(spot: spot, item: request.item)
+        }
+        .sheet(item: $reporting) { item in
+            ReportSheet(spot: spot, knowledge: item)
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showRules) {
+            CommunityRulesSheet {
+                showRules = false
+                editing = KnowledgeEditRequest(item: nil)
+            }
+        }
+        .confirmationDialog("Remove from your spot?", isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible, presenting: confirmRemove) { item in
+            Button("Remove", role: .destructive) { community.removeKnowledge(item, at: spot) }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("Nobody will see it at your spot anymore.")
+        }
+        .task(id: spot.id) {
+            if spot.isPublic { await community.loadKnowledge(for: spot) }
+        }
+    }
+
+    /// Pridat zapis. U ciziho verejneho spotu je to prispevek do komunity: iCloud a pravidla napred.
+    private func add() {
+        if spot.isCommunity {
+            guard community.canContribute else {
+                community.notice = String(localized: "Sign in to iCloud to add street knowledge to community spots.")
+                return
+            }
+            if !community.rulesAccepted { showRules = true; return }
+        }
+        editing = KnowledgeEditRequest(item: nil)
     }
 
     @ViewBuilder
@@ -73,6 +115,16 @@ struct KnowledgeSection: View {
         if KnowledgeActions.canModify(item, spot: spot) {
             Button { editing = KnowledgeEditRequest(item: item) } label: { Label("Edit", systemImage: "pencil") }
             Button(role: .destructive) { KnowledgeActions.delete(item, in: context) } label: { Label("Delete", systemImage: "trash") }
+        } else if spot.isPublic && item.zone == .community {
+            if community.canRemoveAsOwner(item, at: spot) {
+                Button(role: .destructive) { confirmRemove = item } label: { Label("Remove from my spot", systemImage: "eye.slash") }
+            }
+            Button { reporting = item } label: { Label("Report", systemImage: "flag") }
+            if community.isModerator {
+                Button(role: .destructive) {
+                    Task { _ = await community.moderate(targetID: item.id.uuidString, kind: "knowledge", spotID: spot.id.uuidString, targetUserID: item.authorID, action: .remove) }
+                } label: { Label("Take down (moderator)", systemImage: "shield.slash") }
+            }
         }
     }
 }
@@ -170,7 +222,7 @@ struct KnowledgeEditorRows: View {
 
     var body: some View {
         Group {
-            ForEach(KnowledgeOrder.groups(items, mySports: CloudSync.shared.sports).flatMap(\.1)) { item in
+            ForEach(KnowledgeOrder.groups(items.filter { !Community.shared.isHidden($0) }, mySports: CloudSync.shared.sports).flatMap(\.1)) { item in
                 Button {
                     if KnowledgeActions.canModify(item, spot: spot) { editing = KnowledgeEditRequest(item: item) }
                 } label: {
@@ -221,10 +273,12 @@ private struct KnowledgeRowLabel: View {
 
 @MainActor
 enum KnowledgeActions {
-    /// Upravit a smazat muze autor zapisu a majitel spotu.
+    /// Upravit a smazat muze autor zapisu. U mych soukromych a crew spotu i majitel spotu, ve verejne
+    /// databazi ale jen autor (cizi zapis autor spotu jen odstrani, `Community.removeKnowledge`).
     static func canModify(_ item: SpotKnowledge, spot: Spot) -> Bool {
         let me = CloudSync.shared.authorID
         if item.authorID.isEmpty || item.authorID == "me" || item.authorID == me { return true }
+        if item.zone == .community { return false }
         return !spot.isCommunity && !spot.isAddedByOther(myID: CloudSync.shared.myID)
     }
 
@@ -268,6 +322,7 @@ struct KnowledgeEditor: View {
     @State private var when: String
     @State private var url: String
     @State private var time: String
+    @State private var anonymous: Bool
 
     init(spot: Spot, item: SpotKnowledge?) {
         self.spot = spot
@@ -279,6 +334,7 @@ struct KnowledgeEditor: View {
         _when = State(initialValue: item?.when ?? "")
         _url = State(initialValue: item?.url ?? "")
         _time = State(initialValue: (item?.seconds ?? 0) > 0 ? VideoTime.format(item?.seconds ?? 0) : "")
+        _anonymous = State(initialValue: item?.isAnonymous ?? false)
     }
 
     var body: some View {
@@ -342,6 +398,22 @@ struct KnowledgeEditor: View {
                         }
                     }
                 }
+                if spot.isCommunity {
+                    Section {
+                        Toggle("Add anonymously", isOn: $anonymous)
+                    } footer: {
+                        Text(anonymous
+                             ? "Everyone sees it without your nickname."
+                             : "Everyone sees it with your nickname \(CloudSync.shared.nickname).")
+                    }
+                } else if spot.isPublished {
+                    Section {
+                    } footer: {
+                        Text(spot.publishedAnonymously
+                             ? "This spot is shared anonymously, so is your street knowledge."
+                             : "This spot is shared, everyone will see it with your nickname.")
+                    }
+                }
             }
             .navigationTitle(item == nil ? "Street knowledge" : "Edit")
             .navigationBarTitleDisplayMode(.inline)
@@ -401,6 +473,7 @@ struct KnowledgeEditor: View {
         }
         target.kind = kind
         target.sport = sport
+        target.isAnonymous = spot.isCommunity && anonymous
         target.title = trimmedTitle
         target.rider = rider.trimmingCharacters(in: .whitespacesAndNewlines)
         target.when = when.trimmingCharacters(in: .whitespacesAndNewlines)

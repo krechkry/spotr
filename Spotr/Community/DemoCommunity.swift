@@ -12,6 +12,7 @@ enum DemoCommunity {
         let day: TimeInterval = 86_400
         guard existing == 0 else {
             // Data uz jsou z minula, jen znovu body a level (nejsou v databazi).
+            addKnowledge(in: context, now: now)
             setDemoStats(pending: [], now: now, context: context)
             return
         }
@@ -56,7 +57,39 @@ enum DemoCommunity {
             }
         }
         try? context.save()
+        addKnowledge(in: context, now: now)
         setDemoStats(pending: pending, now: now, context: context)
+    }
+
+    /// Verejne ABD a video party od ostatnich (u ciziho spotu a u mojeho zverejneneho), at jde zkusit
+    /// Nahlasit, Odstranit z mojeho spotu a pridat vlastni zapis k cizimu spotu.
+    private static func addKnowledge(in context: ModelContext, now: Date) {
+        let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        let knowledge = (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []
+        guard !knowledge.contains(where: { $0.zone == .community }) else { return }
+        func add(_ spot: Spot?, _ kind: KnowledgeKind, _ sport: Sport, _ title: String, rider: String = "", when: String = "", url: String = "", seconds: Int = 0, by author: String, _ name: String, daysAgo: Double) {
+            guard let spot else { return }
+            let item = SpotKnowledge(spotID: spot.id, kind: kind, sport: sport, zone: .community)
+            item.title = title
+            item.rider = rider
+            item.when = when
+            item.url = url
+            item.seconds = seconds
+            item.authorID = author
+            item.authorName = name
+            item.isAnonymous = name.isEmpty
+            item.createdAt = now.addingTimeInterval(-daysAgo * 86_400)
+            context.insert(item)
+        }
+        let rail = all.first { $0.name == "Letná handrail" }
+        add(rail, .abd, .bmx, "Double peg to 180 out", rider: "Tomáš", when: "2021", by: "_demoRider0", "Kuba", daysAgo: 12)
+        add(rail, .abd, .skate, "Boardslide down", rider: "Lucka", when: "2019", by: "_demoRider1", "Ema", daysAgo: 30)
+        add(rail, .video, .bmx, "Prague street edit", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", seconds: 83, by: "_demoRider2", "", daysAgo: 4)
+        add(all.first { $0.name == "Stalin ledges" }, .abd, .scoot, "Bri flip to crooks", rider: "Honza", when: "2023", by: "_demoRider1", "Ema", daysAgo: 8)
+        if let mine = all.first(where: { $0.isPublished }) {
+            add(mine, .abd, .bmx, "Ice to barspin", rider: "Petr", when: "2024", by: "_demoRider2", "Petr", daysAgo: 1)
+        }
+        try? context.save()
     }
 
     /// Ukazkove body (pocty pro odznaky Na mape a Hlaseni) a nahlaseni s duvody pro Moderaci.

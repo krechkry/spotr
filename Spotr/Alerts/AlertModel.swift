@@ -17,6 +17,8 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case report
     /// Moderator odstranil muj spot z komunity.
     case spotRemoved
+    /// Nekdo pridal ABD nebo video part k memu spotu.
+    case knowledge
 
     var id: String { rawValue }
 
@@ -65,6 +67,10 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     /// Jedno upozorneni na kazde kolo nahlaseni (zaznam "k moderaci").
     static func report(queueName: String, spotID: UUID?, title: String, count: Int, date: Date) -> SpotrAlert {
         SpotrAlert(id: "report.\(queueName)", kind: .report, date: date, spotID: spotID, title: title, count: count)
+    }
+
+    static func knowledge(itemID: UUID, spotID: UUID, actor: String, title: String, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "knowledge.\(itemID.uuidString)", kind: .knowledge, date: date, actor: actor, spotID: spotID, title: title)
     }
 
     static func spotRemoved(spotID: UUID, title: String, date: Date) -> SpotrAlert {

@@ -48,12 +48,16 @@ final class Community {
     }
 
     @ObservationIgnored private var container: ModelContainer?
-    @ObservationIgnored private var database: CKDatabase?
+    @ObservationIgnored private(set) var database: CKDatabase?
     @ObservationIgnored private var tileFetched: [String: Date] = [:]
     /// Nahlaseni podle obsahu: nahlasovatel -> kdy (po Nechat se pocitaji jen novejsi).
     @ObservationIgnored private var reporters: [String: [String: Date]] = [:]
     /// Rozhodnuti moderatoru podle obsahu.
     @ObservationIgnored private(set) var moderation: [String: ModerationDecision] = [:]
+    /// Zapisy street knowledge, ktere odstranil autor spotu (skryte vsem hned).
+    @ObservationIgnored var ownerRemoved: Set<String> = []
+    /// Kdy se naposled stahl street knowledge ke spotu (karta).
+    @ObservationIgnored var knowledgeFetched: [UUID: Date] = [:]
     @ObservationIgnored private var myReports: Set<String>
     @ObservationIgnored private var knownPhotos: Set<String> = []
     @ObservationIgnored private var photoRequests: Set<String> = []
@@ -95,9 +99,9 @@ final class Community {
         recomputeHidden()
     }
 
-    private var context: ModelContext? { container?.mainContext }
-    private var myID: String { CloudSync.shared.myID }
-    private var nickname: String { CloudSync.shared.nickname }
+    var context: ModelContext? { container?.mainContext }
+    var myID: String { CloudSync.shared.myID }
+    var nickname: String { CloudSync.shared.nickname }
     /// Muzu prispivat (iCloud ucet je prihlaseny a znam svoje id).
     var canContribute: Bool { database != nil && !myID.isEmpty }
 
@@ -125,7 +129,8 @@ final class Community {
             await AlertCenter.shared.refresh()
             AlertCenter.shared.updateSubscriptions()
             schedulePublishSync()
-            // Pocty pro odznaky (zverejnene spoty, updaty stavu).
+            // Moje zapisy street knowledge u cizich spotu (z jineho telefonu) a pocty pro odznaky.
+            await restoreMyPublicKnowledge()
             await refreshContributions()
         }
     }
@@ -276,6 +281,14 @@ final class Community {
 
         for record in reportRecords {
             guard let target = record["targetID"] as? String, let reporter = record["reporterID"] as? String else { continue }
+            if (record["reason"] as? String) == ReportReason.removedBySpotOwner.rawValue {
+                // Plati jen od autora spotu (podle toho, kdo zaznam opravdu vytvoril, ne podle pole).
+                if let spotID = UUID(uuidString: record["spotID"] as? String ?? ""), let spot = local[spotID],
+                   Self.creatorID(record, me: myID) == (spot.isCommunity ? spot.addedByID : myID) {
+                    ownerRemoved.insert(target)
+                }
+                continue
+            }
             reporters[target, default: [:]][reporter] = record["createdAt"] as? Date ?? record.creationDate ?? Date()
         }
         recomputeHidden()
@@ -308,7 +321,7 @@ final class Community {
     }
 
     /// Kdo zaznam vytvoril. U mych zaznamu CloudKit vraci zastupne jmeno, nahradi se mym id.
-    private static func creatorID(_ record: CKRecord, me: String) -> String {
+    static func creatorID(_ record: CKRecord, me: String) -> String {
         let name = record.creatorUserRecordID?.recordName ?? ""
         return name == CKCurrentUserDefaultName ? me : name
     }
@@ -445,6 +458,8 @@ final class Community {
         }
         UserDefaults.standard.set(pushed, forKey: Keys.pushed)
         if changed { try? context.save() }
+        // Street knowledge verejnych spotu (moje zapisy), viz PublicKnowledge.swift.
+        await syncPublicKnowledge()
         if !blockedReasons.isEmpty { notice = PhotoGate.notice(blockedReasons, keptLocally: true) }
         if failed, !spots.isEmpty { print("Some public changes will retry later") }
     }
@@ -470,7 +485,7 @@ final class Community {
         knownPhotos.insert(id)
     }
 
-    private func save(_ record: CKRecord) async throws {
+    func save(_ record: CKRecord) async throws {
         guard let database else { throw CKError(.notAuthenticated) }
         let (results, _) = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
         if case .failure(let error) = results[record.recordID] { throw error }
@@ -568,7 +583,7 @@ final class Community {
         try? context.save()
     }
 
-    private func spot(_ id: UUID, in context: ModelContext) -> Spot? {
+    func spot(_ id: UUID, in context: ModelContext) -> Spot? {
         ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []).first
     }
 
@@ -712,7 +727,7 @@ final class Community {
         for target in Set(reporters.keys).union(moderation.keys) {
             if Moderation.isHidden(reports: reporters[target] ?? [:], decision: moderation[target]) { hidden.insert(target) }
         }
-        hiddenIDs = hidden
+        hiddenIDs = hidden.union(ownerRemoved)
     }
 
     /// Muj spot odstranil moderator: pro ostatni je skryty natrvalo, znovu zverejnit nejde.
@@ -743,9 +758,17 @@ final class Community {
         record["reporterID"] = myID
         record["createdAt"] = Date()
         let me = myID
+        if reason == .removedBySpotOwner {
+            ownerRemoved.insert(targetID)
+            recomputeHidden()
+        }
         Task {
             do {
                 try await save(record)
+                if reason == .removedBySpotOwner {
+                    notice = String(localized: "Removed. Nobody will see it at your spot.")
+                    return
+                }
                 notice = String(localized: "Thanks. Reported and hidden for you.")
                 await queueIfNeeded(kind: kind, targetID: targetID, spot: spot, targetUserID: targetUserID, me: me)
             } catch {
@@ -1011,7 +1034,7 @@ final class Community {
 
     // MARK: - Dotazy
 
-    private func query(_ type: String, _ predicate: NSPredicate, desiredKeys: [String]? = nil, sort: [NSSortDescriptor] = [], limit: Int = 3000) async throws -> [CKRecord] {
+    func query(_ type: String, _ predicate: NSPredicate, desiredKeys: [String]? = nil, sort: [NSSortDescriptor] = [], limit: Int = 3000) async throws -> [CKRecord] {
         guard let database else { return [] }
         let query = CKQuery(recordType: type, predicate: predicate)
         query.sortDescriptors = sort
@@ -1053,6 +1076,8 @@ enum PushTopic: String, CaseIterable {
     case reports = "queue-for-moderators"
     /// Moderator odstranil muj spot.
     case removed = "removed-my-spots"
+    /// Nekdo pridal ABD nebo video part k memu spotu.
+    case knowledge = "knowledge-for-my-spots"
 
     /// Stary odber (do buildu 13): push moderatorovi pri kazdem nahlaseni. Pri srovnani se smaze.
     static let legacyIDs = ["reports-for-moderators"]
@@ -1063,13 +1088,14 @@ enum PushTopic: String, CaseIterable {
         case .ratings: .rating
         case .reports: .report
         case .removed: .spotRemoved
+        case .knowledge: .knowledge
         }
     }
 }
 
 extension Community {
     /// Nazvy spotu v telefonu (pro texty upozorneni).
-    private func spotNames() -> [UUID: String] {
+    func spotNames() -> [UUID: String] {
         guard let context else { return [:] }
         var names: [UUID: String] = [:]
         for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] { names[spot.id] = spot.name }
@@ -1177,6 +1203,7 @@ extension Community {
         case .photos: (PublicRecord.photo, NSPredicate(format: "spotOwnerID == %@", me), "push.newPhoto")
         case .ratings: (PublicRecord.rating, NSPredicate(format: "spotOwnerID == %@", me), "push.newRating")
         case .reports: (PublicRecord.queue, NSPredicate(value: true), "push.newReport")
+        case .knowledge: (PublicRecord.knowledge, NSPredicate(format: "spotOwnerID == %@", me), "push.newKnowledge")
         case .removed: (PublicRecord.moderation, NSPredicate(format: "targetUserID == %@ AND targetKind == %@ AND action == %@", me, "spot", ModerationAction.remove.rawValue), "push.spotRemoved")
         }
         // Odstraneni muze prijit i zmenou drivejsiho rozhodnuti (Nechat -> Odstranit).

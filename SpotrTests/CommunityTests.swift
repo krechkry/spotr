@@ -215,6 +215,42 @@ final class CommunityTests: XCTestCase {
         XCTAssertFalse(group.needsDecision)
     }
 
+    // MARK: Street knowledge verejne
+
+    func testPublicKnowledgeFields() {
+        let base = KnowledgeFields(spotID: UUID().uuidString, kind: "abd", sport: "bmx", title: "Double peg", rider: "Tomas", when: "2021",
+                                   url: "", seconds: 0, authorID: "me", authorName: "Kuba", createdAt: Date(timeIntervalSince1970: 100))
+        // S prezdivkou: autor = moje id. Cizi spot: upozorneni jde autorovi spotu.
+        let named = PublicKnowledgeFields(item: base, anonymous: false, geohash: "u2fk", spotOwnerID: "_owner", me: "_me")
+        XCTAssertEqual(named.base.authorID, "_me")
+        XCTAssertEqual(named.base.authorName, "Kuba")
+        XCTAssertEqual(named.spotOwnerID, "_owner")
+        XCTAssertFalse(named.isAnonymous)
+        // Anonymne: bez id a prezdivky. Muj spot: upozorneni sam sobe nechodi.
+        let anon = PublicKnowledgeFields(item: base, anonymous: true, geohash: "u2fk", spotOwnerID: "_me", me: "_me")
+        XCTAssertEqual(anon.base.authorID, "")
+        XCTAssertEqual(anon.base.authorName, "")
+        XCTAssertEqual(anon.spotOwnerID, "")
+        XCTAssertTrue(anon.isAnonymous)
+        XCTAssertNotEqual(named.fingerprint, anon.fingerprint)
+        // Zaznam tam a zpet.
+        let record = CKRecord(recordType: PublicRecord.knowledge, recordID: CKRecord.ID(recordName: PublicRecord.knowledgeName(UUID())))
+        named.write(to: record)
+        XCTAssertEqual(PublicKnowledgeFields(record: record), named)
+        let id = UUID()
+        XCTAssertEqual(PublicRecord.knowledgeID(fromName: PublicRecord.knowledgeName(id)), id)
+        XCTAssertNil(PublicRecord.knowledgeID(fromName: "spot.\(id.uuidString)"))
+    }
+
+    func testWhichKnowledgeIsPublished() {
+        // Jen moje zapisy u verejnych spotu, ne u soukromych a crew (dokud spot neni verejny), ne odstranene.
+        XCTAssertTrue(PublicKnowledgeFields.shouldPublish(isMine: true, spotIsPublic: true, spotRemoved: false, hidden: false))
+        XCTAssertFalse(PublicKnowledgeFields.shouldPublish(isMine: true, spotIsPublic: false, spotRemoved: false, hidden: false))
+        XCTAssertFalse(PublicKnowledgeFields.shouldPublish(isMine: false, spotIsPublic: true, spotRemoved: false, hidden: false))
+        XCTAssertFalse(PublicKnowledgeFields.shouldPublish(isMine: true, spotIsPublic: true, spotRemoved: true, hidden: false))
+        XCTAssertFalse(PublicKnowledgeFields.shouldPublish(isMine: true, spotIsPublic: true, spotRemoved: false, hidden: true))
+    }
+
     // MARK: Body a odznaky
 
     func testPoints() {

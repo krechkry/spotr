@@ -6,7 +6,9 @@ import CloudKit
 /// kdo a kdy) a video party, ve kterych se spot objevil (odkaz jen YouTube nebo Vimeo, cas ve videu).
 ///
 /// Kazdy zapis je vlastni zaznam s autorem (jako hodnoceni), lezi ve stejne zone jako spot, takze
-/// ho vidi crew. Ve fazi 3 pujde stejny zapis do verejne databaze a kazdy bude moct upravit jen svoje.
+/// ho vidi crew. U verejneho spotu jde zapis i do verejne databaze (`PublicKnowledge`, stejne id) a vidi ho
+/// vsichni. Cizi zapisy u verejnych spotu jsou v telefonu jako mezipamet se zonou `.community`
+/// (do mojeho iCloudu nejdou). Upravit a smazat jde jen svoje.
 @Model
 final class SpotKnowledge {
     var id: UUID = UUID()
@@ -28,6 +30,8 @@ final class SpotKnowledge {
     /// Kdo zapis pridal: iCloud id v ramci appky ("me" = bez iCloudu) a prezdivka.
     var authorID: String = ""
     var authorName: String = ""
+    /// U ciziho verejneho spotu: zapis ve verejne databazi bez prezdivky (u mych spotu podle spotu).
+    var isAnonymous: Bool = false
     var createdAt: Date = Date()
     var zoneName: String = ""
     var zoneOwner: String = ""

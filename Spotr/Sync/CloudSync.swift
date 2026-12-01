@@ -286,7 +286,8 @@ final class CloudSync: CKSyncEngineDelegate {
         var stamped = false
         // Street knowledge lezi vzdy ve stejne zone jako jeho spot (spot se mohl presunout do crew a zpet).
         let spotZones = Dictionary(spots.map { ($0.id, $0.zone) }, uniquingKeysWith: { a, _ in a })
-        for item in knowledge {
+        // Zapisy z verejne databaze (cizi u verejnych spotu, moje u cizich spotu) do mojeho iCloudu nepatri.
+        for item in knowledge where item.zone != .community {
             if let zone = spotZones[item.spotID], item.zone != zone {
                 item.zone = zone
                 item.recordData = nil
@@ -349,7 +350,7 @@ final class CloudSync: CKSyncEngineDelegate {
             add(rating.zone, .rating, Self.ratingRecordID(rating.spotID, rating.authorID), SyncHash.of("\(rating.stars)|\(rating.authorName)"))
         }
         // Jen zapisy u spotu, ktere jsou v iCloudu (ne u cizich verejnych spotu), a s autorem.
-        for item in knowledge where spotZones[item.spotID] != nil && item.authorID != "me" && !item.authorID.isEmpty {
+        for item in knowledge where item.zone != .community && spotZones[item.spotID] != nil && item.authorID != "me" && !item.authorID.isEmpty {
             add(item.zone, .knowledge, item.id.uuidString, item.fields.fingerprint)
         }
         if !profileFields.isEmpty {

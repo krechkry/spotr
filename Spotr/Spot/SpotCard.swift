@@ -36,6 +36,7 @@ struct SpotCard: View {
     private var isTop: Bool { spot.isPublic && Highlight.isTop(RatingSummary.make(ratings.map(\.stars))) }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
@@ -56,6 +57,7 @@ struct SpotCard: View {
                 details
                 RatingSection(spot: spot)
                 KnowledgeSection(spot: spot)
+                    .id("knowledge")
                 CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
                 if spot.canEdit {
@@ -65,6 +67,15 @@ struct SpotCard: View {
             .padding(.horizontal, 20)
             .padding(.top, 22)
             .padding(.bottom, 30)
+        }
+        #if DEBUG
+        // `-cardKnowledge`: karta odscrollovana na street knowledge (jen zkouseni v simulatoru).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-cardKnowledge") else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            proxy.scrollTo("knowledge", anchor: .top)
+        }
+        #endif
         }
         .scrollBounceBehavior(.basedOnSize)
         .fontDesign(.rounded)
