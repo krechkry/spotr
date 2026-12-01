@@ -106,6 +106,25 @@ SPORTS = [
 ]
 
 
+# Odznaky (2026-12-01): vlastni siluety pro odznaky, ktere maji neco spolecneho se spoty.
+# Stejna mrizka 48x48 a sablona jako sporty, v appce bila (nebo tmava na zlute) na barevnem pinu.
+# Ostatni odznaky maji systemove symboly (fotak, hvezda, plamen...).
+BADGES = [
+    # Bedna (street knowledge): bedna na zemi a nad ni trik (carkovany skok).
+    {"id": "bedna", "glyph": f"""
+<path d="M4 39 H44" stroke-width="3"/><rect x="11" y="27" width="26" height="10" rx="1" {SPORT_FILL}/>
+<path d="M9 21 Q24 4 39 21" stroke-width="3" stroke-dasharray="4 4"/>"""},
+    # Vseumel: ctyri typy spotu v mrizce (rail, bedna, schody, transition).
+    {"id": "allrounder", "glyph": f"""
+<path d="M6 13 H20 M9 13 V20 M17 13 V20" stroke-width="3"/><rect x="28" y="12" width="14" height="8" rx="1" {SPORT_FILL}/>
+<path d="M6 42 V38 H10 V34 H14 V30 H18 V26 H21" stroke-width="3"/><path d="M28 42 Q40 42 40 28 H43 V42 Z" {SPORT_FILL}/>"""},
+    # Cestovatel: gap se skokem (z mesta do mesta).
+    {"id": "traveller", "glyph": f"""
+<rect x="5" y="25" width="12" height="15" rx="1" {SPORT_FILL}/><rect x="31" y="31" width="12" height="9" rx="1" {SPORT_FILL}/>
+<path d="M11 19 Q24 3 37 24" stroke-width="3" stroke-dasharray="4 4"/><path d="M31.2 21.6 L37 24 L37.4 17.6" stroke-width="3"/>"""},
+]
+
+
 def sport_svg(t, color="#000"):
     glyph = t["glyph"].strip().replace("#000", color)
     return (
@@ -115,21 +134,21 @@ def sport_svg(t, color="#000"):
     )
 
 
-def export_sports():
-    """Sporty do asset katalogu jako sablony (barvu jim dava appka)."""
-    sports = HERE.parent / "Spotr" / "Assets.xcassets" / "Sports"
+def export_templates(folder, prefix, items):
+    """Sporty a odznaky do asset katalogu jako sablony (barvu jim dava appka)."""
+    sports = HERE.parent / "Spotr" / "Assets.xcassets" / folder
     if not sports.parent.exists():
         return
     sports.mkdir(exist_ok=True)
     (sports / "Contents.json").write_text(json.dumps(
         {"info": {"author": "xcode", "version": 1}, "properties": {"provides-namespace": False}}, indent=2) + "\n")
-    for t in SPORTS:
-        sid = t["id"]
-        d = sports / f"sport-{sid}.imageset"
+    for t in items:
+        sid = f"{prefix}-{t['id']}"
+        d = sports / f"{sid}.imageset"
         d.mkdir(exist_ok=True)
-        (d / f"sport-{sid}.svg").write_text(sport_svg(t) + "\n")
+        (d / f"{sid}.svg").write_text(sport_svg(t) + "\n")
         (d / "Contents.json").write_text(json.dumps({
-            "images": [{"filename": f"sport-{sid}.svg", "idiom": "universal"}],
+            "images": [{"filename": f"{sid}.svg", "idiom": "universal"}],
             "info": {"author": "xcode", "version": 1},
             "properties": {"preserves-vector-representation": True, "template-rendering-intent": "template"},
         }, indent=2) + "\n")
@@ -197,6 +216,8 @@ def main():
         (out / f"{t['id']}.svg").write_text(svg + "\n")
     for t in SPORTS:
         (out / f"sport-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
+    for t in BADGES:
+        (out / f"badge-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
     types = [{k: t[k] for k in ("id", "name", "cat", "color")} for t in TYPES]
     html = (HERE / "preview_template.html").read_text()
     html = html.replace("__ICONS__", json.dumps(icons, ensure_ascii=False))
@@ -204,7 +225,8 @@ def main():
     html = html.replace("__CATS__", json.dumps(CATS, ensure_ascii=False))
     (HERE / "preview.html").write_text(html)
     export_assets()
-    export_sports()
+    export_templates("Sports", "sport", SPORTS)
+    export_templates("Badges", "badge", BADGES)
     print(f"{len(icons)} ikonek + preview.html")
 
 

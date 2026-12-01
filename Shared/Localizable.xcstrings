@@ -911,12 +911,32 @@
         }
       }
     },
+    "Add a photo to a shared spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej fotku ke zveřejněnému spotu"
+          }
+        }
+      }
+    },
     "Add a spot" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat spot"
+          }
+        }
+      }
+    },
+    "Add an ABD or a video part to a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej ke spotu ABD nebo video part"
           }
         }
       }
@@ -1143,6 +1163,16 @@
         }
       }
     },
+    "All badges, your level and the leaderboard are in the menu." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny odznaky, tvůj level a žebříček najdeš v menu."
+          }
+        }
+      }
+    },
     "All photos have a location, opening Spotr" : {
       "localizations" : {
         "cs" : {
@@ -1169,6 +1199,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Celkem"
+          }
+        }
+      }
+    },
+    "All-rounder" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všeuměl"
           }
         }
       }
@@ -1229,6 +1269,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odznaky"
+          }
+        }
+      }
+    },
+    "Badges %lld / %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odznaky %1$lld / %2$lld"
           }
         }
       }
@@ -1463,6 +1513,16 @@
         }
       }
     },
+    "Collector" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sběratel"
+          }
+        }
+      }
+    },
     "Community" : {
       "localizations" : {
         "cs" : {
@@ -1499,6 +1559,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pokračovat"
+          }
+        }
+      }
+    },
+    "Contribute 12 weeks in a row" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přispívej 12 týdnů v řadě"
+          }
+        }
+      }
+    },
+    "Contribute 4 weeks in a row" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přispívej 4 týdny v řadě"
           }
         }
       }
@@ -2024,6 +2104,16 @@
         }
       }
     },
+    "Earned" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Získáno"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "cs" : {
@@ -2184,6 +2274,16 @@
         }
       }
     },
+    "First photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První fotka"
+          }
+        }
+      }
+    },
     "First spot" : {
       "localizations" : {
         "cs" : {
@@ -2334,6 +2434,16 @@
         }
       }
     },
+    "Got it, let's ride" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jasně, jedeme"
+          }
+        }
+      }
+    },
     "Guess the type from the name" : {
       "localizations" : {
         "cs" : {
@@ -2361,6 +2471,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zábradlí podél schodů, 8 schodů."
+          }
+        }
+      }
+    },
+    "Have 5 types of spots on your map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měj na mapě 5 různých typů spotů"
+          }
+        }
+      }
+    },
+    "Have spots in 3 different cities" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měj spoty ve 3 různých městech"
           }
         }
       }
@@ -2632,6 +2762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
+          }
+        }
+      }
+    },
+    "Judge" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porotce"
           }
         }
       }
@@ -2966,6 +3106,16 @@
         }
       }
     },
+    "Machine" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stroj"
+          }
+        }
+      }
+    },
     "Made-up spots from the first launch, so they don't get mixed up with yours." : {
       "localizations" : {
         "cs" : {
@@ -3217,6 +3367,16 @@
         }
       }
     },
+    "New badge!" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový odznak!"
+          }
+        }
+      }
+    },
     "New crew" : {
       "localizations" : {
         "cs" : {
@@ -3263,6 +3423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nové spoty: %lld"
+          }
+        }
+      }
+    },
+    "Next badge: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další odznak: %@"
           }
         }
       }
@@ -3587,6 +3757,16 @@
         }
       }
     },
+    "On a roll" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V tahu"
+          }
+        }
+      }
+    },
     "On the map (%lld)" : {
       "localizations" : {
         "cs" : {
@@ -3837,6 +4017,16 @@
         }
       }
     },
+    "Pick a nickname and what you ride" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyber si přezdívku a na čem jezdíš"
+          }
+        }
+      }
+    },
     "Pick a nickname, any will do." : {
       "localizations" : {
         "cs" : {
@@ -3907,6 +4097,16 @@
         }
       }
     },
+    "Post a status update" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlas stav spotu"
+          }
+        }
+      }
+    },
     "Privacy policy" : {
       "localizations" : {
         "cs" : {
@@ -3923,6 +4123,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soukromý pozemek"
+          }
+        }
+      }
+    },
+    "Profile done" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil hotový"
+          }
+        }
+      }
+    },
+    "Profile done. Badges show what you've done for the community. The next ones are close:" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil hotový. Odznaky ukazují tvoje příspěvky komunitě. Další máš na dosah:"
           }
         }
       }
@@ -3963,6 +4183,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Random jib"
+          }
+        }
+      }
+    },
+    "Rate 5 spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohodnoť 5 spotů"
           }
         }
       }
@@ -4215,6 +4445,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uložit %1$@, doplnit %2$lld"
+          }
+        }
+      }
+    },
+    "Save a spot to a list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulož spot do seznamu"
           }
         }
       }
@@ -4799,6 +5039,16 @@
         }
       }
     },
+    "Spot check" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlídka"
+          }
+        }
+      }
+    },
     "Spot hunter" : {
       "localizations" : {
         "cs" : {
@@ -5019,6 +5269,16 @@
         }
       }
     },
+    "Start a crew or join one" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Založ crew nebo se přidej k nějaké"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "cs" : {
@@ -5105,6 +5365,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Street knowledge"
+          }
+        }
+      }
+    },
+    "Street scholar" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedna"
           }
         }
       }
@@ -5679,6 +5949,16 @@
         }
       }
     },
+    "Traveller" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cestovatel"
+          }
+        }
+      }
+    },
     "Trick, e.g. 360 tailwhip down the stairs" : {
       "localizations" : {
         "cs" : {
@@ -6205,6 +6485,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crew uvidí tvou přezdívku u spotů, fotek a hodnocení, které přidáš. Žádná registrace: tvůj účet je iCloud v tomhle iPhonu."
+          }
+        }
+      }
+    },
+    "Your first badge!" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj první odznak!"
           }
         }
       }

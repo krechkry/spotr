@@ -116,6 +116,7 @@ struct OnboardingView: View {
         CloudSync.shared.setNickname(trimmedNickname)
         CloudSync.shared.setSports(sports)
         Onboarding.markDone()
+        BadgeTracker.shared.onboardingFinished()
         finish()
     }
 }

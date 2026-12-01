@@ -870,6 +870,7 @@ final class Community {
             let newLevel = RiderLevel.compute(events)
             level = newLevel
             if let data = try? JSONEncoder().encode(newLevel) { UserDefaults.standard.set(data, forKey: Keys.level) }
+            BadgeTracker.shared.scheduleRefresh()
 
             let profile = CKRecord(recordType: PublicRecord.profile, recordID: CKRecord.ID(recordName: PublicRecord.profileName(me)))
             profile["nickname"] = nickname

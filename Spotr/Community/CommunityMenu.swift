@@ -99,9 +99,10 @@ struct LeaderboardView: View {
                 LevelRuleText()
             }
             Section {
-                BadgeList()
+                BadgeGrid(stats: BadgeTracker.shared.stats)
+                    .padding(.vertical, 8)
             } header: {
-                Text("Badges")
+                Text("Badges \(BadgeTracker.shared.earned.count) / \(Badge.allCases.count)")
             }
             Section {
                 Picker("Leaderboard", selection: $period) {
@@ -239,37 +240,6 @@ private struct MyLevelCard: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-        }
-    }
-}
-
-/// Odznaky (zatim podle prispevku do komunity).
-private struct BadgeList: View {
-    private var community: Community { Community.shared }
-
-    var body: some View {
-        ForEach(Badge.allCases) { badge in
-            let earned = badge.isEarned(by: community.contributions ?? Contributions())
-            HStack(spacing: 12) {
-                Image(systemName: badge.systemImage)
-                    .font(.system(size: 16, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(earned ? badge.color : Color(uiColor: .systemGray3), in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(badge.name)
-                        .font(.body.weight(.semibold))
-                    Text(badge.requirement)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if earned {
-                    Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(badge.color)
-                }
-            }
-            .opacity(earned ? 1 : 0.6)
         }
     }
 }

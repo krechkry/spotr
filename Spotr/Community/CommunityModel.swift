@@ -333,75 +333,7 @@ struct Contributions: Equatable, Codable {
     }
 }
 
-/// Odznaky za prispevky. Pocitaji se v appce z `Contributions`.
-enum Badge: String, CaseIterable, Identifiable {
-    case firstSpot, spotHunter, mapper, photographer, storyteller, watchdog, legend
-
-    var id: String { rawValue }
-
-    var name: String {
-        switch self {
-        case .firstSpot: String(localized: "First spot", comment: "Badge")
-        case .spotHunter: String(localized: "Spot hunter", comment: "Badge")
-        case .mapper: String(localized: "Mapper", comment: "Badge")
-        case .photographer: String(localized: "Photographer", comment: "Badge")
-        case .storyteller: String(localized: "Storyteller", comment: "Badge")
-        case .watchdog: String(localized: "Watchdog", comment: "Badge")
-        case .legend: String(localized: "Local legend", comment: "Badge")
-        }
-    }
-
-    /// Za co odznak je.
-    var requirement: String {
-        switch self {
-        case .firstSpot: String(localized: "Share your first spot", comment: "Badge requirement")
-        case .spotHunter: String(localized: "Share 10 spots", comment: "Badge requirement")
-        case .mapper: String(localized: "Share 50 spots", comment: "Badge requirement")
-        case .photographer: String(localized: "Add 20 photos", comment: "Badge requirement")
-        case .storyteller: String(localized: "Describe 10 spots", comment: "Badge requirement")
-        case .watchdog: String(localized: "Post 10 status updates", comment: "Badge requirement")
-        case .legend: String(localized: "Reach 500 points", comment: "Badge requirement")
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .firstSpot: "mappin.circle.fill"
-        case .spotHunter: "scope"
-        case .mapper: "map.fill"
-        case .photographer: "camera.fill"
-        case .storyteller: "text.quote"
-        case .watchdog: "eye.fill"
-        case .legend: "crown.fill"
-        }
-    }
-
-    var color: Color {
-        switch self {
-        case .firstSpot: .blue
-        case .spotHunter: .orange
-        case .mapper: .green
-        case .photographer: .pink
-        case .storyteller: .purple
-        case .watchdog: .teal
-        case .legend: .yellow
-        }
-    }
-
-    func isEarned(by c: Contributions) -> Bool {
-        switch self {
-        case .firstSpot: c.spots >= 1
-        case .spotHunter: c.spots >= 10
-        case .mapper: c.spots >= 50
-        case .photographer: c.photos >= 20
-        case .storyteller: c.notes >= 10
-        case .watchdog: c.updates >= 10
-        case .legend: c.points >= 500
-        }
-    }
-
-    static func earned(by c: Contributions) -> [Badge] { allCases.filter { $0.isEarned(by: c) } }
-}
+/// Odznaky jsou v `Badges.swift` (`Badge`, `BadgeStats`).
 
 // MARK: - Fotky ke schvaleni
 

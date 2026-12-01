@@ -34,6 +34,7 @@ struct SpotrApp: App {
         #endif
         CloudSync.shared.start(container: container)
         Community.shared.start(container: container)
+        BadgeTracker.shared.start(container: container)
     }
 
     var body: some Scene {

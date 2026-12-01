@@ -99,6 +99,11 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $isOnboarding) {
             OnboardingView { isOnboarding = false }
         }
+        // Po onboardingu uvod do odznaku: prvni odznak je hned ziskany, ukaze dalsi na ceste.
+        .sheet(isPresented: isBadgeIntro) {
+            BadgeIntroView { BadgeTracker.shared.introFinished() }
+                .interactiveDismissDisabled()
+        }
         .sheet(item: $bulkRequest) { request in
             BulkSelectSheet(request: request) { message in
                 if let message { showToast(message) }
@@ -242,6 +247,14 @@ struct ContentView: View {
     }
 
 
+    private var isBadgeIntro: Binding<Bool> {
+        Binding {
+            BadgeTracker.shared.showIntro && !isOnboarding
+        } set: { shown in
+            if !shown && BadgeTracker.shared.showIntro { BadgeTracker.shared.introFinished() }
+        }
+    }
+
     /// Po spusteni: uklid docasnych fotek, stahovani fotek z importu a testovaci argumenty (jen Debug).
     private func appeared() {
         NewSpotPhoto.cleanTempFolder()
@@ -259,6 +272,11 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
+        // `-badgeIntro` uvod do odznaku jako po onboardingu, `-celebrate <id>` oslava odznaku (napr. bedna).
+        if args.contains("-badgeIntro") { BadgeTracker.shared.showIntro = true }
+        if let i = args.firstIndex(of: "-celebrate"), i + 1 < args.count, let badge = Badge(rawValue: args[i + 1]) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { BadgeTracker.shared.celebrateForDemo(badge) }
+        }
         if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
             // `-menuPage account|lists|list|pending|leaderboard|rules|blocked|moderation` otevre menu na dane strance (list = prvni seznam).
             switch args[i + 1] {

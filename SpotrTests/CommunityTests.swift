@@ -155,15 +155,44 @@ final class CommunityTests: XCTestCase {
     func testPointsAndBadges() {
         let c = Contributions(spots: 10, photos: 20, notes: 3, updates: 1)
         XCTAssertEqual(c.points, 10 * 10 + 20 * 3 + 3 * 2 + 1 * 2)
-        let earned = Set(Badge.earned(by: c))
+        let earned = Set(Badge.earned(by: BadgeStats(contributions: c)))
         XCTAssertTrue(earned.contains(.firstSpot))
         XCTAssertTrue(earned.contains(.spotHunter))
         XCTAssertTrue(earned.contains(.photographer))
+        XCTAssertTrue(earned.contains(.spotCheck))
         XCTAssertFalse(earned.contains(.mapper))
         XCTAssertFalse(earned.contains(.legend))
-        XCTAssertEqual(Badge.earned(by: Contributions()), [])
+        XCTAssertFalse(earned.contains(.profile))
+        XCTAssertEqual(Badge.earned(by: BadgeStats()), [])
         XCTAssertTrue(Contributions.countsAsNote("Long rail by the stairs, smooth run"))
         XCTAssertFalse(Contributions.countsAsNote("rail"))
+    }
+
+    func testBadgePathStartsEasy() {
+        // Nic: dalsi je Profil hotovy, po onboardingu Sberatel (seznam), ne pridani spotu.
+        var stats = BadgeStats()
+        XCTAssertEqual(Badge.next(for: stats), .profile)
+        stats.profileDone = true
+        XCTAssertEqual(Badge.earned(by: stats), [.profile])
+        XCTAssertEqual(Badge.next(for: stats), .collector)
+        stats.listEntries = 1
+        stats.knowledge = 1
+        XCTAssertTrue(Badge.bedna.isEarned(by: stats), "Bedna za street knowledge")
+        XCTAssertEqual(Badge.next(for: stats), .firstSpot)
+    }
+
+    func testBadgeProgressAndStreaks() {
+        var stats = BadgeStats(streak: 3, ratings: 2, spotTypes: 5, cities: 2)
+        XCTAssertEqual(Badge.judge.progress(stats).have, 2)
+        XCTAssertEqual(Badge.judge.progress(stats).need, 5)
+        XCTAssertTrue(Badge.allRounder.isEarned(by: stats))
+        XCTAssertFalse(Badge.traveller.isEarned(by: stats))
+        XCTAssertFalse(Badge.onARoll.isEarned(by: stats))
+        stats.streak = 4
+        XCTAssertTrue(Badge.onARoll.isEarned(by: stats))
+        XCTAssertFalse(Badge.machine.isEarned(by: stats))
+        stats.contributions = Contributions(spots: 50, photos: 0, notes: 0, updates: 0)
+        XCTAssertTrue(Badge.legend.isEarned(by: stats), "50 spotu = 500 bodu")
     }
 
     // MARK: Fotky ke schvaleni
