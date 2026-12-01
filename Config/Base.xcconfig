@@ -4,5 +4,5 @@
 
 // Verze musi byt u appky a extension stejna, jinak ji App Store Connect odmitne.
 MARKETING_VERSION = 0.1
-CURRENT_PROJECT_VERSION = 11
+CURRENT_PROJECT_VERSION = 12
 CODE_SIGN_STYLE = Automatic

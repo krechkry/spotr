@@ -106,6 +106,8 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Ikonky sportů podle Krystofa: BMX řídítka, skate kolečka u konců, scoot s menšími kolečky v úrovni desky, MTB = les. Inline beze změny.
 - [x] Jezdci na profilovce ve vzduchu: BMX tabletop, skate ollie, scoot grind, inline grind s kolečky, MTB whip.
 - Ověřeno v simulátoru (iPhone 17) česky: onboarding, menu s profilovkou (natočené kolo u MTB whip), Účet. 125 unit testů zeleně.
+- Druhé kolo po Krystofově náhledu: scoot zpátky ve starém tvaru s menšími kolečky v úrovni desky, jezdec scoot grind, bruslař s kolečky pod botami. Krystof schválil ("Je to good! Jedem").
+- Build 12 nahraný do TestFlightu (2026-12-01 kolem 10:13, přes API klíč). Schéma se nemění, Deploy Schema Changes netřeba (kromě pole `avatar` z buildu 11, pokud ještě není).
 - **Na telefonu vyzkoušet (Krystof):** sedí řídítka a scoot? Je les u MTB jasný? Čtou se jezdci ve vzduchu i v malém kolečku?
 
 ## Level, Úspěchy a profilovka (2026-12-01, build 11, z inboxu po buildu 10)
