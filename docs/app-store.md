@@ -161,6 +161,8 @@ Build 7 posílá do iCloudu nové věci: typ **Knowledge** (ABD a video party), 
 6. V okně zkontroluj: nové typy **Knowledge** a **Crew** (crew jako skupiny, build 8), nové pole **sports** u Profile a **bestTimeTags** u Spot a PublicSpot. Nic se nemaže.
 7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
+Stav: nasazeno 2026-12-01 po buildu 8 (Knowledge, Crew, sports, bestTimeTags), ověřeno `cktool export-schema --environment production`.
+
 ## Komunita (fáze 3)
 Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve vývojovém i produkčním prostředí: Krystof ho nasadil spolu s opravou sdílení crew (Deploy Schema Changes nasadí celé Development), ověřeno `cktool export-schema`, obě prostředí jsou shodná. Build 6 z TestFlightu tak komunitu rovnou vidí.
 
@@ -172,6 +174,8 @@ Stav 2026-12-01: kód fáze 3 je v appce (build 6). Schéma s novými typy je ve
 5. Vlevo dole **Deploy Schema Changes...**
 6. V okně zkontroluj, že se nasazuje: nové typy **PublicSpot, PublicPhoto, PublicRating, SpotUpdate, Report, Moderation, PublicProfile**, role **Moderator** a nová pole u typu **Spot** (status, statusAt, statusBy, publishedAt, publishedAnonymously, publishedPhotoIDs, privatePhotoIDs, rejectedPhotoIDs). Nic se nemaže.
 7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+Stav: nasazeno 2026-12-01 po buildu 8 (Knowledge, Crew, sports, bestTimeTags), ověřeno `cktool export-schema --environment production`.
 
 ### Krystof: role moderátora (až bude build 6 v telefonu)
 Moderátor může skrýt nebo smazat cizí spot a fotku. Role se dává iCloud účtu v CloudKit Console.
