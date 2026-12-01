@@ -178,6 +178,7 @@ struct BadgeRow: View {
         let level = badge.level(stats)
         let next = badge.nextNeed(stats)
         let have = badge.count(stats)
+        VStack(alignment: .leading, spacing: 6) {
         HStack(spacing: 12) {
             BadgePin(badge: badge, earned: level > 0, size: 36)
             VStack(alignment: .leading, spacing: 3) {
@@ -207,9 +208,43 @@ struct BadgeRow: View {
                     .foregroundStyle(.secondary)
             }
         }
+            // U Kontinentu je videt, kde uz spot mam (pres celou sirku, at se vejdou nazvy).
+            if badge == .continents {
+                ContinentGrid(visited: stats.visitedContinents, color: badge.branch?.color ?? SpotrColors.box)
+                    .padding(.leading, 48)
+            }
+        }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
         .accessibilityValue(Text(verbatim: "\(level) / \(badge.maxLevel)"))
+    }
+}
+
+/// Na kterych kontinentech uz mam spot (u odznaku Kontinenty): sest kontinentu, navstivene s fajfkou.
+struct ContinentGrid: View {
+    let visited: Set<Continent>
+    let color: Color
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],
+                  alignment: .leading, spacing: 4) {
+            ForEach(Continent.allCases) { continent in
+                let done = visited.contains(continent)
+                Label {
+                    Text(continent.name)
+                        .font(.caption.weight(done ? .heavy : .regular))
+                        .foregroundStyle(done ? .primary : .secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                } icon: {
+                    Image(systemName: done ? "checkmark.circle.fill" : "circle")
+                        .font(.caption)
+                        .foregroundStyle(done ? color : Color.secondary.opacity(0.5))
+                }
+                .labelStyle(.titleAndIcon)
+                .accessibilityLabel(done ? Text(continent.name) + Text(verbatim: ", ") + Text("Done") : Text(continent.name))
+            }
+        }
     }
 }
 

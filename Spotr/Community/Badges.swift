@@ -299,7 +299,9 @@ struct BadgeStats: Equatable {
     var importedSpots = 0
     var cities = 0
     var abroadSpots = 0
-    var continents = 0
+    /// Kontinenty, kde mam spot (jde videt v Uspesich).
+    var visitedContinents: Set<Continent> = []
+    var continents: Int { visitedContinents.count }
     // Udrzbar
     var completeSpots = 0
     var filledIn = 0
@@ -354,12 +356,12 @@ struct BadgeStats: Equatable {
         s.plainSpots = own.count - withPhoto.count
         s.importedSpots = mine.count - own.count
 
-        // Cestovatel: mesto, zeme a svetadil z polohy spotu (`PlaceResolver`, ulozene u spotu).
+        // Cestovatel: mesto, zeme a kontinent z polohy spotu (`PlaceResolver`, ulozene u spotu).
         let places = withPhoto.compactMap(\.place)
         let trip = TravelStats.compute(places)
         s.cities = trip.cities
         s.abroadSpots = trip.abroadSpots
-        s.continents = trip.continents
+        s.visitedContinents = trip.visitedContinents
 
         // Udrzbar
         s.completeSpots = mine.filter { SpotCompleteness(spot: $0).isComplete }.count
@@ -454,13 +456,14 @@ enum RiderLevel {
     }
 }
 
-/// Cestovatel jako cisty vypocet (testovatelny): mesta, spoty v cizine a svetadily.
+/// Cestovatel jako cisty vypocet (testovatelny): mesta, spoty v cizine a kontinenty.
 enum TravelStats {
     struct Result: Equatable {
         var homeCountry: String?
         var cities = 0
         var abroadSpots = 0
-        var continents = 0
+        var visitedContinents: Set<Continent> = []
+        var continents: Int { visitedContinents.count }
     }
 
     /// - Parameter places: misto kazdeho spotu, ktery se pocita (vlastni s vlastni fotkou, bez importu),
@@ -476,7 +479,7 @@ enum TravelStats {
         result.homeCountry = home
         result.cities = Set(places.filter { !$0.city.isEmpty }.map { "\($0.country)|\($0.city)" }).count
         result.abroadSpots = countries.filter { $0 != home }.count
-        result.continents = Set(countries.compactMap(Continent.of)).count
+        result.visitedContinents = Set(countries.compactMap(Continent.of))
         return result
     }
 }

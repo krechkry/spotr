@@ -2,6 +2,10 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Kontinenty (build 13, 2026-12-01)
+- Cestovatel píše kontinenty místo světadílů: Evropa, Asie, Afrika, Severní Amerika, Jižní Amerika a Austrálie a Oceánie. Všech šest je ultimátní cíl.
+- U odznaku Kontinenty je vidět, na kterých kontinentech už máš spot.
+
 ## Oprava po buildu 12 (2026-12-01)
 - Pozvat do crew zase funguje: v detailu sdílené crew se po ťuknutí otevře Sdílet s odkazem na crew (v buildech 10 až 12 se nestalo nic).
 

@@ -1,6 +1,6 @@
 # Roadmap a aktuální stav
 
-Poslední aktualizace: 2026-12-01 (nové ikonky sportů a jezdci ve vzduchu, build 12. Předtím level a body zpátky nahoře, Úspěchy s úrovněmi, Cestovatel podle zemí a světadílů, profilovka, build 11, čeká na Deploy Schema Changes. Předtím odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
+Poslední aktualizace: 2026-12-01 (kontinenty místo světadílů a přehled navštívených kontinentů, přibalí se k buildu 13. Předtím nové ikonky sportů a jezdci ve vzduchu, build 12. Předtím level a body zpátky nahoře, Úspěchy s úrovněmi, Cestovatel podle zemí a světadílů, profilovka, build 11, čeká na Deploy Schema Changes. Předtím odznaky jako skilltree bez retention a legenda barev, build 10. Předtím inbox z buildu 7 a 8: vlastní ikonky sportů, onboarding bez Přeskočit, hravé menu s profilem, jen světlý vzhled, level podle pravidelnosti, 18 odznaků s oslavou, build 9. Předtím inbox z buildu 5: hromadně do seznamu, první spuštění se sporty, nejlepší doba jako bublinky, street knowledge, build 7 v TestFlightu, čeká na Deploy Schema Changes. Předtím: fáze 3 Komunita: kroky 3.1 až 3.6 v kódu a v simulátoru, 3.7 checklist App Store. Schéma je v produkci, na řadě test komunity s kamarády přes TestFlight build 6 a role moderátora pro Krystofa. Fáze 2 Crew je hotová, test crew běží). Tady je vždy aktuální stav a otevřené úkoly. Hotové věci jdou do [changelog.md](changelog.md).
 
 ## Stav
 - [x] Workspace založený: repo, `CLAUDE.md`, `docs/`, složky `assets/`, `backups/`, `inbox/` (2026-11-29)
@@ -101,6 +101,10 @@ Poznámky z kroků 3.1 až 3.6:
 - Poloha je už teď `CLLocation`, ve veřejné databázi podle ní půjde hledat spoty v okolí (dotaz podle vzdálenosti, případně dlaždice podle geohashe).
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
+
+## Kontinenty (2026-12-01, do buildu 13)
+- [x] Cestovatel česky "kontinent" místo "světadíl", šest kontinentů bez Antarktidy, tabulka zemí zkontrolovaná (hraniční země podle hlavního města), u odznaku Kontinenty přehled, kde už spot mám.
+- Ověřeno testy a v simulátoru. TestFlight zvlášť neposíláno, přibalí se k buildu 13. Schéma se nemění.
 
 ## Ikonky sportů a jezdci ve vzduchu (2026-12-01, build 12)
 - [x] Ikonky sportů podle Krystofa: BMX řídítka, skate kolečka u konců, scoot s menšími kolečky v úrovni desky, MTB = les. Inline beze změny.

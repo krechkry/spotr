@@ -2,7 +2,7 @@ import XCTest
 import CoreLocation
 @testable import Spotr
 
-/// Level z bodu za celou dobu, odznaky s urovnemi, Cestovatel podle mest, zemi a svetadilu.
+/// Level z bodu za celou dobu, odznaky s urovnemi, Cestovatel podle mest, zemi a kontinentu.
 final class BadgeTests: XCTestCase {
     func testEveryBadgeHasBranchExceptProfile() {
         XCTAssertNil(Badge.profile.branch)
@@ -123,10 +123,10 @@ final class BadgeTests: XCTestCase {
         let r = TravelStats.compute(places)
         XCTAssertEqual(r.continents, 6)
         var s = BadgeStats()
-        s.continents = r.continents
-        XCTAssertEqual(Badge.continents.level(s), 3, "Vsechny svetadily = ultimatni cil")
-        s.continents = 2
-        XCTAssertEqual(Badge.continents.level(s), 1, "Spot na jinem svetadilu")
+        s.visitedContinents = r.visitedContinents
+        XCTAssertEqual(Badge.continents.level(s), 3, "Vsech 6 kontinentu = ultimatni cil")
+        s.visitedContinents = [.europe, .asia]
+        XCTAssertEqual(Badge.continents.level(s), 1, "Spot na jinem kontinentu")
     }
 
     func testSameCityNameInTwoCountriesIsTwoCities() {
@@ -144,7 +144,15 @@ final class BadgeTests: XCTestCase {
         XCTAssertEqual(Continent.of("MX"), .northAmerica)
         XCTAssertEqual(Continent.of("NZ"), .oceania)
         XCTAssertEqual(Continent.of("EG"), .africa)
-        XCTAssertNil(Continent.of("AQ"))
+        XCTAssertNil(Continent.of("AQ"), "Antarktida se nepocita")
+        // Hranicni zeme podle hlavniho mesta, Stredni Amerika a Karibik k Severni Americe.
+        XCTAssertEqual(Continent.of("RU"), .europe)
+        XCTAssertEqual(Continent.of("TR"), .asia)
+        XCTAssertEqual(Continent.of("KZ"), .asia)
+        XCTAssertEqual(Continent.of("PA"), .northAmerica)
+        XCTAssertEqual(Continent.of("CU"), .northAmerica)
+        XCTAssertEqual(Continent.of("CO"), .southAmerica)
+        XCTAssertEqual(Continent.allCases.count, 6)
         XCTAssertNil(Continent.of("??"))
     }
 

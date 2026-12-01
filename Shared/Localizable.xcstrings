@@ -1076,7 +1076,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přidej spot na jiném světadílu."
+            "value" : "Přidej spot na jiném kontinentu."
           }
         }
       }
@@ -1848,7 +1848,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Světadíly"
+            "value" : "Kontinenty"
           }
         }
       }
@@ -2900,7 +2900,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spoty na 3 světadílech."
+            "value" : "Spoty na 3 kontinentech."
           }
         }
       }
@@ -2910,7 +2910,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spoty na všech světadílech. Ultimátní cíl."
+            "value" : "Spoty na všech kontinentech. Ultimátní cíl."
           }
         }
       }
@@ -7304,7 +7304,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vlastní spoty s vlastní fotkou v jiných městech, zemích a na jiných světadílech. Importy se nepočítají."
+            "value" : "Vlastní spoty s vlastní fotkou v jiných městech, zemích a na jiných kontinentech. Importy se nepočítají."
           }
         }
       }
@@ -7874,6 +7874,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "„%@“"
+          }
+        }
+      }
+    },
+    "Europe" : {
+      "comment" : "Continent",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evropa"
+          }
+        }
+      }
+    },
+    "Asia" : {
+      "comment" : "Continent",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asie"
+          }
+        }
+      }
+    },
+    "Africa" : {
+      "comment" : "Continent",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afrika"
+          }
+        }
+      }
+    },
+    "North America" : {
+      "comment" : "Continent",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Severní Amerika"
+          }
+        }
+      }
+    },
+    "South America" : {
+      "comment" : "Continent",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jižní Amerika"
+          }
+        }
+      }
+    },
+    "Australia and Oceania" : {
+      "comment" : "Continent",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Austrálie a Oceánie"
           }
         }
       }
