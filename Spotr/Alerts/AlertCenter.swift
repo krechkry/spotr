@@ -66,6 +66,7 @@ final class AlertCenter {
         do { rest += try await community.ratingAlerts() } catch { complete = false; print("Rating alerts failed: \(error)") }
         do { rest += try await community.approvedAlerts() } catch { complete = false; print("Approved alerts failed: \(error)") }
         do { rest += try await community.reportAlerts() } catch { complete = false; print("Report alerts failed: \(error)") }
+        do { rest += try await community.removedAlerts() } catch { complete = false; print("Removed alerts failed: \(error)") }
         // Fotky ke schvaleni jsou vzdy nove (je potreba je schvalit). Zbytek pri uplne prvnim nacteni
         // potichu, at po aktualizaci nevyskoci stara hodnoceni jako nova.
         feed.add(community.pendingAlerts(), settings: settings)
@@ -194,8 +195,11 @@ final class AlertCenter {
         if let spot {
             old.append(.rating(spotID: spot.id, authorID: "_demoPetr", actor: "Petr", title: spot.name, stars: 4, date: now.addingTimeInterval(-3 * 86_400)))
         }
+        if let removed = mine.first(where: { !$0.isPublished }) {
+            old.append(.spotRemoved(spotID: removed.id, title: removed.name, date: now.addingTimeInterval(-5 * 86_400)))
+        }
         if Community.shared.isModerator, let other {
-            old.append(.report(targetID: "_demoReport", spotID: other.id, title: other.name, date: now.addingTimeInterval(-4 * 86_400)))
+            fresh.append(.report(queueName: "queue._demoReport.0", spotID: other.id, title: other.name, count: 3, date: now.addingTimeInterval(-20 * 60)))
         }
         feed.add(fresh, settings: settings)
         feed.add(old, settings: settings, quiet: true)
@@ -213,7 +217,8 @@ enum AlertText {
         case .photoToApprove: String(localized: "Photo to approve")
         case .photoApproved: String(localized: "Your photo was approved")
         case .crewJoined: String(localized: "New in your crew")
-        case .report: String(localized: "New report")
+        case .report: String(localized: "Waiting for a moderator")
+        case .spotRemoved: String(localized: "Your spot was removed")
         }
     }
 
@@ -224,7 +229,12 @@ enum AlertText {
         case .rating, .photoToApprove: return "\(spot) · \(actor)"
         case .photoApproved: return alert.title.isEmpty ? String(localized: "A community spot") : alert.title
         case .crewJoined: return alert.title.isEmpty ? actor : "\(actor) · \(alert.title)"
-        case .report: return alert.title.isEmpty ? String(localized: "Open Moderation in the menu") : alert.title
+        case .report:
+            let reports = CountText.reports(alert.count ?? Moderation.hideAfterReports)
+            return alert.title.isEmpty ? reports : "\(alert.title) · \(reports)"
+        case .spotRemoved:
+            let text = String(localized: "A moderator removed it from the community. It stays on your map.")
+            return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
         }
     }
 
@@ -236,6 +246,7 @@ enum AlertText {
         case .photoApproved: String(localized: "Your photos approved")
         case .crewJoined: String(localized: "New crew members")
         case .report: String(localized: "Reports for moderators")
+        case .spotRemoved: String(localized: "Your spot removed by a moderator")
         }
     }
 }

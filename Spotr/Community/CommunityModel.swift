@@ -282,43 +282,89 @@ enum Highlight {
 
 // MARK: - Nahlaseni a moderace
 
-/// Proc nekdo spot nebo fotku nahlasil.
+/// Proc nekdo spot, fotku nebo zapis street knowledge nahlasil. Duvod je povinny (Krystof 2026-12-01).
 enum ReportReason: String, CaseIterable, Identifiable {
-    case inappropriate
+    case notASpot
+    case wrongLocation
+    case duplicate
     case privateProperty
     case dangerous
+    case inappropriate
     case spam
+    /// Jiny duvod, s kratkym textem (povinnym).
+    case other
+    /// Neni duvod pro lidi: autor spotu odstranil cizi zapis street knowledge u sveho spotu.
+    case removedBySpotOwner
 
     var id: String { rawValue }
 
+    /// Duvody, ze kterych jezdec vybira (bez interniho `removedBySpotOwner`).
+    static var choices: [ReportReason] { allCases.filter { $0 != .removedBySpotOwner } }
+
+    /// U tohoto duvodu je potreba napsat kratky text.
+    var needsNote: Bool { self == .other }
+
     var name: String {
         switch self {
-        case .inappropriate: String(localized: "Inappropriate content", comment: "Report reason")
+        case .notASpot: String(localized: "Not a spot", comment: "Report reason")
+        case .wrongLocation: String(localized: "Wrong location", comment: "Report reason")
+        case .duplicate: String(localized: "Duplicate spot", comment: "Report reason")
         case .privateProperty: String(localized: "Private property", comment: "Report reason")
         case .dangerous: String(localized: "Dangerous", comment: "Report reason")
+        case .inappropriate: String(localized: "Inappropriate content", comment: "Report reason")
         case .spam: String(localized: "Spam or fake", comment: "Report reason")
+        case .other: String(localized: "Other", comment: "Report reason")
+        case .removedBySpotOwner: String(localized: "Removed by the spot's author", comment: "Report reason, internal")
         }
     }
 }
 
 enum ModerationAction: String {
-    /// Moderator obsah skryl (pro vsechny).
+    /// Starsi rozhodnuti (do buildu 13): moderator obsah skryl. Plati jako Odstranit.
     case hide
-    /// Moderator obsah vratil (nahlaseni se uz nepocitaji).
+    /// Nechat: obsah se vrati vsem a dosavadni nahlaseni se vynuluji.
     case restore
+    /// Odstranit: skryto natrvalo pro vsechny. Nic se nemaze, autorovi zustane jeho soukromy spot.
+    case remove
+
+    var removes: Bool { self != .restore }
 }
 
+/// Rozhodnuti moderatora (zaznam `Moderation`) a kdy padlo.
+struct ModerationDecision: Equatable {
+    let action: ModerationAction
+    let date: Date
+}
+
+/// Pravidla nahlasovani. Nic se nikdy samo nesmaze: nahlaseny obsah se jen skryje.
 enum Moderation {
-    /// Po tolika nahlasenich od ruznych lidi se obsah sam skryje, dokud ho moderator nevrati.
+    /// Po tolika nahlasenich od ruznych lidi se obsah sam skryje a prijde moderatorum, dokud nerozhodnou.
     static let hideAfterReports = 3
 
-    /// Je obsah skryty? Rozhodnuti moderatora ma prednost pred poctem nahlaseni.
-    static func isHidden(reporters: Set<String>, action: ModerationAction?) -> Bool {
-        switch action {
-        case .hide: true
-        case .restore: false
-        case nil: reporters.count >= hideAfterReports
-        }
+    /// Nahlaseni, ktera se pocitaji (nahlasovatel -> kdy). Po rozhodnuti Nechat jen novejsi nez rozhodnuti.
+    static func openReporters(_ reports: [String: Date], decision: ModerationDecision?) -> Set<String> {
+        guard let decision, decision.action == .restore else { return Set(reports.keys) }
+        return Set(reports.filter { $0.value > decision.date }.keys)
+    }
+
+    /// Je obsah skryty pro vsechny? Odstranit ma prednost, jinak 3 nahlaseni od posledniho Nechat.
+    /// - Parameter removedByOwner: zapis street knowledge odstranil autor spotu, je skryty hned.
+    static func isHidden(reports: [String: Date], decision: ModerationDecision?, removedByOwner: Bool = false) -> Bool {
+        if decision?.action.removes == true || removedByOwner { return true }
+        return openReporters(reports, decision: decision).count >= hideAfterReports
+    }
+
+    /// Ceka obsah na moderatora? (3+ nahlaseni od posledniho Nechat a jeste neni odstraneny.)
+    static func needsDecision(reports: [String: Date], decision: ModerationDecision?) -> Bool {
+        guard decision?.action.removes != true else { return false }
+        return openReporters(reports, decision: decision).count >= hideAfterReports
+    }
+
+    /// Jmeno zaznamu "k moderaci". Jeden na kazde kolo nahlaseni: po Nechat zacne nove kolo s novym jmenem,
+    /// takze dalsi 3 nahlaseni zase poslou push moderatorum. Vic lidi najednou zapise stejne jmeno = jeden push.
+    static func queueName(targetID: String, decision: ModerationDecision?) -> String {
+        let round = decision?.action == .restore ? Int(decision?.date.timeIntervalSince1970 ?? 0) : 0
+        return "queue.\(targetID).\(round)"
     }
 }
 
@@ -373,6 +419,8 @@ struct PendingPhoto: Identifiable, Equatable {
 enum PublicRecord {
     static let spot = "PublicSpot", photo = "PublicPhoto", rating = "PublicRating", update = "SpotUpdate"
     static let report = "Report", moderation = "Moderation", profile = "PublicProfile"
+    /// Zapis street knowledge u verejneho spotu a zaznam "k moderaci" (3+ nahlaseni, push moderatorum).
+    static let knowledge = "PublicKnowledge", queue = "ModQueue"
 
     static func spotName(_ id: UUID) -> String { "spot.\(id.uuidString)" }
     static func photoName(_ id: String) -> String { "photo.\(id)" }
@@ -380,6 +428,13 @@ enum PublicRecord {
     static func reportName(kind: String, targetID: String, reporterID: String) -> String { "report.\(kind).\(targetID).\(reporterID)" }
     static func moderationName(_ targetID: String) -> String { "mod.\(targetID)" }
     static func profileName(_ userID: String) -> String { "profile.\(userID)" }
+    static func knowledgeName(_ id: UUID) -> String { "knowledge.\(id.uuidString)" }
+
+    /// Id zapisu ze jmena zaznamu "knowledge.<uuid>".
+    static func knowledgeID(fromName name: String) -> UUID? {
+        guard name.hasPrefix("knowledge.") else { return nil }
+        return UUID(uuidString: String(name.dropFirst(10)))
+    }
 
     /// Id spotu ze jmena zaznamu "spot.<uuid>".
     static func spotID(fromName name: String) -> UUID? {

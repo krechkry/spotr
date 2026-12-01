@@ -48,6 +48,12 @@ struct AccountView: View {
             } footer: {
                 Text(footer)
             }
+
+            Section {
+                MyCloudIDRow()
+            } footer: {
+                Text("Your anonymous ID in Spotr, no name or email. Send it to the Spotr team if you're going to be a moderator.")
+            }
         }
         .navigationTitle("Account")
         .navigationBarTitleDisplayMode(.inline)

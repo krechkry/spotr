@@ -12,7 +12,7 @@ enum DemoCommunity {
         let day: TimeInterval = 86_400
         guard existing == 0 else {
             // Data uz jsou z minula, jen znovu body a level (nejsou v databazi).
-            setDemoStats(pending: [], now: now)
+            setDemoStats(pending: [], now: now, context: context)
             return
         }
         let demo: [(String, SpotType, Double, Double, String, String, TimeInterval, SpotStatus?, [Int])] = [
@@ -56,12 +56,34 @@ enum DemoCommunity {
             }
         }
         try? context.save()
-        setDemoStats(pending: pending, now: now)
+        setDemoStats(pending: pending, now: now, context: context)
     }
 
-    /// Ukazkove body (pocty pro odznaky Na mape a Hlaseni).
-    private static func setDemoStats(pending: [PendingPhoto], now: Date) {
-        Community.shared.setDemo(pending: pending, reports: [:], contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4))
+    /// Ukazkove body (pocty pro odznaky Na mape a Hlaseni) a nahlaseni s duvody pro Moderaci.
+    private static func setDemoStats(pending: [PendingPhoto], now: Date, context: ModelContext) {
+        let community = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.isCommunity }))) ?? [])
+        func spot(_ name: String) -> Spot? { community.first { $0.name == name } }
+        var groups: [ReportGroup] = []
+        var reports: [String: [String: Date]] = [:]
+        func add(_ spot: Spot?, kind: String = "spot", target: String? = nil, _ entries: [(ReportReason, String)]) {
+            guard let spot else { return }
+            let id = target ?? spot.id.uuidString
+            let list = entries.enumerated().map { n, entry in
+                ReportGroup.Entry(reporterID: "_demoReporter\(n)", reason: entry.0, note: entry.1, date: now.addingTimeInterval(-Double(n + 1) * 3600))
+            }
+            groups.append(ReportGroup(targetID: id, kind: kind, spotID: spot.id.uuidString, targetUserID: spot.addedByID, reports: list))
+            reports[id] = Dictionary(list.map { ($0.reporterID, $0.date) }, uniquingKeysWith: { a, _ in a })
+        }
+        // 3 nahlaseni = skryto vsem a ceka na moderatora.
+        add(spot("Smíchov wallride"), [(.notASpot, ""), (.duplicate, ""), (.other, "It's a parking garage wall, security kicks you out")])
+        // Jen jedno nahlaseni: vidi ho dal vsichni.
+        add(spot("Vinohrady hubba"), [(.privateProperty, "")])
+        // Nahlaseny zapis street knowledge.
+        if let wall = spot("Letná handrail") {
+            let item = ((try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []).first { $0.spotID == wall.id && $0.zone == .community }
+            if let item { add(wall, kind: "knowledge", target: item.id.uuidString, [(.spam, ""), (.other, "Wrong rider, that was someone else")]) }
+        }
+        Community.shared.setDemo(pending: pending, reports: reports, contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4), groups: groups)
         BadgeTracker.shared.scheduleRefresh()
     }
 

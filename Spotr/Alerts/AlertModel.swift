@@ -13,8 +13,10 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case photoApproved
     /// Nekdo se pridal do me crew.
     case crewJoined
-    /// Nove nahlaseni (jen pro moderatora).
+    /// Obsah se 3+ nahlasenimi ceka na rozhodnuti (jen pro moderatora).
     case report
+    /// Moderator odstranil muj spot z komunity.
+    case spotRemoved
 
     var id: String { rawValue }
 
@@ -40,6 +42,8 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     var stars: Int = 0
     /// Crew (jen crew).
     var crewID: UUID?
+    /// Pocet nahlaseni (jen moderace). Volitelne, at jde nacist seznam ze starsich buildu.
+    var count: Int?
     var isRead = false
 
     static func rating(spotID: UUID, authorID: String, actor: String, title: String, stars: Int, date: Date) -> SpotrAlert {
@@ -58,8 +62,13 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
         SpotrAlert(id: "crew.\(crewID.uuidString).\(memberID)", kind: .crewJoined, date: date, actor: actor, title: title, crewID: crewID)
     }
 
-    static func report(targetID: String, spotID: UUID?, title: String, date: Date) -> SpotrAlert {
-        SpotrAlert(id: "report.\(targetID)", kind: .report, date: date, spotID: spotID, title: title)
+    /// Jedno upozorneni na kazde kolo nahlaseni (zaznam "k moderaci").
+    static func report(queueName: String, spotID: UUID?, title: String, count: Int, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "report.\(queueName)", kind: .report, date: date, spotID: spotID, title: title, count: count)
+    }
+
+    static func spotRemoved(spotID: UUID, title: String, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "removed.\(spotID.uuidString)", kind: .spotRemoved, date: date, spotID: spotID, title: title)
     }
 }
 

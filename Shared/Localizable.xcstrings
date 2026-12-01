@@ -871,6 +871,26 @@
         }
       }
     },
+    "A moderator removed it from the community. It stays on your map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor ho odstranil z komunity. Na tvojí mapě zůstává."
+          }
+        }
+      }
+    },
+    "A moderator removed this spot from the community. It stays on your map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor tenhle spot odstranil z komunity. Na tvojí mapě zůstává."
+          }
+        }
+      }
+    },
     "A new list is private. A list for your crew: Menu > Crews." : {
       "localizations" : {
         "cs" : {
@@ -1713,6 +1733,16 @@
         }
       }
     },
+    "Bring back" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrátit"
+          }
+        }
+      }
+    },
     "Bust" : {
       "localizations" : {
         "cs" : {
@@ -1969,6 +1999,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pokračovat"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkopírováno"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopírovat"
           }
         }
       }
@@ -2304,6 +2354,16 @@
         }
       }
     },
+    "Deciding needs the Moderator role for this ID in CloudKit Console. With 3 reports from different riders, content is hidden for everyone and moderators get a notification." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozhodovat jde jen s rolí Moderator pro tohle id v CloudKit Console. Po 3 nahlášeních od různých jezdců se obsah skryje všem a moderátorům přijde upozornění."
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "cs" : {
@@ -2514,6 +2574,16 @@
         }
       }
     },
+    "Duplicate spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicitní spot"
+          }
+        }
+      }
+    },
     "Duplicates: %lld within 25 m" : {
       "localizations" : {
         "cs" : {
@@ -2650,6 +2720,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Experimentální"
+          }
+        }
+      }
+    },
+    "Fewer than 3 reports" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méně než 3 nahlášení"
           }
         }
       }
@@ -3426,6 +3506,16 @@
         }
       }
     },
+    "It's hidden for you right away. After 3 reports from different riders it's hidden for everyone and a moderator decides. Nothing is deleted on its own. Reports are checked within 24 hours." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U tebe se skryje hned. Po 3 nahlášeních od různých jezdců se skryje všem a rozhodne moderátor. Samo se nic nesmaže. Nahlášení kontrolujeme do 24 hodin."
+          }
+        }
+      }
+    },
     "It's hidden for you right away. After 3 reports it's hidden for everyone until a moderator checks it. Reports are checked within 24 hours." : {
       "localizations" : {
         "cs" : {
@@ -3452,6 +3542,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
+          }
+        }
+      }
+    },
+    "Keep" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nechat"
           }
         }
       }
@@ -4417,12 +4517,42 @@
         }
       }
     },
+    "Nobody will see it anymore. You can bring it back later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už to nikdo neuvidí. Později to jde vrátit."
+          }
+        }
+      }
+    },
+    "Nobody will see it in the community anymore. The author keeps it on their own map and gets a notification. You can bring it back later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V komunitě ho už nikdo neuvidí. Autorovi zůstane na jeho mapě a přijde mu upozornění. Později ho jde vrátit."
+          }
+        }
+      }
+    },
     "None" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Žádné"
+          }
+        }
+      }
+    },
+    "Not a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není to spot"
           }
         }
       }
@@ -4797,6 +4927,16 @@
         }
       }
     },
+    "Other" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jiné"
+          }
+        }
+      }
+    },
     "Out of town" : {
       "localizations" : {
         "cs" : {
@@ -4823,6 +4963,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vlož odkaz na YouTube nebo Vimeo."
+          }
+        }
+      }
+    },
+    "Photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka"
           }
         }
       }
@@ -5157,6 +5307,23 @@
         }
       }
     },
+    "push.spotRemoved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moderator removed your spot from the community. It stays on your map."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor odstranil tvůj spot z komunity. Na tvojí mapě zůstává."
+          }
+        }
+      }
+    },
     "Put spots into lists like \"Prague street\" or \"Barcelona trip\". Lists in a crew are shared with everyone in it." : {
       "localizations" : {
         "cs" : {
@@ -5305,6 +5472,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odebrat fotku"
+          }
+        }
+      }
+    },
+    "Removed" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstraněno"
+          }
+        }
+      }
+    },
+    "Removed by the spot's author" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranil autor spotu"
           }
         }
       }
@@ -5875,6 +6062,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zobrazeno %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlas se do iCloudu"
           }
         }
       }
@@ -6539,6 +6736,16 @@
         }
       }
     },
+    "Still visible to everyone except the riders who reported it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pořád to vidí všichni kromě těch, kdo to nahlásili."
+          }
+        }
+      }
+    },
     "Stone sculpture you can ride." : {
       "localizations" : {
         "cs" : {
@@ -6665,6 +6872,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchronizuju s iCloudem"
+          }
+        }
+      }
+    },
+    "Take down" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit"
+          }
+        }
+      }
+    },
+    "Take down for everyone?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranit pro všechny?"
           }
         }
       }
@@ -7549,6 +7776,26 @@
         }
       }
     },
+    "Waiting for a decision" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na rozhodnutí"
+          }
+        }
+      }
+    },
+    "Waiting for a moderator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na moderátora"
+          }
+        }
+      }
+    },
     "Walking archive" : {
       "localizations" : {
         "cs" : {
@@ -7635,6 +7882,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Co tam je, na co si dát pozor"
+          }
+        }
+      }
+    },
+    "What's wrong? A few words" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co je špatně? Pár slov"
           }
         }
       }
@@ -7735,6 +7992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napiš čas jako minuty:sekundy, třeba 1:23."
+          }
+        }
+      }
+    },
+    "Wrong location" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Špatná poloha"
           }
         }
       }
@@ -7895,6 +8162,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jsi na mapě"
+          }
+        }
+      }
+    },
+    "Your anonymous ID in Spotr, no name or email. Send it to the Spotr team if you're going to be a moderator." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje anonymní id ve Spotru, bez jména a e-mailu. Pošli ho týmu Spotru, pokud budeš moderátor."
+          }
+        }
+      }
+    },
+    "Your spot removed by a moderator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstranění tvého spotu moderátorem"
+          }
+        }
+      }
+    },
+    "Your spot was removed" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj spot byl odstraněn"
           }
         }
       }
@@ -8507,16 +8804,16 @@
     "push.newReport" : {
       "extractionState" : "manual",
       "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Někdo nahlásil spot nebo fotku. Otevři Moderaci ve Spotru."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A spot or photo was reported. Open Moderation in Spotr."
+            "value" : "Something got 3 reports and is waiting for a moderator. Open Moderation in Spotr."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Něco má 3 nahlášení a čeká na moderátora. Otevři Moderaci ve Spotru."
           }
         }
       }

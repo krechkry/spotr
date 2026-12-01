@@ -223,90 +223,155 @@ struct BlockedUsersView: View {
 
 // MARK: - Moderace
 
-/// Moderatorsky pohled (Krystof): nahlasene spoty a fotky, skryt / vratit / smazat.
-/// Zapisovat jde jen s roli Moderator v CloudKit Console, appka to jen zkusi.
+/// Moderatorsky pohled: nahlasene spoty, fotky a zapisy street knowledge s duvody a pocty.
+/// Moderator rozhodne Nechat (vrati vsem, nahlaseni se vynuluji) nebo Odstranit (skryto natrvalo pro vsechny,
+/// autorovi zustane soukromy spot). Nic se nemaze. Zapisovat jde jen s roli Moderator v CloudKit Console.
 struct ModerationView: View {
     @State private var groups: [ReportGroup] = []
     @State private var names: [String: String] = [:]
     @State private var isLoading = true
     @State private var error: String?
+    @State private var confirmRemove: ReportGroup?
 
     private var community: Community { Community.shared }
 
     var body: some View {
         List {
             Section {
-                LabeledContent("Your iCloud ID") {
-                    Text(CloudSync.shared.myID.isEmpty ? "-" : CloudSync.shared.myID)
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
+                MyCloudIDRow()
             } footer: {
-                Text("Hiding and deleting needs the Moderator role for this ID in CloudKit Console (Public Database > Users). Content with 3 reports is hidden automatically until you decide.")
+                Text("Deciding needs the Moderator role for this ID in CloudKit Console. With 3 reports from different riders, content is hidden for everyone and moderators get a notification.")
             }
             if isLoading {
                 ProgressView().frame(maxWidth: .infinity)
             } else if let error {
                 Text(error).foregroundStyle(.secondary)
-            } else if groups.isEmpty {
+            } else if waiting.isEmpty && fewer.isEmpty && removed.isEmpty {
                 ContentUnavailableView("No reports", systemImage: "checkmark.shield")
             }
-            ForEach(groups) { group in
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Image(systemName: group.kind == "photo" ? "photo" : "mappin")
-                        Text(names[group.spotID] ?? String(localized: "Spot"))
-                            .font(.headline)
-                            .lineLimit(2)
-                        Spacer()
-                        Text(group.isHidden ? "Hidden" : "Visible")
-                            .font(.caption.weight(.heavy))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background((group.isHidden ? Color.red : Color.green).opacity(0.18), in: Capsule())
-                    }
-                    if group.kind == "photo" {
-                        StoredPhoto(id: group.targetID, variant: .thumb)
-                            .frame(width: 120, height: 90)
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .onAppear { community.allowPhoto(group.targetID) }
-                    }
-                    Text(reasonsText(group))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 8) {
-                        Button(group.isHidden ? "Restore" : "Hide") {
-                            Task {
-                                if await community.moderate(targetID: group.targetID, kind: group.kind, action: group.isHidden ? .restore : .hide) {
-                                    await load()
-                                }
-                            }
-                        }
-                        .buttonStyle(.bordered)
-                        if group.kind == "spot" {
-                            Button("Delete spot", role: .destructive) {
-                                Task {
-                                    if await community.deletePublicSpot(group.spotID) { await load() }
-                                }
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                    }
+            if !waiting.isEmpty {
+                Section("Waiting for a decision") {
+                    ForEach(waiting) { row($0) }
                 }
-                .padding(.vertical, 4)
+            }
+            if !fewer.isEmpty {
+                Section {
+                    ForEach(fewer) { row($0) }
+                } header: {
+                    Text("Fewer than 3 reports")
+                } footer: {
+                    Text("Still visible to everyone except the riders who reported it.")
+                }
+            }
+            if !removed.isEmpty {
+                Section("Removed") {
+                    ForEach(removed) { row($0) }
+                }
             }
         }
         .navigationTitle("Moderation")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
         .task { await load() }
+        .confirmationDialog("Take down for everyone?", isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible, presenting: confirmRemove) { group in
+            Button("Take down", role: .destructive) { decide(group, .remove) }
+            Button("Cancel", role: .cancel) {}
+        } message: { group in
+            Text(group.kind == "spot"
+                 ? "Nobody will see it in the community anymore. The author keeps it on their own map and gets a notification. You can bring it back later."
+                 : "Nobody will see it anymore. You can bring it back later.")
+        }
     }
 
-    private func reasonsText(_ group: ReportGroup) -> String {
-        let reasons = group.reasons.sorted { $0.value > $1.value }.map { "\($0.key.name) \($0.value)×" }.joined(separator: ", ")
-        return CountText.reports(group.reporters.count) + (reasons.isEmpty ? "" : ": " + reasons) + ", " + group.lastDate.formatted(date: .numeric, time: .shortened)
+    private var waiting: [ReportGroup] { groups.filter(\.needsDecision) }
+    private var fewer: [ReportGroup] { groups.filter { !$0.needsDecision && !$0.isRemoved && !$0.openReports.isEmpty } }
+    private var removed: [ReportGroup] { groups.filter(\.isRemoved) }
+
+    private func row(_ group: ReportGroup) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Image(systemName: Self.symbol(group.kind))
+                    .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(names[group.targetID] ?? names[group.spotID] ?? String(localized: "Spot"))
+                        .font(.headline)
+                        .lineLimit(2)
+                    Text(Self.kindName(group.kind))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(group.isRemoved ? "Removed" : group.isHidden ? "Hidden" : "Visible")
+                    .font(.caption.weight(.heavy))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background((group.isHidden ? Color.red : Color.green).opacity(0.18), in: Capsule())
+            }
+            if group.kind == "photo" {
+                StoredPhoto(id: group.targetID, variant: .thumb)
+                    .frame(width: 120, height: 90)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .onAppear { community.allowPhoto(group.targetID) }
+            }
+            if !group.openReports.isEmpty {
+                Text(CountText.reports(group.openReports.count) + ", " + group.lastDate.formatted(date: .numeric, time: .shortened))
+                    .font(.footnote.weight(.semibold))
+                ForEach(group.reasonCounts, id: \.0) { reason, count in
+                    Text(verbatim: "\(reason.name) \(count)×")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(Array(group.notes.enumerated()), id: \.offset) { _, note in
+                    Text(verbatim: "\u{201C}\(note)\u{201D}")
+                        .font(.footnote.italic())
+                        .foregroundStyle(.secondary)
+                }
+            }
+            HStack(spacing: 8) {
+                Button {
+                    decide(group, .restore)
+                } label: {
+                    Label(group.isRemoved ? "Bring back" : "Keep", systemImage: "checkmark")
+                }
+                .buttonStyle(.bordered)
+                .tint(.green)
+                if !group.isRemoved {
+                    Button(role: .destructive) {
+                        confirmRemove = group
+                    } label: {
+                        Label("Take down", systemImage: "eye.slash")
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            .font(.subheadline.weight(.bold))
+            .labelStyle(.titleAndIcon)
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func decide(_ group: ReportGroup, _ action: ModerationAction) {
+        Task {
+            if await community.moderate(targetID: group.targetID, kind: group.kind, spotID: group.spotID, targetUserID: group.targetUserID, action: action) {
+                await load()
+            }
+        }
+    }
+
+    static func symbol(_ kind: String) -> String {
+        switch kind {
+        case "photo": "photo"
+        case "knowledge": "flame.fill"
+        default: "mappin"
+        }
+    }
+
+    static func kindName(_ kind: String) -> String {
+        switch kind {
+        case "photo": String(localized: "Photo")
+        case "knowledge": String(localized: "ABD or video part")
+        default: String(localized: "Spot")
+        }
     }
 
     private func load() async {
@@ -314,12 +379,50 @@ struct ModerationView: View {
             groups = try await community.fetchReports()
             error = nil
             for group in groups where names[group.spotID] == nil {
-                if let fields = await community.fetchSpotSummary(group.spotID) { names[group.spotID] = fields.name }
+                if let fields = await community.fetchSpotSummary(group.spotID) {
+                    names[group.spotID] = fields.name
+                } else if let name = community.localName(group.spotID) {
+                    names[group.spotID] = name
+                }
+            }
+            for group in groups where group.kind == "knowledge" && names[group.targetID] == nil {
+                if let title = await community.fetchKnowledgeTitle(group.targetID) ?? community.localName(group.targetID) { names[group.targetID] = title }
             }
         } catch {
             self.error = String(localized: "Can't load reports right now.")
         }
         isLoading = false
+    }
+}
+
+/// Moje iCloud id v ramci appky: podle nej Krystof prida moderatorovi roli v CloudKit Console.
+struct MyCloudIDRow: View {
+    @State private var copied = false
+
+    var body: some View {
+        let id = CloudSync.shared.myID
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Your iCloud ID")
+                Text(id.isEmpty ? String(localized: "Sign in to iCloud") : id)
+                    .font(id.isEmpty ? .caption : .caption.monospaced())
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            Spacer()
+            if !id.isEmpty {
+                Button {
+                    UIPasteboard.general.string = id
+                    copied = true
+                } label: {
+                    Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        .font(.subheadline.weight(.bold))
+                }
+                .buttonStyle(.bordered)
+            }
+        }
     }
 }
 

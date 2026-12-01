@@ -150,6 +150,12 @@ struct CommunityCardSection: View {
                     Text("Only you can see this spot")
                         .font(.body.weight(.medium))
                 }
+                if community.isRemoved(spot) {
+                    Text("A moderator removed this spot from the community. It stays on your map.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 8)
             if spot.isPublished {
@@ -160,7 +166,7 @@ struct CommunityCardSection: View {
                     .accessibilityLabel("Stop sharing")
             }
         }
-        if !spot.isPublished && spot.zone.isMine {
+        if !spot.isPublished && spot.zone.isMine && !community.isRemoved(spot) {
             Button {
                 guarded(.publish)
             } label: {
@@ -417,19 +423,29 @@ struct NotASpotRow: View {
 
 // MARK: - Nahlaseni
 
-/// Nahlaseni spotu nebo fotky: duvod a odeslani. U me se skryje hned.
+/// Nahlaseni spotu, fotky nebo zapisu street knowledge: povinny duvod (u Jine kratky text) a odeslani.
+/// U me se skryje hned, vsem po 3 nahlasenich od ruznych lidi, dokud moderator nerozhodne. Nic se nemaze.
 struct ReportSheet: View {
     let spot: Spot
     /// Fotka, na ktere karta byla (jde nahlasit jen ji).
     var photoID: String?
+    /// Nahlaseni jednoho zapisu street knowledge (ne spotu).
+    var knowledge: SpotKnowledge?
     @Environment(\.dismiss) private var dismiss
     @State private var reason: ReportReason?
+    @State private var note = ""
     @State private var onlyPhoto = false
+    @FocusState private var isNoteFocused: Bool
 
     var body: some View {
         NavigationStack {
             Form {
-                if photoID != nil {
+                if let knowledge {
+                    Section {
+                        Text((knowledge.kind == .abd ? "ABD: " : "") + knowledge.title)
+                            .font(.body.weight(.semibold))
+                    }
+                } else if photoID != nil {
                     Section {
                         Picker("What", selection: $onlyPhoto) {
                             Text("The spot").tag(false)
@@ -439,9 +455,10 @@ struct ReportSheet: View {
                     }
                 }
                 Section {
-                    ForEach(ReportReason.allCases) { item in
+                    ForEach(reasons) { item in
                         Button {
                             reason = item
+                            if item.needsNote { isNoteFocused = true }
                         } label: {
                             HStack {
                                 Text(item.name)
@@ -454,10 +471,15 @@ struct ReportSheet: View {
                             }
                         }
                     }
+                    if reason?.needsNote == true {
+                        TextField("What's wrong? A few words", text: $note, axis: .vertical)
+                            .focused($isNoteFocused)
+                            .lineLimit(2...4)
+                    }
                 } header: {
                     Text("Why")
                 } footer: {
-                    Text("It's hidden for you right away. After 3 reports it's hidden for everyone until a moderator checks it. Reports are checked within 24 hours.")
+                    Text("It's hidden for you right away. After 3 reports from different riders it's hidden for everyone and a moderator decides. Nothing is deleted on its own. Reports are checked within 24 hours.")
                 }
             }
             .navigationTitle("Report")
@@ -467,21 +489,40 @@ struct ReportSheet: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Send") {
-                        guard let reason else { return }
-                        if onlyPhoto, let photoID {
-                            Community.shared.report(kind: "photo", targetID: photoID, spot: spot, targetUserID: "", reason: reason)
-                        } else {
-                            Community.shared.report(kind: "spot", targetID: spot.id.uuidString, spot: spot, targetUserID: spot.addedByID, reason: reason)
-                        }
-                        dismiss()
-                    }
-                    .fontWeight(.bold)
-                    .disabled(reason == nil)
+                    Button("Send") { send() }
+                        .fontWeight(.bold)
+                        .disabled(!canSend)
                 }
             }
         }
         .fontDesign(.rounded)
+    }
+
+    /// Duvody podle toho, co se nahlasuje (u fotky a zapisu nedavaji smysl Spatna poloha a Duplicita).
+    private var reasons: [ReportReason] {
+        let spotOnly: Set<ReportReason> = [.notASpot, .wrongLocation, .duplicate, .privateProperty]
+        if knowledge != nil || onlyPhoto { return ReportReason.choices.filter { !spotOnly.contains($0) } }
+        return ReportReason.choices
+    }
+
+    private var trimmedNote: String { note.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var canSend: Bool {
+        guard let reason, reasons.contains(reason) else { return false }
+        return !reason.needsNote || !trimmedNote.isEmpty
+    }
+
+    private func send() {
+        guard let reason, canSend else { return }
+        let text = reason.needsNote ? trimmedNote : ""
+        if let knowledge {
+            Community.shared.report(kind: "knowledge", targetID: knowledge.id.uuidString, spot: spot, targetUserID: knowledge.authorID, reason: reason, note: text)
+        } else if onlyPhoto, let photoID {
+            Community.shared.report(kind: "photo", targetID: photoID, spot: spot, targetUserID: "", reason: reason, note: text)
+        } else {
+            Community.shared.report(kind: "spot", targetID: spot.id.uuidString, spot: spot, targetUserID: spot.addedByID, reason: reason, note: text)
+        }
+        dismiss()
     }
 }
 

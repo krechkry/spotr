@@ -50,8 +50,10 @@ final class Community {
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var database: CKDatabase?
     @ObservationIgnored private var tileFetched: [String: Date] = [:]
-    @ObservationIgnored private var reporters: [String: Set<String>] = [:]
-    @ObservationIgnored private var moderation: [String: ModerationAction] = [:]
+    /// Nahlaseni podle obsahu: nahlasovatel -> kdy (po Nechat se pocitaji jen novejsi).
+    @ObservationIgnored private var reporters: [String: [String: Date]] = [:]
+    /// Rozhodnuti moderatoru podle obsahu.
+    @ObservationIgnored private(set) var moderation: [String: ModerationDecision] = [:]
     @ObservationIgnored private var myReports: Set<String>
     @ObservationIgnored private var knownPhotos: Set<String> = []
     @ObservationIgnored private var photoRequests: Set<String> = []
@@ -179,7 +181,7 @@ final class Community {
             async let spots = query(PublicRecord.spot, predicate)
             async let ratings = query(PublicRecord.rating, predicate)
             async let updates = query(PublicRecord.update, predicate)
-            async let reports = query(PublicRecord.report, predicate, desiredKeys: ["targetID", "reporterID"])
+            async let reports = query(PublicRecord.report, predicate, desiredKeys: ["targetID", "reporterID", "createdAt", "reason", "spotID"])
             let result = try await (spots, ratings, updates, reports)
             if moderationFetched.map({ Date().timeIntervalSince($0) > Self.tileMaxAge }) ?? true {
                 await refreshModeration()
@@ -274,7 +276,7 @@ final class Community {
 
         for record in reportRecords {
             guard let target = record["targetID"] as? String, let reporter = record["reporterID"] as? String else { continue }
-            reporters[target, default: []].insert(reporter)
+            reporters[target, default: [:]][reporter] = record["createdAt"] as? Date ?? record.creationDate ?? Date()
         }
         recomputeHidden()
         try? context.save()
@@ -316,6 +318,11 @@ final class Community {
     /// Zverejni muj spot. Fotky z importu (cizi mapy) se ve vychozim stavu nezverejnuji.
     func publish(_ spot: Spot, anonymous: Bool, includePhotos: Bool) {
         guard let context, !spot.isCommunity else { return }
+        // Spot odstraneny moderatorem uz verejny byt nemuze (zustava jen u autora).
+        if isRemoved(spot) {
+            notice = String(localized: "A moderator removed this spot from the community. It stays on your map.")
+            return
+        }
         spot.publishedAt = Date()
         spot.publishedAnonymously = anonymous
         spot.privatePhotoIDs = includePhotos ? [] : spot.photoIDs
@@ -700,16 +707,23 @@ final class Community {
         return hiddenIDs.contains(spot.id.uuidString) || blockedUsers[spot.addedByID] != nil
     }
 
-    private func recomputeHidden() {
+    func recomputeHidden() {
         var hidden = myReports
         for target in Set(reporters.keys).union(moderation.keys) {
-            if Moderation.isHidden(reporters: reporters[target] ?? [], action: moderation[target]) { hidden.insert(target) }
+            if Moderation.isHidden(reports: reporters[target] ?? [:], decision: moderation[target]) { hidden.insert(target) }
         }
         hiddenIDs = hidden
     }
 
-    /// Nahlasi spot nebo fotku. U me se skryje hned, pro ostatni po 3 nahlasenich nebo rozhodnutim moderatora.
-    func report(kind: String, targetID: String, spot: Spot, targetUserID: String, reason: ReportReason) {
+    /// Muj spot odstranil moderator: pro ostatni je skryty natrvalo, znovu zverejnit nejde.
+    func isRemoved(_ spot: Spot) -> Bool {
+        moderation[spot.id.uuidString]?.action.removes == true
+    }
+
+    /// Nahlasi spot, fotku nebo zapis street knowledge. U me se skryje hned, pro ostatni po 3 nahlasenich
+    /// od ruznych lidi, dokud moderator nerozhodne. Nic se nemaze.
+    /// - Parameter note: kratky text (povinny u duvodu Jine).
+    func report(kind: String, targetID: String, spot: Spot, targetUserID: String, reason: ReportReason, note: String = "") {
         myReports.insert(targetID)
         UserDefaults.standard.set(Array(myReports), forKey: Keys.reports)
         recomputeHidden()
@@ -724,16 +738,45 @@ final class Community {
         record["targetUserID"] = targetUserID
         record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
         record["reason"] = reason.rawValue
+        let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !text.isEmpty { record["note"] = String(text.prefix(300)) }
         record["reporterID"] = myID
         record["createdAt"] = Date()
+        let me = myID
         Task {
             do {
                 try await save(record)
                 notice = String(localized: "Thanks. Reported and hidden for you.")
+                await queueIfNeeded(kind: kind, targetID: targetID, spot: spot, targetUserID: targetUserID, me: me)
             } catch {
                 notice = String(localized: "Hidden for you. The report couldn't be sent, try again later.")
             }
         }
+    }
+
+    /// Po nahlaseni spocita nahlaseni od ruznych lidi. Pri 3 a vic zalozi zaznam "k moderaci", na ktery maji
+    /// moderatori push (ne na kazde nahlaseni). Stejne jmeno zaznamu pro jedno kolo = jeden push.
+    private func queueIfNeeded(kind: String, targetID: String, spot: Spot, targetUserID: String, me: String) async {
+        guard let records = try? await query(PublicRecord.report, NSPredicate(format: "targetID == %@", targetID), desiredKeys: ["reporterID", "createdAt", "reason"]) else { return }
+        var reports: [String: Date] = [me: Date()]
+        for record in records where (record["reason"] as? String) != ReportReason.removedBySpotOwner.rawValue {
+            guard let reporter = record["reporterID"] as? String, !reporter.isEmpty else { continue }
+            reports[reporter] = record["createdAt"] as? Date ?? record.creationDate ?? Date()
+        }
+        reporters[targetID] = reports
+        let decision = moderation[targetID]
+        recomputeHidden()
+        guard Moderation.needsDecision(reports: reports, decision: decision) else { return }
+        let queue = CKRecord(recordType: PublicRecord.queue, recordID: CKRecord.ID(recordName: Moderation.queueName(targetID: targetID, decision: decision)))
+        queue["targetID"] = targetID
+        queue["targetKind"] = kind
+        queue["spotID"] = spot.id.uuidString
+        queue["targetUserID"] = targetUserID
+        queue["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        queue["reportCount"] = Int64(Moderation.openReporters(reports, decision: decision).count)
+        queue["createdAt"] = Date()
+        // Uz existuje (zalozil ho nekdo pred chvili): zapis se nepovede, push uz odesel.
+        do { try await save(queue) } catch { print("Queue not saved: \(error)") }
     }
 
     /// Zablokuje jezdce: jeho spoty, fotky a hodnoceni uz neuvidim. Jde vratit v menu.
@@ -762,11 +805,11 @@ final class Community {
     func refreshModeration() async {
         guard database != nil else { return }
         do {
-            let records = try await query(PublicRecord.moderation, NSPredicate(value: true), desiredKeys: ["targetID", "action"])
-            var result: [String: ModerationAction] = [:]
+            let records = try await query(PublicRecord.moderation, NSPredicate(value: true), desiredKeys: ["targetID", "action", "createdAt"])
+            var result: [String: ModerationDecision] = [:]
             for record in records {
                 guard let target = record["targetID"] as? String, let action = ModerationAction(rawValue: record["action"] as? String ?? "") else { continue }
-                result[target] = action
+                result[target] = ModerationDecision(action: action, date: record["createdAt"] as? Date ?? record.modificationDate ?? Date())
             }
             moderation = result
             moderationFetched = Date()
@@ -778,53 +821,59 @@ final class Community {
 
     /// Nahlaseny obsah pro moderatora: posledni nahlaseni, seskupena podle spotu nebo fotky.
     func fetchReports() async throws -> [ReportGroup] {
+        #if DEBUG
+        if let demoGroups { return demoGroups.map { var g = $0; g.decision = moderation[g.targetID]; return g } }
+        #endif
         let records = try await query(PublicRecord.report, NSPredicate(value: true), sort: [NSSortDescriptor(key: "createdAt", ascending: false)], limit: 400)
         await refreshModeration()
         var groups: [String: ReportGroup] = [:]
         for record in records {
             guard let target = record["targetID"] as? String else { continue }
+            let reason = ReportReason(rawValue: record["reason"] as? String ?? "")
+            // Autor spotu odstranil cizi zapis u sveho spotu: neni to nahlaseni pro moderatora.
+            if reason == .removedBySpotOwner { continue }
             var group = groups[target] ?? ReportGroup(
                 targetID: target,
                 kind: record["targetKind"] as? String ?? "spot",
                 spotID: record["spotID"] as? String ?? "",
                 targetUserID: record["targetUserID"] as? String ?? "",
-                reasons: [:],
-                reporters: [],
-                lastDate: .distantPast,
-                action: moderation[target]
+                reports: [],
+                decision: moderation[target]
             )
-            if let reason = ReportReason(rawValue: record["reason"] as? String ?? "") { group.reasons[reason, default: 0] += 1 }
-            group.reporters.insert(record["reporterID"] as? String ?? "")
-            group.lastDate = max(group.lastDate, record["createdAt"] as? Date ?? .distantPast)
+            group.reports.append(ReportGroup.Entry(
+                reporterID: record["reporterID"] as? String ?? "",
+                reason: reason,
+                note: record["note"] as? String ?? "",
+                date: record["createdAt"] as? Date ?? record.creationDate ?? .distantPast
+            ))
             groups[target] = group
         }
         return groups.values.sorted { $0.lastDate > $1.lastDate }
     }
 
-    /// Moderator skryje nebo vrati obsah. Vyzaduje roli Moderator v CloudKit Console.
-    func moderate(targetID: String, kind: String, action: ModerationAction) async -> Bool {
+    /// Moderator rozhodne: Nechat (vrati vsem, nahlaseni se vynuluji) nebo Odstranit (skryto natrvalo pro vsechny,
+    /// autorovi zustane jeho soukromy spot a prijde mu upozorneni). Nic se nemaze, rozhodnuti jde zmenit.
+    /// Vyzaduje roli Moderator v CloudKit Console.
+    func moderate(targetID: String, kind: String, spotID: String, targetUserID: String, action: ModerationAction) async -> Bool {
+        let now = Date()
+        #if DEBUG
+        if demoGroups != nil {
+            moderation[targetID] = ModerationDecision(action: action, date: now)
+            recomputeHidden()
+            return true
+        }
+        #endif
         let record = CKRecord(recordType: PublicRecord.moderation, recordID: CKRecord.ID(recordName: PublicRecord.moderationName(targetID)))
         record["targetID"] = targetID
         record["targetKind"] = kind
+        record["spotID"] = spotID
+        record["targetUserID"] = targetUserID
         record["action"] = action.rawValue
-        record["createdAt"] = Date()
+        record["createdAt"] = now
         do {
             try await save(record)
-            moderation[targetID] = action
+            moderation[targetID] = ModerationDecision(action: action, date: now)
             recomputeHidden()
-            return true
-        } catch {
-            notice = String(localized: "Not allowed. Your iCloud account needs the Moderator role.")
-            return false
-        }
-    }
-
-    /// Moderator smaze verejny spot (nevratne).
-    func deletePublicSpot(_ spotID: String) async -> Bool {
-        guard let database, let uuid = UUID(uuidString: spotID) else { return false }
-        do {
-            let (_, results) = try await database.modifyRecords(saving: [], deleting: [CKRecord.ID(recordName: PublicRecord.spotName(uuid))])
-            if case .failure(let error)? = results.values.first { throw error }
             return true
         } catch {
             notice = String(localized: "Not allowed. Your iCloud account needs the Moderator role.")
@@ -840,6 +889,22 @@ final class Community {
         let fields = PublicSpotFields(record: record)
         knownPhotos.formUnion(fields.photoIDs)
         return fields
+    }
+
+    /// Nazev nahlaseneho zapisu street knowledge pro moderatora ("ABD: trik" nebo nazev videa).
+    func fetchKnowledgeTitle(_ id: String) async -> String? {
+        guard let database, let uuid = UUID(uuidString: id) else { return nil }
+        guard let record = try? await database.record(for: CKRecord.ID(recordName: PublicRecord.knowledgeName(uuid))) else { return nil }
+        let title = record["title"] as? String ?? ""
+        return (record["kind"] as? String) == KnowledgeKind.abd.rawValue ? "ABD: \(title)" : title
+    }
+
+    /// Nazev spotu nebo zapisu v telefonu (kdyz verejny zaznam nejde nacist).
+    func localName(_ id: String) -> String? {
+        guard let context, let uuid = UUID(uuidString: id) else { return nil }
+        if let spot = spot(uuid, in: context) { return spot.name }
+        let item = ((try? context.fetch(FetchDescriptor<SpotKnowledge>(predicate: #Predicate { $0.id == uuid }))) ?? []).first
+        return item.map { ($0.kind == .abd ? "ABD: " : "") + $0.title }
     }
 
     /// Fotku nahlasenou moderatorovi jde zobrazit.
@@ -962,10 +1027,14 @@ final class Community {
     }
 
     #if DEBUG
+    /// Jen simulator (`-demoCommunity`): nahlaseni pro stranku Moderace.
+    @ObservationIgnored var demoGroups: [ReportGroup]?
+
     /// Jen simulator (`-demoCommunity`): ukazkova data bez verejne databaze.
-    func setDemo(pending: [PendingPhoto], reports: [String: Set<String>], contributions: Contributions, rank: Int? = 12) {
+    func setDemo(pending: [PendingPhoto], reports: [String: [String: Date]], contributions: Contributions, rank: Int? = 12, groups: [ReportGroup]? = nil) {
         self.pending = pending
         reporters = reports
+        demoGroups = groups
         self.contributions = contributions
         myRank = rank
         recomputeHidden()
@@ -980,13 +1049,20 @@ enum PushTopic: String, CaseIterable {
     /// Nova fotka k memu spotu (id z faze 3, zustava kvuli uz zalozenym odberum).
     case photos = "photos-for-my-spots"
     case ratings = "ratings-for-my-spots"
-    case reports = "reports-for-moderators"
+    /// Obsah se 3+ nahlasenimi ceka na moderatora (zaznam `ModQueue`, od buildu 14).
+    case reports = "queue-for-moderators"
+    /// Moderator odstranil muj spot.
+    case removed = "removed-my-spots"
+
+    /// Stary odber (do buildu 13): push moderatorovi pri kazdem nahlaseni. Pri srovnani se smaze.
+    static let legacyIDs = ["reports-for-moderators"]
 
     var kind: AlertKind {
         switch self {
         case .photos: .photoToApprove
         case .ratings: .rating
         case .reports: .report
+        case .removed: .spotRemoved
         }
     }
 }
@@ -1039,17 +1115,33 @@ extension Community {
         return alerts
     }
 
-    /// Nova nahlaseni za posledni 2 tydny (jen moderator), jedno upozorneni na nahlaseny spot nebo fotku.
+    /// Obsah se 3+ nahlasenimi za posledni 2 tydny (jen moderator), jedno upozorneni na kazde kolo nahlaseni.
     func reportAlerts() async throws -> [SpotrAlert] {
         guard database != nil, isModerator else { return [] }
         let since = Date().addingTimeInterval(-14 * 86_400)
-        let records = try await query(PublicRecord.report, NSPredicate(format: "createdAt > %@", since as NSDate), desiredKeys: ["targetID", "spotID", "createdAt"], sort: [NSSortDescriptor(key: "createdAt", ascending: false)], limit: 200)
+        let records = try await query(PublicRecord.queue, NSPredicate(format: "createdAt > %@", since as NSDate), desiredKeys: ["targetID", "spotID", "reportCount", "createdAt"], sort: [NSSortDescriptor(key: "createdAt", ascending: false)], limit: 200)
         let names = spotNames()
-        var seen = Set<String>()
         return records.compactMap { record in
-            guard let target = record["targetID"] as? String, seen.insert(target).inserted else { return nil }
+            guard let target = record["targetID"] as? String else { return nil }
+            // Uz rozhodnuto (Odstranit, nebo Nechat po tomto kole): neni co resit.
+            if let decision = moderation[target], decision.action.removes || decision.date > (record["createdAt"] as? Date ?? .distantPast) { return nil }
             let spotID = UUID(uuidString: record["spotID"] as? String ?? "")
-            return .report(targetID: target, spotID: spotID, title: spotID.flatMap { names[$0] } ?? "", date: record["createdAt"] as? Date ?? Date())
+            return .report(queueName: record.recordID.recordName, spotID: spotID, title: spotID.flatMap { names[$0] } ?? "",
+                           count: Int(record["reportCount"] as? Int64 ?? 3), date: record["createdAt"] as? Date ?? Date())
+        }
+    }
+
+    /// Moje spoty, ktere moderator odstranil (jen spoty, ne fotky a zapisy).
+    func removedAlerts() async throws -> [SpotrAlert] {
+        guard database != nil, !myID.isEmpty else { return [] }
+        let records = try await query(PublicRecord.moderation, NSPredicate(format: "targetUserID == %@", myID), desiredKeys: ["targetID", "targetKind", "action", "createdAt"], limit: 200)
+        let names = spotNames()
+        return records.compactMap { record in
+            guard (record["targetKind"] as? String) == "spot",
+                  ModerationAction(rawValue: record["action"] as? String ?? "")?.removes == true,
+                  let spotID = UUID(uuidString: record["targetID"] as? String ?? "") else { return nil }
+            let date = record["createdAt"] as? Date ?? record.modificationDate ?? Date()
+            return .spotRemoved(spotID: spotID, title: names[spotID] ?? "", date: date)
         }
     }
 
@@ -1059,6 +1151,9 @@ extension Community {
         let me = myID
         do {
             let existing = Set(try await database.allSubscriptions().map(\.subscriptionID))
+            for legacy in PushTopic.legacyIDs where existing.contains(legacy) {
+                _ = try? await database.deleteSubscription(withID: legacy)
+            }
             for topic in PushTopic.allCases {
                 let has = existing.contains(topic.rawValue)
                 do {
@@ -1081,9 +1176,12 @@ extension Community {
         let (type, predicate, key): (String, NSPredicate, String) = switch topic {
         case .photos: (PublicRecord.photo, NSPredicate(format: "spotOwnerID == %@", me), "push.newPhoto")
         case .ratings: (PublicRecord.rating, NSPredicate(format: "spotOwnerID == %@", me), "push.newRating")
-        case .reports: (PublicRecord.report, NSPredicate(value: true), "push.newReport")
+        case .reports: (PublicRecord.queue, NSPredicate(value: true), "push.newReport")
+        case .removed: (PublicRecord.moderation, NSPredicate(format: "targetUserID == %@ AND targetKind == %@ AND action == %@", me, "spot", ModerationAction.remove.rawValue), "push.spotRemoved")
         }
-        let subscription = CKQuerySubscription(recordType: type, predicate: predicate, subscriptionID: topic.rawValue, options: [.firesOnRecordCreation])
+        // Odstraneni muze prijit i zmenou drivejsiho rozhodnuti (Nechat -> Odstranit).
+        let options: CKQuerySubscription.Options = topic == .removed ? [.firesOnRecordCreation, .firesOnRecordUpdate] : [.firesOnRecordCreation]
+        let subscription = CKQuerySubscription(recordType: type, predicate: predicate, subscriptionID: topic.rawValue, options: options)
         let info = CKSubscription.NotificationInfo()
         info.alertLocalizationKey = key
         info.soundName = "default"
@@ -1093,19 +1191,51 @@ extension Community {
     }
 }
 
-/// Nahlaseny spot nebo fotka pro moderatora.
+/// Nahlaseny spot, fotka nebo zapis street knowledge pro moderatora.
 struct ReportGroup: Identifiable {
+    struct Entry {
+        let reporterID: String
+        let reason: ReportReason?
+        let note: String
+        let date: Date
+    }
+
     let targetID: String
+    /// "spot", "photo" nebo "knowledge".
     let kind: String
     let spotID: String
     let targetUserID: String
-    var reasons: [ReportReason: Int]
-    var reporters: Set<String>
-    var lastDate: Date
-    var action: ModerationAction?
+    var reports: [Entry]
+    var decision: ModerationDecision?
 
     var id: String { targetID }
-    var isHidden: Bool { Moderation.isHidden(reporters: reporters, action: action) }
+
+    /// Nahlaseni od posledniho Nechat (jeden clovek = jedno).
+    var openReports: [Entry] {
+        let open = Moderation.openReporters(reportDates, decision: decision)
+        return reports.filter { open.contains($0.reporterID) }
+    }
+
+    private var reportDates: [String: Date] {
+        var result: [String: Date] = [:]
+        for entry in reports { result[entry.reporterID] = max(result[entry.reporterID] ?? .distantPast, entry.date) }
+        return result
+    }
+
+    var lastDate: Date { reports.map(\.date).max() ?? .distantPast }
+    var isHidden: Bool { Moderation.isHidden(reports: reportDates, decision: decision) }
+    var isRemoved: Bool { decision?.action.removes == true }
+    var needsDecision: Bool { Moderation.needsDecision(reports: reportDates, decision: decision) }
+
+    /// Duvody s pocty (od posledniho Nechat), nejcastejsi napred.
+    var reasonCounts: [(ReportReason, Int)] {
+        var counts: [ReportReason: Int] = [:]
+        for entry in openReports { if let reason = entry.reason { counts[reason, default: 0] += 1 } }
+        return counts.sorted { $0.value == $1.value ? $0.key.rawValue < $1.key.rawValue : $0.value > $1.value }
+    }
+
+    /// Texty u duvodu Jine (a u starsich duvodu, kdyz je nekdo napsal).
+    var notes: [String] { openReports.map(\.note).filter { !$0.isEmpty } }
 }
 
 /// Radek zebricku.

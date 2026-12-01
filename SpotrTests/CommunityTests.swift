@@ -140,14 +140,79 @@ final class CommunityTests: XCTestCase {
     // MARK: Nahlaseni a moderace
 
     func testModerationRule() {
-        XCTAssertFalse(Moderation.isHidden(reporters: ["a", "b"], action: nil))
-        XCTAssertTrue(Moderation.isHidden(reporters: ["a", "b", "c"], action: nil))
-        // Moderator obsah vratil: nahlaseni se nepocitaji.
-        XCTAssertFalse(Moderation.isHidden(reporters: ["a", "b", "c", "d"], action: .restore))
-        XCTAssertTrue(Moderation.isHidden(reporters: [], action: .hide))
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        func reports(_ names: [String], at date: Date = t0) -> [String: Date] {
+            Dictionary(uniqueKeysWithValues: names.map { ($0, date) })
+        }
+        XCTAssertFalse(Moderation.isHidden(reports: reports(["a", "b"]), decision: nil))
+        XCTAssertTrue(Moderation.isHidden(reports: reports(["a", "b", "c"]), decision: nil))
+        // Odstranit (i starsi Skryt) = skryto natrvalo pro vsechny.
+        XCTAssertTrue(Moderation.isHidden(reports: [:], decision: ModerationDecision(action: .remove, date: t0)))
+        XCTAssertTrue(Moderation.isHidden(reports: [:], decision: ModerationDecision(action: .hide, date: t0)))
+        // Autor spotu odstranil cizi zapis: skryte hned.
+        XCTAssertTrue(Moderation.isHidden(reports: [:], decision: nil, removedByOwner: true))
         // Jeden clovek nahlasi vickrat = jedno nahlaseni (jmeno zaznamu obsahuje nahlasovatele).
         XCTAssertEqual(PublicRecord.reportName(kind: "spot", targetID: "t", reporterID: "a"),
                        PublicRecord.reportName(kind: "spot", targetID: "t", reporterID: "a"))
+    }
+
+    func testKeepResetsReports() {
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        let keep = ModerationDecision(action: .restore, date: t0.addingTimeInterval(60))
+        var reports: [String: Date] = ["a": t0, "b": t0, "c": t0, "d": t0]
+        // Nechat: stara nahlaseni se nepocitaji, obsah vidi vsichni.
+        XCTAssertFalse(Moderation.isHidden(reports: reports, decision: keep))
+        XCTAssertFalse(Moderation.needsDecision(reports: reports, decision: keep))
+        XCTAssertTrue(Moderation.openReporters(reports, decision: keep).isEmpty)
+        // Dalsi 3 nahlaseni po rozhodnuti: zase skryto a zase k moderaci.
+        let later = t0.addingTimeInterval(3600)
+        reports["a"] = later
+        reports["e"] = later
+        XCTAssertFalse(Moderation.isHidden(reports: reports, decision: keep))
+        reports["f"] = later
+        XCTAssertTrue(Moderation.isHidden(reports: reports, decision: keep))
+        XCTAssertTrue(Moderation.needsDecision(reports: reports, decision: keep))
+    }
+
+    func testQueueOnlyFromThirdReport() {
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        // Push moderatorum az od 3 nahlaseni, ne pri kazdem.
+        XCTAssertFalse(Moderation.needsDecision(reports: ["a": t0], decision: nil))
+        XCTAssertFalse(Moderation.needsDecision(reports: ["a": t0, "b": t0], decision: nil))
+        XCTAssertTrue(Moderation.needsDecision(reports: ["a": t0, "b": t0, "c": t0], decision: nil))
+        // Uz odstraneny obsah moderatora neceka.
+        XCTAssertFalse(Moderation.needsDecision(reports: ["a": t0, "b": t0, "c": t0], decision: ModerationDecision(action: .remove, date: t0)))
+        // Jedno kolo = jedno jmeno zaznamu (vic lidi najednou = jeden push), po Nechat nove kolo.
+        XCTAssertEqual(Moderation.queueName(targetID: "x", decision: nil), Moderation.queueName(targetID: "x", decision: nil))
+        let keep = ModerationDecision(action: .restore, date: t0)
+        XCTAssertNotEqual(Moderation.queueName(targetID: "x", decision: nil), Moderation.queueName(targetID: "x", decision: keep))
+    }
+
+    func testReportReasons() {
+        // Duvod je povinny, Jine potrebuje text, interni duvod autora spotu se nenabizi.
+        XCTAssertTrue(ReportReason.choices.contains(.notASpot))
+        XCTAssertTrue(ReportReason.choices.contains(.wrongLocation))
+        XCTAssertTrue(ReportReason.choices.contains(.duplicate))
+        XCTAssertEqual(ReportReason.choices.last, .other)
+        XCTAssertFalse(ReportReason.choices.contains(.removedBySpotOwner))
+        XCTAssertTrue(ReportReason.other.needsNote)
+        XCTAssertFalse(ReportReason.spam.needsNote)
+    }
+
+    func testReportGroupCounts() {
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        var group = ReportGroup(targetID: "s", kind: "spot", spotID: "s", targetUserID: "u", reports: [
+            .init(reporterID: "a", reason: .notASpot, note: "", date: t0),
+            .init(reporterID: "b", reason: .notASpot, note: "", date: t0),
+            .init(reporterID: "c", reason: .other, note: "parking garage", date: t0),
+        ])
+        XCTAssertTrue(group.needsDecision)
+        XCTAssertEqual(group.reasonCounts.first?.0, .notASpot)
+        XCTAssertEqual(group.reasonCounts.first?.1, 2)
+        XCTAssertEqual(group.notes, ["parking garage"])
+        group.decision = ModerationDecision(action: .remove, date: t0)
+        XCTAssertTrue(group.isRemoved)
+        XCTAssertFalse(group.needsDecision)
     }
 
     // MARK: Body a odznaky
