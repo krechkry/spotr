@@ -28,10 +28,7 @@ struct AppMenu: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(spacing: 18) {
-                    NavigationLink(value: MenuPage.badges) {
-                        ProfileCard()
-                    }
-                    .buttonStyle(PressableStyle())
+                    ProfileCard()
 
                     // Polozky pod sebou pres celou sirku (Krystof: radky misto velkych dlazdic).
                     VStack(spacing: 10) {
@@ -209,33 +206,60 @@ struct AppMenu: View {
 }
 
 /// Karta mojeho profilu nahore v menu: profilovka, prezdivka, sporty a level s body. Cisto, bez
-/// ozdob (Krystof: ne letak na detskou oslavu). Tuk otevre Uspechy.
+/// ozdob (Krystof: ne letak na detskou oslavu). Tuk na jmeno otevre Uspechy, tuk na level zebricek
+/// (i s mym mistem, kdyz ho zname).
 private struct ProfileCard: View {
     private var sync: CloudSync { .shared }
     private var tracker: BadgeTracker { .shared }
+    private var rank: Int? { Community.shared.myRank }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center, spacing: 14) {
-                RiderAvatar(size: 64)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(sync.nickname.isEmpty ? String(localized: "Rider") : sync.nickname)
-                        .font(.title.weight(.heavy))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    HStack(spacing: 8) {
-                        ForEach(sync.sports.prefix(3)) { sport in
-                            SportIcon(sport: sport, size: 22)
+        VStack(alignment: .leading, spacing: 12) {
+            NavigationLink(value: MenuPage.badges) {
+                HStack(alignment: .center, spacing: 14) {
+                    RiderAvatar(size: 64)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(sync.nickname.isEmpty ? String(localized: "Rider") : sync.nickname)
+                            .font(.title.weight(.heavy))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        HStack(spacing: 8) {
+                            ForEach(sync.sports.prefix(3)) { sport in
+                                SportIcon(sport: sport, size: 22)
+                            }
                         }
+                        .foregroundStyle(.primary.opacity(0.6))
                     }
-                    .foregroundStyle(.primary.opacity(0.6))
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.heavy))
+                        .foregroundStyle(.tertiary)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.heavy))
-                    .foregroundStyle(.tertiary)
+                .contentShape(Rectangle())
             }
-            LevelProgress(points: tracker.points, compact: true)
+            .buttonStyle(PressableStyle())
+
+            NavigationLink(value: MenuPage.leaderboard) {
+                VStack(alignment: .leading, spacing: 10) {
+                    LevelProgress(points: tracker.points, compact: true)
+                    HStack(spacing: 6) {
+                        Image(systemName: "trophy.fill")
+                            .font(.caption.weight(.bold))
+                        Text(rank.map { String(localized: "#\($0) in the leaderboard", comment: "My place in the leaderboard, on the profile card") } ?? String(localized: "Leaderboard"))
+                            .font(.subheadline.weight(.heavy))
+                            .monospacedDigit()
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.heavy))
+                    }
+                    .foregroundStyle(SpotrColors.darkGlyph)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(SpotrColors.drop.opacity(0.85), in: Capsule())
+                }
+                .padding(.top, 4)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressableStyle())
         }
         .padding(18)
         .foregroundStyle(.primary)
@@ -244,7 +268,6 @@ private struct ProfileCard: View {
                 .fill(Color(uiColor: .systemBackground))
                 .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
         }
-        .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 }
 

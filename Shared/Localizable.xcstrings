@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "#%lld in the leaderboard" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. místo v žebříčku"
+          }
+        }
+      }
+    },
     "%@ %lld" : {
       "localizations" : {
         "cs" : {
