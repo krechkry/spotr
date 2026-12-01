@@ -291,10 +291,11 @@ struct CrewDetailView: View {
                 // Obycejne tlacitko misto ShareLink: ShareLink s gestem pro odznak v radku seznamu nereagoval (build 10 az 12).
                 Button {
                     AchievementLog.record(.share, crew.id.uuidString)
-                    // S obrazkem crew, kdyz ho ma (Zpravy ho poslou spolu s odkazem).
-                    var items: [Any] = [String(localized: "Join my Spotr crew \(crew.name)"), url]
-                    if let image = CrewImage.image(for: crew) { items.append(image) }
-                    SystemShare.present(items, subject: crew.name, copyLink: url)
+                    // Jedina polozka: odkaz (obrazek crew jen jako nahled). Vic polozek appky jako Instagram
+                    // rozdelily a poslaly jen obrazek nebo jen text bez odkazu (build 13).
+                    let invite = LinkShareItem(url: url, text: String(localized: "Join my Spotr crew \(crew.name)"),
+                                               title: crew.name, image: CrewImage.image(for: crew))
+                    SystemShare.present([invite], copyLink: url)
                 } label: {
                     Label("Invite to the crew", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold)

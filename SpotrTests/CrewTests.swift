@@ -175,4 +175,21 @@ final class CrewTests: XCTestCase {
         XCTAssertTrue(out.allKeys().contains("imageDate"))
         XCTAssertNil(out["image"])
     }
+
+    // MARK: Pozvanka jako jedina polozka
+
+    func testInviteSharesLinkNeverImageAlone() {
+        let url = URL(string: "https://www.icloud.com/share/0abc")!
+        let item = LinkShareItem(url: url, text: "Join my Spotr crew BCN", title: "BCN", image: UIImage(systemName: "person"))
+        let controller = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        XCTAssertEqual(item.activityViewController(controller, itemForActivityType: .message) as? URL, url)
+        XCTAssertEqual(item.activityViewController(controller, itemForActivityType: .airDrop) as? URL, url)
+        // Instagram, WhatsApp a dalsi: text s odkazem uvnitr, zadny obrazek.
+        let other = item.activityViewController(controller, itemForActivityType: UIActivity.ActivityType("com.burbn.instagram.shareextension"))
+        XCTAssertEqual(other as? String, "Join my Spotr crew BCN\nhttps://www.icloud.com/share/0abc")
+        XCTAssertEqual(item.activityViewController(controller, itemForActivityType: nil) as? String, item.message)
+        let metadata = item.activityViewControllerLinkMetadata(controller)
+        XCTAssertEqual(metadata?.url, url)
+        XCTAssertNotNil(metadata?.imageProvider)
+    }
 }

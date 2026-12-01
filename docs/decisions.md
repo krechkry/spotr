@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (pozvánka jako jediná položka s náhledem)
+- **Pozvánka do crew jde do okna Sdílet jako jediná položka (`LinkShareItem`), obrázek crew jen jako náhled.** Krystof poslal pozvánku do Instagram DM a appka připojila jen obrázek crew, odkaz se ztratil (starší pozvánka tamtéž dorazila jako text bez odkazu). Appky jako Instagram z několika položek (text, odkaz, obrázek) vezmou jen jednu. Teď: Zprávy, AirDrop a Kopírovat dostanou čisté URL s náhledem z `LPLinkMetadata` (text pozvánky, obrázek crew), ostatní appky jeden text "Přidej se do mojí crew ve Spotru: X" s odkazem na novém řádku. Ověřeno v simulátoru (Připomínky dostaly text s odkazem, bez obrázku) a unit testem. Sdílení spotu (`ShareLink` s jedním textem s odkazem na Apple Mapy) chybu nemá, samostatné sdílení seznamů appka nemá (seznamy se sdílí přes crew).
+
 ## 2026-12-01 (Kopírovat odkaz u pozvánky)
 - **U pozvánky do crew vlastní Kopírovat odkaz místo systémového Kopírovat.** Krystof: "Když sdílím pozvánku do crew, ale mám v clipboardu třeba screenshot, tak se nekopíruje odkaz." Sdílení dostává text, odkaz a od buildu 13 i obrázek crew. Systémové Kopírovat je dá do schránky jako tři samostatné položky a vkládání pak vezme jen jednu (obrázek, nebo text bez odkazu), ověřeno v simulátoru (`simctl pbinfo`). Teď je systémové Kopírovat u pozvánky skryté a vlastní akce `CopyLinkActivity` dá do schránky jednu položku s odkazem (URL i text). Zprávy a ostatní appky dál dostanou text, odkaz i obrázek.
 

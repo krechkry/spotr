@@ -3,6 +3,7 @@
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
 ## Oprava po buildu 13 (2026-12-01)
+- Pozvánka do crew poslaná do Instagramu, WhatsAppu nebo jiné appky dorazí jako text s odkazem, ne jako obrázek crew. Ve Zprávách přijde odkaz s náhledem, na kterém je obrázek crew.
 - Pozvánka do crew: v okně Sdílet je Kopírovat odkaz, které dá do schránky vždycky jen odkaz na crew. Dřív se místo odkazu vložil třeba obrázek nebo jen text bez odkazu.
 
 ## Upozornění a žebříček (build 13, 2026-12-01)

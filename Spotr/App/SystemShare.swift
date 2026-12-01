@@ -1,4 +1,5 @@
 import UIKit
+import LinkPresentation
 import UniformTypeIdentifiers
 
 /// Systemove okno Sdilet otevrene z kodu. Pro radky v `List`: `ShareLink` s pridanym gestem
@@ -48,5 +49,52 @@ private final class CopyLinkActivity: UIActivity {
     override func perform() {
         MainActor.assumeIsolated { SystemShare.copy(url) }
         activityDidFinish(true)
+    }
+}
+
+/// Odkaz ke sdileni jako jedina polozka okna Sdilet. Zpravy a AirDrop dostanou URL s nahledem (titulek
+/// a obrazek pres `LPLinkMetadata`), ostatni appky (WhatsApp, Instagram, Mail...) jeden text s odkazem uvnitr.
+/// Obrazek nikdy nejde jako samostatna polozka: appky jako Instagram by poslaly jen ten.
+final class LinkShareItem: NSObject, UIActivityItemSource {
+    let url: URL
+    let text: String
+    let title: String
+    let image: UIImage?
+
+    init(url: URL, text: String, title: String, image: UIImage? = nil) {
+        self.url = url
+        self.text = text
+        self.title = title
+        self.image = image
+    }
+
+    /// Text s odkazem na novem radku.
+    var message: String { "\(text)\n\(url.absoluteString)" }
+
+    /// Kam jde ciste URL (s nahledem), jinam text s odkazem.
+    static func sendsURL(_ type: UIActivity.ActivityType?) -> Bool {
+        type == .message || type == .airDrop || type == .copyToPasteboard
+    }
+
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { url }
+
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? {
+        Self.sendsURL(type) ? url : message
+    }
+
+    func activityViewController(_ controller: UIActivityViewController, subjectForActivityType type: UIActivity.ActivityType?) -> String {
+        title
+    }
+
+    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.originalURL = url
+        metadata.url = url
+        metadata.title = text
+        if let image {
+            metadata.imageProvider = NSItemProvider(object: image)
+            metadata.iconProvider = NSItemProvider(object: image)
+        }
+        return metadata
     }
 }
