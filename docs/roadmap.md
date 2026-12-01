@@ -107,6 +107,7 @@ Poznámky z kroků 3.1 až 3.6:
 - [x] Profilovka: jezdec na hlavním sportu (5 nových siluet), nebo vlastní fotka z galerie oříznutá do kruhu, jen v mém iCloudu. Commit 6ca3cef.
 - [x] Menu: položky jako řádky přes celou šířku místo dlaždic. Seznam má vždy záložku ve vlastní barvě (pevná podle id), crew zůstává oranžová.
 - Ověřeno v simulátoru (iPhone 17, iOS 27.2) česky i anglicky: menu s kartou profilu, Úspěchy se všemi kategoriemi (s `-demoTravel` 4 města, 2 země navíc, 2 světadíly), oznámení odznaku a levelu, Účet s výběrem fotky, ořez do kruhu, profilovka v menu. 124 unit testů zeleně (nové: body a levely, strop importu, Cestovatel podle zemí a světadílů, tabulka světadílů, profil s fotkou).
+- Build 11 nahraný do TestFlightu (2026-12-01 kolem 08:57, přes API klíč s právy Admin).
 - **Krystof: Deploy Schema Changes** v kontejneru `iCloud.cz.krechler.spotr` (pozor, ne Bombocut): nové pole `avatar` u typu Profile. Bez toho se v TestFlightu vlastní profilovka neuloží do iCloudu (profil bez fotky funguje). Postup v [app-store.md](app-store.md#inbox-z-buildu-10-schéma).
 - Nápady: profilovka i pro crew (profil do zóny crew), ikonka jezdce u ostatních v žebříčku (sport do veřejného profilu), město a země u spotu ukázat i na kartě.
 
