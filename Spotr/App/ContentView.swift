@@ -54,6 +54,13 @@ struct ContentView: View {
     @State private var bulkRequest: BulkSelectRequest?
     /// Prvni spusteni: prezdivka a na cem jezdis (jednou, i po aktualizaci).
     @State private var isOnboarding = Onboarding.shouldShow
+    #if DEBUG
+    private let photoFilterTestFolder: String? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-photoFilterTest"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }()
+    #endif
     /// Centrum upozorneni (zvonek vpravo nahore).
     @State private var isAlertsOpen = false
 
@@ -109,6 +116,12 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $isOnboarding) {
             OnboardingView { isOnboarding = false }
         }
+        #if DEBUG
+        // `-photoFilterTest <slozka>`: filtr fotek na vsech fotkach ze slozky na Macu.
+        .fullScreenCover(isPresented: .constant(photoFilterTestFolder != nil)) {
+            if let photoFilterTestFolder { PhotoFilterTestView(folder: photoFilterTestFolder) }
+        }
+        #endif
         // Po onboardingu uvod do odznaku: prvni odznak je hned ziskany, ukaze dalsi na ceste.
         .sheet(isPresented: isBadgeIntro) {
             BadgeIntroView { BadgeTracker.shared.introFinished() }

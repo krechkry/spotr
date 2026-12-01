@@ -207,6 +207,7 @@ DEFINE SCHEMA
         publishedAt      TIMESTAMP QUERYABLE SORTABLE,
         rejectedPhotoIDs LIST<STRING>,
         type             STRING,
+        verifiedOnSite   INT64,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT WRITE TO Moderator,

@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 import SwiftData
 import PhotosUI
 
@@ -14,6 +15,11 @@ struct SpotEditor: View {
     @State private var original: Draft
     /// Fotky pridane v teto uprave. Kdyz se uprava zrusi, jejich soubory se smazou.
     @State private var addedPhotoIDs: [String] = []
+    /// Fotka odjinud: spot se po ulozeni posune na jeji misto (jen kdyz to clovek potvrdi).
+    @State private var movedTo: CLLocationCoordinate2D?
+    @State private var farQuestion: FarPhotoQuestion?
+    /// Pridana fotka s polohou u spotu: po ulozeni "Overeno na miste".
+    @State private var becameVerified = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isSavingPhotos = false
     @State private var isConfirmingDelete = false
@@ -123,11 +129,24 @@ struct SpotEditor: View {
             pickerItems = []
             isSavingPhotos = true
             Task {
-                let ids = await PhotoImport.save(items)
+                let saved = await PhotoImport.saveWithLocation(items)
+                let ids = saved.map(\.id)
                 addedPhotoIDs.append(contentsOf: ids)
                 draft.photoIDs.append(contentsOf: ids)
                 isSavingPhotos = false
+                // Fotka s polohou: u spotu = Overeno na miste, daleko = zeptat se, jestli sedi pin.
+                let pin = movedTo ?? spot.coordinate
+                let located = saved.map(\.coordinate)
+                if OnSiteCheck.isVerified(photos: located, pin: pin) {
+                    becameVerified = true
+                } else if let far = OnSiteCheck.farPhoto(photos: located, pin: pin) {
+                    farQuestion = FarPhotoQuestion(coordinate: far)
+                }
             }
+        }
+        .farPhotoAlert($farQuestion, moveTitle: "Move the spot to the photo") { coordinate in
+            movedTo = coordinate
+            becameVerified = true
         }
         .onDisappear {
             // Zruseno: pridane fotky nikdo nepouzije, smazat jejich soubory.
@@ -155,6 +174,11 @@ struct SpotEditor: View {
         spot.bestTimeTags = draft.bestTimeTags
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
         spot.photoIDs = draft.photoIDs
+        if let movedTo {
+            spot.latitude = movedTo.latitude
+            spot.longitude = movedTo.longitude
+        }
+        if becameVerified { spot.verifiedOnSite = true }
         try? context.save()
         if AchievementLog.wasAlreadyThere(spot) && SpotCompleteness(spot: spot).filled > filledBefore {
             AchievementLog.record(.filledIn, spot.id.uuidString)

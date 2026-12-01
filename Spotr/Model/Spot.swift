@@ -82,6 +82,10 @@ final class Spot {
     var placeCity: String = ""
     var placeCountry: String = ""
     var placeKey: String = ""
+    /// "Overeno na miste": aspon jedna fotka s polohou byla do 250 m od pinu (`OnSiteCheck`).
+    /// Poloha fotky se nikde neuklada, jen tohle ano / ne. U zverejneneho spotu jde do verejne databaze,
+    /// do mého soukromeho iCloudu ne (u spotu se po ulozeni poloha nemeni, plati v telefonu, kde vznikl).
+    var verifiedOnSite: Bool = false
 
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()

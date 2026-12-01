@@ -163,6 +163,8 @@ struct PublicSpotFields: Equatable, Codable {
     var authorName = ""
     /// Nejlepsi doba jako bublinky (`BestTimeTag`). Nil = zadne, at se otisk drive zverejnenych spotu nezmeni.
     var bestTimeTags: [String]?
+    /// Overeno na miste (fotka s polohou u pinu). Nil = ne, at se otisk drive zverejnenych spotu nezmeni.
+    var verified: Bool?
 
     var geohash: String { Geohash.encode(latitude: latitude, longitude: longitude) }
     var isAnonymous: Bool { authorID.isEmpty }
@@ -182,6 +184,7 @@ struct PublicSpotFields: Equatable, Codable {
         static let bestTime = "bestTime", photoIDs = "photoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
         static let location = "location", geohash = "geohash", createdAt = "createdAt", publishedAt = "publishedAt"
         static let authorID = "authorID", authorName = "authorName", bestTimeTags = "bestTimeTags"
+        static let verified = "verifiedOnSite"
     }
 
     func write(to record: CKRecord) {
@@ -200,6 +203,14 @@ struct PublicSpotFields: Equatable, Codable {
         record[Key.authorID] = authorID
         record[Key.authorName] = authorName
         record[Key.bestTimeTags] = bestTimeTags
+        if verified == true { record[Key.verified] = Int64(1) }
+    }
+
+    /// Stejne hodnoty bez pole "overeno": pojistka, dokud pole neni v produkcnim schematu.
+    var withoutVerified: PublicSpotFields {
+        var copy = self
+        copy.verified = nil
+        return copy
     }
 
     init() {}
@@ -222,6 +233,7 @@ struct PublicSpotFields: Equatable, Codable {
         authorID = record[Key.authorID] as? String ?? ""
         authorName = record[Key.authorName] as? String ?? ""
         bestTimeTags = record[Key.bestTimeTags] as? [String]
+        verified = (record[Key.verified] as? Int64).map { $0 != 0 } == true ? true : nil
     }
 
     /// Verejna podoba mojeho spotu: jen zverejnene fotky (v poradi spotu), bez zdroje importu.
@@ -243,6 +255,7 @@ struct PublicSpotFields: Equatable, Codable {
         fields.publishedAt = spot.publishedAt ?? Date()
         fields.authorID = spot.publishedAnonymously ? "" : authorID
         fields.authorName = spot.publishedAnonymously ? "" : authorName
+        fields.verified = spot.verifiedOnSite ? true : nil
         return fields
     }
 }

@@ -40,8 +40,8 @@ struct SpotCard: View {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 VStack(alignment: .leading, spacing: 10) {
-                    if isNew || isTop {
-                        HighlightBadges(isNew: isNew, isTop: isTop)
+                    if isNew || isTop || spot.verifiedOnSite {
+                        HighlightBadges(isNew: isNew, isTop: isTop, isVerified: spot.verifiedOnSite)
                     }
                     Text(spot.name)
                         .font(.title2.weight(.heavy))
@@ -120,11 +120,14 @@ struct SpotCard: View {
     private func savePhotos(_ items: [PhotosPickerItem]) {
         isSavingPhotos = true
         Task {
-            let ids = await PhotoImport.save(items)
+            let saved = await PhotoImport.saveWithLocation(items)
+            let ids = saved.map(\.id)
             if spot.isCommunity {
                 await Community.shared.suggestPhotos(ids, for: spot)
             } else {
                 spot.photoIDs.append(contentsOf: ids)
+                // Fotka s polohou u spotu: Overeno na miste (poloha fotky se nikam neuklada).
+                if OnSiteCheck.isVerified(photos: saved.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
                 try? context.save()
             }
             isSavingPhotos = false

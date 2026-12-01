@@ -41,6 +41,26 @@
         }
       }
     },
+    "%@ don't look like a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevypadá to jako spot: %@"
+          }
+        }
+      }
+    },
+    "%@ don't look like a spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevypadá to jako spot: %@."
+          }
+        }
+      }
+    },
     "%@ left to upload" : {
       "localizations" : {
         "cs" : {
@@ -857,6 +877,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nový seznam je soukromý. Seznam pro crew: Menu > Crew."
+          }
+        }
+      }
+    },
+    "A photo with location was taken right at the pin." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka s polohou je vyfocená přímo u pinu."
           }
         }
       }
@@ -1749,6 +1779,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontroluju iCloud"
+          }
+        }
+      }
+    },
+    "Checking photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroluju fotky"
           }
         }
       }
@@ -3256,6 +3296,86 @@
         }
       }
     },
+    "It looks like a document or text." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako dokument nebo text."
+          }
+        }
+      }
+    },
+    "It looks like a flower close-up." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako květina zblízka."
+          }
+        }
+      }
+    },
+    "It looks like a room at home." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako pokoj nebo byt."
+          }
+        }
+      }
+    },
+    "It looks like a screen." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako obrazovka."
+          }
+        }
+      }
+    },
+    "It looks like a selfie or a portrait." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako selfie nebo portrét."
+          }
+        }
+      }
+    },
+    "It looks like an animal." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako zvíře."
+          }
+        }
+      }
+    },
+    "It looks like food." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako jídlo."
+          }
+        }
+      }
+    },
+    "It's a screenshot. Only photos from a camera go to the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je to screenshot. Do komunity jdou jen fotky z foťáku."
+          }
+        }
+      }
+    },
     "It's hidden for you right away. After 3 reports it's hidden for everyone until a moderator checks it. Reports are checked within 24 hours." : {
       "localizations" : {
         "cs" : {
@@ -3282,6 +3402,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
+          }
+        }
+      }
+    },
+    "Keep it like this" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nechat tak"
           }
         }
       }
@@ -3797,6 +3927,26 @@
         }
       }
     },
+    "Move the pin to the photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout pin na místo fotky"
+          }
+        }
+      }
+    },
+    "Move the spot to the photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout spot na místo fotky"
+          }
+        }
+      }
+    },
     "Move to a crew" : {
       "localizations" : {
         "cs" : {
@@ -4203,6 +4353,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejde to. Tvůj iCloud účet potřebuje roli Moderator."
+          }
+        }
+      }
+    },
+    "Not sent." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neodesláno."
           }
         }
       }
@@ -5949,6 +6109,16 @@
         }
       }
     },
+    "Spot verified on site (photo with location at the pin), extra" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot ověřený na místě (fotka s polohou u pinu), navíc"
+          }
+        }
+      }
+    },
     "Spotr" : {
       "localizations" : {
         "cs" : {
@@ -6215,6 +6385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hlášení stavu (stojí, zmetalovaný, zbouraný)"
+          }
+        }
+      }
+    },
+    "Stays only with you, not in the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zůstane jen u tebe, do komunity nepůjde."
           }
         }
       }
@@ -6629,12 +6809,32 @@
         }
       }
     },
+    "The photo is from somewhere else. Is the pin right?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka je odjinud. Sedí pin?"
+          }
+        }
+      }
+    },
     "The photo is ready. Open the Spotr app and pin placing will show up by itself." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotka je připravená. Otevři appku Spotr, dolaďování pinu se ukáže samo."
+          }
+        }
+      }
+    },
+    "The photo was taken more than 1 km from the pin." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka je vyfocená víc než 1 km od pinu."
           }
         }
       }
@@ -6775,6 +6975,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tohle nevypadá jako odkaz na Google mapu. Vlož odkaz na My Maps (google.com/maps/d/...) nebo sdílený seznam z Google Map."
+          }
+        }
+      }
+    },
+    "This doesn't look like a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle nevypadá jako spot"
+          }
+        }
+      }
+    },
+    "This doesn't look like a spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle nevypadá jako spot."
           }
         }
       }
@@ -7135,6 +7355,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zpátky na jezdce"
+          }
+        }
+      }
+    },
+    "Verified on site" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ověřeno na místě"
           }
         }
       }

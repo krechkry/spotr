@@ -300,6 +300,7 @@ final class Community {
         spot.addedByID = creator
         spot.addedByName = fields.authorName
         spot.geohash = fields.geohash
+        spot.verifiedOnSite = fields.verified == true
         spot.zone = .community
         spot.isCommunity = true
     }
@@ -362,12 +363,20 @@ final class Community {
         var pushed = UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:]
         var changed = false
         var failed = false
+        var blockedReasons: [PhotoBlockReason] = []
 
         for spot in spots {
             let key = spot.id.uuidString
             // Nove fotky (moje) nahrat, odebrane smazat.
-            let toUpload = spot.photoIDs.filter {
+            let candidates = spot.photoIDs.filter {
                 !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0)
+            }
+            // Filtr fotek: co nevypada jako spot (screenshot, jidlo, selfie...), zustane jen u me.
+            let (toUpload, blocked) = await PhotoGate.split(candidates)
+            if !blocked.isEmpty {
+                spot.privatePhotoIDs.append(contentsOf: blocked.map(\.id))
+                blockedReasons += blocked.map(\.reason)
+                changed = true
             }
             for photo in toUpload {
                 do {
@@ -392,8 +401,18 @@ final class Community {
                 let record = CKRecord(recordType: PublicRecord.spot, recordID: CKRecord.ID(recordName: PublicRecord.spotName(spot.id)))
                 fields.write(to: record)
                 do {
-                    try await save(record)
-                    spot.publicFingerprint = fields.fingerprint
+                    do {
+                        try await save(record)
+                        spot.publicFingerprint = fields.fingerprint
+                    } catch where fields.verified == true {
+                        // Pojistka, dokud pole verifiedOnSite neni v produkcnim schematu: spot bez nej.
+                        // Otisk bez nej, at se po nasazeni schematu nahraje znovu i se znackou.
+                        let plain = fields.withoutVerified
+                        let retry = CKRecord(recordType: PublicRecord.spot, recordID: record.recordID)
+                        plain.write(to: retry)
+                        try await save(retry)
+                        spot.publicFingerprint = plain.fingerprint
+                    }
                     changed = true
                 } catch {
                     failed = true
@@ -419,6 +438,7 @@ final class Community {
         }
         UserDefaults.standard.set(pushed, forKey: Keys.pushed)
         if changed { try? context.save() }
+        if !blockedReasons.isEmpty { notice = PhotoGate.notice(blockedReasons, keptLocally: true) }
         if failed, !spots.isEmpty { print("Some public changes will retry later") }
     }
 
@@ -467,8 +487,15 @@ final class Community {
             notice = String(localized: "Sign in to iCloud to add photos to community spots.")
             return
         }
+        // Filtr fotek: co nevypada jako spot, se neposle vubec (a smaze se, k cizimu spotu patrila jen tahle kopie).
+        let (allowed, blocked) = await PhotoGate.split(ids)
+        if !blocked.isEmpty {
+            PhotoStore.delete(blocked.map(\.id))
+            notice = PhotoGate.notice(blocked.map(\.reason), keptLocally: false)
+            if allowed.isEmpty { return }
+        }
         var sent: [String] = []
-        for id in ids {
+        for id in allowed {
             do {
                 try await uploadPhoto(id, spotID: spot.id, ownerID: spot.addedByID, anonymous: false, geohash: spot.geohash)
                 sent.append(id)
@@ -480,7 +507,8 @@ final class Community {
             suggestions[spot.id.uuidString, default: []] += sent
             UserDefaults.standard.set(suggestions, forKey: Keys.suggestions)
             if AchievementLog.isOld(spot) { AchievementLog.record(.freshShot, spot.id.uuidString) }
-            notice = String(localized: "Sent. The spot's author will approve your photos.")
+            let sentText = String(localized: "Sent. The spot's author will approve your photos.")
+            notice = blocked.isEmpty ? sentText : PhotoGate.notice(blocked.map(\.reason), keptLocally: false) + "\n" + sentText
         } else {
             notice = String(localized: "Couldn't send the photos. Check your connection and try again.")
         }

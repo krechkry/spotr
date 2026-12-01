@@ -57,6 +57,10 @@ struct PinPlacer: View {
     /// Misto se naslo hledanim: napoveda uz rika jen "doladit pin".
     @State private var didFindPlace = false
 
+    /// Fotka je pres 1 km od pinu: zeptat se, jestli sedi pin (jednou, pak uz ulozit).
+    @State private var farQuestion: FarPhotoQuestion?
+    @State private var confirmedFar = false
+
     @State private var searchText = ""
     @StateObject private var search = AddressSearch()
     @StateObject private var locator = LocateMe()
@@ -72,9 +76,16 @@ struct PinPlacer: View {
         self.request = request
         self.onClose = onClose
         self.onSave = onSave
-        let region: MKCoordinateRegion
+        var region: MKCoordinateRegion
         if let gps = request.photo?.coordinate {
             region = .around(gps, meters: Self.photoSpanMeters)
+            #if DEBUG
+            // `-movePinKm <km>`: pin zacne o tolik km severneji nez fotka (zkouseni "Fotka je odjinud").
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-movePinKm"), i + 1 < args.count, let km = Double(args[i + 1]) {
+                region.center.latitude += km / 111
+            }
+            #endif
         } else {
             region = request.fallbackRegion
         }
@@ -100,6 +111,13 @@ struct PinPlacer: View {
         .fontDesign(.rounded)
         .sensoryFeedback(.selection, trigger: type)
         .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: drops)
+        .farPhotoAlert($farQuestion, moveTitle: "Move the pin to the photo") { coordinate in
+            withAnimation { camera = .region(.around(coordinate, meters: Self.photoSpanMeters)) }
+            setCollapsed(true)
+        } keep: {
+            confirmedFar = true
+            save()
+        }
         .alert("Location is off", isPresented: $locator.isDenied) {
             Button("Settings") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
@@ -123,6 +141,14 @@ struct PinPlacer: View {
             }
         }
         .task { await loadPreviews() }
+        #if DEBUG
+        // `-autoSave`: po chvilce samo zmackne Ulozit (zkouseni "Fotka je odjinud" v simulatoru).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-autoSave") else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            save()
+        }
+        #endif
         .task {
             // Fotka bez polohy: rovnou psat, kde spot je.
             guard request.photo != nil, !hasLocation else { return }
@@ -673,6 +699,11 @@ struct PinPlacer: View {
     private func save() {
         guard !isSaving else { return }
         hideKeyboard()
+        // Fotka s polohou daleko od pinu: spis je spatne pin. Jen se zeptat, nezakazovat.
+        if !confirmedFar, let far = OnSiteCheck.farPhoto(photos: photos.map(\.coordinate), pin: center) {
+            farQuestion = FarPhotoQuestion(coordinate: far)
+            return
+        }
         isSaving = true
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let spot = Spot(
@@ -683,6 +714,8 @@ struct PinPlacer: View {
         )
         details.apply(to: spot)
         let photos = self.photos
+        // Overeno na miste: fotka s polohou do 250 m od pinu. Poloha fotky se nikam neuklada.
+        spot.verifiedOnSite = OnSiteCheck.isVerified(photos: photos.map(\.coordinate), pin: center)
         Task {
             if !photos.isEmpty {
                 // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.

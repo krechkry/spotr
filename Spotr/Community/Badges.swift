@@ -297,6 +297,8 @@ struct BadgeStats: Equatable {
     var plainSpots = 0
     /// Moje spoty z importu (pro body, se stropem).
     var importedSpots = 0
+    /// Moje spoty "Overeno na miste" (fotka s polohou u pinu).
+    var verifiedSpots = 0
     var cities = 0
     var abroadSpots = 0
     /// Kontinenty, kde mam spot (jde videt v Uspesich).
@@ -355,6 +357,7 @@ struct BadgeStats: Equatable {
         s.photoSpots = withPhoto.count
         s.plainSpots = own.count - withPhoto.count
         s.importedSpots = mine.count - own.count
+        s.verifiedSpots = own.filter(\.verifiedOnSite).count
 
         // Cestovatel: mesto, zeme a kontinent z polohy spotu (`PlaceResolver`, ulozene u spotu).
         let places = withPhoto.compactMap(\.place)
@@ -404,6 +407,8 @@ enum RiderPoints {
     static let knowledge = 3
     static let crew = 10, joinedPerson = 5
     static let share = 2, published = 5, guestShot = 2, topSpot = 10
+    /// Spot overeny na miste (fotka s polohou u pinu), navic k bodum za spot s fotkou.
+    static let verifiedSpot = 2
 
     static func total(_ s: BadgeStats) -> Int {
         var p = s.photoSpots * photoSpot + s.plainSpots * plainSpot
@@ -412,6 +417,7 @@ enum RiderPoints {
         p += (s.abds + s.videoParts) * knowledge
         p += s.realCrews * crew + s.joinedPeople * joinedPerson
         p += s.shares * share + s.published * published + s.guestShots * guestShot + s.topSpots * topSpot
+        p += s.verifiedSpots * verifiedSpot
         return p
     }
 
@@ -420,6 +426,7 @@ enum RiderPoints {
         [
             Rule(id: "photoSpot", points: photoSpot, text: String(localized: "Your own spot with your own photo")),
             Rule(id: "plainSpot", points: plainSpot, text: String(localized: "Your own spot without a photo")),
+            Rule(id: "verified", points: verifiedSpot, text: String(localized: "Spot verified on site (photo with location at the pin), extra")),
             Rule(id: "complete", points: completeSpot, text: String(localized: "Spot filled in 6 out of 6")),
             Rule(id: "filledIn", points: filledIn, text: String(localized: "Filling in what was missing on a spot")),
             Rule(id: "fresh", points: freshShot, text: String(localized: "New photo of a spot older than half a year")),

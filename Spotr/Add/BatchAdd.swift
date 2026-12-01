@@ -263,8 +263,11 @@ struct BatchAddView: View {
                 }.value
                 for photo in item.photos { photo.discard() }
 
+                // Overeno na miste: fotka s polohou do 250 m od pinu (poloha fotky se nikam neuklada).
+                let located = item.photos.map(\.coordinate)
                 if item.mergesIntoExisting, let id = item.match?.existingID, let spot = existingByID[id] {
                     spot.photoIDs.append(contentsOf: ids)
+                    if !spot.isCommunity, OnSiteCheck.isVerified(photos: located, pin: spot.coordinate) { spot.verifiedOnSite = true }
                     result.merged.append(spot)
                 } else {
                     let typed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -277,6 +280,7 @@ struct BatchAddView: View {
                     )
                     item.details.apply(to: spot)
                     spot.photoIDs = ids
+                    spot.verifiedOnSite = OnSiteCheck.isVerified(photos: located, pin: c)
                     context.insert(spot)
                     result.added.append(spot)
                 }

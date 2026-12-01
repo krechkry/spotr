@@ -12,7 +12,7 @@ enum PhotoStore {
 
     enum Variant { case full, thumb }
 
-    private static let folder: URL = {
+    static let folder: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let url = base.appendingPathComponent("SpotPhotos", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
@@ -49,7 +49,24 @@ enum PhotoStore {
             delete([id])
             return nil
         }
+        // Screenshot jde poznat jen z originalu (ulozena kopie metadata nema): zapamatovat si to pro komunitu.
+        if isScreenshot(source) { PhotoFacts.markScreenshot(id) }
         return id
+    }
+
+    /// Screenshot podle metadat originalu (`ScreenshotHint`).
+    static func isScreenshot(_ source: CGImageSource) -> Bool {
+        guard let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else { return false }
+        let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        let tiff = props[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
+        let width = (props[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue ?? 0
+        let height = (props[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue ?? 0
+        return ScreenshotHint.isScreenshot(
+            userComment: exif?[kCGImagePropertyExifUserComment] as? String,
+            cameraMake: tiff?[kCGImagePropertyTIFFMake] as? String,
+            width: width, height: height,
+            isPNG: (CGImageSourceGetType(source) as String?) == UTType.png.identifier
+        )
     }
 
     /// Fotky ve verejne databazi jsou mensi (kvuli limitum CloudKitu, asi 200 az 300 kB).
@@ -65,6 +82,7 @@ enum PhotoStore {
     }
 
     static func delete(_ ids: [String]) {
+        PhotoFacts.forget(ids)
         for id in ids {
             try? FileManager.default.removeItem(at: url(for: id, .full))
             try? FileManager.default.removeItem(at: url(for: id, .thumb))

@@ -95,7 +95,7 @@ final class BadgeTests: XCTestCase {
         s.shares = 1
         s.published = 1
         XCTAssertEqual(s.points, 10 + 5 + 4 + 6 + 10 + 10 + 2 + 5)
-        XCTAssertEqual(RiderPoints.rules.count, 14)
+        XCTAssertEqual(RiderPoints.rules.count, 15)
     }
 
     // MARK: - Cestovatel

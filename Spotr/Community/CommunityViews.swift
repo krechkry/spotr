@@ -44,6 +44,14 @@ struct CommunityCardSection: View {
             PublishSheet(spot: spot)
                 .presentationDetents([.large])
         }
+        #if DEBUG
+        // `-openPublish`: rovnou okno Zverejnit u otevreneho mojeho spotu (zkouseni filtru fotek).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-openPublish"), !spot.isPublic else { return }
+            try? await Task.sleep(for: .seconds(1))
+            isPublishing = true
+        }
+        #endif
         .sheet(isPresented: $isReporting) {
             ReportSheet(spot: spot, photoID: currentPhotoID)
                 .presentationDetents([.medium, .large])
@@ -241,6 +249,8 @@ private enum RulesAction: Identifiable {
 struct HighlightBadges: View {
     let isNew: Bool
     let isTop: Bool
+    /// Overeno na miste: fotka s polohou primo u pinu (`OnSiteCheck`). Mala nenapadna znacka.
+    var isVerified = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -249,6 +259,15 @@ struct HighlightBadges: View {
             }
             if isTop {
                 badge("Top", systemImage: "star.fill", color: .orange)
+            }
+            if isVerified {
+                Label("Verified on site", systemImage: "checkmark.seal.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(Color.green)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color.green.opacity(0.12), in: Capsule())
+                    .accessibilityHint("A photo with location was taken right at the pin.")
             }
         }
     }
@@ -272,6 +291,9 @@ struct PublishSheet: View {
     @State private var anonymous = false
     @State private var includePhotos = true
     @State private var nickname = CloudSync.shared.nickname
+    /// Fotky, ktere filtr do komunity nepusti (screenshot, jidlo, selfie...). Zustanou jen u me.
+    @State private var blocked: [PhotoBlockReason] = []
+    @State private var isChecking = false
 
     private var community: Community { Community.shared }
 
@@ -309,6 +331,15 @@ struct PublishSheet: View {
                         Toggle(isOn: $includePhotos) {
                             Text("Photos (\(spot.photoIDs.count))")
                         }
+                        if includePhotos && isChecking {
+                            HStack(spacing: 8) {
+                                ProgressView().controlSize(.small)
+                                Text("Checking photos")
+                                    .foregroundStyle(.secondary)
+                            }
+                        } else if includePhotos, let reason = blocked.first {
+                            NotASpotRow(count: blocked.count, total: spot.photoIDs.count, reason: reason)
+                        }
                     } footer: {
                         Text(spot.importSource.isEmpty
                              ? "Photos are shared smaller and without location data."
@@ -345,8 +376,42 @@ struct PublishSheet: View {
                 // Fotky z importu ciziho mapy se ve vychozim stavu nezverejnuji (autorska prava).
                 includePhotos = spot.importSource.isEmpty
             }
+            .task {
+                // Filtr fotek predem, at je hned videt, co do komunity nepujde (stejne se rozhodne pri nahravani).
+                let ids = spot.photoIDs.filter { !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0) }
+                guard !ids.isEmpty else { return }
+                isChecking = true
+                blocked = await PhotoGate.split(ids).blocked.map(\.reason)
+                isChecking = false
+            }
         }
         .fontDesign(.rounded)
+    }
+}
+
+/// Radek "Tohle nevypada jako spot": kolik fotek do komunity nepujde a proc.
+struct NotASpotRow: View {
+    let count: Int
+    let total: Int
+    let reason: PhotoBlockReason
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "eye.slash.fill")
+                .foregroundStyle(.orange)
+                .frame(width: 22)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(count == 1 && total == 1
+                     ? String(localized: "This doesn't look like a spot")
+                     : String(localized: "\(CountText.photos(count)) don't look like a spot"))
+                    .font(.subheadline.weight(.bold))
+                Text(reason.why + " " + String(localized: "Stays only with you, not in the community."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 

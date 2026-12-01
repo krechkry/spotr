@@ -2,6 +2,7 @@ import SwiftUI
 import PhotosUI
 import CoreLocation
 import UniformTypeIdentifiers
+import ImageIO
 
 /// Fotka, ze ktere vznika novy spot: docasna kopie souboru, nahled a poloha z fotky (kdyz ji ma).
 ///
@@ -13,6 +14,8 @@ struct NewSpotPhoto {
     let coordinate: CLLocationCoordinate2D?
     /// Kdy byla fotka vyfocena (jen k serazeni vic fotek).
     var date: Date? = nil
+    /// Screenshot podle metadat (nema smysl radit "zapni polohu").
+    var isScreenshot = false
 
     /// Docasna slozka pro fotky, ze kterych se zrovna dela spot.
     static let tempFolder: URL = {
@@ -24,12 +27,14 @@ struct NewSpotPhoto {
     /// Precte nahled a polohu z fotky na disku (mimo hlavni vlakno).
     static func read(file: URL) async -> NewSpotPhoto {
         await Task.detached(priority: .userInitiated) {
-            NewSpotPhoto(
+            let photo = NewSpotPhoto(
                 file: file,
                 thumbnail: PhotoLocation.thumbnail(of: file),
                 coordinate: PhotoLocation.coordinate(in: file),
-                date: PhotoLocation.captureDate(in: file)
+                date: PhotoLocation.captureDate(in: file),
+                isScreenshot: CGImageSourceCreateWithURL(file as CFURL, nil).map(PhotoStore.isScreenshot) ?? false
             )
+            return photo
         }.value
     }
 
