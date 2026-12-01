@@ -294,7 +294,7 @@ struct CrewDetailView: View {
                     // S obrazkem crew, kdyz ho ma (Zpravy ho poslou spolu s odkazem).
                     var items: [Any] = [String(localized: "Join my Spotr crew \(crew.name)"), url]
                     if let image = CrewImage.image(for: crew) { items.append(image) }
-                    SystemShare.present(items, subject: crew.name)
+                    SystemShare.present(items, subject: crew.name, copyLink: url)
                 } label: {
                     Label("Invite to the crew", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold)

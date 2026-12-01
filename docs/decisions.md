@@ -2,6 +2,9 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-01 (Kopírovat odkaz u pozvánky)
+- **U pozvánky do crew vlastní Kopírovat odkaz místo systémového Kopírovat.** Krystof: "Když sdílím pozvánku do crew, ale mám v clipboardu třeba screenshot, tak se nekopíruje odkaz." Sdílení dostává text, odkaz a od buildu 13 i obrázek crew. Systémové Kopírovat je dá do schránky jako tři samostatné položky a vkládání pak vezme jen jednu (obrázek, nebo text bez odkazu), ověřeno v simulátoru (`simctl pbinfo`). Teď je systémové Kopírovat u pozvánky skryté a vlastní akce `CopyLinkActivity` dá do schránky jednu položku s odkazem (URL i text). Zprávy a ostatní appky dál dostanou text, odkaz i obrázek.
+
 ## 2026-12-01 (upozornění a žebříček, build 13)
 - **Centrum upozornění se zvonkem na mapě** (Krystof, inbox po buildu 12). Kulaté tlačítko vlevo od přepínače mapy, červená tečka = nepřečtené. Seznam je uložený v telefonu (`AlertFeed`, nejvíc 100 položek), takže tečka funguje i bez povolených push notifikací. Po otevření seznamu je všechno přečtené.
 - **Jen věci kolem mých spotů a crew, žádná retention:** hodnocení mého zveřejněného spotu, fotka k mému spotu ke schválení, moje fotka u cizího spotu schválená, nový člen v mojí crew, pro moderátora nové nahlášení. Žádné připomínky typu "dlouho jsi nic nepřidal". Odmítnutá fotka upozornění nedostane (zbytečně negativní).

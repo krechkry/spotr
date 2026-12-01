@@ -2,6 +2,9 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Oprava po buildu 13 (2026-12-01)
+- Pozvánka do crew: v okně Sdílet je Kopírovat odkaz, které dá do schránky vždycky jen odkaz na crew. Dřív se místo odkazu vložil třeba obrázek nebo jen text bez odkazu.
+
 ## Upozornění a žebříček (build 13, 2026-12-01)
 - Na mapě vpravo nahoře je zvonek. Červená tečka znamená, že se stalo něco nového: někdo ohodnotil tvůj zveřejněný spot, přidal k němu fotku ke schválení, schválil tvoji fotku u svého spotu, nebo se někdo přidal do tvé crew.
 - Ťuk na upozornění tě vezme rovnou na spot, k fotkám ke schválení nebo do crew.
