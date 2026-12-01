@@ -9,6 +9,17 @@ enum SpotCategory: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Nazev nadkategorie pro legendu barev na mape (`MapLegend`).
+    var name: String {
+        switch self {
+        case .rail: String(localized: "Rail")
+        case .box: String(localized: "Ledge")
+        case .drop: String(localized: "Stairs & gaps")
+        case .trans: String(localized: "Transition")
+        case .other: String(localized: "Random jib")
+        }
+    }
+
     var uiColor: UIColor {
         switch self {
         case .rail: UIColor(hex: 0xE8413A)

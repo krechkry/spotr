@@ -1523,6 +1523,16 @@
         }
       }
     },
+    "Colors on the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barvy na mapě"
+          }
+        }
+      }
+    },
     "Community" : {
       "localizations" : {
         "cs" : {
@@ -5259,6 +5269,16 @@
         }
       }
     },
+    "Stairs & gaps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schody a gapy"
+          }
+        }
+      }
+    },
     "Standard map" : {
       "localizations" : {
         "cs" : {
@@ -5415,6 +5435,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ťukni na spoty, které chceš přidat"
+          }
+        }
+      }
+    },
+    "Tap to collapse" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni pro sbalení"
+          }
+        }
+      }
+    },
+    "Tap to expand" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni pro rozbalení"
           }
         }
       }

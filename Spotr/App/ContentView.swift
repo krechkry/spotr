@@ -74,7 +74,15 @@ struct ContentView: View {
             }
         )
         .ignoresSafeArea()
-        .overlay(alignment: .bottomLeading) { CommunityHint().padding(.leading, 18).padding(.bottom, 20) }
+        // Legenda barev a hlaska komunity vlevo dole, nad logem Apple Map a odkazem Licence.
+        .overlay(alignment: .bottomLeading) {
+            VStack(alignment: .leading, spacing: 8) {
+                MapLegend()
+                CommunityHint()
+            }
+            .padding(.leading, 12)
+            .padding(.bottom, 34)
+        }
         .overlay(alignment: .bottomTrailing) {
             AddSpotButton(isLoading: isLoadingPhoto) {
                 isPickingPhoto = true
