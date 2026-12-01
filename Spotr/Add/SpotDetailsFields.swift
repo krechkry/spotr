@@ -149,29 +149,49 @@ struct CompletenessMeter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 6 : 10) {
             HStack {
-                Text("\(state.filled) of \(state.total) filled in")
+                Text(title)
                     .font(compact ? .footnote.weight(.heavy) : .subheadline.weight(.heavy))
                 Spacer()
-                if state.isComplete {
+                if state.isReady {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundStyle(Color.accentColor)
                 }
             }
             HStack(spacing: 4) {
-                ForEach(state.items) { item in
+                // Povinne plne, bonus za mezerou a uzsi.
+                ForEach(state.required) { item in
                     Capsule()
                         .fill(item.isFilled ? Color.accentColor : Color(uiColor: .tertiarySystemFill))
                         .frame(height: compact ? 5 : 6)
                 }
+                Spacer().frame(width: 6)
+                ForEach(state.bonus) { item in
+                    Capsule()
+                        .fill(item.isFilled ? Color.accentColor.opacity(0.55) : Color(uiColor: .tertiarySystemFill))
+                        .frame(width: compact ? 22 : 28, height: compact ? 5 : 6)
+                }
             }
             .accessibilityHidden(true)
-            if !state.isComplete {
-                Text("Missing: \(state.missing.joined(separator: ", "))")
+            if !state.isReady {
+                Text("Still needed: \(state.missingRequired.joined(separator: ", "))")
+                    .font(compact ? .caption.weight(.semibold) : .footnote.weight(.semibold))
+                    .foregroundStyle(.orange)
+            } else if !state.missingBonus.isEmpty {
+                Text("Bonus: \(state.missingBonus.joined(separator: ", "))")
                     .font(compact ? .caption : .footnote)
                     .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
         .animation(.snappy(duration: 0.2), value: state.filled)
+    }
+
+    /// "Hotovo", "Hotovo, bonus 1 z 2", nebo "Jeste 2 veci".
+    private var title: String {
+        guard state.isReady else {
+            return String(localized: "\(state.required.filter(\.isFilled).count) of \(state.required.count) filled in")
+        }
+        if state.bonusFilled == 0 { return String(localized: "Ready") }
+        return String(localized: "Ready, bonus \(state.bonusFilled) of \(state.bonus.count)")
     }
 }

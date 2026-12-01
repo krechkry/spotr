@@ -1,23 +1,27 @@
 import SwiftUI
 
-/// Kolik je u spotu vyplneno. Cil: zadne polovicate zapisy, lidi maji doplnit co nejvic.
-/// Typ a nazev ma spot vzdycky, dal se pocita fotka, popis, vyhazovani a nejlepsi doba.
-/// Pozdeji pribude povrch, kryty a osvetleny (roadmap).
+/// Kolik je u spotu vyplneno (od buildu 15). Krystof: "Neuplny spot prostě nepridas."
+/// Povinne (hotovy spot): typ, nazev, vlastni fotka, popis. Bonus: vyhazovani a nejlepsi doba.
+/// Spot bez povinnych je rozpracovany: jen muj, neverejny, po doplneni se sam zverejni (`autoPublish`).
+/// Body +5 za "uplne vyplneny" spot plati dal az za vsech 6 (povinne + oba bonusy).
 struct SpotCompleteness {
     struct Item: Identifiable {
         let id: String
         /// Co chybi, malym pismenem do vety "Chybi: fotka, popis".
         let label: String
         let isFilled: Bool
+        /// Povinne pro hotovy spot. Ostatni jsou bonus.
+        var isRequired = true
     }
 
     let items: [Item]
 
+    /// Fotka = vlastni fotka (fotky stazene z importovane mapy se nepocitaji).
     init(spot: Spot) {
         self.init(
             hasType: true,
             name: spot.name,
-            hasPhoto: !spot.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty,
+            hasPhoto: spot.hasOwnPhoto,
             note: spot.note,
             bust: spot.bust,
             hasBestTime: spot.hasBestTime
@@ -31,15 +35,24 @@ struct SpotCompleteness {
             Item(id: "name", label: String(localized: "name"), isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
             Item(id: "photo", label: String(localized: "photo"), isFilled: hasPhoto),
             Item(id: "description", label: String(localized: "description"), isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
-            Item(id: "bust", label: String(localized: "bust"), isFilled: bust != .unknown),
-            Item(id: "bestTime", label: String(localized: "best time"), isFilled: hasBestTime),
+            Item(id: "bust", label: String(localized: "bust"), isFilled: bust != .unknown, isRequired: false),
+            Item(id: "bestTime", label: String(localized: "best time"), isFilled: hasBestTime, isRequired: false),
         ]
     }
 
     var filled: Int { items.filter(\.isFilled).count }
     var total: Int { items.count }
+    /// Vsech 6 (povinne i bonus): body za uplne vyplneny spot.
     var isComplete: Bool { filled == total }
     var missing: [String] { items.filter { !$0.isFilled }.map(\.label) }
+
+    var required: [Item] { items.filter(\.isRequired) }
+    var bonus: [Item] { items.filter { !$0.isRequired } }
+    /// Hotovy spot: vsechno povinne. Jinak je rozpracovany.
+    var isReady: Bool { required.allSatisfy(\.isFilled) }
+    var missingRequired: [String] { required.filter { !$0.isFilled }.map(\.label) }
+    var missingBonus: [String] { bonus.filter { !$0.isFilled }.map(\.label) }
+    var bonusFilled: Int { bonus.filter(\.isFilled).count }
 }
 
 /// Ukazatel vyplneni na karte spotu a tlacitko "Pridat vic informaci" (otevre upravu).
@@ -53,9 +66,21 @@ struct CompletenessPrompt: View {
         let state = SpotCompleteness(spot: spot)
         if !spot.isSample && !state.isComplete {
             VStack(alignment: .leading, spacing: 10) {
+                if !state.isReady {
+                    // Rozpracovany spot: co doplnit a co se pak stane.
+                    Label("Work in progress", systemImage: "pencil.circle.fill")
+                        .font(.subheadline.weight(.heavy))
+                        .foregroundStyle(.secondary)
+                    Text(spot.autoPublish && spot.zoneName.isEmpty
+                         ? "Only you see it. Once it's filled in, it goes public on its own."
+                         : "Only you see it until it's filled in.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 CompletenessMeter(state: state)
                 Button(action: addMore) {
-                    Label("Add more info", systemImage: "square.and.pencil")
+                    Label(state.isReady ? "Add more info" : "Fill in the spot", systemImage: "square.and.pencil")
                         .font(.subheadline.weight(.bold))
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)

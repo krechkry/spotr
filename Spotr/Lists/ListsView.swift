@@ -207,8 +207,17 @@ struct ListDetailView: View {
                             .frame(width: 26, height: 30)
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(spot.name)
-                                .lineLimit(1)
+                            HStack(spacing: 5) {
+                                Text(spot.name)
+                                    .lineLimit(1)
+                                if spot.isDraft {
+                                    // Rozpracovany spot: tise odliseny jako na mape.
+                                    Image(systemName: "pencil.circle.fill")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                        .accessibilityLabel("Work in progress")
+                                }
+                            }
                             Text(addedByText(spot))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)

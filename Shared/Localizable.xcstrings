@@ -41,6 +41,16 @@
         }
       }
     },
+    "%@ are public now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď jsou veřejné: %@."
+          }
+        }
+      }
+    },
     "%@ don't look like a spot" : {
       "localizations" : {
         "cs" : {
@@ -77,6 +87,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video na %1$@, otevře se v čase %2$@."
+          }
+        }
+      }
+    },
+    "%@ without a description stay in progress, only for you, until you fill them in." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez popisu: %@. Zůstanou rozpracované jen u tebe, dokud je nedoplníš."
           }
         }
       }
@@ -1111,6 +1131,16 @@
         }
       }
     },
+    "Add a real photo of the spot and it goes public." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidej skutečnou fotku spotu a zveřejní se."
+          }
+        }
+      }
+    },
     "Add ABD or video part" : {
       "localizations" : {
         "cs" : {
@@ -1739,6 +1769,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zablokováno. Jeho spoty a fotky už neuvidíš."
+          }
+        }
+      }
+    },
+    "Bonus: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonus: %@"
           }
         }
       }
@@ -2544,6 +2584,16 @@
         }
       }
     },
+    "Don't share publicly" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nesdílet veřejně"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "cs" : {
@@ -2814,6 +2864,36 @@
         }
       }
     },
+    "Fill in the rest to save" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doplň zbytek a ulož"
+          }
+        }
+      }
+    },
+    "Fill in the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doplnit spot"
+          }
+        }
+      }
+    },
+    "Fill in the spot to share it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doplň spot a pak ho můžeš sdílet"
+          }
+        }
+      }
+    },
     "Fill in what's missing on %lld spots that were already on the map." : {
       "localizations" : {
         "cs" : {
@@ -3020,6 +3100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dostaneš upozornění, když někdo ohodnotí tvůj spot, přidá k němu fotku nebo se přidá do tvé crew. Nic jiného, žádné připomínky."
+          }
+        }
+      }
+    },
+    "Goes public once it's filled in" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejní se, až ho doplníš"
           }
         }
       }
@@ -3582,6 +3672,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
+          }
+        }
+      }
+    },
+    "Just me" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro mě"
           }
         }
       }
@@ -4347,6 +4447,26 @@
         }
       }
     },
+    "New spots go public under your nickname once they're filled in. You can switch off sharing for each spot when you add it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové spoty se zveřejní pod tvou přezdívkou, jakmile jsou vyplněné. U každého spotu můžeš při přidání zapnout Nesdílet veřejně."
+          }
+        }
+      }
+    },
+    "New spots go public without your nickname. Anonymous spots don't earn points." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové spoty se zveřejní bez přezdívky. Anonymní spoty nedávají body."
+          }
+        }
+      }
+    },
     "New spots: %lld" : {
       "localizations" : {
         "cs" : {
@@ -4837,6 +4957,46 @@
         }
       }
     },
+    "Only %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro %@"
+          }
+        }
+      }
+    },
+    "Only for" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro"
+          }
+        }
+      }
+    },
+    "Only you see it until it's filled in." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokud ho nedoplníš, vidíš ho jen ty."
+          }
+        }
+      }
+    },
+    "Only you see it. Once it's filled in, it goes public on its own." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidíš ho jen ty. Až ho doplníš, sám se zveřejní."
+          }
+        }
+      }
+    },
     "Only YouTube and Vimeo links. %@ can't open a video at the right moment and often needs an account." : {
       "localizations" : {
         "cs" : {
@@ -5123,6 +5283,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky k tvým spotům"
+          }
+        }
+      }
+    },
+    "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky z importované mapy zůstanou jen u tebe. Sdílí se jen tvoje vlastní fotky, zmenšené a bez polohy."
           }
         }
       }
@@ -5471,6 +5641,26 @@
         }
       }
     },
+    "Ready" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotovo"
+          }
+        }
+      }
+    },
+    "Ready, bonus %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotovo, bonus %lld z %lld"
+          }
+        }
+      }
+    },
     "Recognized for %lld spots." : {
       "localizations" : {
         "cs" : {
@@ -5803,6 +5993,16 @@
         }
       }
     },
+    "Save and share" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit a zveřejnit"
+          }
+        }
+      }
+    },
     "Save spot" : {
       "localizations" : {
         "cs" : {
@@ -5999,6 +6199,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zveřejnit anonymně"
+          }
+        }
+      }
+    },
+    "Share new spots anonymously" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejňovat nové spoty anonymně"
           }
         }
       }
@@ -6853,6 +7063,16 @@
         }
       }
     },
+    "Still needed: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ještě doplň: %@"
+          }
+        }
+      }
+    },
     "Still there" : {
       "localizations" : {
         "cs" : {
@@ -7419,6 +7639,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot už je v crew seznamu %@. Spot může být jen v jednom crew seznamu."
+          }
+        }
+      }
+    },
+    "The spot is public now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot je teď veřejný."
           }
         }
       }
@@ -8149,6 +8379,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bez fotky tu máš jezdce na svém hlavním sportu. Fotka zůstane jen na tvých zařízeních (v tvém iCloudu). Ostatní jezdci vidí ikonku jezdce."
+          }
+        }
+      }
+    },
+    "Work in progress" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpracovaný"
           }
         }
       }

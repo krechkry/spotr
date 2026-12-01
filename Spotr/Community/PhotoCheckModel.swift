@@ -164,3 +164,11 @@ enum LocationTipRule {
         return photoDate > last
     }
 }
+
+/// Kdy se muj spot sam zverejni (spoty verejne jako vychozi, od buildu 15).
+enum AutoPublishRule {
+    static func isCandidate(autoPublish: Bool, isPublished: Bool, isCommunity: Bool, inCrew: Bool, isReady: Bool) -> Bool {
+        // Crew slouzi ke sdileni neverejnych spotu: spot v crew se sam nezverejni nikdy.
+        autoPublish && !isPublished && !isCommunity && !inCrew && isReady
+    }
+}

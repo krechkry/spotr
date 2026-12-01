@@ -48,7 +48,7 @@ enum ImportCommitter {
                 let probe = ImportBatch(title: "", format: .kmz, places: [], archive: archive)
                 var out: [UUID: [String]] = [:]
                 for (id, paths) in embedded {
-                    out[id] = paths.compactMap { probe.embeddedData($0) }.compactMap { PhotoStore.save(imageData: $0) }
+                    out[id] = paths.compactMap { probe.embeddedData($0) }.compactMap { PhotoStore.save(imageData: $0, imported: true) }
                 }
                 return out
             }.value
@@ -106,6 +106,9 @@ enum ImportCommitter {
                 spot.importSource = source
                 spot.importSourceURL = sourceURL
                 spot.importedAt = now
+                // Import je rozpracovany spot (chybi vlastni fotka): zverejni se sam, az ji clovek prida
+                // (a popis, kdyz v mape nebyl). Fotky z mapy se nepocitaji, takze se naraz nic nezverejni.
+                spot.autoPublish = true
                 context.insert(spot)
                 summary.spotIDs.append(spot.id)
                 summary.added += 1

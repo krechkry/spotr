@@ -24,18 +24,19 @@ enum PhotoStore {
     }
 
     /// Ulozi fotku z libovolnych dat obrazku (JPEG, HEIC, PNG...). Vraci id fotky, nebo nil, kdyz to neni obrazek.
-    static func save(imageData: Data) -> String? {
+    /// - Parameter imported: fotka z importovane mapy (cizi, do komunity nikdy nejde).
+    static func save(imageData: Data, imported: Bool = false) -> String? {
         guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else { return nil }
-        return save(source)
+        return save(source, imported: imported)
     }
 
     /// Ulozi fotku ze souboru (napr. docasna kopie z vyberu fotek nebo ze sdileni).
     static func save(imageAt url: URL) -> String? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        return save(source)
+        return save(source, imported: false)
     }
 
-    private static func save(_ source: CGImageSource) -> String? {
+    private static func save(_ source: CGImageSource, imported: Bool) -> String? {
         guard let full = downscaled(source, maxPixels: fullSize),
               let thumb = downscaled(source, maxPixels: thumbSize),
               let fullData = jpeg(full, quality: 0.82),
@@ -51,6 +52,7 @@ enum PhotoStore {
         }
         // Screenshot jde poznat jen z originalu (ulozena kopie metadata nema): zapamatovat si to pro komunitu.
         if isScreenshot(source) { PhotoFacts.markScreenshot(id) }
+        PhotoFacts.markOrigin(id, imported: imported)
         return id
     }
 

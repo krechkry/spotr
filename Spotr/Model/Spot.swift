@@ -86,6 +86,10 @@ final class Spot {
     /// Poloha fotky se nikde neuklada, jen tohle ano / ne. U zverejneneho spotu jde do verejne databaze,
     /// do mého soukromeho iCloudu ne (u spotu se po ulozeni poloha nemeni, plati v telefonu, kde vznikl).
     var verifiedOnSite: Bool = false
+    /// Sam se zverejni, az bude hotovy (typ, nazev, vlastni fotka, popis). Novy spot bez "Nesdilet verejne"
+    /// a import. Jen v telefonu, kde spot vznikl (nesynchronizuje se, at ho druhe zarizeni nezverejni).
+    /// Po zverejneni se vypne, takze zrusene zverejneni se samo nevrati.
+    var autoPublish: Bool = false
 
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()
@@ -149,3 +153,34 @@ final class Spot {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
 }
+
+// MARK: - Vlastni fotky a rozpracovany spot (od buildu 15)
+
+extension Spot {
+    /// Fotky, ktere jsou opravdu moje (skutecna fotka spotu). Fotky stazene z importovane mapy ne:
+    /// do komunity nikdy nejdou a pro hotovy spot se nepocitaji.
+    var ownPhotoIDs: [String] {
+        let isImport = !importSource.isEmpty
+        return photoIDs.filter {
+            let fact = PhotoFacts.fact($0)
+            return PhotoOwnership.isOwn(imported: fact?.imported == true, markedOwn: fact?.own == true, spotIsImport: isImport)
+        }
+    }
+
+    var hasOwnPhoto: Bool { !ownPhotoIDs.isEmpty }
+
+    /// Rozpracovany: muj spot, kteremu chybi neco povinneho (typ, nazev, vlastni fotka, popis).
+    var isDraft: Bool {
+        !isCommunity && !isSample && !SpotCompleteness(spot: self).isReady
+    }
+}
+
+/// Ktera fotka je vlastni. Stazena z importu nikdy. U spotu z importu jen fotka pridana v appce
+/// (oznacena v `PhotoFacts`), u ostatnich spotu vsechny (pridane v appce nebo od crew).
+enum PhotoOwnership {
+    static func isOwn(imported: Bool, markedOwn: Bool, spotIsImport: Bool) -> Bool {
+        if imported { return false }
+        return !spotIsImport || markedOwn
+    }
+}
+

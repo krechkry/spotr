@@ -5,6 +5,8 @@ import PhotosUI
 /// a stav zalohy do iCloudu.
 struct AccountView: View {
     private var sync: CloudSync { .shared }
+    /// Nove spoty se zverejnuji anonymne (vychozi: pod prezdivkou).
+    @State private var anonymous = Community.shared.publishAnonymouslyByDefault
 
     var body: some View {
         List {
@@ -34,6 +36,17 @@ struct AccountView: View {
                 }
             } footer: {
                 Text("Your crew sees your nickname next to the spots, photos and ratings you add. No registration: your account is the iCloud on this iPhone.")
+            }
+
+            Section {
+                Toggle("Share new spots anonymously", isOn: $anonymous)
+                    .onChange(of: anonymous) { _, value in Community.shared.publishAnonymouslyByDefault = value }
+            } header: {
+                Text("Community")
+            } footer: {
+                Text(anonymous
+                     ? "New spots go public without your nickname. Anonymous spots don't earn points."
+                     : "New spots go public under your nickname once they're filled in. You can switch off sharing for each spot when you add it.")
             }
 
             Section {

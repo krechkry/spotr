@@ -60,6 +60,10 @@ struct PinPlacer: View {
     /// Fotka je pres 1 km od pinu: zeptat se, jestli sedi pin (jednou, pak uz ulozit).
     @State private var farQuestion: FarPhotoQuestion?
     @State private var confirmedFar = false
+    /// Komu spot patri: vychozi verejne, "Nesdilet verejne" = jen ja nebo crew.
+    @State private var shareChoice: ShareChoice = .everyone
+    /// Pravidla komunity se odsouhlasi jednou, pri prvnim ulozeni verejneho spotu.
+    @State private var isAskingRules = false
     /// Navod "Poloha u fotek" (tip u fotky bez polohy).
     @State private var isShowingLocationGuide = false
     @State private var isLocationTipDismissed = PhotoLocationGuide.isTipDismissed
@@ -123,6 +127,12 @@ struct PinPlacer: View {
         }
         .sheet(isPresented: $isShowingLocationGuide) {
             PhotoLocationGuideSheet()
+        }
+        .sheet(isPresented: $isAskingRules) {
+            CommunityRulesSheet {
+                isAskingRules = false
+                save()
+            }
         }
         .alert("Location is off", isPresented: $locator.isDenied) {
             Button("Settings") {
@@ -492,7 +502,8 @@ struct PinPlacer: View {
             .frame(height: formHeight)
             VStack(spacing: 10) {
                 // Ukazatel vyplneni je porad videt, at to lidi vede k vyplneni vseho.
-                CompletenessMeter(state: details.completeness(hasPhoto: !photos.isEmpty), compact: true)
+                CompletenessMeter(state: completeness, compact: true)
+                ShareChoiceRow(choice: $shareChoice)
                 saveButton
             }
             .padding(.horizontal, 16)
@@ -555,27 +566,33 @@ struct PinPlacer: View {
         }
     }
 
+    /// Typ, nazev (sam se doplni), fotka a popis jsou potreba. Vyhazovani a nejlepsi doba jsou bonus.
+    private var completeness: SpotCompleteness { details.completeness(hasPhoto: !photos.isEmpty) }
+
     private var saveButton: some View {
-        Button(action: canSave ? save : zoomCloser) {
+        // Neuplny spot nejde ulozit: tlacitko rika, co chybi (pole je videt i v ukazateli nad nim).
+        let ready = completeness.isReady
+        let active = canSave && ready
+        return Button(action: canSave ? save : zoomCloser) {
             HStack(spacing: 8) {
                 if isSaving {
                     ProgressView().tint(.white)
                 } else {
-                    Image(systemName: canSave ? "checkmark" : "plus.magnifyingglass")
+                    Image(systemName: !canSave ? "plus.magnifyingglass" : ready ? "checkmark" : "pencil")
                 }
-                Text(canSave ? "Save spot" : "Zoom in on the spot")
+                Text(!canSave ? "Zoom in on the spot" : ready ? (shareChoice.isPublic ? "Save and share" : "Save spot") : "Fill in the rest to save")
             }
             .font(.headline.weight(.heavy))
-            .foregroundStyle(canSave ? Color.white : Color.accentColor)
+            .foregroundStyle(active ? Color.white : canSave ? Color.secondary : Color.accentColor)
             .frame(maxWidth: .infinity)
             .frame(height: 52)
             .background(
-                canSave ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
+                active ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Color(uiColor: .secondarySystemFill)),
                 in: RoundedRectangle(cornerRadius: 18, style: .continuous)
             )
         }
         .buttonStyle(.plain)
-        .disabled(isSaving || isLoadingPhotos)
+        .disabled(isSaving || isLoadingPhotos || (canSave && !ready))
     }
 
     private var isTyping: Bool { focus == .name || isTypingDetails }
@@ -728,6 +745,11 @@ struct PinPlacer: View {
             farQuestion = FarPhotoQuestion(coordinate: far)
             return
         }
+        guard completeness.isReady else { return }
+        if shareChoice.isPublic && !Community.shared.rulesAccepted {
+            isAskingRules = true
+            return
+        }
         isSaving = true
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let spot = Spot(
@@ -751,6 +773,8 @@ struct PinPlacer: View {
             }
             context.insert(spot)
             try? context.save()
+            // Verejne (zverejni se po ulozeni, viz `Community.publishReadySpots`), jen ja, nebo crew.
+            shareChoice.apply(to: [spot], in: context)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             onSave(spot)
         }

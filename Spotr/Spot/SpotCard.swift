@@ -54,13 +54,17 @@ struct SpotCard: View {
                     }
                 }
                 actions
+                // Rozpracovany spot: co doplnit hned pod tlacitky, ne az dole.
+                if spot.canEdit && spot.isDraft {
+                    CompletenessPrompt(spot: spot) { isEditing = true }
+                }
                 details
                 RatingSection(spot: spot)
                 KnowledgeSection(spot: spot)
                     .id("knowledge")
                 CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
-                if spot.canEdit {
+                if spot.canEdit && !spot.isDraft {
                     CompletenessPrompt(spot: spot) { isEditing = true }
                 }
             }
@@ -140,6 +144,8 @@ struct SpotCard: View {
                 // Fotka s polohou u spotu: Overeno na miste (poloha fotky se nikam neuklada).
                 if OnSiteCheck.isVerified(photos: saved.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
                 try? context.save()
+                // Fotka mohla rozpracovany spot dokoncit: zverejni se sam.
+                await Community.shared.publishReadySpots(explain: true)
             }
             isSavingPhotos = false
         }

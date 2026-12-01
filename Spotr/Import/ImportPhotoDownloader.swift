@@ -101,7 +101,7 @@ final class ImportPhotoDownloader {
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
                 return (500..<600).contains(http.statusCode) || http.statusCode == 429 ? .retry : .gone
             }
-            guard let id = PhotoStore.save(imageData: data) else { return .gone }
+            guard let id = PhotoStore.save(imageData: data, imported: true) else { return .gone }
             return .saved(id)
         } catch {
             return .retry

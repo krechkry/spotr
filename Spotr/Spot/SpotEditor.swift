@@ -20,6 +20,10 @@ struct SpotEditor: View {
     @State private var farQuestion: FarPhotoQuestion?
     /// Pridana fotka s polohou u spotu: po ulozeni "Overeno na miste".
     @State private var becameVerified = false
+    /// Spot se po ulozeni sam zverejni a pravidla jeste nebyla odsouhlasena.
+    @State private var isAskingRules = false
+    /// Pravidla zavrena bez souhlasu: ulozit stejne, spot zustane neverejny.
+    @State private var skipRules = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isSavingPhotos = false
     @State private var isConfirmingDelete = false
@@ -41,7 +45,7 @@ struct SpotEditor: View {
                         CompletenessMeter(state: SpotCompleteness(
                             hasType: true,
                             name: draft.name,
-                            hasPhoto: !draft.photoIDs.isEmpty || !spot.pendingPhotoURLs.isEmpty,
+                            hasPhoto: hasOwnPhotoInDraft,
                             note: draft.note,
                             bust: draft.bust,
                             hasBestTime: !draft.bestTimeTags.isEmpty || !draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -144,6 +148,16 @@ struct SpotEditor: View {
                 }
             }
         }
+        .sheet(isPresented: $isAskingRules, onDismiss: {
+            guard !Community.shared.rulesAccepted, !didFinish else { return }
+            skipRules = true
+            save()
+        }) {
+            CommunityRulesSheet {
+                isAskingRules = false
+                save()
+            }
+        }
         .farPhotoAlert($farQuestion, moveTitle: "Move the spot to the photo") { coordinate in
             movedTo = coordinate
             becameVerified = true
@@ -162,6 +176,12 @@ struct SpotEditor: View {
     }
 
     private func save() {
+        // Spot, ktery se po doplneni sam zverejni: pravidla komunity jednou predem.
+        if !skipRules && spot.autoPublish && spot.publishedAt == nil && spot.zoneName.isEmpty && !Community.shared.rulesAccepted
+            && SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasOwnPhotoInDraft, note: draft.note, bust: draft.bust, hasBestTime: true).isReady {
+            isAskingRules = true
+            return
+        }
         // Odznaky: doplneni udaju u spotu, ktery uz v mape byl, a nova fotka ke staremu spotu.
         let filledBefore = SpotCompleteness(spot: spot).filled
         let hadNewPhoto = draft.photoIDs.contains { !spot.photoIDs.contains($0) }
@@ -186,7 +206,18 @@ struct SpotEditor: View {
         if hadNewPhoto && AchievementLog.isOld(spot) { AchievementLog.record(.freshShot, spot.id.uuidString) }
         PhotoStore.delete(removed + addedPhotoIDs.filter { !draft.photoIDs.contains($0) })
         didFinish = true
+        // Rozpracovany spot je doplneny: zverejni se sam (kdyz u nej neni "Nesdilet verejne" a neni v crew).
+        Task { await Community.shared.publishReadySpots(explain: true) }
         dismiss()
+    }
+
+    /// Vlastni fotka v rozpracovane uprave (u spotu z importu se fotky z mapy nepocitaji).
+    private var hasOwnPhotoInDraft: Bool {
+        let isImport = !spot.importSource.isEmpty
+        return draft.photoIDs.contains {
+            let fact = PhotoFacts.fact($0)
+            return PhotoOwnership.isOwn(imported: fact?.imported == true, markedOwn: fact?.own == true, spotIsImport: isImport)
+        }
     }
 
     private func delete() {

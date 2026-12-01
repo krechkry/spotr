@@ -22,13 +22,16 @@ struct SpotPin: Equatable, Identifiable {
             badge = .top
         } else if spot.isPublic && Highlight.isNew(publishedAt: spot.publishedAt) {
             badge = .new
+        } else if spot.isDraft {
+            // Rozpracovany spot (chybi typ, nazev, vlastni fotka nebo popis): tise odliseny.
+            badge = .draft
         }
         isGone = spot.status?.isGone ?? false
     }
 }
 
 enum PinBadge: Hashable {
-    case none, new, top
+    case none, new, top, draft
 }
 
 /// Spot jako anotace na `MKMapView`.

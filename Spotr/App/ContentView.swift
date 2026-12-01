@@ -267,6 +267,8 @@ struct ContentView: View {
                 CloudSync.shared.syncOnForeground()
                 Community.shared.refreshOnForeground()
                 photoDownloader.start(context: context)
+                // Hotove spoty, ktere se jeste nezverejnily (treba bez signalu nebo bez iCloudu).
+                Task { await Community.shared.publishReadySpots() }
             }
         }
         .onAppear(perform: appeared)
@@ -759,6 +761,7 @@ struct ContentView: View {
         let touched = result.added + result.merged
         if !touched.isEmpty {
             addToActiveList(result.added)
+            Task { await Community.shared.publishReadySpots(explain: true) }
             if result.added.contains(where: { !filter.matches($0) }) { filter = SpotFilter() }
             mapFocus = MapFocus(region: Self.region(around: touched.map(\.coordinate)))
         }
@@ -815,6 +818,8 @@ struct ContentView: View {
     /// Po ulozeni: mapa se posune na novy spot a otevre se jeho karta.
     private func showNewSpot(_ spot: Spot) {
         addToActiveList([spot])
+        // Novy hotovy spot se zverejni (kdyz neni "Nesdilet verejne" ani v crew).
+        Task { await Community.shared.publishReadySpots(explain: true) }
         // Novy spot musi byt videt, i kdyz ho filtr schovava.
         if !filter.matches(spot) { filter = SpotFilter() }
         mapFocus = .onSpot(spot.coordinate)

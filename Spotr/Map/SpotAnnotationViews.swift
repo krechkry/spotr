@@ -48,6 +48,7 @@ final class SpotAnnotationView: MKAnnotationView {
         var label = "\(spot.type.name), \(spot.name)"
         if spot.badge == .new { label += ", " + String(localized: "New") }
         if spot.badge == .top { label += ", " + String(localized: "Top") }
+        if spot.badge == .draft { label += ", " + String(localized: "Work in progress") }
         accessibilityLabel = label
         // Z dalky se slucuji spoty blizko sebe, zblizka jen ikonky, ktere by se prekryvaly (husta mista jako
         // okoli Kongresoveho centra). Tecky stredne se neslucuji, jsou male a prekryv nevadi.
@@ -136,7 +137,11 @@ enum PinImages {
     static func badge(_ badge: PinBadge) -> UIImage? {
         guard badge != .none else { return nil }
         if let cached = badges[badge] { return cached }
-        let (symbol, color): (String, UIColor) = badge == .top ? ("star.fill", .systemOrange) : ("sparkles", .systemBlue)
+        let (symbol, color): (String, UIColor) = switch badge {
+        case .top: ("star.fill", .systemOrange)
+        case .draft: ("pencil", .systemGray)
+        default: ("sparkles", .systemBlue)
+        }
         let side: CGFloat = 20
         let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { ctx in
             let rect = CGRect(x: 0, y: 0, width: side, height: side)

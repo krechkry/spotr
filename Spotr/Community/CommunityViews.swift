@@ -149,6 +149,11 @@ struct CommunityCardSection: View {
                 } else {
                     Text("Only you can see this spot")
                         .font(.body.weight(.medium))
+                    if spot.isDraft && spot.autoPublish && spot.zoneName.isEmpty {
+                        Text("Goes public once it's filled in")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 if community.isRemoved(spot) {
                     Text("A moderator removed this spot from the community. It stays on your map.")
@@ -166,7 +171,15 @@ struct CommunityCardSection: View {
                     .accessibilityLabel("Stop sharing")
             }
         }
-        if !spot.isPublished && spot.zone.isMine && !community.isRemoved(spot) {
+        if !spot.isPublished && spot.zone.isMine && spot.isDraft {
+            // Rozpracovany spot se zverejnit neda: napred doplnit (co chybi, ukazuje karta nize).
+            Label("Fill in the spot to share it", systemImage: "pencil.circle")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        } else if !spot.isPublished && spot.zone.isMine && !community.isRemoved(spot) {
             Button {
                 guarded(.publish)
             } label: {
@@ -300,6 +313,8 @@ struct PublishSheet: View {
     /// Fotky, ktere filtr do komunity nepusti (screenshot, jidlo, selfie...). Zustanou jen u me.
     @State private var blocked: [PhotoBlockReason] = []
     @State private var isChecking = false
+    /// Jen vlastni fotky (stazene z importovane mapy nejdou ven nikdy).
+    private var ownPhotos: [String] { spot.ownPhotoIDs }
 
     private var community: Community { Community.shared }
 
@@ -332,10 +347,10 @@ struct PublishSheet: View {
                          : "Your nickname is shown on the spot and in the leaderboard.")
                 }
 
-                if !spot.photoIDs.isEmpty {
+                if !ownPhotos.isEmpty {
                     Section {
                         Toggle(isOn: $includePhotos) {
-                            Text("Photos (\(spot.photoIDs.count))")
+                            Text("Photos (\(ownPhotos.count))")
                         }
                         if includePhotos && isChecking {
                             HStack(spacing: 8) {
@@ -344,12 +359,12 @@ struct PublishSheet: View {
                                     .foregroundStyle(.secondary)
                             }
                         } else if includePhotos, let reason = blocked.first {
-                            NotASpotRow(count: blocked.count, total: spot.photoIDs.count, reason: reason)
+                            NotASpotRow(count: blocked.count, total: ownPhotos.count, reason: reason)
                         }
                     } footer: {
-                        Text(spot.importSource.isEmpty
+                        Text(ownPhotos.count == spot.photoIDs.count
                              ? "Photos are shared smaller and without location data."
-                             : "This spot comes from an imported map. Share only photos you took yourself.")
+                             : "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data.")
                     }
                 }
 
@@ -379,12 +394,11 @@ struct PublishSheet: View {
                 }
             }
             .onAppear {
-                // Fotky z importu ciziho mapy se ve vychozim stavu nezverejnuji (autorska prava).
-                includePhotos = spot.importSource.isEmpty
+                anonymous = community.publishAnonymouslyByDefault
             }
             .task {
                 // Filtr fotek predem, at je hned videt, co do komunity nepujde (stejne se rozhodne pri nahravani).
-                let ids = spot.photoIDs.filter { !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0) }
+                let ids = ownPhotos.filter { !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0) }
                 guard !ids.isEmpty else { return }
                 isChecking = true
                 blocked = await PhotoGate.split(ids).blocked.map(\.reason)

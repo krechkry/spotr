@@ -8,6 +8,10 @@ import CoreML
 enum PhotoFacts {
     struct Fact: Codable {
         var screenshot: Bool?
+        /// Fotka pridana v appce (z galerie, fotaku, Sdilet > Spotr).
+        var own: Bool?
+        /// Fotka z importovane mapy (cizi, do komunity nikdy).
+        var imported: Bool?
         /// "ok" nebo `PhotoBlockReason.rawValue`, s verzi pravidel ("2:food").
         var verdict: String?
     }
@@ -44,6 +48,12 @@ enum PhotoFacts {
     }
 
     static func isScreenshot(_ id: String) -> Bool { fact(id)?.screenshot == true }
+
+    static func markOrigin(_ id: String, imported: Bool) {
+        update {
+            if imported { $0[id, default: Fact()].imported = true } else { $0[id, default: Fact()].own = true }
+        }
+    }
 
     static func cachedVerdict(_ id: String) -> PhotoVerdict? {
         guard let text = fact(id)?.verdict else { return nil }

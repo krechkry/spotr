@@ -67,6 +67,9 @@ struct BatchAddView: View {
     @State private var withoutLocation: [NewSpotPhoto]
     @State private var placeWithoutLocation = true
     @State private var isSaving = false
+    /// Komu nove spoty patri (vychozi verejne, jak budou hotove).
+    @State private var shareChoice: ShareChoice = .everyone
+    @State private var isAskingRules = false
     /// Fotky otevrene pres celou obrazovku.
     @State private var viewer: StripViewer?
 
@@ -107,6 +110,12 @@ struct BatchAddView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .overlay(alignment: .bottom) { saveButton }
+        .sheet(isPresented: $isAskingRules) {
+            CommunityRulesSheet {
+                isAskingRules = false
+                save()
+            }
+        }
         .background(Color(uiColor: .systemGroupedBackground))
         .fontDesign(.rounded)
         .task { await lookUpStreets() }
@@ -178,7 +187,18 @@ struct BatchAddView: View {
         let adding = included.count - merging
         let placing = placeWithoutLocation ? withoutLocation.count : 0
         let enabled = included.count + placing > 0
-        return Button(action: save) {
+        // Typ ma ulozeny spot vzdycky (bez vyberu Random jib), fotku taky: chybet muze jen popis.
+        let unfinished = included.filter { !$0.mergesIntoExisting && $0.details.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
+        return VStack(spacing: 8) {
+            if unfinished > 0 {
+                // Hromadne pridani je na rychle ulozeni alba: nedoplnene spoty se ulozi jako rozpracovane.
+                Label(Loc.string("\(CountText.spots(unfinished)) without a description stay in progress, only for you, until you fill them in."), systemImage: "pencil.circle")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            ShareChoiceRow(choice: $shareChoice)
+            Button(action: save) {
             HStack(spacing: 8) {
                 if isSaving {
                     ProgressView().tint(.white)
@@ -195,6 +215,7 @@ struct BatchAddView: View {
         }
         .buttonStyle(.plain)
         .disabled(!enabled || isSaving)
+        }
         .padding(.horizontal, 16)
         .padding(.top, 10)
         .padding(.bottom, 8)
@@ -247,6 +268,10 @@ struct BatchAddView: View {
     private func save() {
         guard !isSaving else { return }
         hideKeyboard()
+        if shareChoice.isPublic && !Community.shared.rulesAccepted {
+            isAskingRules = true
+            return
+        }
         isSaving = true
         let chosen = spots
         let leftOut = spots.filter { !$0.isIncluded }.flatMap(\.photos)
@@ -287,6 +312,7 @@ struct BatchAddView: View {
             }
             for photo in leftOut + dropped { photo.discard() }
             try? context.save()
+            shareChoice.apply(to: result.added, in: context)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             onSave(result)
         }
