@@ -2,14 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Duplicitní spoty a Nesdílet veřejně na konci (2026-12-02)
+## Duplicitní spoty a Nesdílet veřejně na konci (build 17, 2026-12-02)
 - Když přidáváš spot na místo, kde už spot je (do 40 m), nebo ze stejné fotky jako jiný spot, Spotr se zeptá "Není to tenhle spot?" (nebo "jeden z těchto spotů?") s fotkou, názvem, typem a vzdáleností.
 - Ano, je to on: nový spot nevznikne. Tvoje fotky se přidají k tvému spotu, u spotu od někoho jiného jdou autorovi ke schválení. Pak se otevře karta spotu. Stejná fotka, kterou spot už má, se znovu nepřidá.
 - Ne, je to jiný spot: přidání pokračuje a u stejného přidání se už neptá.
 - Platí pro přidání z fotky, přes plus, Sdílet > Spotr i pro víc fotek najednou (tam je otázka u každé skupiny zvlášť, s volbou Ano / Ne, nový spot).
 - Přepínač Nesdílet veřejně je při přidání úplně na konci formuláře (Sdílení). V panelu dole zůstal jen ukazatel vyplnění a tlačítko Uložit.
 
-## Živější mapa v polozoomu (2026-12-02)
+## Živější mapa v polozoomu (build 17, 2026-12-02)
 - Když je mapa přiblížená na čtvrť a spotů je na obrazovce málo (do 25), jsou rovnou vidět ikonky typů místo teček.
 - Když je spotů víc, zůstanou tečky a ikonku se štítkem dostanou jen nové spoty (modrá jiskra, zveřejněné v posledních 14 dnech) a Top spoty (oranžová hvězda, hodnocení aspoň 4,5 od aspoň 3 lidí). Jsou navrchu, nad tečkami.
 - Mezi tečkami a ikonkami se mapa přepne až po dojetí, s rezervou, takže při posouvání nebliká sem a tam.

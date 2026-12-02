@@ -207,6 +207,19 @@ Schéma se od buildu 15 nezměnilo, Deploy Schema Changes netřeba.
 - Nahlas cizí spot a zapni Zároveň zablokovat jezdce: jeho spoty zmizí. Na kartě je už jen Nahlásit (žádné samostatné Zablokovat). Odblokuj v menu > Zablokovaní jezdci.
 - Žebříček je pro všechny stejný: zablokovaný jezdec v něm zůstane a tvoje pořadí se nezmění.
 
+### Co testovat (build 17)
+Schéma se od buildu 16 nezměnilo, Deploy Schema Changes netřeba.
+
+**Nejdřív (tohle nikdo neproklikal ani v simulátoru):**
+- Přidej spot pár metrů od jiného spotu (nebo ze stejné fotky jako existující spot). Na otázku Není to tenhle spot? odpověz **Ne, je to jiný spot**: přidání pokračuje, formulář zůstane vyplněný, u stejného přidání se už znovu nezeptá a nový spot se uloží.
+
+**Dál:**
+- Přidej spot ze stejné fotky jako tvůj existující spot: Spotr se zeptá Není to tenhle spot? (s fotkou, názvem, typem a vzdáleností). Odpověz **Ano**: nový spot nevznikne, fotky se přidají k tvému spotu (stejná fotka znovu ne) a otevře se jeho karta.
+- Totéž u cizího veřejného spotu: Ano pošle fotky autorovi ke schválení.
+- Víc fotek najednou, kde je jedna skupina u existujícího spotu: otázka je u té skupiny (Ano / Ne, nový spot).
+- Nesdílet veřejně je při přidání až úplně na konci formuláře (sekce Sdílení). V panelu dole je jen ukazatel vyplnění a Uložit.
+- Mapa v polozoomu v Praze (přiblížená na čtvrť): při málo spotech (do 25) rovnou ikonky typů, při víc tečky a jen Nové (modrá jiskra) a Top (oranžová hvězda) jako ikonky navrchu. Sedí práh 25 na tvých spotech? Nebliká to při posouvání? Legenda má řádky Nové a Top.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
