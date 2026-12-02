@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-02 (filtr Veřejné a Soukromé, Moje importy)
+- **Proč.** Krystof (inbox, screenshoty filtru): typy jsou velké dlaždice 4 vedle sebe a zabírají skoro celou obrazovku. Jen moje, Nové a Top chce nahradit dvěma poli Veřejné a Soukromé. A chce správce importů v menu místo mazání po jednom.
+- **Typy ve dvou sloupcích kompaktních řádků** (ikonka 20 bodů, krátký název, počet, fajfka). Jeden sloupec by byl se 13 typy zase dlouhý.
+- **Veřejné = `Spot.isPublic`** (moje zveřejněné i cizí komunitní), **Soukromé = vše ostatní** (moje nezveřejněné, i spoty z crew a ukázkové). Obě výchozí zapnuté, poslední zapnuté nejde vypnout (řádek je zašedlý), obě vypnuté v uloženém filtru se načtou jako obě zapnuté. Vypnutá jedna z nich je ve filtru jedna volba (číslo na trychtýři).
+- **Jen moje, Nové a Top jako filtr zrušené.** Uložený filtr se starými poli `onlyMine`, `onlyNew`, `onlyTop` se načte bez chyby, pole se ignorují. Nové a Top zůstávají jako zvýraznění ikonkou na mapě a štítky na kartě.
+- **Moje importy: import = jméno zdroje** (`Spot.importSource`), bez vlastní tabulky v databázi a beze změny schématu. Datum = poslední `importedAt` spotů importu. Cizí komunitní a ukázkové spoty se nepočítají.
+- **Smazání celého importu je bezpečné: zveřejněné spoty, spoty v crew a v seznamech se vynechají** (`ImportLibrary.keepReason`) a appka řekne, kolik jich zůstalo. Zveřejněný spot vidí ostatní, crew spot celá crew a spot v seznamu si jezdec vědomě uložil. Smazat jdou jednotlivě na kartě. Ptát se u každého by bylo zdlouhavé, vynechání nic nezničí. Mazání jde stejnou cestou jako smazání jednoho spotu (fotky z `PhotoStore`, seznamy, hodnocení a street knowledge, `context.save`), iCloud se srovná sám přes deníček otisků.
+- **Stahování fotek importu přeskočí smazané spoty** (`ImportPhotoDownloader`) a už stažené fotky smazaného spotu zahodí, jinak by sahalo na smazaný záznam.
+- **Schovat z mapy = filtr zdroje**, žádný nový stav. Vybere všechny ostatní zdroje (filtr zdrojů je "co ukázat"). Ukázat na mapě zdroj vrátí, když jsou pak vybrané všechny, filtr zdrojů se zruší. Jediný zdroj schovat nejde. Přejmenování přenese jméno i do filtru.
+- **Přejmenování importu mění `importSource` u všech jeho spotů** (synchronizuje se do iCloudu). Jméno, které už má jiný import, ty dva spojí. Limit 100 znaků (`TextKind.importName`).
+
 ## 2026-12-02 (rozmazané obličeje i u mého zveřejněného spotu)
 - **Proč.** Krystof u svého zveřejněného spotu (schody s railem, jezdec a lidi) viděl originál s nerozmazanými obličeji. Chce vidět to, co ostatní.
 - **Rozmazaná kopie vedle originálu, ne rozmazat natrvalo.** Při nahrání do veřejné databáze vznikne jednou veřejná kopie (`PhotoStore.makePublicCopy`: 1200 px, bez metadat, obličeje a hlavy postav rozmazané `FaceBlur`) a uloží se vedle originálu jako `<id>-public.jpg` a `<id>-public-thumb.jpg`. Nahraje se přímo tenhle soubor, takže v telefonu je bajt po bajtu to, co vidí ostatní (jeden výpočet). Originál zůstává: synchronizace do mého iCloudu a crew (tam dál originál), otisk fotky pro duplicity (`PhotoFingerprint` z náhledu originálu) a návrat po zrušení zveřejnění. Natrvalo rozmazat by znamenalo ztratit originál i v crew a v iCloudu, a tam lidi nevadí (soukromé).
