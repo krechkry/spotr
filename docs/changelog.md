@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Opravy po testu buildu 18 (další build, 2026-12-02)
+## Opravy po testu buildu 18 (build 19, 2026-12-02)
 - Filtr fotek pozná i obrázky uložené z jiných appek (třeba Spotify Wrapped): obrázek přesně ve velikosti displeje iPhonu bez údajů o fotoaparátu je jako screenshot, nezveřejní se.
 - Obrázek, kde text zabírá velkou část (plakát, citát, grafika z appky), "vypadá jako dokument nebo text". Graffiti a cedule na spotech to neovlivní.
 - Fotka bez jakýchkoli údajů o fotoaparátu (stažená, uložená z jiné appky) se může zveřejnit, ale napřed se na ni podívá moderátor. Fotky z fotoaparátu telefonu se to netýká.

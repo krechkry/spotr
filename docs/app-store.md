@@ -237,6 +237,14 @@ Schéma moderace (pole `review` u PublicSpot, `reason` u Moderation, typ `ModCon
 - Nový level: kolečko s XP se doplní do plna, naskočí nový level a padá jemné confetti. Je confetti dost jemné?
 - Moderace: zatím nejsou žádní moderátoři, takže sporné spoty (čekají na schválení) nikdo neschválí. Autor je vidí se štítkem Čeká na schválení, ostatní ne. S rolí Moderator jde vyzkoušet menu > Moderace > Projet swipem (doprava schválit, doleva odmítnout s důvodem, Zpět).
 
+### Co testovat (build 19)
+Opravy po testu buildu 18. Schéma se od buildu 18 nezměnilo, Deploy Schema Changes netřeba. Rozpoznávání fotek je pořád ověřené jen na Macu, ne na telefonu.
+
+- Uložený obrázek ze Spotify Wrapped (nebo jiný obrázek uložený z appky, plakát, grafika s textem): po výběru má vyskočit **Tohle nevypadá jako spot**.
+- Běžná fotka spotu z fotoaparátu telefonu musí projít bez otázky, přidání se otevře hned.
+- Víc fotek najednou: u spotu odpověz na Není to tenhle spot? **Ne, nový spot** a vyplň název a podrobnosti. Po chvíli se nesmí nic přepnout a vyplněné údaje se uloží.
+- Pozor: fotka bez údajů o fotoaparátu (stažená, z WhatsAppu) je teď sporná, takže spot z ní čeká na schválení. Dokud nejsou moderátoři, nikdo ho neschválí.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
