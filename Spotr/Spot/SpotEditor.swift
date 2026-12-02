@@ -4,6 +4,7 @@ import SwiftData
 import PhotosUI
 
 /// Uprava spotu. Pracuje s kopii udaju, do spotu se zapise az po "Ulozit".
+/// Poradi jako pri pridani (od 2026-12-02): fotky, nazev, typ, popis, vyhazovani, nejlepsi doba, street knowledge.
 struct SpotEditor: View {
     let spot: Spot
     var onDelete: () -> Void
@@ -47,12 +48,18 @@ struct SpotEditor: View {
                             name: draft.name,
                             hasPhoto: hasOwnPhotoInDraft,
                             note: draft.note,
-                            bust: draft.bust,
                             hasBestTime: !draft.bestTimeTags.isEmpty || !draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         ), compact: true)
                     }
                 }
                 Section {
+                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos)
+                } header: {
+                    Text("Photos")
+                } footer: {
+                    Text("The first photo is the cover. Photos stay on your phone and their location is never saved.")
+                }
+                Section("Name") {
                     TextField("Spot name", text: $draft.name)
                         .font(.headline)
                         .submitLabel(.done)
@@ -72,16 +79,11 @@ struct SpotEditor: View {
                     }
                 }
                 Section {
-                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos)
-                } header: {
-                    Text("Photos")
-                } footer: {
-                    Text("The first photo is the cover. Photos stay on your phone and their location is never saved.")
-                }
-                Section("Description") {
                     TextField("What's there, what to watch out for", text: $draft.note, axis: .vertical)
                         .lineLimit(3...8)
                         .limitedText($draft.note, .spotNote)
+                } header: {
+                    OptionalHeader(title: "Description")
                 }
                 Section("Bust") {
                     Picker("Bust", selection: $draft.bust) {
@@ -92,14 +94,16 @@ struct SpotEditor: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
-                Section("Best time") {
+                Section {
                     BestTimePicker(tags: $draft.bestTimeTags, text: $draft.bestTime)
                         .padding(.vertical, 4)
+                } header: {
+                    OptionalHeader(title: "Best time")
                 }
                 Section {
                     KnowledgeEditorRows(spot: spot)
                 } header: {
-                    Text("Street knowledge")
+                    OptionalHeader(title: "Street knowledge")
                 } footer: {
                     Text("Tricks already done here (ABD) and video parts filmed at this spot, sorted by sport. Saved right away.")
                 }
@@ -183,7 +187,7 @@ struct SpotEditor: View {
     private func save() {
         // Spot, ktery se po doplneni sam zverejni: pravidla komunity jednou predem.
         if !skipRules && spot.autoPublish && spot.publishedAt == nil && spot.zoneName.isEmpty && !Community.shared.rulesAccepted
-            && SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasOwnPhotoInDraft, note: draft.note, bust: draft.bust, hasBestTime: true).isReady {
+            && SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasOwnPhotoInDraft, note: draft.note, hasBestTime: true).isReady {
             isAskingRules = true
             return
         }
@@ -368,6 +372,20 @@ private struct PhotoStrip: View {
                 .disabled(isSaving)
             }
             .padding(.vertical, 4)
+        }
+    }
+}
+
+/// Nadpis sekce ve formulari s sedym "nepovinne" za nazvem.
+struct OptionalHeader: View {
+    let title: LocalizedStringKey
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+            Text("optional")
+                .textCase(nil)
+                .foregroundStyle(.tertiary)
         }
     }
 }

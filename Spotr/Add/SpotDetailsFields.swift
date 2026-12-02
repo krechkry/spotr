@@ -2,13 +2,15 @@ import SwiftUI
 
 /// Podrobnosti noveho spotu, ktere se vyplnuji rovnou pri pridavani (jako v uprave spotu):
 /// dalsi typy, popis, vyhazovani a nejlepsi doba. Nic z toho neni povinne, ale formular k tomu vede.
+/// Vychozi hodnoty jen pro nove spoty z appky: vyhazovani "Nevim", nejlepsi doba "Pres den"
+/// (`BestTimeTag.newSpotDefault`). Stare spoty a import je nedostanou.
 struct SpotDetails: Equatable {
     var type: SpotType?
     var extraTypes: [SpotType] = []
     var note = ""
     var bust: BustLevel = .unknown
     var bestTime = ""
-    var bestTimeTags: [BestTimeTag] = []
+    var bestTimeTags: [BestTimeTag] = BestTimeTag.newSpotDefault
 
     /// Zapise podrobnosti do noveho spotu (hlavni typ a nazev uz spot ma).
     func apply(to spot: Spot) {
@@ -21,12 +23,13 @@ struct SpotDetails: Equatable {
 
     /// Kolik je vyplneno (nazev se doplni sam, kdyz ho nikdo nenapise).
     func completeness(hasPhoto: Bool) -> SpotCompleteness {
-        SpotCompleteness(hasType: type != nil, name: "-", hasPhoto: hasPhoto, note: note, bust: bust,
+        SpotCompleteness(hasType: type != nil, name: "-", hasPhoto: hasPhoto, note: note,
                          hasBestTime: !bestTimeTags.isEmpty || !bestTime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 }
 
-/// Dalsi typy, popis, vyhazovani a nejlepsi doba pod sebou. Pouziva se pri pridani jednoho spotu
+/// Dalsi typy, popis, vyhazovani a nejlepsi doba pod sebou (poradi od 2026-12-02: fotka, nazev, typ,
+/// dalsi typy, popis, vyhazovani, nejlepsi doba, street knowledge). Pouziva se pri pridani jednoho spotu
 /// (`PinPlacer`) i u kazdeho spotu pri pridani vic fotek (`BatchAddView`).
 struct SpotDetailsFields: View {
     @Binding var details: SpotDetails
@@ -43,7 +46,7 @@ struct SpotDetailsFields: View {
                 ExtraTypesChips(mainType: details.type, selection: $details.extraTypes)
             }
             VStack(alignment: .leading, spacing: 8) {
-                FieldTitle(title: "Description", systemImage: "text.alignleft")
+                FieldTitle(title: "Description", systemImage: "text.alignleft", isOptional: true)
                 TextField("What's there, what to watch out for", text: $details.note, axis: .vertical)
                     .lineLimit(2...6)
                     .focused($focus, equals: .note)
@@ -62,7 +65,7 @@ struct SpotDetailsFields: View {
                 .labelsHidden()
             }
             VStack(alignment: .leading, spacing: 8) {
-                FieldTitle(title: "Best time", systemImage: "clock.fill")
+                FieldTitle(title: "Best time", systemImage: "clock.fill", isOptional: true)
                 BestTimePicker(tags: $details.bestTimeTags, text: $details.bestTime, boxed: true)
                     .focused($focus, equals: .bestTime)
                     .id(Field.bestTime)
@@ -72,16 +75,98 @@ struct SpotDetailsFields: View {
     }
 }
 
-/// Nadpis pole ve formulari pridani spotu.
+/// Nadpis pole ve formulari pridani spotu. Nepovinne pole ma za nadpisem sede "nepovinne".
 struct FieldTitle: View {
     let title: LocalizedStringKey
     let systemImage: String
+    var isOptional = false
 
     var body: some View {
-        Label(title, systemImage: systemImage)
-            .font(.subheadline.weight(.heavy))
-            .foregroundStyle(.primary)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(.primary)
+            if isOptional {
+                Text("optional")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+        }
     }
+}
+
+/// Street knowledge pri pridani noveho spotu (posledni, nepovinna sekce). Spot jeste neexistuje,
+/// zapisy se drzi tady a do databaze se vlozi az po ulozeni spotu (`KnowledgeDraft.insert`).
+struct NewSpotKnowledgeFields: View {
+    @Binding var drafts: [KnowledgeDraft]
+    @State private var editing: KnowledgeDraftRequest?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldTitle(title: "Street knowledge", systemImage: "flame.fill", isOptional: true)
+            if drafts.isEmpty {
+                Text("Tricks already done here (ABD) and video parts filmed at this spot.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(drafts) { draft in
+                HStack(spacing: 8) {
+                    Button {
+                        editing = KnowledgeDraftRequest(draft: draft)
+                    } label: {
+                        HStack(spacing: 8) {
+                            SportIcon(sport: draft.sport, size: 20)
+                                .foregroundStyle(.secondary)
+                                .frame(width: 24)
+                            Text(draft.label)
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) { drafts.removeAll { $0.id == draft.id } }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 18))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Remove")
+                }
+                .modifier(FieldBox())
+            }
+            Button {
+                editing = KnowledgeDraftRequest(draft: nil)
+            } label: {
+                Label("Add ABD or video part", systemImage: "plus.circle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.accentColor)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+        .sheet(item: $editing) { request in
+            KnowledgeEditor(draft: request.draft) { value in
+                if let index = drafts.firstIndex(where: { $0.id == value.id }) {
+                    drafts[index] = value
+                } else {
+                    drafts.append(value)
+                }
+            }
+        }
+    }
+}
+
+/// Ktery zapis k novemu spotu se upravuje (nil = novy).
+private struct KnowledgeDraftRequest: Identifiable {
+    let id = UUID()
+    let draft: KnowledgeDraft?
 }
 
 /// Sede pozadi textoveho pole (formular neni systemovy Form).

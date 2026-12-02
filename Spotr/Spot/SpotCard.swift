@@ -58,10 +58,11 @@ struct SpotCard: View {
                 if spot.canEdit && spot.isDraft {
                     CompletenessPrompt(spot: spot) { isEditing = true }
                 }
+                // Popis, vyhazovani, nejlepsi doba a street knowledge ve stejnem poradi jako ve formulari.
                 details
-                RatingSection(spot: spot)
                 KnowledgeSection(spot: spot)
                     .id("knowledge")
+                RatingSection(spot: spot)
                 CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
                 if spot.canEdit && !spot.isDraft {

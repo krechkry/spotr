@@ -7,6 +7,10 @@ enum BestTimeTag: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
+    /// Predvyplnene u noveho spotu v appce (Krystof 2026-12-02: default "pres den").
+    /// Jen pri pridavani, stare spoty, import a uprava ho nedostanou (nikdo ho tam nezadal).
+    static let newSpotDefault: [BestTimeTag] = [.daytime]
+
     var name: String {
         switch self {
         case .morning: Loc.string("Morning")

@@ -308,10 +308,45 @@ enum KnowledgeActions {
     }
 }
 
+/// Zapis street knowledge k spotu, ktery se teprve pridava (spot jeste neexistuje).
+/// Drzi se ve formulari pridani a do databaze se vlozi az po ulozeni spotu (`insert`).
+struct KnowledgeDraft: Identifiable, Equatable {
+    var id = UUID()
+    var kind: KnowledgeKind
+    var sport: Sport
+    var title: String
+    var rider: String
+    var when: String
+    var url: String
+    var seconds: Int
+
+    /// Popisek do seznamu ve formulari ("ABD: trik" / nazev videa).
+    var label: String { (kind == .abd ? "ABD: " : "") + title }
+
+    /// Vlozi zapis k ulozenemu spotu (do jeho zony, takze po volbe crew uz do zony crew).
+    @MainActor
+    func insert(for spot: Spot, in context: ModelContext) {
+        let item = SpotKnowledge(spotID: spot.id, kind: kind, sport: sport, zone: spot.zone)
+        item.authorID = CloudSync.shared.authorID
+        item.authorName = CloudSync.shared.nickname
+        item.title = title
+        item.rider = rider
+        item.when = when
+        item.url = url
+        item.seconds = seconds
+        context.insert(item)
+    }
+}
+
 /// Novy zapis nebo uprava: ABD (trik, jezdec, kdy) nebo video part (nazev, odkaz, cas), vzdy se sportem.
+/// Bez spotu (`spot == nil`) je to zapis k pridavanemu spotu: vrati se jako `KnowledgeDraft` pres `onDraft`.
 struct KnowledgeEditor: View {
-    let spot: Spot
+    let spot: Spot?
     let item: SpotKnowledge?
+    /// Pridavani noveho spotu: hotovy zapis se vrati sem, do databaze se zatim nic nezapisuje.
+    var onDraft: ((KnowledgeDraft) -> Void)? = nil
+    /// Zapis k novemu spotu, ktery se upravuje.
+    private let editingDraft: KnowledgeDraft?
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -327,6 +362,7 @@ struct KnowledgeEditor: View {
     init(spot: Spot, item: SpotKnowledge?) {
         self.spot = spot
         self.item = item
+        self.editingDraft = nil
         _kind = State(initialValue: item?.kind ?? .abd)
         _sport = State(initialValue: item?.sport ?? CloudSync.shared.sports.first ?? .bmx)
         _title = State(initialValue: item?.title ?? "")
@@ -335,6 +371,22 @@ struct KnowledgeEditor: View {
         _url = State(initialValue: item?.url ?? "")
         _time = State(initialValue: (item?.seconds ?? 0) > 0 ? VideoTime.format(item?.seconds ?? 0) : "")
         _anonymous = State(initialValue: item?.isAnonymous ?? false)
+    }
+
+    /// Zapis k spotu, ktery se teprve pridava (novy, nebo uprava uz pridaneho `draft`).
+    init(draft: KnowledgeDraft?, onDraft: @escaping (KnowledgeDraft) -> Void) {
+        self.spot = nil
+        self.item = nil
+        self.onDraft = onDraft
+        self.editingDraft = draft
+        _kind = State(initialValue: draft?.kind ?? .abd)
+        _sport = State(initialValue: draft?.sport ?? CloudSync.shared.sports.first ?? .bmx)
+        _title = State(initialValue: draft?.title ?? "")
+        _rider = State(initialValue: draft?.rider ?? "")
+        _when = State(initialValue: draft?.when ?? "")
+        _url = State(initialValue: draft?.url ?? "")
+        _time = State(initialValue: (draft?.seconds ?? 0) > 0 ? VideoTime.format(draft?.seconds ?? 0) : "")
+        _anonymous = State(initialValue: false)
     }
 
     var body: some View {
@@ -412,7 +464,7 @@ struct KnowledgeEditor: View {
                         }
                     }
                 }
-                if spot.isCommunity {
+                if let spot, spot.isCommunity {
                     Section {
                         Toggle("Add anonymously", isOn: $anonymous)
                     } footer: {
@@ -420,7 +472,7 @@ struct KnowledgeEditor: View {
                              ? "Everyone sees it without your nickname."
                              : "Everyone sees it with your nickname \(CloudSync.shared.nickname).")
                     }
-                } else if spot.isPublished {
+                } else if let spot, spot.isPublished {
                     Section {
                     } footer: {
                         Text(spot.publishedAnonymously
@@ -431,7 +483,7 @@ struct KnowledgeEditor: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .keyboardHideButton()
-            .navigationTitle(item == nil ? "Street knowledge" : "Edit")
+            .navigationTitle(item == nil && editingDraft == nil ? "Street knowledge" : "Edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -478,6 +530,25 @@ struct KnowledgeEditor: View {
     }
 
     private func save() {
+        let isVideo = kind == .video
+        let link = isVideo ? VideoLink.parse(url) : nil
+        var value = KnowledgeDraft(
+            kind: kind,
+            sport: sport,
+            title: TextLimits.clean(trimmedTitle, .knowledgeTitle),
+            rider: TextLimits.clean(rider.trimmingCharacters(in: .whitespacesAndNewlines), .rider),
+            when: TextLimits.clean(when.trimmingCharacters(in: .whitespacesAndNewlines), .when),
+            // Ulozit cisty odkaz bez casu, cas je zvlast.
+            url: link.map { TextLimits.clean($0.url(at: 0)?.absoluteString ?? url, .videoURL) } ?? "",
+            seconds: link != nil ? (seconds ?? 0) : 0
+        )
+        guard let spot else {
+            // Novy spot: zapis zustane ve formulari pridani (uprava si necha stejne id).
+            if let editingDraft { value.id = editingDraft.id }
+            onDraft?(value)
+            dismiss()
+            return
+        }
         let target: SpotKnowledge
         if let item {
             target = item
@@ -487,20 +558,14 @@ struct KnowledgeEditor: View {
             target.authorName = CloudSync.shared.nickname
             context.insert(target)
         }
-        target.kind = kind
-        target.sport = sport
+        target.kind = value.kind
+        target.sport = value.sport
         target.isAnonymous = spot.isCommunity && anonymous
-        target.title = TextLimits.clean(trimmedTitle, .knowledgeTitle)
-        target.rider = TextLimits.clean(rider.trimmingCharacters(in: .whitespacesAndNewlines), .rider)
-        target.when = TextLimits.clean(when.trimmingCharacters(in: .whitespacesAndNewlines), .when)
-        if kind == .video, let link = VideoLink.parse(url) {
-            // Ulozit cisty odkaz bez casu, cas je zvlast.
-            target.url = TextLimits.clean(link.url(at: 0)?.absoluteString ?? url, .videoURL)
-            target.seconds = seconds ?? 0
-        } else {
-            target.url = ""
-            target.seconds = 0
-        }
+        target.title = value.title
+        target.rider = value.rider
+        target.when = value.when
+        target.url = value.url
+        target.seconds = value.seconds
         try? context.save()
         dismiss()
     }

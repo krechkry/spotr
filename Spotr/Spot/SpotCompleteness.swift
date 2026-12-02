@@ -1,13 +1,15 @@
 import SwiftUI
 
-/// Kolik je u spotu vyplneno (od buildu 15). Krystof: "Neuplny spot prostě nepridas."
-/// Povinne (hotovy spot): typ, nazev, vlastni fotka, popis. Bonus: vyhazovani a nejlepsi doba.
+/// Kolik je u spotu vyplneno. Krystof (build 15): "Neuplny spot prostě nepridas."
+/// Od 2026-12-02 je povinne jen fotka (vlastni), nazev a typ. Bonus: popis a nejlepsi doba.
+/// Vyhazovani se nepocita: vychozi "Nevim" staci jako vyplneno (Krystof), takze nikdy nechybi.
 /// Spot bez povinnych je rozpracovany: jen muj, neverejny, po doplneni se sam zverejni (`autoPublish`).
-/// Body +5 za "uplne vyplneny" spot plati dal az za vsech 6 (povinne + oba bonusy).
+/// Body +5 za "uplne vyplneny" spot plati za vsech 5 (povinne + oba bonusy).
+/// Poradi polozek je stejne jako poradi poli ve formulari: fotka, nazev, typ, popis, nejlepsi doba.
 struct SpotCompleteness {
     struct Item: Identifiable {
         let id: String
-        /// Co chybi, malym pismenem do vety "Chybi: fotka, popis".
+        /// Co chybi, malym pismenem do vety "Chybi: fotka, nazev".
         let label: String
         let isFilled: Bool
         /// Povinne pro hotovy spot. Ostatni jsou bonus.
@@ -23,26 +25,24 @@ struct SpotCompleteness {
             name: spot.name,
             hasPhoto: spot.hasOwnPhoto,
             note: spot.note,
-            bust: spot.bust,
             hasBestTime: spot.hasBestTime
         )
     }
 
     /// Pro spot, ktery se teprve pridava (jeste neni v databazi).
-    init(hasType: Bool, name: String, hasPhoto: Bool, note: String, bust: BustLevel, hasBestTime: Bool) {
+    init(hasType: Bool, name: String, hasPhoto: Bool, note: String, hasBestTime: Bool) {
         items = [
-            Item(id: "type", label: String(localized: "type"), isFilled: hasType),
-            Item(id: "name", label: String(localized: "name"), isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
             Item(id: "photo", label: String(localized: "photo"), isFilled: hasPhoto),
-            Item(id: "description", label: String(localized: "description"), isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty),
-            Item(id: "bust", label: String(localized: "bust"), isFilled: bust != .unknown, isRequired: false),
+            Item(id: "name", label: String(localized: "name"), isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "type", label: String(localized: "type"), isFilled: hasType),
+            Item(id: "description", label: String(localized: "description"), isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, isRequired: false),
             Item(id: "bestTime", label: String(localized: "best time"), isFilled: hasBestTime, isRequired: false),
         ]
     }
 
     var filled: Int { items.filter(\.isFilled).count }
     var total: Int { items.count }
-    /// Vsech 6 (povinne i bonus): body za uplne vyplneny spot.
+    /// Vsech 5 (povinne i bonus): body za uplne vyplneny spot.
     var isComplete: Bool { filled == total }
     var missing: [String] { items.filter { !$0.isFilled }.map(\.label) }
 

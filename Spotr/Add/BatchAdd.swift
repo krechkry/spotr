@@ -353,12 +353,13 @@ private struct BatchSpotRow: View {
                     existingChoice(match)
                 }
                 if !spot.mergesIntoExisting {
+                    // Poradi jako pri pridani jednoho spotu: fotka (nahore), nazev, typ, pak podrobnosti.
                     HStack(spacing: 10) {
-                        typeMenu
                         TextField("Name", text: $spot.name, prompt: Text(spot.suggestedName))
                             .font(.headline)
                             .submitLabel(.done)
                             .limitedText($spot.name, .spotName)
+                        typeMenu
                     }
                 }
                 if !spot.mergesIntoExisting {

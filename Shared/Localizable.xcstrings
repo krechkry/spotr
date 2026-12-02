@@ -2814,22 +2814,22 @@
         }
       }
     },
-    "Fill in %lld spots 6 out of 6." : {
+    "Fill in %lld spots 5 out of 5." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyplň %lld spotů na 6 ze 6."
+            "value" : "Vyplň %lld spotů na 5 z 5."
           }
         }
       }
     },
-    "Fill in a spot 6 out of 6." : {
+    "Fill in a spot 5 out of 5." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyplň spot na 6 z 6."
+            "value" : "Vyplň spot na 5 z 5."
           }
         }
       }
@@ -5587,6 +5587,16 @@
         }
       }
     },
+    "optional" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nepovinné"
+          }
+        }
+      }
+    },
     "push.newKnowledge" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6723,12 +6733,12 @@
         }
       }
     },
-    "Spot filled in 6 out of 6" : {
+    "Spot filled in 5 out of 5" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spot vyplněný na 6 ze 6"
+            "value" : "Spot vyplněný na 5 z 5"
           }
         }
       }

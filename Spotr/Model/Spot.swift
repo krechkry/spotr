@@ -169,7 +169,7 @@ extension Spot {
 
     var hasOwnPhoto: Bool { !ownPhotoIDs.isEmpty }
 
-    /// Rozpracovany: muj spot, kteremu chybi neco povinneho (typ, nazev, vlastni fotka, popis).
+    /// Rozpracovany: muj spot, kteremu chybi neco povinneho (vlastni fotka, nazev, typ).
     var isDraft: Bool {
         !isCommunity && !isSample && !SpotCompleteness(spot: self).isReady
     }

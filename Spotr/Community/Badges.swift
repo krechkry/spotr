@@ -170,8 +170,8 @@ enum Badge: String, CaseIterable, Identifiable {
             }
         case .dialed:
             need == 1
-                ? String(localized: "Fill in a spot 6 out of 6.", comment: "Badge requirement")
-                : String(localized: "Fill in \(need) spots 6 out of 6.", comment: "Badge requirement, plural")
+                ? String(localized: "Fill in a spot 5 out of 5.", comment: "Badge requirement")
+                : String(localized: "Fill in \(need) spots 5 out of 5.", comment: "Badge requirement, plural")
         case .filledIn:
             need == 1
                 ? String(localized: "Fill in what's missing on a spot that was already on the map.", comment: "Badge requirement")
@@ -427,7 +427,7 @@ enum RiderPoints {
             Rule(id: "photoSpot", points: photoSpot, text: String(localized: "Your own spot with your own photo")),
             Rule(id: "plainSpot", points: plainSpot, text: String(localized: "Your own spot without a photo")),
             Rule(id: "verified", points: verifiedSpot, text: String(localized: "Spot verified on site (photo with location at the pin), extra")),
-            Rule(id: "complete", points: completeSpot, text: String(localized: "Spot filled in 6 out of 6")),
+            Rule(id: "complete", points: completeSpot, text: String(localized: "Spot filled in 5 out of 5")),
             Rule(id: "filledIn", points: filledIn, text: String(localized: "Filling in what was missing on a spot")),
             Rule(id: "fresh", points: freshShot, text: String(localized: "New photo of a spot older than half a year")),
             Rule(id: "status", points: statusUpdate, text: String(localized: "Status update (still there, skatestopped, demolished)")),

@@ -19,7 +19,8 @@ struct AddRequest: Identifiable {
 }
 
 /// Dolazovani pinu: satelitni mapa, pin pevne uprostred, pod nim se posouva mapa.
-/// Dole cely formular spotu (fotky, nazev, typ, dalsi typy, popis, vyhazovani, nejlepsi doba) a Ulozit.
+/// Dole cely formular spotu (fotky, nazev, typ, dalsi typy, popis, vyhazovani, nejlepsi doba,
+/// street knowledge; poradi od 2026-12-02) a Ulozit.
 /// Ulozit jde kdykoli, formular ale ukazuje, kolik je vyplneno, at jsou spoty dobre popsane.
 struct PinPlacer: View {
     let request: AddRequest
@@ -39,6 +40,8 @@ struct PinPlacer: View {
     @State private var name = ""
     /// Typ a dalsi podrobnosti (stejne jako v uprave spotu).
     @State private var details = SpotDetails()
+    /// Street knowledge k novemu spotu: vlozi se az po ulozeni spotu.
+    @State private var knowledge: [KnowledgeDraft] = []
     @State private var isSaving = false
     /// Fotky spotu, titulni prvni. Daji se pridat i tady.
     @State private var photos: [NewSpotPhoto]
@@ -494,6 +497,14 @@ struct PinPlacer: View {
                     // Pole, do ktereho se pise, ma byt nad klavesnici.
                     if typing && focus == .name { withAnimation { proxy.scrollTo(FormRow.name, anchor: .top) } }
                 }
+                #if DEBUG
+                // `-addFormBottom`: formular odscrollovany na konec (street knowledge), jen zkouseni v simulatoru.
+                .task {
+                    guard ProcessInfo.processInfo.arguments.contains("-addFormBottom") else { return }
+                    try? await Task.sleep(for: .milliseconds(600))
+                    proxy.scrollTo(FormRow.knowledge, anchor: .bottom)
+                }
+                #endif
             }
             .frame(height: formHeight)
             VStack(spacing: 10) {
@@ -510,38 +521,14 @@ struct PinPlacer: View {
         .animation(.snappy(duration: 0.25), value: isTyping)
     }
 
-    private enum FormRow: Hashable { case name }
+    private enum FormRow: Hashable { case name, knowledge }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 18) {
-            // Pri psani (klavesnice zabere pul obrazovky) se velka fotka schova, at zbyde misto.
-            if !photos.isEmpty && !isTyping { photoBanner }
-            VStack(alignment: .leading, spacing: 8) {
-                FieldTitle(title: "Type", systemImage: "mappin.circle.fill")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
-                    ForEach(SpotType.allCases) { t in
-                        TypeButton(type: t, isSelected: type == t) {
-                            withAnimation(.spring(duration: 0.25)) {
-                                details.type = t
-                                details.extraTypes.removeAll { $0 == t }
-                            }
-                        }
-                    }
-                }
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                FieldTitle(title: "Name", systemImage: "character.cursor.ibeam")
-                TextField("Name", text: $name, prompt: Text(suggestedName))
-                    .font(.headline)
-                    .focused($focus, equals: .name)
-                    .submitLabel(.done)
-                    .limitedText($name, .spotName)
-                    .modifier(FieldBox())
-            }
-            .id(FormRow.name)
-            SpotDetailsFields(details: $details, isTyping: $isTypingDetails)
+            // 1. Fotka. Pri psani (klavesnice zabere pul obrazovky) se velka fotka schova, at zbyde misto.
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Photos", systemImage: "photo.on.rectangle.angled")
+                if !photos.isEmpty && !isTyping { photoBanner }
                 PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images, preferredItemEncoding: .current) {
                     HStack(spacing: 8) {
                         if isLoadingPhotos {
@@ -560,10 +547,40 @@ struct PinPlacer: View {
                 .buttonStyle(.plain)
                 .disabled(isLoadingPhotos)
             }
+            // 2. Nazev.
+            VStack(alignment: .leading, spacing: 8) {
+                FieldTitle(title: "Name", systemImage: "character.cursor.ibeam")
+                TextField("Name", text: $name, prompt: Text(suggestedName))
+                    .font(.headline)
+                    .focused($focus, equals: .name)
+                    .submitLabel(.done)
+                    .limitedText($name, .spotName)
+                    .modifier(FieldBox())
+            }
+            .id(FormRow.name)
+            // 3. Typ (a pod nim dalsi typy v `SpotDetailsFields`).
+            VStack(alignment: .leading, spacing: 8) {
+                FieldTitle(title: "Type", systemImage: "mappin.circle.fill")
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
+                    ForEach(SpotType.allCases) { t in
+                        TypeButton(type: t, isSelected: type == t) {
+                            withAnimation(.spring(duration: 0.25)) {
+                                details.type = t
+                                details.extraTypes.removeAll { $0 == t }
+                            }
+                        }
+                    }
+                }
+            }
+            // 4. az 6. Dalsi typy, popis, vyhazovani, nejlepsi doba.
+            SpotDetailsFields(details: $details, isTyping: $isTypingDetails)
+            // 7. Street knowledge (nepovinne, ulozi se se spotem).
+            NewSpotKnowledgeFields(drafts: $knowledge)
+                .id(FormRow.knowledge)
         }
     }
 
-    /// Typ, nazev (sam se doplni), fotka a popis jsou potreba. Vyhazovani a nejlepsi doba jsou bonus.
+    /// Fotka, nazev (sam se doplni) a typ jsou potreba. Popis a nejlepsi doba jsou bonus.
     private var completeness: SpotCompleteness { details.completeness(hasPhoto: !photos.isEmpty) }
 
     private var saveButton: some View {
@@ -772,6 +789,11 @@ struct PinPlacer: View {
             try? context.save()
             // Verejne (zverejni se po ulozeni, viz `Community.publishReadySpots`), jen ja, nebo crew.
             shareChoice.apply(to: [spot], in: context)
+            // Street knowledge az po volbe crew, at je ve stejne zone jako spot.
+            if !knowledge.isEmpty {
+                for draft in knowledge { draft.insert(for: spot, in: context) }
+                try? context.save()
+            }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             onSave(spot)
         }
