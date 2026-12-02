@@ -62,9 +62,12 @@ final class PhotoCheckTests: XCTestCase {
                                                        "interior_room": 0.47, "window": 0.25, "outdoor": 0.05]), .blocked(.home))
         XCTAssertEqual(PhotoCheckRules.decide(labels: ["people": 0.68, "computer_monitor": 0.57, "desk": 0.47, "interior_room": 0.24,
                                                        "outdoor": 0.18]), .blocked(.home))
-        // Rimsa u kavarny venku: pokoj 0,25 a zidle, ale zadny stul s pocitacem. Projde.
-        XCTAssertEqual(PhotoCheckRules.decide(labels: ["structure": 0.53, "plant": 0.51, "furniture": 0.45, "chair": 0.43,
-                                                       "interior_room": 0.25, "outdoor": 0.17]), .ok)
+        // Rimsa u kavarny venku: pokoj 0,25 a zidle, ale zadny stul s pocitacem. Neblokuje se,
+        // jen sporne pro moderaci (jediny sporny z 484 skutecnych spotu).
+        let ledge = PhotoCheckRules.decide(labels: ["structure": 0.53, "plant": 0.51, "furniture": 0.45, "chair": 0.43,
+                                                    "interior_room": 0.25, "outdoor": 0.17])
+        XCTAssertNil(ledge.reason)
+        XCTAssertEqual(ledge.code, "?home")
     }
 
     func testIndoorSpotsPass() {

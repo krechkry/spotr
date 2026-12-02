@@ -194,7 +194,11 @@ enum PhotoCheckRules {
         // Lidi jako hlavni obsah: blok. Kdyz je na fotce jasne i spot (crew na schodech zblizka), jen sporne.
         if mostlyPeople { return looksLikeSpot ? .unsure(.people) : .blocked(.people) }
         // Pred zachranou: stena v byte ma "structure" 0,65, coz by ji jinak pustilo.
-        if looksLikeHomeInterior(labels) { return .blocked(.home) }
+        if looksLikeHomeInterior(labels) {
+            // Konkretnejsi duvod vyhraje (jidlo v kuchyni je jidlo). Monitor v kancelari ale zustane kancelar.
+            if let reason = strongestGroup(labels, margin: 0), reason != .screen { return .blocked(reason) }
+            return .blocked(.home)
+        }
         if looksLikeSpot { return largestPerson >= unsurePersonArea ? .unsure(.people) : .ok }
         if largestFace >= portraitFaceArea { return .blocked(.portrait) }
         // Nejsilnejsi duvod vyhrava (fotka s jidlem na stole v kuchyni = jidlo).
