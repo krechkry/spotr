@@ -245,6 +245,19 @@ Opravy po testu buildu 18. Schéma se od buildu 18 nezměnilo, Deploy Schema Cha
 - Víc fotek najednou: u spotu odpověz na Není to tenhle spot? **Ne, nový spot** a vyplň název a podrobnosti. Po chvíli se nesmí nic přepnout a vyplněné údaje se uloží.
 - Pozor: fotka bez údajů o fotoaparátu (stažená, z WhatsAppu) je teď sporná, takže spot z ní čeká na schválení. Dokud nejsou moderátoři, nikdo ho neschválí.
 
+### Co testovat (build 20)
+Schéma se od buildu 19 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-02), Deploy Schema Changes netřeba.
+
+**Nejdřív (neověřené proti skutečné veřejné databázi, simulátor nemá iCloud):**
+- Otevři svůj zveřejněný spot s lidmi na fotce: obličeje jsou rozmazané na kartě i přes celou obrazovku (stejná fotka jako v komunitě). Zruš zveřejnění: zase originál.
+- Po prvním spuštění chvilku počkej a otevři svůj starší zveřejněný spot (z doby před buildem 18) z druhého účtu nebo telefonu: i staré fotky mají být rozmazané. Appka je jednou sama přenahraje.
+
+**Dál:**
+- Filtr: typy jsou malé řádky ve dvou sloupcích. V Komunitě jsou zaškrtávátka Veřejné a Soukromé (místo Jen moje, Nové a Top). Vypni Soukromé: zůstanou jen veřejné spoty. Vypnout i Veřejné nejde. Nové a Top jsou na mapě dál zvýrazněné.
+- Menu > Moje importy: seznam importů s počtem a datem. Otevři import a zkus Přejmenovat, Přidat všechny do seznamu, Schovat z mapy (a zase ukázat). Smazání zkus jen na importu, který nepotřebuješ: zveřejněné, crew spoty a spoty v seznamech zůstanou.
+- Legenda vlevo dole: ťukni třikrát, přepne se na všechny typy, pak na malé tlačítko, pak zpátky. Po zavření a otevření appky zůstane, jak jsi ji nechal.
+- Random jib je světle zelený: je dobře vidět v parku a na satelitu?
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.

@@ -2,19 +2,19 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Legenda se třemi podobami a zelený Random jib (do dalšího buildu, 2026-12-02)
+## Legenda se třemi podobami a zelený Random jib (build 20, 2026-12-02)
 - Legenda vlevo dole se ťuknutím přepíná dokola: barvy (jako dosud) > všechny typy spotů s ikonkami ve dvou sloupcích > malé tlačítko s barevnými tečkami > zpátky barvy. Přechod je plynulý a appka si pamatuje, jak jsi ji nechal.
 - Random jib má místo šedé světle zelenou barvu se zeleným symbolem. Na mapě je dobře vidět i v parku a na satelitu.
 - Fajfka u typu ve filtru je na žluté a zelené tmavá, ať je čitelná.
 
-## Přehlednější filtr a Moje importy (do dalšího buildu, 2026-12-02)
+## Přehlednější filtr a Moje importy (build 20, 2026-12-02)
 - Typy spotů ve filtru jsou malé řádky ve dvou sloupcích (ikonka, název, počet, zaškrtnutí). Celý filtr jde přehlédnout bez dlouhého scrollu.
 - V sekci Komunita jsou místo Jen moje, Nové a Top dvě zaškrtávací pole: Veřejné (spoty sdílené s komunitou, moje i od ostatních) a Soukromé (moje nesdílené). Obě jsou zapnutá, poslední zapnuté nejde vypnout. Nové a Top spoty jsou na mapě dál zvýrazněné ikonkou.
 - Sekce Odkud se jmenuje Zdroj.
 - Nová stránka v menu Moje importy: všechny importované mapy a soubory s počtem spotů a datem importu.
 - U každého importu: Přejmenovat, Přidat všechny do seznamu, Schovat z mapy (nastaví filtr zdroje) a Smazat spoty importu s potvrzením. Spoty zveřejněné, v crew nebo v seznamu se nesmažou, appka řekne kolik jich zůstalo. Smazání jde i tahem doleva v seznamu importů.
 
-## Rozmazané obličeje i u tvého zveřejněného spotu (2026-12-02, do dalšího buildu)
+## Rozmazané obličeje i u tvého zveřejněného spotu (build 20, 2026-12-02)
 - U svého zveřejněného spotu teď vidíš fotky stejně jako ostatní: s rozmazanými obličeji (na kartě, přes celou obrazovku i v úpravě spotu). Je to přesně ta fotka, která je v komunitě.
 - Tvoje původní fotka zůstává schovaná v telefonu, v iCloudu a v crew. Když zveřejnění zrušíš, uvidíš zase originál.
 - Fotky, které jsi zveřejnil dřív, než Spotr začal obličeje rozmazávat (před buildem 18), appka po aktualizaci jednou sama nahraje znovu, už rozmazané. Platí i pro tvoje fotky přidané k cizím spotům.
