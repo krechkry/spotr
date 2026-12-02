@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Oslava nového levelu (do dalšího buildu, 2026-12-02)
+- Když dosáhneš nového levelu, kolečko v oznámení se doplní do plna, naskočí nový level a kolečko se doplní na tvoje aktuální body.
+- K tomu krátce padá jemné confetti v barvách z mapy. Se zapnutým Omezit pohyb (Zpřístupnění) je oznámení bez confetti a bez animace.
+- Proužek levelu v menu, na stránce Úspěchy a v žebříčku se doplní od bodů, které jsi viděl naposled. Při novém levelu dojede do plna a pokračuje od začátku dalšího. Každý přírůstek se ukáže jen jednou.
+- Oznámení nového odznaku nebo levelu nevyskočí uprostřed přidávání spotu. Počká, až spot uložíš nebo přidání zavřeš.
+
 ## Čistší otázka na duplicitní spot (2026-12-02)
 - Při přidání z fotky Spotr napřed zkontroluje, jestli už spot neexistuje. Když ano, ukáže jen otázku "Není to tenhle spot?" nad mapou, bez přidávacího formuláře pod ní.
 - Formulář přidání vyjede až po "Ne, je to jiný spot", nebo rovnou, když žádný podobný spot není. Po "Ano, je to on" se formulář vůbec neotevře.
@@ -56,6 +62,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Nahlášený spot se nikdy sám nesmaže. U tebe se skryje hned, ostatním po 3 nahlášeních od různých lidí, a pak rozhodne moderátor: nechat, nebo odstranit z komunity.
 - Když moderátor odstraní tvůj spot, přijde ti upozornění. Spot ti zůstane na mapě, jen ho už neuvidí ostatní.
 - V menu > Účet je tvoje anonymní iCloud id s tlačítkem Kopírovat (pro budoucí moderátory).
+
 ## Spoty veřejně, povinné údaje a rozpracované spoty (build 15, 2026-12-01)
 - Nový spot se po uložení rovnou zveřejní pro komunitu. Kdo nechce, zapne na konci přidání Nesdílet veřejně a vybere Jen pro mě, nebo jednu ze svých crew.
 - Spot v crew zůstane jen pro crew, sám se nezveřejní nikdy. Veřejné spoty jde do crew seznamů přidávat dál.
