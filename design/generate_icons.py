@@ -15,10 +15,12 @@ CATS = [
     {"id": "box", "name": "Bedna", "color": "#2F7DE1"},
     {"id": "drop", "name": "Schody a gap", "color": "#F5C518"},
     {"id": "trans", "name": "Transition", "color": "#9B4DDB"},
-    {"id": "other", "name": "Random jib", "color": "#7D8794"},
+    {"id": "other", "name": "Random jib", "color": "#4ADE80"},
 ]
 
 DARK_GLYPH = "#2A2100"  # na zlute je bila necitelna
+# Random jib (od 2026-12-02 svetla zelena misto sede): bila je na ni slaba, symbol tmave zeleny.
+GREEN_GLYPH = "#0F3D1F"
 # Pravidla kresby (verze 3, 2026-11-29). Ram 48x48, vse lezi na stejne mrizce:
 # - sirka objektu x 8..40, zakladna y 36, nizke objekty nahoru do y 22, vysoke do y 12
 # - hlavni objekt: cara 4 px nebo plna plocha, kulate konce a rohy
@@ -65,7 +67,7 @@ TYPES = [
 {GROUND}<path d="M8 31 Q24 41 40 31 V11 Q24 21 8 11 Z" {SOLID}/>
 <path d="M12.5 21.5 Q24 31 35.5 21.5" stroke="{{c}}" {MOVE}/>"""},
     # Random jib: cokoli divneho na jizdu (socha, kameny, pneumatiky). Id zustava "other" kvuli ulozenym spotum.
-    {"id": "other", "name": "Random jib", "cat": "other", "color": "#7D8794", "glyph": f"""
+    {"id": "other", "name": "Random jib", "cat": "other", "color": "#4ADE80", "glyph": f"""
 {GROUND}<circle cx="16" cy="27" r="8"/><path d="M27 36 L26 29 L30 20 L35.5 22 L40 30 V36 Z" {SOLID}/>"""},
 ]
 
@@ -310,7 +312,7 @@ def export_templates(folder, prefix, items):
 
 
 def glyph_color(t):
-    return DARK_GLYPH if t["cat"] == "drop" else "#FFFFFF"
+    return {"drop": DARK_GLYPH, "other": GREEN_GLYPH}.get(t["cat"], "#FFFFFF")
 
 
 def pin_svg(t):

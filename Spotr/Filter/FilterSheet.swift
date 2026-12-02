@@ -157,7 +157,7 @@ private struct TypeRow: View {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 17, weight: .semibold))
                     .symbolRenderingMode(.palette)
-                    .foregroundStyle(isOn ? Color.white : Color.secondary.opacity(0.5), isOn ? type.color : Color.clear)
+                    .foregroundStyle(isOn ? type.category.glyphColor : Color.secondary.opacity(0.5), isOn ? type.color : Color.clear)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)

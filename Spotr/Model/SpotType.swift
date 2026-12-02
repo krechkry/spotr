@@ -26,11 +26,20 @@ enum SpotCategory: String, CaseIterable, Identifiable {
         case .box: UIColor(hex: 0x2F7DE1)
         case .drop: UIColor(hex: 0xF5C518)
         case .trans: UIColor(hex: 0x9B4DDB)
-        case .other: UIColor(hex: 0x7D8794)
+        case .other: UIColor(hex: 0x4ADE80)
         }
     }
 
     var color: Color { Color(uiColor: uiColor) }
+
+    /// Barva symbolu nebo fajfky na plne barve kategorie: na zlute a svetle zelene tmava, jinak bila.
+    var glyphColor: Color {
+        switch self {
+        case .drop: SpotrColors.darkGlyph
+        case .other: SpotrColors.greenGlyph
+        default: .white
+        }
+    }
 }
 
 /// Konkretni typ spotu s vlastni ikonkou. `rawValue` je stejne id jako v `design/icons/*.svg`,
@@ -110,7 +119,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .bank: UIColor(hex: 0xA562E3)
         case .wallride: UIColor(hex: 0x6E2FB0)
         case .curvedWallride: UIColor(hex: 0xC45BD9)
-        case .other: UIColor(hex: 0x7D8794)
+        case .other: UIColor(hex: 0x4ADE80)
         }
     }
 
