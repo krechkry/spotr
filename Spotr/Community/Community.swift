@@ -87,6 +87,8 @@ final class Community {
         static let contributions = "community.contributions"
         static let rank = "community.myRank"
         static let reviewMode = "community.reviewMode"
+        /// Stare verejne fotky jsou znovu nahrane s rozmazanymi obliceji (`reblurOldPublicPhotos`).
+        static let reblurDone = "community.reblurDone"
     }
 
 
@@ -135,6 +137,8 @@ final class Community {
             await AlertCenter.shared.refresh()
             AlertCenter.shared.updateSubscriptions()
             schedulePublishSync()
+            // Fotky zverejnene pred rozmazanim obliceju: jednou znovu nahrat rozmazane.
+            await reblurOldPublicPhotos()
             // Moje zapisy street knowledge u cizich spotu (z jineho telefonu) a pocty pro odznaky.
             await restoreMyPublicKnowledge()
             await refreshContributions()
@@ -399,6 +403,8 @@ final class Community {
     /// Zrusi zverejneni: spot zustane jen u me, z verejne databaze se smaze pri dalsi synchronizaci.
     func unpublish(_ spot: Spot) {
         guard let context, spot.isPublished else { return }
+        // Verejne kopie uz nejsou potreba, ukazuje se zase original (pri dalsim zverejneni vzniknou znovu).
+        PhotoStore.deletePublicCopies(spot.publishedPhotoIDs)
         spot.publishedAt = nil
         spot.publishedPhotoIDs = []
         spot.privatePhotoIDs = []
@@ -535,24 +541,91 @@ final class Community {
     /// Nahraje fotku do verejne databaze (mensi kopie 1200 px, bez GPS, s rozmazanymi obliceji).
     /// - Parameter ownerID: vlastnik spotu, kdyz jde o cizi spot (dostane ji ke schvaleni). Prazdne = muj spot.
     private func uploadPhoto(_ id: String, spotID: UUID, ownerID: String, anonymous: Bool, geohash: String) async throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "public-\(id)", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let full = folder.appending(path: "full.jpg"), thumb = folder.appending(path: "thumb.jpg")
-        guard PhotoStore.writeCopy(id, maxPixels: PhotoStore.publicSize, quality: 0.72, to: full) else { throw CKError(.assetFileNotFound) }
-        try? FileManager.default.copyItem(at: PhotoStore.url(for: id, .thumb), to: thumb)
-        // Obliceje (i hlavy postav) se ve verejne verzi a nahledu rozmazou, moje kopie zustava puvodni.
-        await Task.detached(priority: .utility) { FaceBlur.blurFile(full, alsoIn: [thumb]) }.value
         let record = CKRecord(recordType: PublicRecord.photo, recordID: CKRecord.ID(recordName: PublicRecord.photoName(id)))
         record["spotID"] = spotID.uuidString
         record["spotOwnerID"] = ownerID
         record["authorID"] = anonymous ? "" : myID
         record["authorName"] = anonymous ? "" : nickname
         record["createdAt"] = Date()
-        record["full"] = CKAsset(fileURL: full)
-        if FileManager.default.fileExists(atPath: thumb.path) { record["thumb"] = CKAsset(fileURL: thumb) }
+        try await attachPublicCopy(id, to: record)
         try await save(record)
         knownPhotos.insert(id)
+    }
+
+    /// Vyrobi verejnou kopii (obliceje a hlavy postav rozmazane, `PublicCopy`) a prida ji do zaznamu.
+    /// Kopie zustane v telefonu vedle originalu a ukazuje se u zverejneneho spotu: jeden vypocet,
+    /// v telefonu i ve verejne databazi presne stejny obrazek. Original zustava puvodni.
+    private func attachPublicCopy(_ id: String, to record: CKRecord) async throws {
+        let made = await Task.detached(priority: .utility) { PhotoStore.makePublicCopy(id) }.value
+        guard made else { throw CKError(.assetFileNotFound) }
+        record["full"] = CKAsset(fileURL: PhotoStore.publicURL(for: id, .full))
+        let thumb = PhotoStore.publicURL(for: id, .thumb)
+        if FileManager.default.fileExists(atPath: thumb.path) { record["thumb"] = CKAsset(fileURL: thumb) }
+        photoRevision += 1
+    }
+
+    // MARK: - Fotky zverejnene pred rozmazanim obliceju (pred buildem 18)
+
+    /// Jednou po aktualizaci (a po nove instalaci): moje fotky ve verejne databazi znovu nahraje
+    /// s rozmazanymi obliceji a necha si stejnou kopii v telefonu. Jen zaznamy, ktere jsem vytvoril ja
+    /// (fotky mych zverejnenych spotu a moje fotky navrzene k cizim spotum, i schvalene). Schvalene
+    /// fotky od ostatnich na mem spotu nejsou moje a jsou uz rozmazane od nich. Pri chybe site zkusi
+    /// znovu pri dalsim spusteni.
+    func reblurOldPublicPhotos() async {
+        guard let database, let context, !myID.isEmpty, !UserDefaults.standard.bool(forKey: Keys.reblurDone) else { return }
+        let me = myID
+        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
+        let ids = PublicCopyRule.reblurCandidates(published: spots.map(\.publishedPhotoIDs),
+                                                  suggested: suggestions.values.flatMap { $0 }, exists: PhotoStore.exists)
+        var failed = false
+        var redone = 0
+        for start in stride(from: 0, to: ids.count, by: 100) {
+            let chunk = ids[start..<min(start + 100, ids.count)].map { CKRecord.ID(recordName: PublicRecord.photoName($0)) }
+            let results: [CKRecord.ID: Result<CKRecord, Error>]
+            do {
+                results = try await database.records(for: chunk, desiredKeys: ["spotID"])
+            } catch {
+                failed = true
+                continue
+            }
+            for recordID in chunk {
+                switch results[recordID] {
+                case .success(let found)?:
+                    guard PublicCopyRule.isMine(creatorID: Community.creatorID(found, me: me), me: me) else { continue }
+                    let id = String(recordID.recordName.dropFirst("photo.".count))
+                    let record = CKRecord(recordType: PublicRecord.photo, recordID: recordID)
+                    do {
+                        try await attachPublicCopy(id, to: record)
+                        try await save(record)
+                        redone += 1
+                    } catch {
+                        failed = true
+                    }
+                case .failure(let error)?:
+                    // Zaznam uz neni (smazany, odmitnuty): neni co prepsat.
+                    if (error as? CKError)?.code != .unknownItem { failed = true }
+                case nil:
+                    failed = true
+                }
+            }
+        }
+        if !failed { UserDefaults.standard.set(true, forKey: Keys.reblurDone) }
+        print("Community: re-blurred \(redone) public photos\(failed ? ", some will retry" : "")")
+    }
+
+    /// Ukazana fotka mojeho zverejneneho spotu nema v telefonu verejnou kopii (zverejneno z jineho telefonu,
+    /// nova instalace): stahne se z verejne databaze, at je presne stejna jako u ostatnich.
+    func requestPublicCopy(_ id: String, _ variant: PhotoStore.Variant, shown: PhotoShown) {
+        guard database != nil,
+              PublicCopyRule.shouldFetch(shown, hasPublicCopy: PhotoStore.hasPublicCopy(id), reblurDone: UserDefaults.standard.bool(forKey: Keys.reblurDone))
+        else { return }
+        let key = "public|\(id)|\(variant == .full ? "f" : "t")"
+        guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
+        photoRequests.insert(key)
+        Task {
+            await downloadPhoto(id, variant, asPublicCopy: true)
+            photoRequests.remove(key)
+        }
     }
 
     func save(_ record: CKRecord) async throws {
@@ -637,6 +710,10 @@ final class Community {
             notice = String(localized: "Couldn't download the photo. Try again.")
             return
         }
+        // Stazena fotka uz je verejna (rozmazana) verze: je zaroven verejnou kopii, nic se nestahuje znovu.
+        for variant in [PhotoStore.Variant.full, .thumb] {
+            PhotoStore.replacePublicCopy(photo.id, variant, with: PhotoStore.url(for: photo.id, variant))
+        }
         if !spot.photoIDs.contains(photo.id) { spot.photoIDs.append(photo.id) }
         if !spot.publishedPhotoIDs.contains(photo.id) { spot.publishedPhotoIDs.append(photo.id) }
         pending.removeAll { $0.id == photo.id }
@@ -695,7 +772,7 @@ final class Community {
         }
     }
 
-    private func downloadPhoto(_ id: String, _ variant: PhotoStore.Variant) async {
+    private func downloadPhoto(_ id: String, _ variant: PhotoStore.Variant, asPublicCopy: Bool = false) async {
         guard let database else { return }
         let key = variant == .full ? "full" : "thumb"
         let recordID = CKRecord.ID(recordName: PublicRecord.photoName(id))
@@ -707,11 +784,15 @@ final class Community {
                 return
             }
             if let url = (record?[key] as? CKAsset)?.fileURL {
-                PhotoStore.replace(id, variant, with: url)
+                if asPublicCopy {
+                    PhotoStore.replacePublicCopy(id, variant, with: url)
+                } else {
+                    PhotoStore.replace(id, variant, with: url)
+                }
                 photoRevision += 1
             }
         } catch {
-            failedPhotos.insert("\(id)|\(variant == .full ? "f" : "t")")
+            failedPhotos.insert("\(asPublicCopy ? "public|" : "")\(id)|\(variant == .full ? "f" : "t")")
         }
     }
 

@@ -7,9 +7,13 @@ import CoreLocation
 struct StoredPhoto: View {
     let id: String
     var variant: PhotoStore.Variant = .full
+    /// Original, nebo verejna kopie s rozmazanymi obliceji (`Spot.photoShown`).
+    var shown: PhotoShown = .original
     @State private var image: UIImage?
-    /// Pro jakou fotku je `image` nactena.
-    @State private var loadedID: String?
+    /// Pro jakou fotku a verzi je `image` nactena (hotovo = uz se nema nic menit).
+    @State private var loadedKey: String?
+
+    private var key: String { "\(id)|\(shown)" }
 
     var body: some View {
         Color(uiColor: .secondarySystemFill)
@@ -23,18 +27,22 @@ struct StoredPhoto: View {
             }
             .clipped()
             // Fotka z iCloudu muze dorazit pozdeji: po kazde stazene fotce se zkusi nacist znovu.
-            .task(id: "\(id)|\(loadedID == id ? 0 : CloudSync.shared.photoRevision + Community.shared.photoRevision)") {
-                guard loadedID != id else { return }
-                let id = id, variant = variant
-                let loaded = await Task.detached(priority: .userInitiated) {
-                    PhotoStore.load(id, variant)
+            .task(id: "\(key)|\(loadedKey == key ? 0 : CloudSync.shared.photoRevision + Community.shared.photoRevision)") {
+                guard loadedKey != key else { return }
+                let id = id, variant = variant, shown = shown
+                let (loaded, isPublic) = await Task.detached(priority: .userInitiated) { () -> (UIImage?, Bool) in
+                    let isPublic = shown != .original && PhotoStore.hasPublicCopy(id)
+                    return (PhotoStore.load(id, variant, shown: shown), isPublic)
                 }.value
                 withAnimation(.easeOut(duration: 0.15)) { image = loaded }
-                if loaded != nil {
-                    loadedID = id
-                } else {
+                if loaded == nil {
                     // Fotka verejneho spotu se stahuje az pri prvnim zobrazeni.
                     Community.shared.requestPhoto(id, variant)
+                } else if shown == .publicCopy && !isPublic {
+                    // Zatim original, rozmazana verejna kopie se stahne (zverejneno z jineho telefonu).
+                    Community.shared.requestPublicCopy(id, variant, shown: shown)
+                } else {
+                    loadedKey = key
                 }
             }
             .accessibilityLabel("Spot photo")

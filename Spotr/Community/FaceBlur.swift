@@ -70,9 +70,10 @@ enum FaceBlur {
     /// Najde oblicej a postavy ve `file` a rozmaze je tam i v `alsoIn` (mensi nahled stejne fotky).
     /// Soubory se prepisou jako JPEG. Vraci pocet rozmazanych oblasti.
     @discardableResult
-    static func blurFile(_ file: URL, alsoIn others: [URL] = [], quality: CGFloat = 0.72) -> Int {
+    static func blurFile(_ file: URL, alsoIn others: [URL] = [], quality: CGFloat = 0.72, regions given: [CGRect]? = nil) -> Int {
         guard let image = load(file) else { return 0 }
-        let found = regions(in: image)
+        // `given`: pevne oblasti jen pro ladeni v simulatoru (Vision tam nefunguje).
+        let found = given ?? regions(in: image)
         guard !found.isEmpty else { return 0 }
         write(blur(image, regions: found), to: file, quality: quality)
         for other in others {

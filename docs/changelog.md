@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Rozmazané obličeje i u tvého zveřejněného spotu (2026-12-02, do dalšího buildu)
+- U svého zveřejněného spotu teď vidíš fotky stejně jako ostatní: s rozmazanými obličeji (na kartě, přes celou obrazovku i v úpravě spotu). Je to přesně ta fotka, která je v komunitě.
+- Tvoje původní fotka zůstává schovaná v telefonu, v iCloudu a v crew. Když zveřejnění zrušíš, uvidíš zase originál.
+- Fotky, které jsi zveřejnil dřív, než Spotr začal obličeje rozmazávat (před buildem 18), appka po aktualizaci jednou sama nahraje znovu, už rozmazané. Platí i pro tvoje fotky přidané k cizím spotům.
+
 ## Opravy po testu buildu 18 (build 19, 2026-12-02)
 - Filtr fotek pozná i obrázky uložené z jiných appek (třeba Spotify Wrapped): obrázek přesně ve velikosti displeje iPhonu bez údajů o fotoaparátu je jako screenshot, nezveřejní se.
 - Obrázek, kde text zabírá velkou část (plakát, citát, grafika z appky), "vypadá jako dokument nebo text". Graffiti a cedule na spotech to neovlivní.

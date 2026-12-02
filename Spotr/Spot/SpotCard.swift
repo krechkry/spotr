@@ -108,8 +108,9 @@ struct SpotCard: View {
         }
         .fullScreenCover(item: $viewer) { request in
             let ids = photos
+            let shown = ids.map(spot.photoShown)
             PhotoViewer(count: ids.count, startIndex: request.index, load: { i in
-                PhotoStore.load(ids[i], .full)
+                PhotoStore.load(ids[i], .full, shown: shown[i])
             }) {
                 viewer = nil
             }
@@ -162,7 +163,7 @@ struct SpotCard: View {
             // Vic fotek se posouva do stran, tuk otevre fotku pres celou obrazovku se zoomem.
             TabView(selection: $photoIndex) {
                 ForEach(Array(photos.enumerated()), id: \.element) { index, id in
-                    StoredPhoto(id: id)
+                    StoredPhoto(id: id, shown: spot.photoShown(id))
                         .contentShape(Rectangle())
                         .onTapGesture { viewer = ViewerRequest(index: index) }
                         .tag(index)

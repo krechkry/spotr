@@ -12,6 +12,8 @@ struct KnownSpot: Identifiable {
     let latitude: Double
     let longitude: Double
     let photoIDs: [String]
+    /// Jak ukazat titulni fotku (u zverejneneho spotu rozmazana verejna kopie, `PublicCopy`).
+    let coverShown: PhotoShown
     /// Verejny spot od nekoho jineho: fotky jdou autorovi ke schvaleni.
     let isCommunity: Bool
     let authorName: String
@@ -23,6 +25,7 @@ struct KnownSpot: Identifiable {
         latitude = spot.latitude
         longitude = spot.longitude
         photoIDs = spot.photoIDs
+        coverShown = spot.photoIDs.first.map(spot.photoShown) ?? .original
         isCommunity = spot.isCommunity
         authorName = spot.addedByName
     }
@@ -425,7 +428,7 @@ struct SpotThumb: View {
 
     var body: some View {
         Group {
-            if let id = spot.photoIDs.first, let image = PhotoStore.load(id, .thumb) {
+            if let id = spot.photoIDs.first, let image = PhotoStore.load(id, .thumb, shown: spot.coverShown) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 Image(spot.type.iconName)

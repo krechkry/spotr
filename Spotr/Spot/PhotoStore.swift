@@ -23,6 +23,24 @@ enum PhotoStore {
         folder.appendingPathComponent(variant == .full ? "\(id).jpg" : "\(id)-thumb.jpg")
     }
 
+    /// Verejna kopie fotky vedle originalu (od 2026-12-02): presne ta, co je ve verejne databazi
+    /// (1200 px, rozmazane obliceje). Jen v telefonu, do iCloudu ani crew nejde (`PublicCopy`).
+    static func publicURL(for id: String, _ variant: Variant) -> URL {
+        folder.appendingPathComponent(variant == .full ? "\(id)-public.jpg" : "\(id)-public-thumb.jpg")
+    }
+
+    static func hasPublicCopy(_ id: String) -> Bool {
+        FileManager.default.fileExists(atPath: publicURL(for: id, .full).path)
+    }
+
+    /// Smaze verejne kopie (original zustava), napr. po zruseni zverejneni.
+    static func deletePublicCopies(_ ids: [String]) {
+        for id in ids {
+            try? FileManager.default.removeItem(at: publicURL(for: id, .full))
+            try? FileManager.default.removeItem(at: publicURL(for: id, .thumb))
+        }
+    }
+
     /// Ulozi fotku z libovolnych dat obrazku (JPEG, HEIC, PNG...). Vraci id fotky, nebo nil, kdyz to neni obrazek.
     /// - Parameter imported: fotka z importovane mapy (cizi, do komunity nikdy nejde).
     static func save(imageData: Data, imported: Bool = false) -> String? {
@@ -97,6 +115,7 @@ enum PhotoStore {
             try? FileManager.default.removeItem(at: url(for: id, .full))
             try? FileManager.default.removeItem(at: url(for: id, .thumb))
         }
+        deletePublicCopies(ids)
     }
 
     /// Fotka je v telefonu (u fotek z iCloudu muze chvili trvat, nez se stahne).
@@ -113,6 +132,12 @@ enum PhotoStore {
 
     static func load(_ id: String, _ variant: Variant) -> UIImage? {
         UIImage(contentsOfFile: url(for: id, variant).path)
+    }
+
+    /// Nacte fotku tak, jak se ma ukazat (`PhotoShown`): verejnou kopii, kdyz je v telefonu, jinak original.
+    static func load(_ id: String, _ variant: Variant, shown: PhotoShown) -> UIImage? {
+        if shown != .original, let copy = UIImage(contentsOfFile: publicURL(for: id, variant).path) { return copy }
+        return load(id, variant)
     }
 
     /// Zmenseni pres ImageIO: setri pamet u velkych fotek a rovnou otoci fotku podle orientace.

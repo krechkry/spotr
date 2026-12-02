@@ -53,7 +53,7 @@ struct SpotEditor: View {
                     }
                 }
                 Section {
-                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos)
+                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos, shown: spot.photoShown)
                 } header: {
                     Text("Photos")
                 } footer: {
@@ -331,12 +331,14 @@ private struct PhotoStrip: View {
     @Binding var photoIDs: [String]
     @Binding var selection: [PhotosPickerItem]
     let isSaving: Bool
+    /// Zverejnene fotky se ukazuji rozmazane jako u ostatnich (`PublicCopy`).
+    var shown: (String) -> PhotoShown = { _ in .original }
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
                 ForEach(photoIDs, id: \.self) { id in
-                    StoredPhoto(id: id, variant: .thumb)
+                    StoredPhoto(id: id, variant: .thumb, shown: shown(id))
                         .frame(width: 84, height: 84)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay(alignment: .topTrailing) {

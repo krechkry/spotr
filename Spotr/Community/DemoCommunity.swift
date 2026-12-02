@@ -52,6 +52,15 @@ enum DemoCommunity {
         if let spot = mine.first ?? ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).first(where: { !$0.isCommunity }) {
             spot.isSample = false
             spot.publishedAt = now.addingTimeInterval(-day)
+            // `-demoPublicCopy`: fotky spotu jako ve verejne databazi. Vision v simulatoru nefunguje,
+            // rozmaze se pevny ctverec uprostred (na kartem musi byt videt, original zustava).
+            if ProcessInfo.processInfo.arguments.contains("-demoPublicCopy") {
+                if spot.photoIDs.isEmpty, let photo = makePhoto(hue: 0.08) { spot.photoIDs = [photo] }
+                spot.publishedPhotoIDs = spot.photoIDs
+                for id in spot.photoIDs {
+                    _ = PhotoStore.makePublicCopy(id, debugRegions: [CGRect(x: 0.3, y: 0.3, width: 0.4, height: 0.4)])
+                }
+            }
             if let photo = makePhoto(hue: 0.55) {
                 pending.append(PendingPhoto(id: photo, spotID: spot.id, authorID: "_demoRider1", authorName: "Ema", date: now))
             }
