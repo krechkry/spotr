@@ -73,7 +73,7 @@ struct ContentView: View {
 
     /// Prave se pridava spot (formular, vic fotek najednou, fronta fotek).
     private var isAddingSpot: Bool {
-        addRequest != nil || batchRequest != nil || choosingBatch != nil || !placeQueue.isEmpty
+        addRequest != nil || batchRequest != nil || choosingBatch != nil || pendingDuplicate != nil || !placeQueue.isEmpty
     }
 
     var body: some View {
