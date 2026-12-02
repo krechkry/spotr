@@ -3,11 +3,12 @@ import CoreLocation
 
 // Filtr fotek pro komunitu (od 2026-12-01): cista rozhodovaci logika bez Vision a bez databaze, kvuli testum.
 // Plati jen pro to, co jde ven (zverejneni spotu, fotky k cizim spotum). Soukrome spoty a crew bez omezeni.
+// Od 2026-12-02 se kontroluje uz pri pridani (hned po vyberu fotky), blok jen nabidne "Pridat jen pro me".
 // Zasada: radsi nechat projit nez zablokovat spot. Blokuji se jen jasne ne-spoty s vysokou jistotou.
 
 /// Proc fotka nejde do komunity.
 enum PhotoBlockReason: String, Codable, CaseIterable {
-    case screenshot, food, animal, portrait, document, screen, home, flower
+    case screenshot, food, animal, portrait, document, screen, home, flower, people
 
     /// Kratke "proc" k hlasce "Tohle nevypada jako spot".
     var why: String {
@@ -18,8 +19,9 @@ enum PhotoBlockReason: String, Codable, CaseIterable {
         case .portrait: String(localized: "It looks like a selfie or a portrait.")
         case .document: String(localized: "It looks like a document or text.")
         case .screen: String(localized: "It looks like a screen.")
-        case .home: String(localized: "It looks like a room at home.")
+        case .home: String(localized: "It looks like the inside of a flat or an office.")
         case .flower: String(localized: "It looks like a flower close-up.")
+        case .people: String(localized: "The photo is mostly people. Take a photo of the spot itself.")
         }
     }
 }
@@ -27,10 +29,39 @@ enum PhotoBlockReason: String, Codable, CaseIterable {
 enum PhotoVerdict: Equatable {
     case ok
     case blocked(PhotoBlockReason)
+    /// Sporne (od 2026-12-02): fotka projde, ale moderator se na ni podiva (`ReviewQueue`).
+    case unsure(PhotoBlockReason)
 
+    /// Duvod bloku. Sporna fotka nema (projde).
     var reason: PhotoBlockReason? {
         if case .blocked(let reason) = self { return reason }
         return nil
+    }
+
+    /// Co si filtr mysli o sporne fotce.
+    var unsureReason: PhotoBlockReason? {
+        if case .unsure(let reason) = self { return reason }
+        return nil
+    }
+
+    /// Zapis do mezipameti: "ok", "food", "?food".
+    var code: String {
+        switch self {
+        case .ok: "ok"
+        case .blocked(let reason): reason.rawValue
+        case .unsure(let reason): "?" + reason.rawValue
+        }
+    }
+
+    init?(code: String) {
+        if code == "ok" { self = .ok; return }
+        if code.hasPrefix("?") {
+            guard let reason = PhotoBlockReason(rawValue: String(code.dropFirst())) else { return nil }
+            self = .unsure(reason)
+            return
+        }
+        guard let reason = PhotoBlockReason(rawValue: code) else { return nil }
+        self = .blocked(reason)
     }
 }
 
@@ -39,6 +70,7 @@ enum PhotoVerdict: Equatable {
 /// Prahy jsou nastavene na 484 skutecnych fotkach spotu (Krystofova testovaci mapa, schody, zabradli,
 /// bedny, rampy, ulice, skateparky, i v noci): zadna se nezablokovala. Nejvys tam slo: jidlo 0,00,
 /// zvire 0,06, dokument 0,53 (graffiti), pokoj 0,04, kvetina 0,02, zadny oblicej.
+/// Interier (od 2026-12-02) viz `looksLikeHomeInterior`, na stejnych 484 fotkach zadny blok.
 enum PhotoCheckRules {
     struct Group {
         let reason: PhotoBlockReason
@@ -67,32 +99,124 @@ enum PhotoCheckRules {
     ]
     static let rescueThreshold: Float = 0.6
 
+    // MARK: Interier (od 2026-12-02)
+    // Krystof: "Pridal jsem fotku steny uvnitr baraku a nechali me to pridat. To neni spot ale vubec."
+    // a "Ani tohle asi neni spot co" (kancelar se dvema lidmi, pocitacem a kytkou, zverejnila se).
+    // Vision nema stitek zed ani podlaha: stena s drevenym obkladem a parketami dava "structure" 0,65
+    // (zachranilo by ji to jako spot) a "wood_processed" 0,51 az 0,65, "outdoor" 0 az 0,05.
+    // Kancelar: lide 0,89, monitor 0,71, stul 0,54, pokoj 0,47, ale za oknem je venek ("outdoor" az 0,18).
+    // Proto vlastni pravidlo pred zachranou: fotka neni (moc) venku, nema zadny konkretni znak spotu
+    // a ma znak bytu nebo kancelare.
+    // Na 484 fotkach spotu: zadna se nezablokuje. Spoty bez znaku spotu a skoro bez venku (14) maji drevo
+    // nejvys 0,16, pokoj 0 a domaci nabytek nejvys 0,03. Kancelarske veci (stul, pocitac...) maji vsechny 0.
+    // Nejtesneji: rimsa u kavarny venku (pokoj 0,25, zidle 0,43, venku jen 0,17), proto pokoj v druhem stupni od 0,4.
+
+    /// Konkretni znaky spotu i uvnitr (kryty skatepark, garaze, podchod, obchodak, schody v budove).
+    /// Obecne "structure" a "building" tu nejsou: ty dava i zed v byte.
+    static let indoorSpotLabels: Set<String> = spotLabels.subtracting(["structure", "building"]).union([
+        "recreation", "sport", "sports_equipment", "arena", "stadium", "garage", "hangar", "escalator", "elevator",
+        "train_station", "track_rail", "rollerskates", "storefront", "trampoline", "gymnastics",
+    ])
+    /// Od tolika se znak spotu pocita a fotka projde (nizsi nez `rescueThreshold`, radsi nechat projit).
+    static let indoorRescueThreshold: Float = 0.3
+
+    struct IndoorHint {
+        /// Plati jen pro fotku, kde je `outdoor` mene nez tolik.
+        let outdoorBelow: Float
+        let labels: Set<String>
+        let threshold: Float
+    }
+
+    static let homeRooms: Set<String> = ["interior_room", "living_room", "bedroom", "kitchen_room", "bathroom_room", "dining_room", "bathroom"]
+    /// Domaci nabytek (ne lavicka a zidle, ty jsou i na spotech).
+    static let homeFurniture: Set<String> = ["sofa", "armchair", "bed", "bedding", "curtain", "desk", "cabinet", "bookshelf", "lamp", "housewares"]
+    static let officeThings: Set<String> = ["desk", "computer", "computer_monitor", "computer_keyboard", "laptop", "printer", "office_supplies"]
+
+    static let indoorHints: [IndoorHint] = [
+        // Vubec ne venku (stena, podlaha, pokoj bez okna).
+        // Dreveny obklad, parkety. Na spotech uvnitr bez znaku spotu nejvys 0,16, stena 0,51 az 0,65.
+        // Nejtesneji spot s graffiti pod strechou: drevo 0,40 (projde i diky graffiti 0,43).
+        IndoorHint(outdoorBelow: 0.1, labels: ["wood_processed"], threshold: 0.45),
+        // Pokoj i slaby: na spotech uvnitr bez znaku spotu vzdy 0. Koupelna s clovekem dava 0,10.
+        IndoorHint(outdoorBelow: 0.1, labels: homeRooms, threshold: 0.1),
+        IndoorHint(outdoorBelow: 0.1, labels: homeFurniture, threshold: 0.2),
+        // Uvnitr s oknem ven (kancelar, obyvak).
+        IndoorHint(outdoorBelow: 0.35, labels: homeRooms, threshold: 0.4),
+        IndoorHint(outdoorBelow: 0.35, labels: officeThings.union(homeFurniture), threshold: 0.3),
+    ]
+
+    /// Fotka uvnitr bytu nebo kancelare bez znaku spotu (stena, podlaha, pokoj, stul s pocitacem).
+    static func looksLikeHomeInterior(_ labels: [String: Float], factor: Float = 1) -> Bool {
+        guard !indoorSpotLabels.contains(where: { (labels[$0] ?? 0) >= indoorRescueThreshold }) else { return false }
+        let outdoor = labels["outdoor"] ?? 0
+        return indoorHints.contains { hint in
+            outdoor < hint.outdoorBelow && hint.labels.contains { (labels[$0] ?? 0) >= hint.threshold * factor }
+        }
+    }
+
+    // MARK: Lidi (od 2026-12-02)
+    // Krystof: "A chci aby byl prostě zákaz tam dávat lidi." Postavy (`VNDetectHumanRectanglesRequest`)
+    // jako podil plochy obrazku. Na 484 fotkach spotu: postava nejvys 0,08, vsechny dohromady nejvys 0,08
+    // (jezdci z dalky), zadny oblicej. Kancelar se dvema zenami: 0,33 a 0,27, dohromady 0,60.
+
+    /// Jedna postava zabira aspon tolik: lidi jsou hlavni obsah fotky.
+    static let mainPersonArea = 0.25
+    /// Vsechny postavy dohromady aspon tolik (skupinka).
+    static let mainPeopleArea = 0.35
+    /// Od tolika je to sporne (jezdec zblizka), moderator se podiva.
+    static let unsurePersonArea = 0.12
+
+    // MARK: Sporne (od 2026-12-02, pro moderaci)
+    /// Skupina stitku tesne pod prahem bloku (o tolik nize) = sporne.
+    static let unsureMargin: Float = 0.15
+    /// Interier: znak bytu aspon na tolik procent prahu = sporne.
+    static let unsureIndoorFactor: Float = 0.6
+
     /// Oblicej zabira aspon tolik obrazku (0 az 1): portret nebo selfie zblizka.
     /// Jezdec na zabradli je maly (na 484 fotkach spotu zadny oblicej nenasel).
     static let portraitFaceArea = 0.06
     /// Od tolika uz to je selfie i se spotem v pozadi.
     static let selfieFaceArea = 0.2
 
-    /// Rozhodnuti: ok, nebo blok s duvodem.
+    /// Rozhodnuti: ok, blok s duvodem, nebo sporne (projde, podiva se moderator).
     /// - Parameters:
     ///   - labels: stitky z Vision a jejich jistota (0 az 1).
     ///   - largestFace: nejvetsi oblicej jako podil plochy obrazku (0 = zadny).
     ///   - isScreenshot: fotka je podle metadat screenshot (`ScreenshotHint`).
-    static func decide(labels: [String: Float], largestFace: Double = 0, isScreenshot: Bool = false) -> PhotoVerdict {
+    ///   - largestPerson: nejvetsi postava jako podil plochy obrazku.
+    ///   - peopleArea: vsechny postavy dohromady.
+    static func decide(labels: [String: Float], largestFace: Double = 0, isScreenshot: Bool = false,
+                       largestPerson: Double = 0, peopleArea: Double = 0) -> PhotoVerdict {
         if isScreenshot { return .blocked(.screenshot) }
         if largestFace >= selfieFaceArea { return .blocked(.portrait) }
         let looksLikeSpot = spotLabels.contains { (labels[$0] ?? 0) >= rescueThreshold }
-        if looksLikeSpot { return .ok }
+        let mostlyPeople = largestPerson >= mainPersonArea || peopleArea >= mainPeopleArea
+        // Lidi jako hlavni obsah: blok. Kdyz je na fotce jasne i spot (crew na schodech zblizka), jen sporne.
+        if mostlyPeople { return looksLikeSpot ? .unsure(.people) : .blocked(.people) }
+        // Pred zachranou: stena v byte ma "structure" 0,65, coz by ji jinak pustilo.
+        if looksLikeHomeInterior(labels) { return .blocked(.home) }
+        if looksLikeSpot { return largestPerson >= unsurePersonArea ? .unsure(.people) : .ok }
         if largestFace >= portraitFaceArea { return .blocked(.portrait) }
         // Nejsilnejsi duvod vyhrava (fotka s jidlem na stole v kuchyni = jidlo).
+        if let reason = strongestGroup(labels, margin: 0) { return .blocked(reason) }
+        // Sporne: tesne pod prahy.
+        if largestPerson >= unsurePersonArea { return .unsure(.people) }
+        if looksLikeHomeInterior(labels, factor: unsureIndoorFactor) { return .unsure(.home) }
+        if let reason = strongestGroup(labels, margin: unsureMargin) { return .unsure(reason) }
+        return .ok
+    }
+
+    /// Skupina s nejvetsi rezervou nad prahem (snizenym o `margin`).
+    private static func strongestGroup(_ labels: [String: Float], margin: Float) -> PhotoBlockReason? {
         var best: (reason: PhotoBlockReason, margin: Float)?
         for group in groups {
             let top = group.labels.map { labels[$0] ?? 0 }.max() ?? 0
-            guard top >= group.threshold else { continue }
-            let margin = top - group.threshold
-            if best == nil || margin > best!.margin { best = (group.reason, margin) }
+            let threshold = group.threshold - margin
+            guard top >= threshold else { continue }
+            let over = top - threshold
+            if best == nil || over > best!.margin { best = (group.reason, over) }
         }
-        return best.map { .blocked($0.reason) } ?? .ok
+        return best?.reason
     }
 }
 

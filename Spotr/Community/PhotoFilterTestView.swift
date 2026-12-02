@@ -67,7 +67,7 @@ struct PhotoFilterTestView: View {
                 let source = CGImageSourceCreateWithURL(file as CFURL, nil)
                 let screenshot = source.map(PhotoStore.isScreenshot) ?? false
                 let analysis = PhotoGate.analyze(file)
-                let verdict = PhotoCheckRules.decide(labels: analysis?.labels ?? [:], largestFace: analysis?.largestFace ?? 0, isScreenshot: screenshot)
+                let verdict: PhotoVerdict = screenshot ? .blocked(.screenshot) : (analysis?.verdict ?? .ok)
                 let top = (analysis?.labels ?? [:]).sorted { $0.value > $1.value }.prefix(4)
                     .map { "\($0.key) \(String(format: "%.2f", $0.value))" }.joined(separator: ", ")
                 let face = (analysis?.largestFace ?? 0) > 0 ? ", face \(String(format: "%.2f", analysis!.largestFace))" : ""
@@ -78,7 +78,7 @@ struct PhotoFilterTestView: View {
         }
         isRunning = false
         print("PhotoFilterTest: \(summary)")
-        for row in rows { print("PhotoFilterTest \(row.id): \(row.verdict.reason?.rawValue ?? "ok") | \(row.labels)") }
+        for row in rows { print("PhotoFilterTest \(row.id): \(row.verdict.code) | \(row.labels)") }
     }
 }
 #endif

@@ -32,10 +32,10 @@ final class PhotoCheckTests: XCTestCase {
     }
 
     func testUnsureStaysOk() {
-        // Radsi nechat projit: slaba jistota neblokuje.
+        // Radsi nechat projit: slaba jistota neblokuje (tesne pod prahem je to jen sporne, projde taky).
         XCTAssertEqual(PhotoCheckRules.decide(labels: ["food": 0.37, "bread": 0.37]), .ok)
         XCTAssertEqual(PhotoCheckRules.decide(labels: ["animal": 0.22, "parrot": 0.22]), .ok)
-        XCTAssertEqual(PhotoCheckRules.decide(labels: ["flower": 0.65, "plant": 0.65]), .ok)
+        XCTAssertNil(PhotoCheckRules.decide(labels: ["flower": 0.65, "plant": 0.65]).reason)
         XCTAssertEqual(PhotoCheckRules.decide(labels: [:]), .ok)
     }
 
@@ -43,6 +43,95 @@ final class PhotoCheckTests: XCTestCase {
         // Pes pred schody je porad fotka spotu.
         XCTAssertEqual(PhotoCheckRules.decide(labels: ["animal": 0.9, "dog": 0.9, "stairs": 0.7]), .ok)
         XCTAssertEqual(PhotoCheckRules.decide(labels: ["drink": 0.7, "skatepark": 0.65]), .ok)
+    }
+
+    // MARK: Interier bytu (2026-12-02, stena s obkladem a parketami prosla jako spot)
+
+    func testHomeWallIsBlocked() {
+        // Skutecne vysledky Vision: stena z Krystofova screenshotu (structure by ji jinak zachranilo).
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["structure": 0.65, "wood_processed": 0.65, "material": 0.09, "outdoor": 0.02]), .blocked(.home))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["structure": 0.54, "wood_processed": 0.54]), .blocked(.home))
+        // Slaby pokoj nebo domaci nabytek, kdyz neni venku a nic nepripomina spot.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["interior_room": 0.1, "bathroom": 0.1, "brick": 0.18]), .blocked(.home))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["sofa": 0.35, "textile": 0.3]), .blocked(.home))
+    }
+
+    func testOfficeWithWindowIsBlocked() {
+        // Kancelar se dvema lidmi a pocitacem (zverejnila se v buildu 17), za oknem je venek.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["people": 0.89, "computer_monitor": 0.71, "structure": 0.55, "desk": 0.54,
+                                                       "interior_room": 0.47, "window": 0.25, "outdoor": 0.05]), .blocked(.home))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["people": 0.68, "computer_monitor": 0.57, "desk": 0.47, "interior_room": 0.24,
+                                                       "outdoor": 0.18]), .blocked(.home))
+        // Rimsa u kavarny venku: pokoj 0,25 a zidle, ale zadny stul s pocitacem. Projde.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["structure": 0.53, "plant": 0.51, "furniture": 0.45, "chair": 0.43,
+                                                       "interior_room": 0.25, "outdoor": 0.17]), .ok)
+    }
+
+    func testIndoorSpotsPass() {
+        // Skutecne spoty z testovaci mapy uvnitr nebo pod strechou (outdoor pod 0,1).
+        let spots: [[String: Float]] = [
+            // Schody s drevenym zabradlim.
+            ["structure": 0.92, "stairs": 0.87, "wood_processed": 0.70, "fence": 0.46, "outdoor": 0.05],
+            // Drevena lavicka.
+            ["structure": 0.78, "wood_processed": 0.71, "furniture": 0.57, "bench": 0.57, "outdoor": 0.08],
+            // Graffiti pod strechou.
+            ["document": 0.53, "handwriting": 0.53, "graffiti": 0.43, "wood_processed": 0.40, "structure": 0.40],
+            // Bedna u rampy pod strechou (IMG_6765).
+            ["structure": 0.25, "door": 0.25, "fence": 0.12, "wood_processed": 0.04, "outdoor": 0.04],
+            // Nejasna fotka bez znaku spotu, ale ani bytu.
+            ["structure": 0.46, "wood_processed": 0.16, "door": 0.13, "outdoor": 0.04],
+            // Kryty skatepark s drevenymi rampami.
+            ["wood_processed": 0.8, "skatepark": 0.35, "recreation": 0.4],
+            // Garaze.
+            ["garage": 0.5, "wood_processed": 0.5],
+        ]
+        for labels in spots {
+            XCTAssertEqual(PhotoCheckRules.decide(labels: labels), .ok, "\(labels)")
+        }
+    }
+
+    // MARK: Lidi a sporne (2026-12-02)
+
+    func testMostlyPeopleIsBlocked() {
+        // Kancelar se dvema zenami: postavy 0,33 a 0,27 obrazku (dohromady 0,60), obliceje z boku male.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["people": 0.95, "jacket": 0.93], largestFace: 0.03,
+                                              largestPerson: 0.54, peopleArea: 0.95), .blocked(.people))
+        // Skupinka: zadna postava pres 0,25, dohromady pres 0,35.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["people": 0.9], largestPerson: 0.2, peopleArea: 0.4), .blocked(.people))
+        // Crew na schodech zblizka: jasny spot, jen sporne (podiva se moderator).
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["stairs": 0.9, "people": 0.9], largestPerson: 0.3, peopleArea: 0.3), .unsure(.people))
+    }
+
+    func testRidersFromDistancePass() {
+        // Na 484 fotkach spotu je postava nejvys 0,08 obrazku.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["stairs": 0.88, "people": 0.92], largestPerson: 0.04, peopleArea: 0.08), .ok)
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["people": 0.68, "grass": 0.85, "outdoor": 0.86], largestPerson: 0.01, peopleArea: 0.03), .ok)
+    }
+
+    func testUnsureJustBelowThresholds() {
+        // Jidlo tesne pod prahem 0,6.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["food": 0.5]), .unsure(.food))
+        // Rimsa u kavarny (pokoj 0,25 a venku jen 0,17): projde, ale moderator se podiva.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["interior_room": 0.25, "chair": 0.43, "outdoor": 0.17]), .unsure(.home))
+        // Postava zblizka bez spotu.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: [:], largestPerson: 0.15), .unsure(.people))
+        // Sporna fotka projde (zadny duvod bloku).
+        XCTAssertNil(PhotoVerdict.unsure(.food).reason)
+        XCTAssertEqual(PhotoVerdict.unsure(.food).unsureReason, .food)
+    }
+
+    func testVerdictCodeRoundTrip() {
+        for verdict in [PhotoVerdict.ok, .blocked(.home), .blocked(.people), .unsure(.home), .unsure(.screenshot)] {
+            XCTAssertEqual(PhotoVerdict(code: verdict.code), verdict)
+        }
+        XCTAssertEqual(PhotoVerdict.unsure(.home).code, "?home")
+        XCTAssertNil(PhotoVerdict(code: "nonsense"))
+    }
+
+    func testOutdoorWoodIsNotInterior() {
+        // Drevena rampa venku: venku pravidlo interieru neplati.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["wood_processed": 0.8, "outdoor": 0.6, "structure": 0.7]), .ok)
+        XCTAssertFalse(PhotoCheckRules.looksLikeHomeInterior(["wood_processed": 0.8, "outdoor": 0.3]))
     }
 
     func testPortraitAndSelfie() {
