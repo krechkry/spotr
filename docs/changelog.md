@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Kontrola fotky hned při přidání, bez lidí a s rozmazanými obličeji (2026-12-02)
+## Kontrola fotky hned při přidání, bez lidí a s rozmazanými obličeji (build 18, 2026-12-02)
 - Po výběru fotky (z appky, Sdílet > Spotr i víc fotek najednou) Spotr fotku napřed zkontroluje ("Kontroluju fotku…") a teprve pak otevře přidání. Fotky, které vypadají jako spot, nic nezdrží.
 - Když fotka nevypadá jako spot, hned se ukáže "Tohle nevypadá jako spot" s důvodem a volbami Vybrat jinou fotku (u víc fotek Odebrat fotku) a Přidat jen pro mě (spot se uloží s Nesdílet veřejně).
 - Totéž platí pro fotky přidané později v přidávacím okně (otázka pod fotkou) a u víc fotek najednou (otázka u každého spotu, Vynechat / Odebrat fotku / Přidat jen pro mě).
@@ -10,27 +10,27 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Obličeje (i hlavy lidí z boku a zezadu) se ve veřejné verzi fotky samy rozmažou. Tvoje fotka v telefonu, v iCloudu a v crew zůstává původní. Upozornění je u Sdílení při přidání a v okně Zveřejnit.
 - Ověřeno na místě dostane spot jen podle fotek, které filtrem prošly.
 
-## Moderace nových spotů (do dalšího buildu, 2026-12-02)
+## Moderace nových spotů (build 18, 2026-12-02)
 - Nový veřejný spot může počkat na schválení moderátorem. Než ho moderátor schválí, vidíš ho jen ty, na kartě se štítkem Čeká na schválení. Ostatní ho uvidí až po schválení.
 - Na schválení teď čekají jen sporné spoty (fotka, u které si filtr fotek není jistý). Ostatní jsou veřejné hned jako dřív.
 - Když moderátor spot neschválí, zůstane ti na mapě jako soukromý a přijde ti upozornění s důvodem. Spot můžeš opravit a zveřejnit znovu. Když ho schválí, přijde ti upozornění Tvůj spot je veřejný.
 - Pro moderátory: upozornění Nový spot ke schválení. Ťuk otevře obrazovku jako Tinder: fotka přes celou obrazovku, pod ní velký název, typ a popis, další fotky ťukem vlevo / vpravo. Swipe doprava schválí, doleva odmítne (s rychlým důvodem), pozadí se při tahu barví zeleně nebo červeně. K tomu tlačítka a Zpět u posledního rozhodnutí.
 - Stejná obrazovka je i pro nahlášené spoty, fotky a zápisy (doprava Nechat, doleva Odstranit). V menu > Moderace je tlačítko Projet swipem a nastavení, které spoty čekají (jen sporné nebo všechny nové).
 
-## Zoom na mapě bez shluků zblízka (2026-12-02)
+## Zoom na mapě bez shluků zblízka (build 18, 2026-12-02)
 - Shluky s číslem jsou jen při oddálení na město. Po přiblížení už žádné nejsou, ani když jsou spoty blízko u sebe.
 - Každý spot je ikonka, když má na obrazovce místo. Kde by se ikonky překrývaly, jsou spoty barevné tečky. Nové a Top spoty jsou ikonka se štítkem vždycky.
 - Čím víc přiblížíš, tím víc teček se změní na ikonky. Úplně zblízka (pár domů) jsou už jen ikonky.
 - Posouvání mapy nic nepřepíná, mění se to jen při zoomu a s rezervou, takže to nebliká.
 - Ťuk na spoty skoro na stejném místě ukáže seznam, ze kterého vybereš.
 
-## Oslava nového levelu (do dalšího buildu, 2026-12-02)
+## Oslava nového levelu (build 18, 2026-12-02)
 - Když dosáhneš nového levelu, kolečko v oznámení se doplní do plna, naskočí nový level a kolečko se doplní na tvoje aktuální body.
 - K tomu krátce padá jemné confetti v barvách z mapy. Se zapnutým Omezit pohyb (Zpřístupnění) je oznámení bez confetti a bez animace.
 - Proužek levelu v menu, na stránce Úspěchy a v žebříčku se doplní od bodů, které jsi viděl naposled. Při novém levelu dojede do plna a pokračuje od začátku dalšího. Každý přírůstek se ukáže jen jednou.
 - Oznámení nového odznaku nebo levelu nevyskočí uprostřed přidávání spotu. Počká, až spot uložíš nebo přidání zavřeš.
 
-## Čistší otázka na duplicitní spot (2026-12-02)
+## Čistší otázka na duplicitní spot (build 18, 2026-12-02)
 - Při přidání z fotky Spotr napřed zkontroluje, jestli už spot neexistuje. Když ano, ukáže jen otázku "Není to tenhle spot?" nad mapou, bez přidávacího formuláře pod ní.
 - Formulář přidání vyjede až po "Ne, je to jiný spot", nebo rovnou, když žádný podobný spot není. Po "Ano, je to on" se formulář vůbec neotevře.
 - Při přidání bez fotky se Spotr zeptá až při Uložit, přímo v panelu dole místo formuláře.

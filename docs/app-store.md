@@ -220,6 +220,23 @@ Schéma se od buildu 16 nezměnilo, Deploy Schema Changes netřeba.
 - Nesdílet veřejně je při přidání až úplně na konci formuláře (sekce Sdílení). V panelu dole je jen ukazatel vyplnění a Uložit.
 - Mapa v polozoomu v Praze (přiblížená na čtvrť): při málo spotech (do 25) rovnou ikonky typů, při víc tečky a jen Nové (modrá jiskra) a Top (oranžová hvězda) jako ikonky navrchu. Sedí práh 25 na tvých spotech? Nebliká to při posouvání? Legenda má řádky Nové a Top.
 
+### Co testovat (build 18)
+Schéma moderace (pole `review` u PublicSpot, `reason` u Moderation, typ `ModConfig`) je v produkci, Development a Production jsou shodné (ověřeno 2026-12-02), Deploy Schema Changes netřeba.
+
+**Pozor: rozpoznávání fotek (byt, kancelář, lidi, obličeje) je ověřené jen na Macu, ne na telefonu.** V simulátoru Vision nefunguje, takže na telefonu je to poprvé. Když něco projde nebo se zablokuje špatně, pošli screenshot do inboxu.
+
+**Nejdřív (filtr fotek na telefonu):**
+- Přidej spot z fotky stěny v bytě nebo z kanceláře: hned po výběru fotky má být krátce Kontroluju fotku… a pak **Tohle nevypadá jako spot**, s volbami Vybrat jinou fotku a Přidat jen pro mě. Přidávací okno se neotevře.
+- Selfie (nebo fotka, kde jsou hlavně lidi): neprojde, důvod Na fotce jsou hlavně lidi.
+- Spot s jezdcem na fotce: projde. Po zveřejnění se podívej na veřejnou verzi (třeba z telefonu kámoše): obličej je rozmazaný. Tvoje fotka v telefonu zůstane ostrá.
+- Obyčejná fotka spotu venku: nic nezdrží, přidání se otevře hned.
+
+**Dál:**
+- Zoom mapy v Praze: shluky s číslem jen při oddálení na město. Blíž žádné, spoty jsou ikonky, kde mají místo, jinak tečky. Nové a Top vždy ikonkou. Nebliká to při posouvání? Ťuk na dva spoty na stejném místě ukáže seznam.
+- Duplicitní spot ze stejné fotky jako existující spot: jen jedno okno (otázka Není to tenhle spot? nad mapou), bez přidávacího formuláře pod ní. Ne otevře přidání, Ano přidá fotku k existujícímu spotu.
+- Nový level: kolečko s XP se doplní do plna, naskočí nový level a padá jemné confetti. Je confetti dost jemné?
+- Moderace: zatím nejsou žádní moderátoři, takže sporné spoty (čekají na schválení) nikdo neschválí. Autor je vidí se štítkem Čeká na schválení, ostatní ne. S rolí Moderator jde vyzkoušet menu > Moderace > Projet swipem (doprava schválit, doleva odmítnout s důvodem, Zpět).
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
@@ -276,15 +293,15 @@ Bez role appka při Nechat / Odstranit napíše "Nejde to. Tvůj iCloud účet p
 
 Pravidla: nahlášený obsah se nikdy sám nesmaže. U nahlašovatele se skryje hned, všem po 3 nahlášeních od různých lidí, a moderátorům přijde jedno upozornění. **Nechat** vrátí obsah všem a vynuluje nahlášení. **Odstranit** ho skryje natrvalo pro všechny (jde vrátit v Moderaci > Odstraněno), autorovi zůstane soukromý spot a přijde mu upozornění. App Store chce, aby se nahlášení řešila do 24 hodin.
 
-## Další build: schéma (moderace nových spotů)
-Další build posílá u typu **PublicSpot** nové pole **review** (spot čeká na schválení, s indexem QUERYABLE), u typu **Moderation** nové pole **reason** (důvod odstranění nebo neschválení) a nový typ **ModConfig** (nastavení, které spoty čekají). Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-02). Bez nasazení appka funguje jako dřív: spoty jsou veřejné hned a nic nečeká.
+## Build 18: schéma (moderace nových spotů)
+Build 18 posílá u typu **PublicSpot** nové pole **review** (spot čeká na schválení, s indexem QUERYABLE), u typu **Moderation** nové pole **reason** (důvod odstranění nebo neschválení) a nový typ **ModConfig** (nastavení, které spoty čekají). Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-02). Bez nasazení appka funguje jako dřív: spoty jsou veřejné hned a nic nečeká.
 1. [CloudKit Console](https://icloud.developer.apple.com) > **CloudKit Database**.
 2. Nahoře kontejner **iCloud.cz.krechler.spotr** (pozor, ne Bombocut) a prostředí **Development**.
 3. Vlevo dole **Deploy Schema Changes...**
 4. V okně má být nový typ **ModConfig**, pole **review** u PublicSpot (s indexem) a pole **reason** u Moderation. Nic se nemaže.
 5. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
 
-Stav: čeká na Krystofa.
+Stav: hotovo, v produkci (Development a Production shodné, ověřeno 2026-12-02 před buildem 18).
 
 ### Moderace nových spotů (pro moderátory)
 - Nový veřejný spot může čekat na schválení. Které čekají, se nastavuje v menu > **Moderace** > **Čeká na schválení**: **Jen sporné** (výchozí, spoty s fotkou, u které si filtr fotek není jistý) nebo **Všechny nové spoty**. Platí pro všechny hned, bez nového buildu. Změnit to jde jen s rolí Moderator.
