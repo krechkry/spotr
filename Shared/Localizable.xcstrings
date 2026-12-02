@@ -9461,6 +9461,26 @@
           }
         }
       }
+    },
+    "Spots are public by default, so everyone can find them. Turn this on to keep it for yourself or your crew." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty jsou veřejné, ať je najde každý. Zapni, když si ho chceš nechat pro sebe nebo pro crew."
+          }
+        }
+      }
+    },
+    "Only you, or only the crew you pick, will see this spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot uvidíš jen ty, nebo jen crew, kterou vybereš."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

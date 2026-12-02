@@ -102,6 +102,10 @@ struct BatchAddView: View {
                         }
                     }
                     if !withoutLocation.isEmpty { noLocationSection }
+                    // Nesdilet verejne: na konci seznamu, ne v pripnutem panelu s ulozenim (od 2026-12-02).
+                    ShareChoiceSection(choice: $shareChoice)
+                        .padding(14)
+                        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 }
                 .padding(.horizontal, 14)
                 .padding(.top, 4)
@@ -192,7 +196,6 @@ struct BatchAddView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            ShareChoiceRow(choice: $shareChoice)
             Button(action: save) {
             HStack(spacing: 8) {
                 if isSaving {

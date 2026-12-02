@@ -20,7 +20,7 @@ struct AddRequest: Identifiable {
 
 /// Dolazovani pinu: satelitni mapa, pin pevne uprostred, pod nim se posouva mapa.
 /// Dole cely formular spotu (fotky, nazev, typ, dalsi typy, popis, vyhazovani, nejlepsi doba,
-/// street knowledge; poradi od 2026-12-02) a Ulozit.
+/// street knowledge, Nesdilet verejne; poradi od 2026-12-02) a Ulozit.
 /// Ulozit jde kdykoli, formular ale ukazuje, kolik je vyplneno, at jsou spoty dobre popsane.
 struct PinPlacer: View {
     let request: AddRequest
@@ -498,19 +498,19 @@ struct PinPlacer: View {
                     if typing && focus == .name { withAnimation { proxy.scrollTo(FormRow.name, anchor: .top) } }
                 }
                 #if DEBUG
-                // `-addFormBottom`: formular odscrollovany na konec (street knowledge), jen zkouseni v simulatoru.
+                // `-addFormBottom`: formular odscrollovany na konec (Nesdilet verejne), jen zkouseni v simulatoru.
                 .task {
                     guard ProcessInfo.processInfo.arguments.contains("-addFormBottom") else { return }
                     try? await Task.sleep(for: .milliseconds(600))
-                    proxy.scrollTo(FormRow.knowledge, anchor: .bottom)
+                    proxy.scrollTo(FormRow.share, anchor: .bottom)
                 }
                 #endif
             }
             .frame(height: formHeight)
             VStack(spacing: 10) {
                 // Ukazatel vyplneni je porad videt, at to lidi vede k vyplneni vseho.
+                // Jen ukazatel a ulozeni, "Nesdilet verejne" je az na konci formulare.
                 CompletenessMeter(state: completeness, compact: true)
-                ShareChoiceRow(choice: $shareChoice)
                 saveButton
             }
             .padding(.horizontal, 16)
@@ -521,7 +521,7 @@ struct PinPlacer: View {
         .animation(.snappy(duration: 0.25), value: isTyping)
     }
 
-    private enum FormRow: Hashable { case name, knowledge }
+    private enum FormRow: Hashable { case name, knowledge, share }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -577,6 +577,9 @@ struct PinPlacer: View {
             // 7. Street knowledge (nepovinne, ulozi se se spotem).
             NewSpotKnowledgeFields(drafts: $knowledge)
                 .id(FormRow.knowledge)
+            // 8. Nesdilet verejne: uplne na konci, ne v pripnutem panelu (od 2026-12-02).
+            ShareChoiceSection(choice: $shareChoice)
+                .id(FormRow.share)
         }
     }
 

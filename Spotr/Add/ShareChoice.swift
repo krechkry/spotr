@@ -73,3 +73,26 @@ struct ShareChoiceRow: View {
         return String(localized: "Just me")
     }
 }
+
+/// "Nesdilet verejne" jako posledni vec formulare pridani (od 2026-12-02). Krystof: "Tu nezverejnovat
+/// message nedavej do tohohle pinned okna. Nech tam jen progress a zverejnit. Nech to v ramci uprav
+/// uplne na konci scrollu."
+struct ShareChoiceSection: View {
+    @Binding var choice: ShareChoice
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldTitle(title: "Sharing", systemImage: "globe.europe.africa.fill")
+            VStack(alignment: .leading, spacing: 6) {
+                ShareChoiceRow(choice: $choice)
+                Text(choice.isPublic
+                     ? "Spots are public by default, so everyone can find them. Turn this on to keep it for yourself or your crew."
+                     : "Only you, or only the crew you pick, will see this spot.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .modifier(FieldBox())
+        }
+    }
+}
