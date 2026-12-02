@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-02 (mapa v polozoomu: Nové a Top, ikonky při málo spotech)
+- **Zadání.** Krystof: "Při tomhle polozoom zobrazení by bylo fajn highlightnout tady nové a hot spoty, ať to trochu ožije. A když je tam těch spotu takhle málo, klidně už tam můžou být ikonky. Pak když jich bude víc, klidně tečky a jen highlighted."
+- **Práh s rezervou.** V polozoomu (výřez mapy vysoký asi 1,5 až 5,5 km, `MapZoomLevel.mid`) se počítají spoty ve výřezu (jen ty, co projdou filtrem). Do 25 ikonky, tečky až nad 35, mezi 26 a 35 zůstane, co bylo (`MidZoomStyle`, testy `MapZoomTests`). Přepočítá se až po dojetí mapy (a po změně filtru nebo spotů), ne při každém pohybu prstu, takže nic nebliká. 25 odpovídá screenshotu z Prahy (asi 20 spotů na obrazovce = ikonky). Počítání projde body v paměti, i s tisíci spotů zlomek milisekundy.
+- **Vzhled zvýraznění.** Nový a Top spot je v tečkách ikonka typu (stejný pin jako zblízka) se štítkem, který už znají zblízka: modrá jiskra Nové, oranžová hvězda Top. Žádná nová grafika, ikonka mezi tečkami vynikne sama. Zvýrazněné jsou vždy navrchu (vyšší `zPriority`, i zblízka). Přepnutí teček a ikonek je krátké prolnutí (bez animace při Omezit pohyb).
+- **Koho se zvýraznění týká.** Nové = veřejný spot zveřejněný v posledních 14 dnech, kýmkoli, i můj (pro ostatní je nový stejně). Hot = Top podle hodnocení (průměr aspoň 4,5 od aspoň 3 lidí), stejná pravidla jako Nové a Top v komunitě (`Highlight`). Neveřejné spoty a rozpracované (tužka) se v tečkách nezvýrazní, tužka je vidět jen u ikonek.
+- **Shluky a zblízka beze změny.** Z dálky shluky, zblízka ikonky jako dřív. V polozoomu se dál nic neslučuje, ani ikonky (překryv pár ikonek nevadí a shluk by schoval zvýrazněný spot).
+- **Legenda.** Pod barvami kategorií přibyly řádky Nové a Top se stejnými štítky jako na mapě (jen v rozbalené legendě), bez nich by jiskra a hvězda byly hádanka.
+- Pro simulátor `-midIconsUpTo <n>` (jen Debug) sníží práh, ukázkových spotů je na tečky málo.
+
 ## 2026-12-02 (pořadí polí a povinné údaje)
 - **Pořadí polí.** Krystof: "změňme pořadí: 1. Fotka 2. Název 3. Typ / podtyp 4. Popis (nepovinné) 5. Vyhazování (jako default "nevim" a to stačí jako vyplněno) 6. Nejlepší doba (default "přes den" - nepovinné) 7. street kno." Platí v přidání spotu (`PinPlacer` + `SpotDetailsFields`), v úpravě (`SpotEditor`) i v ukazateli vyplnění. Podtyp = Další typy hned pod typem. U víc fotek najednou (`BatchAdd`) je fotka nahoře, pak název, typ a rozbalovací podrobnosti ve stejném pořadí, street knowledge tam není (u desítek spotů najednou by to bylo moc). Na kartě spotu je street knowledge hned pod podrobnostmi, hodnocení až za ním.
 - **Povinné jen fotka (vlastní), název a typ.** Mění build 15, kde byl povinný i popis. Popis a nejlepší doba jsou bonus, body +5 a odznak Dialed za úplně vyplněný spot jsou teď za 5 z 5 (dřív 6 z 6). Odznak Filled in (doplnění u staršího spotu) se počítá stejně, jen změna vyhazování už se nepočítá jako doplnění.

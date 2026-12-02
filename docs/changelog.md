@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Živější mapa v polozoomu (2026-12-02)
+- Když je mapa přiblížená na čtvrť a spotů je na obrazovce málo (do 25), jsou rovnou vidět ikonky typů místo teček.
+- Když je spotů víc, zůstanou tečky a ikonku se štítkem dostanou jen nové spoty (modrá jiskra, zveřejněné v posledních 14 dnech) a Top spoty (oranžová hvězda, hodnocení aspoň 4,5 od aspoň 3 lidí). Jsou navrchu, nad tečkami.
+- Mezi tečkami a ikonkami se mapa přepne až po dojetí, s rezervou, takže při posouvání nebliká sem a tam.
+- Legenda barev ukazuje pod kategoriemi i štítky Nové a Top.
+
 ## Nové pořadí polí a jednodušší povinné údaje (build 16, 2026-12-02)
 - Přidání i úprava spotu mají pole ve stejném pořadí: fotka, název, typ (a další typy), popis, vyhazování, nejlepší doba, street knowledge.
 - Povinné jsou jen fotka, název a typ. Popis je nepovinný, stejně jako nejlepší doba a street knowledge (u nadpisu je šedé "nepovinné").

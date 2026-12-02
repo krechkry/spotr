@@ -82,6 +82,8 @@ struct SpotMapView: UIViewRepresentable {
         var lastFocusID: UUID?
         var isAerial = false
         var level: MapZoomLevel = .far
+        /// Vzhled polozoomu (ikonky nebo tecky), drzi se i mimo stredni uroven, at se po navratu neprepina.
+        var midStyle: MidZoomStyle = .dots
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]
 
@@ -94,6 +96,8 @@ struct SpotMapView: UIViewRepresentable {
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
             onRegionChange(map.region)
+            // Pocet spotu ve vyrezu se prepocita az po dojeti mapy, ne pri kazdem pohybu prstu.
+            updateMidStyle(on: map, animated: true)
         }
 
         /// Srovna anotace na mape se seznamem spotu: nove prida, smazane odebere, zmenene vymeni.
@@ -113,6 +117,8 @@ struct SpotMapView: UIViewRepresentable {
             pins = incoming
             if !remove.isEmpty { map.removeAnnotations(remove) }
             if !add.isEmpty { map.addAnnotations(add) }
+            // Jiny filtr nebo nove spoty: ve vyrezu jich muze byt jinak.
+            if !remove.isEmpty || !add.isEmpty { updateMidStyle(on: map, animated: true) }
         }
 
         // MARK: Zobrazeni podle priblizeni
@@ -122,6 +128,10 @@ struct SpotMapView: UIViewRepresentable {
             guard newLevel != level else { return }
             let old = level
             level = newLevel
+            if newLevel == .mid {
+                // Prichod do polozoomu: hned rozhodnout, jestli ikonky nebo tecky (bez prekresleni, to prijde nize).
+                midStyle = midStyle.next(visible: visibleCount(on: map))
+            }
             if old.clusters != newLevel.clusters {
                 // Zapnuti nebo vypnuti shluku: MapKit cte `clusteringIdentifier` jen pri pridani anotace.
                 let all = Array(annotations.values)
@@ -130,7 +140,36 @@ struct SpotMapView: UIViewRepresentable {
             } else {
                 // Jen jina velikost: staci prekreslit, co je videt.
                 for annotation in annotations.values {
-                    (map.view(for: annotation) as? SpotAnnotationView)?.configure(level: newLevel)
+                    (map.view(for: annotation) as? SpotAnnotationView)?.configure(level: newLevel, midStyle: midStyle)
+                }
+            }
+        }
+
+        /// Kolik spotu je prave ve vyrezu mapy. Prochazi jen body v pameti, i s tisici spotu je to zlomek milisekundy.
+        private func visibleCount(on map: MKMapView) -> Int {
+            let rect = map.visibleMapRect
+            var count = 0
+            for pin in pins.values where rect.contains(MKMapPoint(CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude))) {
+                count += 1
+            }
+            return count
+        }
+
+        /// V polozoomu prepne mezi ikonkami a teckami podle poctu spotu ve vyrezu (s rezervou, viz `MidZoomStyle`).
+        func updateMidStyle(on map: MKMapView, animated: Bool) {
+            guard level == .mid else { return }
+            let style = midStyle.next(visible: visibleCount(on: map))
+            guard style != midStyle else { return }
+            midStyle = style
+            let animate = animated && !UIAccessibility.isReduceMotionEnabled
+            for annotation in annotations.values {
+                guard let view = map.view(for: annotation) as? SpotAnnotationView else { continue }
+                if animate {
+                    UIView.transition(with: view, duration: 0.22, options: [.transitionCrossDissolve, .allowUserInteraction]) {
+                        view.configure(level: .mid, midStyle: style)
+                    }
+                } else {
+                    view.configure(level: .mid, midStyle: style)
                 }
             }
         }
@@ -143,7 +182,7 @@ struct SpotMapView: UIViewRepresentable {
             }
             guard annotation is SpotAnnotation else { return nil }
             let view = map.dequeueReusableAnnotationView(withIdentifier: SpotAnnotationView.reuseID, for: annotation)
-            (view as? SpotAnnotationView)?.configure(level: level)
+            (view as? SpotAnnotationView)?.configure(level: level, midStyle: midStyle)
             return view
         }
 

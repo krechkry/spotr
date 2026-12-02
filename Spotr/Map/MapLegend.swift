@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Legenda barev vlevo dole na mape: nadkategorie pod sebou (rail, bedna, schody a gapy,
-/// transition, random jib). Tuk ji sbali na sloupec tecek, appka si to pamatuje.
+/// transition, random jib), pod carou stitky Nove a Top. Tuk ji sbali na sloupec tecek, appka si to pamatuje.
 struct MapLegend: View {
     @AppStorage("map.legendOpen") private var isOpen = true
 
@@ -26,6 +26,11 @@ struct MapLegend: View {
                         }
                     }
                 }
+                if isOpen {
+                    // Stitky zvyraznenych spotu (ikonka i v teckach), stejne obrazky jako na mape.
+                    badgeRow(.new, Text("New")).padding(.top, 3)
+                    badgeRow(.top, Text("Top"))
+                }
             }
             .padding(.horizontal, isOpen ? 9 : 6)
             .padding(.vertical, isOpen ? 8 : 6)
@@ -36,7 +41,24 @@ struct MapLegend: View {
         .fontDesign(.rounded)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Colors on the map"))
-        .accessibilityValue(SpotCategory.allCases.map(\.name).joined(separator: ", "))
+        .accessibilityValue((SpotCategory.allCases.map(\.name) + [String(localized: "New"), String(localized: "Top")]).joined(separator: ", "))
         .accessibilityHint(isOpen ? Text("Tap to collapse") : Text("Tap to expand"))
+    }
+
+    private func badgeRow(_ badge: PinBadge, _ title: Text) -> some View {
+        HStack(spacing: 5) {
+            if let image = PinImages.badge(badge) {
+                Image(uiImage: image)
+                    .resizable()
+                    .frame(width: 13, height: 13)
+                    .padding(-1)
+            }
+            title
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.primary.opacity(0.8))
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .transition(.opacity.combined(with: .move(edge: .leading)))
     }
 }

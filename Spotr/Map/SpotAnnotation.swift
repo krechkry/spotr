@@ -32,6 +32,9 @@ struct SpotPin: Equatable, Identifiable {
 
 enum PinBadge: Hashable {
     case none, new, top, draft
+
+    /// Novy nebo Top spot: na mape vynikne i v teckach (ikonka se stitkem, navrch).
+    var isHighlight: Bool { self == .new || self == .top }
 }
 
 /// Spot jako anotace na `MKMapView`.

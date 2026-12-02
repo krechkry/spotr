@@ -42,7 +42,7 @@ final class SpotAnnotationView: MKAnnotationView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not used") }
 
-    func configure(level: MapZoomLevel) {
+    func configure(level: MapZoomLevel, midStyle: MidZoomStyle = .dots) {
         self.level = level
         guard let spot = annotation as? SpotAnnotation else { return }
         var label = "\(spot.type.name), \(spot.name)"
@@ -51,11 +51,11 @@ final class SpotAnnotationView: MKAnnotationView {
         if spot.badge == .draft { label += ", " + String(localized: "Work in progress") }
         accessibilityLabel = label
         // Z dalky se slucuji spoty blizko sebe, zblizka jen ikonky, ktere by se prekryvaly (husta mista jako
-        // okoli Kongresoveho centra). Tecky stredne se neslucuji, jsou male a prekryv nevadi.
+        // okoli Kongresoveho centra). Stredne se neslucuje nic, prekryv tecek ani ikonek nevadi.
         clusteringIdentifier = level.clusters ? Self.clusterID : nil
 
         alpha = spot.isGone ? 0.45 : 1
-        if level == .close {
+        if level.showsIcon(badge: spot.badge, midStyle: midStyle) {
             dot.isHidden = true
             icon.isHidden = false
             icon.image = PinImages.icon(for: spot.type)
@@ -81,8 +81,10 @@ final class SpotAnnotationView: MKAnnotationView {
             centerOffset = .zero
             collisionMode = .circle
         }
-        // Spoty nize na obrazovce (jizneji) prekryvaji ty vys, jako v nahledu. Rozsah zPriority je 0 az 1000.
-        zPriority = MKAnnotationViewZPriority(rawValue: Float(300 - spot.coordinate.latitude))
+        // Spoty nize na obrazovce (jizneji) prekryvaji ty vys, jako v nahledu. Nove a Top jsou navrch vsech.
+        // Rozsah zPriority je 0 az 1000.
+        let base = 300 - spot.coordinate.latitude
+        zPriority = MKAnnotationViewZPriority(rawValue: Float(base + (spot.badge.isHighlight ? 400 : 0)))
     }
 }
 
