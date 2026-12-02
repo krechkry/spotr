@@ -2,6 +2,16 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Nové pořadí polí a jednodušší povinné údaje (další build, 2026-12-02)
+- Přidání i úprava spotu mají pole ve stejném pořadí: fotka, název, typ (a další typy), popis, vyhazování, nejlepší doba, street knowledge.
+- Povinné jsou jen fotka, název a typ. Popis je nepovinný, stejně jako nejlepší doba a street knowledge (u nadpisu je šedé "nepovinné").
+- Vyhazování je předvyplněné na Nevím a to stačí. Ve vyplnění za něj nic nechybí.
+- Nejlepší doba je u nového spotu předvyplněná na Přes den, jde odťuknout nebo změnit. Starší a importované spoty ji nedostanou.
+- Street knowledge (ABD a video party) jde přidat rovnou při přidání spotu, jako poslední část formuláře. Uloží se se spotem.
+- Ukazatel vyplnění: Vyplněno 2 z 3, pak Hotovo a bonus popis a nejlepší doba. Odznak Dialed a body za úplně vyplněný spot jsou teď za 5 z 5.
+- Spoty, které byly rozpracované jen kvůli chybějícímu popisu, jsou teď hotové. Pokud je nemáš v crew ani s Nesdílet veřejně, samy se zveřejní (jen s tvojí fotkou).
+- Na kartě spotu je street knowledge hned pod popisem, vyhazováním a nejlepší dobou, hodnocení až za ním.
+
 ## Pohodlnější psaní a limity textu (další build, 2026-12-02)
 - Klávesnici jde všude schovat tlačítkem se šipkou dolů v liště nad klávesnicí (přidání spotu, úprava spotu, street knowledge, nahlášení, sdílení s komunitou, import, přezdívka). V delších formulářích ji schová i tah prstem dolů.
 - Enter už nedělá nový řádek. V popisu, triku nebo nahlášení potvrdí a schová klávesnici, v odkazu na mapu rovnou načte mapu. Dlouhý text se dál zalomí na víc řádků.

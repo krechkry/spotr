@@ -191,6 +191,12 @@ Stav: nasazeno v produkci (ověřeno 2026-12-01).
 - Menu > Účet > Zveřejňovat nové spoty anonymně: další spot je bez přezdívky.
 - Zveřejněný spot > Zrušit: už se sám znovu nezveřejní.
 
+### Co testovat (další build: pořadí polí)
+- Přidej spot z fotky: pořadí Fotky, Název, Typ, Další typy, Popis (nepovinné), Vyhazování (Nevím), Nejlepší doba (Přes den), Street knowledge. Uložit jde už s fotkou, názvem a typem.
+- Při přidání přidej ABD nebo video part: po uložení je na kartě spotu (u crew spotu jen v crew).
+- Starší spot bez popisu, který měl tužku: po aktualizaci tužka zmizí a sám se zveřejní (ne v crew, ne s Nesdílet veřejně, ne import bez vlastní fotky).
+- Úprava spotu má stejné pořadí. Ukazatel: Vyplněno x z 3, bonus popis a nejlepší doba.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
