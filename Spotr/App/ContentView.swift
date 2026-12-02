@@ -67,6 +67,8 @@ struct ContentView: View {
     #endif
     /// Centrum upozorneni (zvonek vpravo nahore).
     @State private var isAlertsOpen = false
+    /// Obrazovka moderace jako Tinder (z upozorneni moderatora).
+    @State private var isReviewOpen = false
 
     /// Letecka mapa, appka si volbu pamatuje.
     @AppStorage("map.isAerial") private var isAerial = false
@@ -140,6 +142,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $isAlertsOpen) {
             AlertsView { alert in openAlert(alert) }
+        }
+        .fullScreenCover(isPresented: $isReviewOpen) {
+            ModerationDeckView()
         }
         // Tuk na push upozorneni: centrum upozorneni se otevre.
         .onChange(of: AlertCenter.shared.openRequested) { _, requested in
@@ -347,6 +352,10 @@ struct ContentView: View {
         }
         if args.contains("-openNotifications") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isAlertsOpen = true }
+        }
+        // `-openReview`: rovnou obrazovka moderace (swipe), nejlip s `-sampleSpots -demoCommunity`.
+        if args.contains("-openReview") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { isReviewOpen = true }
         }
         // `-avatarFile <cesta>`: profilovka z fotky na Macu (bez vyberu z galerie), `-noAvatar` ji smaze.
         if let i = args.firstIndex(of: "-avatarFile"), i + 1 < args.count, let image = UIImage(contentsOfFile: args[i + 1]) {
@@ -624,15 +633,15 @@ struct ContentView: View {
             switch alert.kind {
             case .photoToApprove:
                 openMenu(at: .pending)
-            case .report:
-                openMenu(at: .moderation)
+            case .report, .spotToReview:
+                isReviewOpen = true
             case .crewJoined:
                 if let id = alert.crewID, crews.contains(where: { $0.id == id }) {
                     openMenu(at: .crew(id))
                 } else {
                     openMenu(at: .crews)
                 }
-            case .rating, .photoApproved, .spotRemoved, .knowledge:
+            case .rating, .photoApproved, .spotRemoved, .knowledge, .spotApproved, .spotRejected:
                 if let id = alert.spotID, let spot = spots.first(where: { $0.id == id }) {
                     mapFocus = MapFocus(region: MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 900, longitudinalMeters: 900))
                     detent = .medium

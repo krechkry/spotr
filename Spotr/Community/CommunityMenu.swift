@@ -235,11 +235,54 @@ struct ModerationView: View {
     @State private var isLoading = true
     @State private var error: String?
     @State private var confirmRemove: ReportGroup?
+    @State private var newSpots = 0
+    @State private var isDeckOpen = false
+    @State private var mode = Community.shared.reviewMode
 
     private var community: Community { Community.shared }
 
     var body: some View {
         List {
+            Section {
+                Button {
+                    isDeckOpen = true
+                } label: {
+                    HStack(spacing: 14) {
+                        Image(systemName: "rectangle.stack.fill")
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 48, height: 48)
+                            .background(SpotrColors.rail.gradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Swipe through")
+                                .font(.headline.weight(.heavy))
+                            Text(isLoading ? String(localized: "Loading…") : String(localized: "New spots \(newSpots) · Reports \(waiting.count)"))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(.tertiary)
+                    }
+                    .padding(.vertical, 4)
+                }
+                .buttonStyle(.plain)
+            } footer: {
+                Text("Right approves or keeps, left rejects or takes down.")
+            }
+            Section {
+                Picker("Waiting for approval", selection: $mode) {
+                    ForEach(ReviewMode.allCases) { Text($0.name).tag($0) }
+                }
+                .onChange(of: mode) { old, new in
+                    guard new != community.reviewMode else { return }
+                    Task { if !(await community.setReviewMode(new)) { mode = old } }
+                }
+            } header: {
+                Text("New public spots")
+            } footer: {
+                Text("Only unsure ones: a moderator checks spots whose photos the filter isn't sure about, the rest goes public right away. All new spots: every new public spot waits for a moderator. Applies to everyone, changing it needs the Moderator role.")
+            }
             Section {
                 MyCloudIDRow()
             } footer: {
@@ -276,6 +319,9 @@ struct ModerationView: View {
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
         .task { await load() }
+        .fullScreenCover(isPresented: $isDeckOpen, onDismiss: { Task { await load() } }) {
+            ModerationDeckView()
+        }
         .confirmationDialog("Take down for everyone?", isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible, presenting: confirmRemove) { group in
             Button("Take down", role: .destructive) { decide(group, .remove) }
             Button("Cancel", role: .cancel) {}
@@ -378,6 +424,8 @@ struct ModerationView: View {
     }
 
     private func load() async {
+        newSpots = (try? await community.fetchReviewCards().count) ?? 0
+        mode = community.reviewMode
         do {
             groups = try await community.fetchReports()
             error = nil

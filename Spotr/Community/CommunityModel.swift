@@ -165,6 +165,9 @@ struct PublicSpotFields: Equatable, Codable {
     var bestTimeTags: [String]?
     /// Overeno na miste (fotka s polohou u pinu). Nil = ne, at se otisk drive zverejnenych spotu nezmeni.
     var verified: Bool?
+    /// Schvalovani (`ReviewState.rawValue`, od 2026-12-02): "pending" = ceka na moderatora, ostatni ho nevidi.
+    /// Nil = pole se nezapisuje (schvaleny nebo starsi spot), at moderatorovo "approved" zustane.
+    var review: String?
 
     var geohash: String { Geohash.encode(latitude: latitude, longitude: longitude) }
     var isAnonymous: Bool { authorID.isEmpty }
@@ -184,7 +187,7 @@ struct PublicSpotFields: Equatable, Codable {
         static let bestTime = "bestTime", photoIDs = "photoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
         static let location = "location", geohash = "geohash", createdAt = "createdAt", publishedAt = "publishedAt"
         static let authorID = "authorID", authorName = "authorName", bestTimeTags = "bestTimeTags"
-        static let verified = "verifiedOnSite"
+        static let verified = "verifiedOnSite", review = "review"
     }
 
     func write(to record: CKRecord) {
@@ -204,14 +207,18 @@ struct PublicSpotFields: Equatable, Codable {
         record[Key.authorName] = authorName
         record[Key.bestTimeTags] = bestTimeTags
         if verified == true { record[Key.verified] = Int64(1) }
+        if let review { record[Key.review] = review }
     }
 
-    /// Stejne hodnoty bez pole "overeno": pojistka, dokud pole neni v produkcnim schematu.
+    /// Stejne hodnoty bez novejsich poli (overeno, schvalovani): pojistka, dokud nejsou v produkcnim schematu.
     var withoutVerified: PublicSpotFields {
         var copy = self
         copy.verified = nil
+        copy.review = nil
         return copy
     }
+
+    var reviewState: ReviewState? { review.flatMap(ReviewState.init(rawValue:)) }
 
     init() {}
 
@@ -235,6 +242,7 @@ struct PublicSpotFields: Equatable, Codable {
         authorName = record.text(Key.authorName, .nickname)
         bestTimeTags = record[Key.bestTimeTags] as? [String]
         verified = (record[Key.verified] as? Int64).map { $0 != 0 } == true ? true : nil
+        review = record[Key.review] as? String
     }
 
     /// Verejna podoba mojeho spotu: jen zverejnene fotky (v poradi spotu), bez zdroje importu.
@@ -257,6 +265,7 @@ struct PublicSpotFields: Equatable, Codable {
         fields.authorID = spot.publishedAnonymously ? "" : authorID
         fields.authorName = spot.publishedAnonymously ? "" : TextLimits.clean(authorName, .nickname)
         fields.verified = spot.verifiedOnSite ? true : nil
+        fields.review = spot.reviewRaw == ReviewState.pending.rawValue ? ReviewState.pending.rawValue : nil
         return fields
     }
 }
@@ -336,14 +345,25 @@ enum ModerationAction: String {
     case restore
     /// Odstranit: skryto natrvalo pro vsechny. Nic se nemaze, autorovi zustane jeho soukromy spot.
     case remove
+    /// Novy spot schvalen (fronta ke schvaleni, od 2026-12-02): vidi ho vsichni.
+    case approve
+    /// Novy spot odmitnut: autorovi zustane soukromy, dostane upozorneni s duvodem a muze ho poslat znovu.
+    case reject
 
-    var removes: Bool { self != .restore }
+    /// Natrvalo pryc (znovu zverejnit nejde).
+    var removes: Bool { self == .hide || self == .remove }
+    /// Ostatni obsah nevidi.
+    var hides: Bool { removes || self == .reject }
+    /// Obsah je v poradku (dosavadni nahlaseni se vynuluji).
+    var clears: Bool { self == .restore || self == .approve }
 }
 
 /// Rozhodnuti moderatora (zaznam `Moderation`) a kdy padlo.
 struct ModerationDecision: Equatable {
     let action: ModerationAction
     let date: Date
+    /// Proc (Odstranit, Odmitnout). Nil = bez duvodu (starsi rozhodnuti).
+    var reason: ReportReason? = nil
 }
 
 /// Pravidla nahlasovani. Nic se nikdy samo nesmaze: nahlaseny obsah se jen skryje.
@@ -353,27 +373,27 @@ enum Moderation {
 
     /// Nahlaseni, ktera se pocitaji (nahlasovatel -> kdy). Po rozhodnuti Nechat jen novejsi nez rozhodnuti.
     static func openReporters(_ reports: [String: Date], decision: ModerationDecision?) -> Set<String> {
-        guard let decision, decision.action == .restore else { return Set(reports.keys) }
+        guard let decision, decision.action.clears else { return Set(reports.keys) }
         return Set(reports.filter { $0.value > decision.date }.keys)
     }
 
     /// Je obsah skryty pro vsechny? Odstranit ma prednost, jinak 3 nahlaseni od posledniho Nechat.
     /// - Parameter removedByOwner: zapis street knowledge odstranil autor spotu, je skryty hned.
     static func isHidden(reports: [String: Date], decision: ModerationDecision?, removedByOwner: Bool = false) -> Bool {
-        if decision?.action.removes == true || removedByOwner { return true }
+        if decision?.action.hides == true || removedByOwner { return true }
         return openReporters(reports, decision: decision).count >= hideAfterReports
     }
 
     /// Ceka obsah na moderatora? (3+ nahlaseni od posledniho Nechat a jeste neni odstraneny.)
     static func needsDecision(reports: [String: Date], decision: ModerationDecision?) -> Bool {
-        guard decision?.action.removes != true else { return false }
+        guard decision?.action.hides != true else { return false }
         return openReporters(reports, decision: decision).count >= hideAfterReports
     }
 
     /// Jmeno zaznamu "k moderaci". Jeden na kazde kolo nahlaseni: po Nechat zacne nove kolo s novym jmenem,
     /// takze dalsi 3 nahlaseni zase poslou push moderatorum. Vic lidi najednou zapise stejne jmeno = jeden push.
     static func queueName(targetID: String, decision: ModerationDecision?) -> String {
-        let round = decision?.action == .restore ? Int(decision?.date.timeIntervalSince1970 ?? 0) : 0
+        let round = decision?.action.clears == true ? Int(decision?.date.timeIntervalSince1970 ?? 0) : 0
         return "queue.\(targetID).\(round)"
     }
 }
@@ -431,6 +451,8 @@ enum PublicRecord {
     static let report = "Report", moderation = "Moderation", profile = "PublicProfile"
     /// Zapis street knowledge u verejneho spotu a zaznam "k moderaci" (3+ nahlaseni, push moderatorum).
     static let knowledge = "PublicKnowledge", queue = "ModQueue"
+    /// Nastaveni moderace (jeden zaznam, meni jen moderator nebo Krystof v CloudKit Console).
+    static let config = "ModConfig"
 
     static func spotName(_ id: UUID) -> String { "spot.\(id.uuidString)" }
     static func photoName(_ id: String) -> String { "photo.\(id)" }

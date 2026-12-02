@@ -140,14 +140,26 @@ struct CommunityCardSection: View {
     @ViewBuilder
     private var publishRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: spot.isPublished ? "globe.europe.africa.fill" : "lock.fill")
-                .foregroundStyle(spot.isPublished ? Color.green : Color.secondary)
+            let waiting = community.isWaitingForReview(spot)
+            Image(systemName: waiting ? "hourglass" : spot.isPublished ? "globe.europe.africa.fill" : "lock.fill")
+                .foregroundStyle(waiting ? Color.orange : spot.isPublished ? Color.green : Color.secondary)
                 .frame(width: 22)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Community")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                if let date = spot.publishedAt, spot.isPublished {
+                if waiting {
+                    Text("Waiting for approval")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.orange, in: Capsule())
+                    Text("A moderator checks new spots before everyone sees them. Until then only you can see it.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let date = spot.publishedAt, spot.isPublished {
                     Text(spot.publishedAnonymously ? "Shared anonymously" : "Shared with the community")
                         .font(.body.weight(.medium))
                     Text(date.formatted(date: .numeric, time: .omitted))
@@ -161,6 +173,13 @@ struct CommunityCardSection: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
+                }
+                if let rejected = community.rejection(of: spot) {
+                    Text(rejected.reason.map { String(localized: "A moderator didn't approve this spot. Reason: \($0.name). Fix it and share it again.") }
+                         ?? String(localized: "A moderator didn't approve this spot. Fix it and share it again."))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if community.isRemoved(spot) {
                     Text("A moderator removed this spot from the community. It stays on your map.")

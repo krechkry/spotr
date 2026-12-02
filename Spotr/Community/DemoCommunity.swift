@@ -117,7 +117,42 @@ enum DemoCommunity {
             if let item { add(wall, kind: "knowledge", target: item.id.uuidString, [(.spam, ""), (.other, "Wrong rider, that was someone else")]) }
         }
         Community.shared.setDemo(pending: pending, reports: reports, contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4), groups: groups)
+        Community.shared.demoReviewCards = reviewCards(now: now)
+        let args = ProcessInfo.processInfo.arguments
+        let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isCommunity }.sorted { $0.name < $1.name }
+        // `-demoWaiting`: muj zverejneny spot ceka na schvaleni (stitek na karte).
+        if args.contains("-demoWaiting"), let spot = mine.first(where: \.isPublished) {
+            spot.reviewRaw = ReviewState.pending.rawValue
+            try? context.save()
+        }
+        // `-demoRejected`: muj soukromy spot moderator neschvalil (duvod na karte).
+        if args.contains("-demoRejected"), let spot = mine.first(where: { !$0.isPublished }) {
+            Community.shared.remember(ModerationDecision(action: .reject, date: now, reason: .notASpot), for: spot.id.uuidString)
+        }
         BadgeTracker.shared.scheduleRefresh()
+    }
+
+    /// Nove spoty od ostatnich, ktere cekaji na schvaleni (obrazovka moderace). Fotky se vyrobi jednou.
+    private static func reviewCards(now: Date) -> [ModCard] {
+        let key = "demo.reviewPhotos"
+        var photos = UserDefaults.standard.stringArray(forKey: key) ?? []
+        if photos.count != 5 || !photos.allSatisfy(PhotoStore.exists) {
+            photos = [0.02, 0.62, 0.7, 0.8, 0.12].compactMap { makePhoto(hue: $0) }
+            UserDefaults.standard.set(photos, forKey: key)
+        }
+        guard photos.count == 5 else { return [] }
+        return [
+            ModCard(id: "11111111-0000-0000-0000-00000000000A", source: .newSpot, spotID: "11111111-0000-0000-0000-00000000000A", targetUserID: "_demoRider4",
+                    name: "Žižkov double set", typeRaw: SpotType.railDown.rawValue,
+                    note: "Two flights with a kinked rail in the middle. Smooth ground, cops sometimes after 8 pm.",
+                    authorName: "Lucka", photoIDs: [photos[0], photos[1], photos[2]], date: now.addingTimeInterval(-40 * 60), verified: true),
+            ModCard(id: "11111111-0000-0000-0000-00000000000B", source: .newSpot, spotID: "11111111-0000-0000-0000-00000000000B", targetUserID: "_demoRider5",
+                    name: "My room", typeRaw: SpotType.other.rawValue, note: "",
+                    authorName: "", photoIDs: [photos[3]], date: now.addingTimeInterval(-25 * 60)),
+            ModCard(id: "11111111-0000-0000-0000-00000000000C", source: .newSpot, spotID: "11111111-0000-0000-0000-00000000000C", targetUserID: "_demoRider6",
+                    name: "Florenc ledges", typeRaw: SpotType.boxFlat.rawValue, note: "Long granite ledges by the bus station.",
+                    authorName: "Honza", photoIDs: [photos[4]], date: now.addingTimeInterval(-10 * 60)),
+        ]
     }
 
     /// Moje spoty s vlastni fotkou v ruznych mestech a zemich (Cestovatel), misto uz dohledane.

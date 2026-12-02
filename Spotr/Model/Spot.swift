@@ -90,6 +90,10 @@ final class Spot {
     /// a import. Jen v telefonu, kde spot vznikl (nesynchronizuje se, at ho druhe zarizeni nezverejni).
     /// Po zverejneni se vypne, takze zrusene zverejneni se samo nevrati.
     var autoPublish: Bool = false
+    /// Schvalovani mojeho zverejneneho spotu (`ReviewState`, od 2026-12-02): "check" = rozhodne se pri nahrani
+    /// (sporna fotka nebo rezim Vsechny), "pending" = ceka na moderatora, prazdne = nic neceka.
+    /// Jen v telefonu, kde se spot zverejnil (nesynchronizuje se).
+    var reviewRaw: String = ""
 
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()

@@ -19,12 +19,21 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case spotRemoved
     /// Nekdo pridal ABD nebo video part k memu spotu.
     case knowledge
+    /// Novy verejny spot ceka na schvaleni (jen pro moderatora, od 2026-12-02).
+    case spotToReview
+    /// Moderator schvalil muj novy spot.
+    case spotApproved
+    /// Moderator muj novy spot neschvalil (s duvodem).
+    case spotRejected
 
     var id: String { rawValue }
 
-    /// Druhy, ktere vidi kazdy (nahlaseni jen moderator).
+    /// Jen pro moderatory.
+    var isForModerators: Bool { self == .report || self == .spotToReview }
+
+    /// Druhy, ktere vidi kazdy (nahlaseni a schvalovani jen moderator).
     static func available(isModerator: Bool) -> [AlertKind] {
-        allCases.filter { $0 != .report || isModerator }
+        allCases.filter { !$0.isForModerators || isModerator }
     }
 }
 
@@ -46,6 +55,8 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     var crewID: UUID?
     /// Pocet nahlaseni (jen moderace). Volitelne, at jde nacist seznam ze starsich buildu.
     var count: Int?
+    /// Duvod odmitnuti (`ReportReason.rawValue`, jen odmitnuty spot).
+    var reason: String?
     var isRead = false
 
     static func rating(spotID: UUID, authorID: String, actor: String, title: String, stars: Int, date: Date) -> SpotrAlert {
@@ -75,6 +86,19 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
 
     static func spotRemoved(spotID: UUID, title: String, date: Date) -> SpotrAlert {
         SpotrAlert(id: "removed.\(spotID.uuidString)", kind: .spotRemoved, date: date, spotID: spotID, title: title)
+    }
+
+    /// Jedno upozorneni na kazde poslani ke schvaleni (zaznam spotu vznikne pri kazdem zverejneni znovu).
+    static func spotToReview(spotID: UUID, actor: String, title: String, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "review.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotToReview, date: date, actor: actor, spotID: spotID, title: title)
+    }
+
+    static func spotApproved(spotID: UUID, title: String, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "spotok.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotApproved, date: date, spotID: spotID, title: title)
+    }
+
+    static func spotRejected(spotID: UUID, title: String, reason: ReportReason?, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "rejected.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotRejected, date: date, spotID: spotID, title: title, reason: reason?.rawValue)
     }
 }
 

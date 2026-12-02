@@ -1,0 +1,143 @@
+import Foundation
+
+// Fronta ke schvaleni novych verejnych spotu (od 2026-12-02, Krystof: "musime pridat tu moderaci").
+// Kombo s filtrem fotek: filtr rozhodne jasne pripady (blok / ok), sporne jdou k moderatorovi.
+// Tady je jen cista logika bez iCloudu a UI, at jde testovat. Zapojeni v `ModerationReview.swift`.
+
+/// Ktere nove verejne spoty cekaji na moderatora. Nastavuje se ve verejne databazi (zaznam `ModConfig`),
+/// at jde zmenit bez noveho buildu.
+enum ReviewMode: String, CaseIterable, Identifiable {
+    /// Jen sporne: aspon jedna fotka, kde si filtr neni jisty (vychozi).
+    case unsure
+    /// Vsechny nove verejne spoty.
+    case all
+
+    var id: String { rawValue }
+
+    /// Text ze zaznamu. Neznama nebo chybejici hodnota = vychozi (jen sporne).
+    static func parse(_ text: String?) -> ReviewMode {
+        text.flatMap { ReviewMode(rawValue: $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) } ?? .unsure
+    }
+
+    var name: String {
+        switch self {
+        case .unsure: String(localized: "Only unsure ones", comment: "Moderation mode: only spots the photo filter isn't sure about")
+        case .all: String(localized: "All new spots", comment: "Moderation mode")
+        }
+    }
+}
+
+/// Stav schvalovani u verejneho spotu (pole `review` v `PublicSpot`).
+enum ReviewState: String {
+    case pending
+    case approved
+    case rejected
+    /// Jen v telefonu autora: rozhodne se pri nahrani (`Spot.reviewRaw`).
+    case check
+}
+
+enum ReviewRule {
+    /// Pujde novy spot k moderatorovi?
+    /// - Parameters:
+    ///   - unsurePhotos: kolik zverejnenych fotek filtr oznacil jako sporne.
+    ///   - wasRejected: moderator ho uz jednou odmitl (poslany znovu jde vzdy ke schvaleni).
+    static func needsReview(mode: ReviewMode, unsurePhotos: Int, wasRejected: Bool) -> Bool {
+        wasRejected || mode == .all || unsurePhotos > 0
+    }
+
+    /// Ceka spot na moderatora (ostatni ho nevidi)? Schvaleni nebo Nechat ma prednost pred polem ve spotu
+    /// (autor ho mohl prepsat, nez se o schvaleni dozvedel).
+    static func isWaiting(review: ReviewState?, decision: ModerationDecision?) -> Bool {
+        guard review == .pending || review == .rejected else { return false }
+        return decision?.action.clears != true
+    }
+
+    /// Patri spot do fronty moderatora? Ceka a nikdo ho jeste nerozhodl. Odmitnuty spot, ktery autor
+    /// poslal znovu (zaznam vznikl po odmitnuti), ceka znovu.
+    static func needsModerator(review: ReviewState?, decision: ModerationDecision?, createdAt: Date) -> Bool {
+        guard review == .pending else { return false }
+        guard let decision else { return true }
+        if decision.action == .reject { return decision.date < createdAt }
+        return !decision.action.clears && !decision.action.removes
+    }
+
+    enum Outcome: Equatable {
+        case waiting
+        case approved
+        case rejected(ReportReason?)
+    }
+
+    /// Co se stalo s mym cekajicim spotem. Odmitnuti z doby pred poslednim zverejnenim neplati.
+    static func outcome(decision: ModerationDecision?, submittedAt: Date?) -> Outcome {
+        guard let decision else { return .waiting }
+        if decision.action.clears { return .approved }
+        if decision.action == .reject, decision.date >= (submittedAt ?? .distantPast) { return .rejected(decision.reason) }
+        return .waiting
+    }
+}
+
+/// Rozhodnuti na obrazovce moderace: doprava schvalit / nechat, doleva odmitnout / odstranit s duvodem.
+enum ModVerdict: Equatable {
+    case approve
+    case reject(ReportReason)
+}
+
+/// Co moderator rozhoduje: novy spot ke schvaleni, nebo nahlaseny obsah (spot, fotka, zapis).
+enum ModCardSource: Equatable {
+    case newSpot
+    case report(kind: String, reportCount: Int)
+
+    /// Zapis do `Moderation` podle smeru swipu.
+    func action(for verdict: ModVerdict) -> ModerationAction {
+        switch (self, verdict) {
+        case (.newSpot, .approve): .approve
+        case (.newSpot, .reject): .reject
+        case (.report, .approve): .restore
+        case (.report, .reject): .remove
+        }
+    }
+}
+
+/// Balicek karet na obrazovce moderace. Posledni rozhodnuti se zapise az s dalsim (nebo pri zavreni),
+/// takze Zpet ho jen vrati a nic se nemusi vracet ve verejne databazi.
+struct ModDeck<Card: Identifiable> {
+    private(set) var cards: [Card]
+    private(set) var index = 0
+    /// Posledni rozhodnuti, jeste nezapsane (jde vratit).
+    private(set) var last: (card: Card, verdict: ModVerdict)?
+    /// Kolik je rozhodnuto (i to nezapsane).
+    private(set) var decided = 0
+
+    init(_ cards: [Card]) { self.cards = cards }
+
+    var current: Card? { index < cards.count ? cards[index] : nil }
+    var next: Card? { index + 1 < cards.count ? cards[index + 1] : nil }
+    var isDone: Bool { index >= cards.count }
+    var canUndo: Bool { last != nil }
+
+    /// Rozhodne aktualni kartu. Vrati predchozi rozhodnuti, ktere je ted potreba zapsat.
+    mutating func decide(_ verdict: ModVerdict) -> (card: Card, verdict: ModVerdict)? {
+        guard let card = current else { return nil }
+        let toCommit = last
+        last = (card, verdict)
+        index += 1
+        decided += 1
+        return toCommit
+    }
+
+    /// Zpet: posledni karta se vrati, jeji rozhodnuti se zahodi.
+    @discardableResult
+    mutating func undo() -> Bool {
+        guard last != nil, index > 0 else { return false }
+        last = nil
+        index -= 1
+        decided -= 1
+        return true
+    }
+
+    /// Zavreni obrazovky: vrati posledni rozhodnuti k zapsani.
+    mutating func finish() -> (card: Card, verdict: ModVerdict)? {
+        defer { last = nil }
+        return last
+    }
+}

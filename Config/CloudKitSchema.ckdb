@@ -206,6 +206,7 @@ DEFINE SCHEMA
         photoIDs         LIST<STRING>,
         publishedAt      TIMESTAMP QUERYABLE SORTABLE,
         rejectedPhotoIDs LIST<STRING>,
+        review           STRING QUERYABLE,
         type             STRING,
         verifiedOnSite   INT64,
         GRANT WRITE TO "_creator",
@@ -304,6 +305,7 @@ DEFINE SCHEMA
         "___recordID"   REFERENCE QUERYABLE,
         action          STRING QUERYABLE,
         createdAt       TIMESTAMP SORTABLE,
+        reason          STRING,
         spotID          STRING,
         targetID        STRING QUERYABLE,
         targetKind      STRING QUERYABLE,
@@ -379,5 +381,20 @@ DEFINE SCHEMA
         xp              INT64 QUERYABLE SORTABLE,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    // Nastaveni moderace (od 2026-12-02): rezim fronty ke schvaleni novych spotu ("unsure" nebo "all").
+    // Cist muze kazdy, vytvorit a menit jen moderator (nebo Krystof v CloudKit Console).
+    RECORD TYPE ModConfig (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        reviewMode      STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE, WRITE TO Moderator,
         GRANT READ TO "_world"
     );

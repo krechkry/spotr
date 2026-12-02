@@ -9592,6 +9592,46 @@
         }
       }
     },
+    "A moderator approved it, everyone can see it now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor ho schválil, teď ho vidí všichni."
+          }
+        }
+      }
+    },
+    "A moderator checks new spots before everyone sees them. Until then only you can see it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor nové spoty kontroluje, než je uvidí všichni. Do té doby ho vidíš jen ty."
+          }
+        }
+      }
+    },
+    "A moderator didn't approve this spot. Fix it and share it again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor tenhle spot neschválil. Oprav ho a zveřejni znovu."
+          }
+        }
+      }
+    },
+    "A moderator didn't approve this spot. Reason: %@. Fix it and share it again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor tenhle spot neschválil. Důvod: %@. Oprav ho a zveřejni znovu."
+          }
+        }
+      }
+    },
     "Send your photos to the author?" : {
       "localizations" : {
         "cs" : {
@@ -9728,6 +9768,420 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidat moje fotky"
+          }
+        }
+      }
+    },
+    "All done" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotovo"
+          }
+        }
+      }
+    },
+    "All new spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny nové spoty"
+          }
+        }
+      }
+    },
+    "Anonymous" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anonymně"
+          }
+        }
+      }
+    },
+    "APPROVE" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SCHVÁLIT"
+          }
+        }
+      }
+    },
+    "Can't load right now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď to nejde načíst."
+          }
+        }
+      }
+    },
+    "Decided: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozhodnuto: %lld"
+          }
+        }
+      }
+    },
+    "KEEP" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NECHAT"
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítám…"
+          }
+        }
+      }
+    },
+    "New public spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové veřejné spoty"
+          }
+        }
+      }
+    },
+    "New spot to approve" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový spot ke schválení"
+          }
+        }
+      }
+    },
+    "New spots %lld · Reports %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové spoty %lld · Nahlášení %lld"
+          }
+        }
+      }
+    },
+    "New spots for moderators" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové spoty pro moderátory"
+          }
+        }
+      }
+    },
+    "No new spots or reports are waiting." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nečekají žádné nové spoty ani nahlášení."
+          }
+        }
+      }
+    },
+    "No photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez fotky"
+          }
+        }
+      }
+    },
+    "Nobody will see it anymore. The author gets a notification." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už to nikdo neuvidí. Autorovi přijde upozornění."
+          }
+        }
+      }
+    },
+    "Not saved. Your iCloud account needs the Moderator role." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuloženo. Tvůj iCloud účet potřebuje roli Moderator."
+          }
+        }
+      }
+    },
+    "Nothing to decide" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není co rozhodovat"
+          }
+        }
+      }
+    },
+    "On site" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ověřeno na místě"
+          }
+        }
+      }
+    },
+    "Only unsure ones" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen sporné"
+          }
+        }
+      }
+    },
+    "Only unsure ones: a moderator checks spots whose photos the filter isn't sure about, the rest goes public right away. All new spots: every new public spot waits for a moderator. Applies to everyone, changing it needs the Moderator role." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen sporné: moderátor kontroluje spoty, u jejichž fotek si filtr není jistý, ostatní jsou veřejné hned. Všechny nové spoty: každý nový veřejný spot čeká na moderátora. Platí pro všechny, změnit to jde jen s rolí Moderator."
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka %lld z %lld"
+          }
+        }
+      }
+    },
+    "push.newSpotToReview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new spot is waiting for approval."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový spot čeká na schválení."
+          }
+        }
+      }
+    },
+    "push.spotRejected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moderator didn't approve your spot. It stays on your map."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor tvůj spot neschválil. Na tvojí mapě zůstává."
+          }
+        }
+      }
+    },
+    "Reason: %@. Still on your map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Důvod: %@. Na tvojí mapě zůstává."
+          }
+        }
+      }
+    },
+    "REJECT" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ODMÍTNOUT"
+          }
+        }
+      }
+    },
+    "Reported" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlášené"
+          }
+        }
+      }
+    },
+    "Right approves or keeps, left rejects or takes down." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doprava schválíš nebo necháš, doleva odmítneš nebo odstraníš."
+          }
+        }
+      }
+    },
+    "Still on your map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tvojí mapě zůstává."
+          }
+        }
+      }
+    },
+    "Swipe through" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet swipem"
+          }
+        }
+      }
+    },
+    "TAKE DOWN" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ODSTRANIT"
+          }
+        }
+      }
+    },
+    "The author keeps the spot on their map and gets a notification with the reason." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorovi spot zůstane na mapě a přijde mu upozornění s důvodem."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět"
+          }
+        }
+      }
+    },
+    "Untitled spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot bez názvu"
+          }
+        }
+      }
+    },
+    "Waiting for approval" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na schválení"
+          }
+        }
+      }
+    },
+    "Why not?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proč ne?"
+          }
+        }
+      }
+    },
+    "Why take it down?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proč odstranit?"
+          }
+        }
+      }
+    },
+    "Your spot approved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj spot schválen"
+          }
+        }
+      }
+    },
+    "Your spot is public" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj spot je veřejný"
+          }
+        }
+      }
+    },
+    "Your spot not approved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj spot neschválen"
+          }
+        }
+      }
+    },
+    "Your spot wasn't approved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj spot neprošel schválením"
           }
         }
       }

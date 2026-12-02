@@ -191,6 +191,9 @@ struct AlertIcon: View {
         case .report: "flag.fill"
         case .spotRemoved: "eye.slash.fill"
         case .knowledge: "flame.fill"
+        case .spotToReview: "hand.thumbsup.fill"
+        case .spotApproved: "checkmark.circle.fill"
+        case .spotRejected: "xmark.circle.fill"
         }
     }
 
@@ -203,6 +206,9 @@ struct AlertIcon: View {
         case .report: SpotrColors.rail
         case .spotRemoved: Color(red: 0.45, green: 0.47, blue: 0.52)
         case .knowledge: SpotrColors.trans
+        case .spotToReview: SpotrColors.rail
+        case .spotApproved: SpotrColors.box
+        case .spotRejected: Color(red: 0.45, green: 0.47, blue: 0.52)
         }
     }
 }

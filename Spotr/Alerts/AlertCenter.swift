@@ -68,6 +68,7 @@ final class AlertCenter {
         do { rest += try await community.reportAlerts() } catch { complete = false; print("Report alerts failed: \(error)") }
         do { rest += try await community.removedAlerts() } catch { complete = false; print("Removed alerts failed: \(error)") }
         do { rest += try await community.knowledgeAlerts() } catch { complete = false; print("Knowledge alerts failed: \(error)") }
+        do { rest += try await community.reviewAlerts() } catch { complete = false; print("Review alerts failed: \(error)") }
         // Fotky ke schvaleni jsou vzdy nove (je potreba je schvalit). Zbytek pri uplne prvnim nacteni
         // potichu, at po aktualizaci nevyskoci stara hodnoceni jako nova.
         feed.add(community.pendingAlerts(), settings: settings)
@@ -163,7 +164,7 @@ final class AlertCenter {
         guard community.canContribute, Self.canPush(permission) else { return }
         var wanted = Set<PushTopic>()
         for topic in PushTopic.allCases where settings.allows(topic.kind) { wanted.insert(topic) }
-        if !community.isModerator { wanted.remove(.reports) }
+        if !community.isModerator { wanted = wanted.filter { !$0.isForModerators } }
         subscriptionTask?.cancel()
         subscriptionTask = Task {
             try? await Task.sleep(for: .seconds(1))
@@ -222,6 +223,9 @@ enum AlertText {
         case .report: String(localized: "Waiting for a moderator")
         case .spotRemoved: String(localized: "Your spot was removed")
         case .knowledge: String(localized: "New ABD or video part")
+        case .spotToReview: String(localized: "New spot to approve")
+        case .spotApproved: String(localized: "Your spot is public")
+        case .spotRejected: String(localized: "Your spot wasn't approved")
         }
     }
 
@@ -238,6 +242,14 @@ enum AlertText {
         case .spotRemoved:
             let text = String(localized: "Removed by a moderator, still on your map.")
             return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
+        case .spotToReview: return "\(alert.title.isEmpty ? String(localized: "New spot") : alert.title) · \(actor)"
+        case .spotApproved:
+            let text = String(localized: "A moderator approved it, everyone can see it now.")
+            return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
+        case .spotRejected:
+            let reason = alert.reason.flatMap(ReportReason.init(rawValue:)).map(\.name)
+            let text = reason.map { String(localized: "Reason: \($0). Still on your map.") } ?? String(localized: "Still on your map.")
+            return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
         }
     }
 
@@ -251,6 +263,9 @@ enum AlertText {
         case .report: String(localized: "Reports for moderators")
         case .spotRemoved: String(localized: "Your spot removed by a moderator")
         case .knowledge: String(localized: "ABDs and video parts at your spots")
+        case .spotToReview: String(localized: "New spots for moderators")
+        case .spotApproved: String(localized: "Your spot approved")
+        case .spotRejected: String(localized: "Your spot not approved")
         }
     }
 }
