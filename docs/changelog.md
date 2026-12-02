@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Kontrola fotky hned při přidání, bez lidí a s rozmazanými obličeji (2026-12-02)
+- Po výběru fotky (z appky, Sdílet > Spotr i víc fotek najednou) Spotr fotku napřed zkontroluje ("Kontroluju fotku…") a teprve pak otevře přidání. Fotky, které vypadají jako spot, nic nezdrží.
+- Když fotka nevypadá jako spot, hned se ukáže "Tohle nevypadá jako spot" s důvodem a volbami Vybrat jinou fotku (u víc fotek Odebrat fotku) a Přidat jen pro mě (spot se uloží s Nesdílet veřejně).
+- Totéž platí pro fotky přidané později v přidávacím okně (otázka pod fotkou) a u víc fotek najednou (otázka u každého spotu, Vynechat / Odebrat fotku / Přidat jen pro mě).
+- Filtr nově pozná byt nebo kancelář zevnitř (stěna, podlaha, pokoj, stůl s počítačem) a fotky, kde jsou hlavně lidi ("Na fotce jsou hlavně lidi. Vyfoť samotný spot."). Jezdec na spotu nebo lidi v pozadí fotku nezablokují.
+- Obličeje (i hlavy lidí z boku a zezadu) se ve veřejné verzi fotky samy rozmažou. Tvoje fotka v telefonu, v iCloudu a v crew zůstává původní. Upozornění je u Sdílení při přidání a v okně Zveřejnit.
+- Ověřeno na místě dostane spot jen podle fotek, které filtrem prošly.
+
 ## Moderace nových spotů (do dalšího buildu, 2026-12-02)
 - Nový veřejný spot může počkat na schválení moderátorem. Než ho moderátor schválí, vidíš ho jen ty, na kartě se štítkem Čeká na schválení. Ostatní ho uvidí až po schválení.
 - Na schválení teď čekají jen sporné spoty (fotka, u které si filtr fotek není jistý). Ostatní jsou veřejné hned jako dřív.
