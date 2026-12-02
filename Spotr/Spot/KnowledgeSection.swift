@@ -360,25 +360,39 @@ struct KnowledgeEditor: View {
                 if kind == .abd {
                     Section {
                         TextField("Trick, e.g. 360 tailwhip down the stairs", text: $title, axis: .vertical)
+                            .limitedText($title, .knowledgeTitle)
                         TextField("Rider", text: $rider)
                             .textInputAutocapitalization(.words)
+                            .submitLabel(.done)
+                            .limitedText($rider, .rider)
                         TextField("When: year or date, e.g. 2019", text: $when)
+                            .submitLabel(.done)
+                            .limitedText($when, .when)
                     } header: {
                         Text("ABD")
                     }
                 } else {
                     Section {
                         TextField("Name of the part or video", text: $title, axis: .vertical)
+                            .limitedText($title, .knowledgeTitle)
                         TextField("YouTube or Vimeo link", text: $url)
                             .keyboardType(.URL)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .limitedText($url, .videoURL)
                         TextField("Time in the video, e.g. 1:23", text: $time)
                             .keyboardType(.numbersAndPunctuation)
+                            .submitLabel(.done)
+                            .limitedText($time, .videoTime)
                         TextField("Rider", text: $rider)
                             .textInputAutocapitalization(.words)
+                            .submitLabel(.done)
+                            .limitedText($rider, .rider)
                         TextField("Year", text: $when)
                             .keyboardType(.numbersAndPunctuation)
+                            .submitLabel(.done)
+                            .limitedText($when, .when)
                     } header: {
                         Text("Video part")
                     } footer: {
@@ -415,6 +429,8 @@ struct KnowledgeEditor: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .keyboardHideButton()
             .navigationTitle(item == nil ? "Street knowledge" : "Edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -474,12 +490,12 @@ struct KnowledgeEditor: View {
         target.kind = kind
         target.sport = sport
         target.isAnonymous = spot.isCommunity && anonymous
-        target.title = trimmedTitle
-        target.rider = rider.trimmingCharacters(in: .whitespacesAndNewlines)
-        target.when = when.trimmingCharacters(in: .whitespacesAndNewlines)
+        target.title = TextLimits.clean(trimmedTitle, .knowledgeTitle)
+        target.rider = TextLimits.clean(rider.trimmingCharacters(in: .whitespacesAndNewlines), .rider)
+        target.when = TextLimits.clean(when.trimmingCharacters(in: .whitespacesAndNewlines), .when)
         if kind == .video, let link = VideoLink.parse(url) {
             // Ulozit cisty odkaz bez casu, cas je zvlast.
-            target.url = link.url(at: 0)?.absoluteString ?? url
+            target.url = TextLimits.clean(link.url(at: 0)?.absoluteString ?? url, .videoURL)
             target.seconds = seconds ?? 0
         } else {
             target.url = ""

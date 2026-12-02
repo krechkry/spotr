@@ -142,12 +142,7 @@ struct PinPlacer: View {
         } message: {
             Text("Spotr only uses your location to move the map and never saves it. You can turn it on in Settings.")
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { focus = nil }.fontWeight(.bold)
-            }
-        }
+        .keyboardHideButton()
         .fullScreenCover(item: $viewer) { request in
             let files = photos.map(\.file)
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
@@ -307,6 +302,7 @@ struct PinPlacer: View {
                 .focused($focus, equals: .search)
                 .submitLabel(.search)
                 .autocorrectionDisabled()
+                .limitedText($searchText, .placeSearch)
                 .onSubmit { search.run(searchText, near: visibleRegion) }
             if !searchText.isEmpty {
                 Button {
@@ -539,6 +535,7 @@ struct PinPlacer: View {
                     .font(.headline)
                     .focused($focus, equals: .name)
                     .submitLabel(.done)
+                    .limitedText($name, .spotName)
                     .modifier(FieldBox())
             }
             .id(FormRow.name)
@@ -753,7 +750,7 @@ struct PinPlacer: View {
         isSaving = true
         let typed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let spot = Spot(
-            name: typed.isEmpty ? suggestedName : typed,
+            name: TextLimits.clean(typed.isEmpty ? suggestedName : typed, .spotName),
             type: type ?? .other,
             latitude: center.latitude,
             longitude: center.longitude

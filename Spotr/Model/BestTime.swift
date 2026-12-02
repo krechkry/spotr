@@ -125,10 +125,12 @@ struct BestTimePicker: View {
             if boxed {
                 TextField("Something else? e.g. after 7 pm", text: $text)
                     .submitLabel(.done)
+                    .limitedText($text, .bestTime)
                     .modifier(FieldBox())
             } else {
                 TextField("Something else? e.g. after 7 pm", text: $text)
                     .submitLabel(.done)
+                    .limitedText($text, .bestTime)
             }
         }
     }

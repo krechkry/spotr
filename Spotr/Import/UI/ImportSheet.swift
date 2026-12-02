@@ -28,10 +28,11 @@ struct ImportSheet: View {
                         .autocorrectionDisabled()
                         .submitLabel(.go)
                         .onSubmit(loadLink)
+                        .limitedText($link, .importLink, onEnter: loadLink)
                     HStack {
                         PasteButton(payloadType: String.self) { strings in
                             if let s = strings.first {
-                                link = s
+                                link = TextLimits.clean(s.trimmingCharacters(in: .whitespacesAndNewlines), .importLink)
                                 loadLink()
                             }
                         }
@@ -77,6 +78,7 @@ struct ImportSheet: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18))
                 }
             }
+            .keyboardHideButton()
             .navigationTitle("Import spots")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -23,14 +23,21 @@ struct PublicKnowledgeFields: Equatable, Codable {
     init(item: KnowledgeFields, anonymous: Bool, geohash: String, spotOwnerID: String, me: String) {
         var base = item
         base.authorID = anonymous ? "" : me
-        base.authorName = anonymous ? "" : item.authorName
+        base.authorName = anonymous ? "" : TextLimits.clean(item.authorName, .nickname)
         self.base = base
         self.geohash = geohash
         self.spotOwnerID = spotOwnerID == me ? "" : spotOwnerID
     }
 
     init(record: CKRecord) {
-        base = KnowledgeFields(record: record)
+        var base = KnowledgeFields(record: record)
+        // Cizi zapisy se oriznou na limity (upravena appka by mohla poslat cokoli).
+        base.title = TextLimits.clean(base.title, .knowledgeTitle)
+        base.rider = TextLimits.clean(base.rider, .rider)
+        base.when = TextLimits.clean(base.when, .when)
+        base.url = TextLimits.clean(base.url, .videoURL)
+        base.authorName = TextLimits.clean(base.authorName, .nickname)
+        self.base = base
         geohash = record["geohash"] as? String ?? ""
         spotOwnerID = record["spotOwnerID"] as? String ?? ""
     }
@@ -203,7 +210,7 @@ extension Community {
                   let spotID = UUID(uuidString: record["spotID"] as? String ?? "") else { return nil }
             let creator = Self.creatorID(record, me: me)
             guard creator != me, blockedUsers[creator] == nil, !hiddenIDs.contains(itemID.uuidString) else { return nil }
-            return .knowledge(itemID: itemID, spotID: spotID, actor: record["authorName"] as? String ?? "", title: names[spotID] ?? "",
+            return .knowledge(itemID: itemID, spotID: spotID, actor: record.text("authorName", .nickname), title: names[spotID] ?? "",
                               date: record["createdAt"] as? Date ?? record.creationDate ?? Date())
         }
     }

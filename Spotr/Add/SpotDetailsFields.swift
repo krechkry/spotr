@@ -13,9 +13,9 @@ struct SpotDetails: Equatable {
     /// Zapise podrobnosti do noveho spotu (hlavni typ a nazev uz spot ma).
     func apply(to spot: Spot) {
         spot.extraTypes = extraTypes.filter { $0 != spot.type }
-        spot.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.note = TextLimits.clean(note.trimmingCharacters(in: .whitespacesAndNewlines), .spotNote)
         spot.bust = bust
-        spot.bestTime = bestTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.bestTime = TextLimits.clean(bestTime.trimmingCharacters(in: .whitespacesAndNewlines), .bestTime)
         spot.bestTimeTags = bestTimeTags
     }
 
@@ -47,6 +47,7 @@ struct SpotDetailsFields: View {
                 TextField("What's there, what to watch out for", text: $details.note, axis: .vertical)
                     .lineLimit(2...6)
                     .focused($focus, equals: .note)
+                    .limitedText($details.note, .spotNote)
                     .modifier(FieldBox())
                     .id(Field.note)
             }

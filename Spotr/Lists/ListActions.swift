@@ -14,8 +14,14 @@ enum ListActions {
         case notMine
     }
 
+    /// Jmeno seznamu nebo crew: bez mezer okolo, na jeden radek, nejvic `TextKind.listName` znaku.
+    static func cleanName(_ name: String) -> String {
+        TextLimits.clean(name.trimmingCharacters(in: .whitespacesAndNewlines), .listName)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     static func create(name: String, in context: ModelContext) -> SpotList {
-        let list = SpotList(name: name.trimmingCharacters(in: .whitespacesAndNewlines))
+        let list = SpotList(name: cleanName(name))
         context.insert(list)
         try? context.save()
         return list
@@ -108,7 +114,7 @@ enum ListActions {
 
     /// Nova crew (zatim bez pozvanky, tu udela `CloudSync.share`).
     static func createCrew(name: String, nickname: String, in context: ModelContext) -> SpotCrew {
-        let crew = SpotCrew(name: name.trimmingCharacters(in: .whitespacesAndNewlines))
+        let crew = SpotCrew(name: cleanName(name))
         crew.ownerNickname = nickname
         context.insert(crew)
         try? context.save()
@@ -124,7 +130,7 @@ enum ListActions {
 
     /// Novy seznam v crew: uvidi ho hned vsichni clenove.
     static func createList(name: String, in crew: SpotCrew, nickname: String, in context: ModelContext) -> SpotList {
-        let list = SpotList(name: name.trimmingCharacters(in: .whitespacesAndNewlines))
+        let list = SpotList(name: cleanName(name))
         list.zoneName = crew.zoneName
         list.zoneOwner = crew.zoneOwner
         list.ownerNickname = nickname

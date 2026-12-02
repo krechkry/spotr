@@ -216,12 +216,13 @@ struct PublicSpotFields: Equatable, Codable {
     init() {}
 
     init(record: CKRecord) {
-        name = record[Key.name] as? String ?? ""
+        // Cizi texty se oriznou na limity (upravena appka by mohla poslat cokoli).
+        name = record.text(Key.name, .spotName)
         typeRaw = record[Key.type] as? String ?? ""
         extraTypesRaw = record[Key.extraTypes] as? [String] ?? []
-        note = record[Key.note] as? String ?? ""
+        note = record.text(Key.note, .spotNote)
         bustRaw = record[Key.bust] as? String ?? ""
-        bestTime = record[Key.bestTime] as? String ?? ""
+        bestTime = record.text(Key.bestTime, .bestTime)
         photoIDs = record[Key.photoIDs] as? [String] ?? []
         rejectedPhotoIDs = record[Key.rejectedPhotoIDs] as? [String] ?? []
         if let location = record[Key.location] as? CLLocation {
@@ -231,7 +232,7 @@ struct PublicSpotFields: Equatable, Codable {
         createdAt = record[Key.createdAt] as? Date ?? Date()
         publishedAt = record[Key.publishedAt] as? Date ?? record.creationDate ?? Date()
         authorID = record[Key.authorID] as? String ?? ""
-        authorName = record[Key.authorName] as? String ?? ""
+        authorName = record.text(Key.authorName, .nickname)
         bestTimeTags = record[Key.bestTimeTags] as? [String]
         verified = (record[Key.verified] as? Int64).map { $0 != 0 } == true ? true : nil
     }
@@ -239,12 +240,12 @@ struct PublicSpotFields: Equatable, Codable {
     /// Verejna podoba mojeho spotu: jen zverejnene fotky (v poradi spotu), bez zdroje importu.
     static func make(from spot: Spot, authorID: String, authorName: String) -> PublicSpotFields {
         var fields = PublicSpotFields()
-        fields.name = spot.name
+        fields.name = TextLimits.clean(spot.name, .spotName)
         fields.typeRaw = spot.typeRaw
         fields.extraTypesRaw = spot.extraTypesRaw
-        fields.note = spot.note
+        fields.note = TextLimits.clean(spot.note, .spotNote)
         fields.bustRaw = spot.bustRaw
-        fields.bestTime = spot.bestTime
+        fields.bestTime = TextLimits.clean(spot.bestTime, .bestTime)
         fields.bestTimeTags = spot.bestTimeTagsRaw.isEmpty ? nil : spot.bestTimeTagsRaw
         let published = Set(spot.publishedPhotoIDs)
         fields.photoIDs = spot.photoIDs.filter(published.contains)
@@ -254,9 +255,18 @@ struct PublicSpotFields: Equatable, Codable {
         fields.createdAt = spot.createdAt
         fields.publishedAt = spot.publishedAt ?? Date()
         fields.authorID = spot.publishedAnonymously ? "" : authorID
-        fields.authorName = spot.publishedAnonymously ? "" : authorName
+        fields.authorName = spot.publishedAnonymously ? "" : TextLimits.clean(authorName, .nickname)
         fields.verified = spot.verifiedOnSite ? true : nil
         return fields
+    }
+}
+
+// MARK: - Texty z verejne databaze
+
+extension CKRecord {
+    /// Text z cizího zaznamu, oriznuty na limit (`TextLimits`). Chybejici pole je prazdny text.
+    func text(_ key: String, _ kind: TextKind) -> String {
+        TextLimits.clean(self[key] as? String ?? "", kind)
     }
 }
 

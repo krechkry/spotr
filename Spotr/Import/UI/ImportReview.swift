@@ -247,6 +247,8 @@ struct ImportReview: View {
             Toggle("Make a list from it", isOn: $makeList)
             if makeList {
                 TextField("List name", text: $listName)
+                    .submitLabel(.done)
+                    .limitedText($listName, .listName)
             }
         } footer: {
             Text("The imported spots stay together in a list with this name (menu > Lists), on the map with one tap. If you import the same map again, the spots go into the same list.")
@@ -324,7 +326,7 @@ struct ImportReview: View {
         sampleIDs = Set(all.filter(\.isSample).map(\.id))
         findDuplicates()
         // Seznam z Google Map nebo z My Maps odkazem = rovnou seznam se stejnym jmenem.
-        listName = batch.title
+        listName = TextLimits.clean(batch.title, .listName)
         makeList = batch.format == .googleList || ((batch.format == .kml || batch.format == .kmz) && batch.sourceURL != nil)
         isPrepared = true
     }

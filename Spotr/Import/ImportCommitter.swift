@@ -93,9 +93,10 @@ enum ImportCommitter {
                 coords.append((target.latitude, target.longitude))
             } else {
                 let spot = Spot(
-                    name: p.name.isEmpty ? (item.types.first ?? .other).name : p.name,
+                    // Nazvy a popisy z cizich map se oriznou na stejne limity jako pri psani.
+                    name: TextLimits.clean(p.name.isEmpty ? (item.types.first ?? .other).name : p.name, .spotName),
                     type: item.types.first ?? .other,
-                    note: p.note,
+                    note: TextLimits.clean(p.note, .spotNote),
                     latitude: p.latitude,
                     longitude: p.longitude
                 )
@@ -130,7 +131,7 @@ enum ImportCommitter {
     /// Seznam z importu: naimportovane (i sloucene) spoty pohromade. Soukromy seznam se stejnym
     /// jmenem se pouzije znovu (stejna mapa podruhe), jinak vznikne novy.
     static func makeList(named name: String, spotIDs: [UUID], context: ModelContext) -> String? {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = ListActions.cleanName(name)
         guard !trimmed.isEmpty, !spotIDs.isEmpty else { return nil }
         let lists = (try? context.fetch(FetchDescriptor<SpotList>())) ?? []
         let list = lists.first { !$0.isJoined && $0.name.compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }
@@ -145,10 +146,10 @@ enum ImportCommitter {
     /// popis se prida na konec a fotky k ostatnim.
     private static func merge(_ p: ImportedPlace, types: [SpotType], photos: [String], pending: [String],
                               into spot: Spot, source: String, sourceURL: String, at now: Date) {
-        if spot.name.trimmingCharacters(in: .whitespaces).isEmpty, !p.name.isEmpty { spot.name = p.name }
-        let note = p.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        if spot.name.trimmingCharacters(in: .whitespaces).isEmpty, !p.name.isEmpty { spot.name = TextLimits.clean(p.name, .spotName) }
+        let note = TextLimits.clean(p.note.trimmingCharacters(in: .whitespacesAndNewlines), .spotNote)
         if !note.isEmpty, !spot.note.contains(note) {
-            spot.note = spot.note.isEmpty ? note : spot.note + "\n\n" + note
+            spot.note = TextLimits.clean(spot.note.isEmpty ? note : spot.note + "\n\n" + note, .spotNote)
         }
         if spot.bust == .unknown, let bust = BustGuess.level(for: note) { spot.bust = bust }
         if spot.type == .other, let first = types.first, first != .other {

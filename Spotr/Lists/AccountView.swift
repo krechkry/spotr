@@ -98,11 +98,13 @@ private struct NicknameEditor: View {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .focused($isFocused)
+                    .limitedText($nickname, .nickname)
                     .onSubmit { CloudSync.shared.setNickname(nickname) }
             } footer: {
                 Text("Your crew sees it next to the spots, photos and ratings you add. No registration.")
             }
         }
+        .keyboardHideButton()
         .navigationTitle("Nickname")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { isFocused = true }

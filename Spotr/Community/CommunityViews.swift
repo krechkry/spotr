@@ -336,6 +336,8 @@ struct PublishSheet: View {
                         TextField("Nickname", text: $nickname)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
+                            .submitLabel(.done)
+                            .limitedText($nickname, .nickname)
                     }
                 } header: {
                     Text("Who shared it")
@@ -373,6 +375,7 @@ struct PublishSheet: View {
                     }
                 }
             }
+            .keyboardHideButton()
             .navigationTitle("Share spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -489,6 +492,7 @@ struct ReportSheet: View {
                         TextField("What's wrong? A few words", text: $note, axis: .vertical)
                             .focused($isNoteFocused)
                             .lineLimit(2...4)
+                            .limitedText($note, .reportNote)
                     }
                 } header: {
                     Text("Why")
@@ -503,6 +507,8 @@ struct ReportSheet: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .keyboardHideButton()
             .navigationTitle("Report")
             .navigationBarTitleDisplayMode(.inline)
             #if DEBUG
@@ -554,7 +560,7 @@ struct ReportSheet: View {
 
     private func send() {
         guard let reason, canSend else { return }
-        let text = reason.needsNote ? trimmedNote : ""
+        let text = reason.needsNote ? TextLimits.clean(trimmedNote, .reportNote) : ""
         let block = alsoBlock && canBlock
         if let knowledge {
             Community.shared.report(kind: "knowledge", targetID: knowledge.id.uuidString, spot: spot, targetUserID: knowledge.authorID,

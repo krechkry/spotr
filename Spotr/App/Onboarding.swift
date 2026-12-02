@@ -79,6 +79,7 @@ struct OnboardingView: View {
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                         .focused($isTyping)
+                        .limitedText($nickname, .nickname)
                         .modifier(FieldBox())
                     Text("Your crew sees it next to the spots, photos and ratings you add. No registration.")
                         .font(.footnote)
@@ -99,6 +100,7 @@ struct OnboardingView: View {
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
+        .keyboardHideButton()
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {
                 Button(action: save) {

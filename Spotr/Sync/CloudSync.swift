@@ -219,7 +219,8 @@ final class CloudSync: CKSyncEngineDelegate {
     // MARK: - Prezdivka
 
     func setNickname(_ value: String) {
-        let trimmed = String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(30))
+        let trimmed = TextLimits.clean(value.trimmingCharacters(in: .whitespacesAndNewlines), .nickname)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed != nickname else { return }
         nickname = trimmed
         UserDefaults.standard.set(trimmed, forKey: Keys.nickname)

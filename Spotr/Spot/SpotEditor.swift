@@ -55,6 +55,8 @@ struct SpotEditor: View {
                 Section {
                     TextField("Spot name", text: $draft.name)
                         .font(.headline)
+                        .submitLabel(.done)
+                        .limitedText($draft.name, .spotName)
                 }
                 Section("Type") {
                     Picker("Main type", selection: $draft.type) {
@@ -79,6 +81,7 @@ struct SpotEditor: View {
                 Section("Description") {
                     TextField("What's there, what to watch out for", text: $draft.note, axis: .vertical)
                         .lineLimit(3...8)
+                        .limitedText($draft.note, .spotNote)
                 }
                 Section("Bust") {
                     Picker("Bust", selection: $draft.bust) {
@@ -107,6 +110,8 @@ struct SpotEditor: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .keyboardHideButton()
             .navigationTitle("Edit spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -185,12 +190,12 @@ struct SpotEditor: View {
         // Odznaky: doplneni udaju u spotu, ktery uz v mape byl, a nova fotka ke staremu spotu.
         let filledBefore = SpotCompleteness(spot: spot).filled
         let hadNewPhoto = draft.photoIDs.contains { !spot.photoIDs.contains($0) }
-        spot.name = trimmedName
+        spot.name = TextLimits.clean(trimmedName, .spotName)
         spot.type = draft.type
         spot.extraTypes = draft.extraTypes
-        spot.note = draft.note.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.note = TextLimits.clean(draft.note.trimmingCharacters(in: .whitespacesAndNewlines), .spotNote)
         spot.bust = draft.bust
-        spot.bestTime = draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        spot.bestTime = TextLimits.clean(draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines), .bestTime)
         spot.bestTimeTags = draft.bestTimeTags
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
         spot.photoIDs = draft.photoIDs

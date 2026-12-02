@@ -3305,6 +3305,16 @@
         }
       }
     },
+    "Hide keyboard" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schovat klávesnici"
+          }
+        }
+      }
+    },
     "Hide tip" : {
       "localizations" : {
         "cs" : {

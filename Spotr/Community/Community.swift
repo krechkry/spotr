@@ -101,7 +101,7 @@ final class Community {
 
     var context: ModelContext? { container?.mainContext }
     var myID: String { CloudSync.shared.myID }
-    var nickname: String { CloudSync.shared.nickname }
+    var nickname: String { TextLimits.clean(CloudSync.shared.nickname, .nickname) }
     /// Muzu prispivat (iCloud ucet je prihlaseny a znam svoje id).
     var canContribute: Bool { database != nil && !myID.isEmpty }
 
@@ -249,11 +249,11 @@ final class Community {
             seenRatings.insert(key)
             if let existing = ratingByKey[key] {
                 existing.stars = stars
-                existing.authorName = record["authorName"] as? String ?? ""
+                existing.authorName = record.text("authorName", .nickname)
                 existing.updatedAt = record["updatedAt"] as? Date ?? Date()
                 existing.zone = .community
             } else {
-                let rating = SpotRating(spotID: spotID, authorID: author, authorName: record["authorName"] as? String ?? "", stars: stars, zone: .community)
+                let rating = SpotRating(spotID: spotID, authorID: author, authorName: record.text("authorName", .nickname), stars: stars, zone: .community)
                 rating.updatedAt = record["updatedAt"] as? Date ?? Date()
                 context.insert(rating)
             }
@@ -268,7 +268,7 @@ final class Community {
             guard let spotID = record["spotID"] as? String, let raw = record["status"] as? String,
                   let status = SpotStatus(rawValue: raw),
                   blockedUsers[record["authorID"] as? String ?? ""] == nil else { return nil }
-            return StatusUpdate(spotID: spotID, status: status, date: record["createdAt"] as? Date ?? record.creationDate ?? Date(), authorName: record["authorName"] as? String ?? "")
+            return StatusUpdate(spotID: spotID, status: status, date: record["createdAt"] as? Date ?? record.creationDate ?? Date(), authorName: record.text("authorName", .nickname))
         }
         for (spotID, update) in StatusUpdate.latest(updates) {
             guard let uuid = UUID(uuidString: spotID), let spot = local[uuid] else { continue }
@@ -592,7 +592,7 @@ final class Community {
             let photos = records.compactMap { record -> PendingPhoto? in
                 guard let spotText = record["spotID"] as? String, let spotID = UUID(uuidString: spotText) else { return nil }
                 let id = String(record.recordID.recordName.dropFirst("photo.".count))
-                return PendingPhoto(id: id, spotID: spotID, authorID: record["authorID"] as? String ?? "", authorName: record["authorName"] as? String ?? "", date: record["createdAt"] as? Date ?? record.creationDate ?? Date())
+                return PendingPhoto(id: id, spotID: spotID, authorID: record["authorID"] as? String ?? "", authorName: record.text("authorName", .nickname), date: record["createdAt"] as? Date ?? record.creationDate ?? Date())
             }
             let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
             var spots: [UUID: (photos: Set<String>, rejected: Set<String>)] = [:]
@@ -813,7 +813,7 @@ final class Community {
         record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
         record["reason"] = reason.rawValue
         let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !text.isEmpty { record["note"] = String(text.prefix(300)) }
+        if !text.isEmpty { record["note"] = TextLimits.clean(text, .reportNote) }
         record["reporterID"] = myID
         record["createdAt"] = Date()
         let me = myID
@@ -887,7 +887,7 @@ final class Community {
             let results = try await database.records(for: [recordID], desiredKeys: ["authorID", "authorName"])
             let record = try results[recordID]?.get()
             if let author = record?["authorID"] as? String, !author.isEmpty {
-                block(userID: author, name: record?["authorName"] as? String ?? "")
+                block(userID: author, name: record?.text("authorName", .nickname) ?? "")
             }
         } catch {
             print("Photo author not found: \(error)")
@@ -944,7 +944,7 @@ final class Community {
             group.reports.append(ReportGroup.Entry(
                 reporterID: record["reporterID"] as? String ?? "",
                 reason: reason,
-                note: record["note"] as? String ?? "",
+                note: record.text("note", .reportNote),
                 date: record["createdAt"] as? Date ?? record.creationDate ?? .distantPast
             ))
             groups[target] = group
@@ -996,7 +996,7 @@ final class Community {
     func fetchKnowledgeTitle(_ id: String) async -> String? {
         guard let database, let uuid = UUID(uuidString: id) else { return nil }
         guard let record = try? await database.record(for: CKRecord.ID(recordName: PublicRecord.knowledgeName(uuid))) else { return nil }
-        let title = record["title"] as? String ?? ""
+        let title = record.text("title", .knowledgeTitle)
         return (record["kind"] as? String) == KnowledgeKind.abd.rawValue ? "ABD: \(title)" : title
     }
 
@@ -1085,7 +1085,7 @@ final class Community {
             counts.notes = Int(record["notes"] as? Int64 ?? 0)
             counts.updates = Int(record["updates"] as? Int64 ?? 0)
             let points = Int(record["points"] as? Int64 ?? Int64(counts.points))
-            return LeaderEntry(id: id, nickname: record["nickname"] as? String ?? "", contributions: counts, points: points, isMe: id == myID)
+            return LeaderEntry(id: id, nickname: record.text("nickname", .nickname), contributions: counts, points: points, isMe: id == myID)
         }
         .sorted { $0.points > $1.points }
         if let index = entries.firstIndex(where: { $0.isMe }) { setRank(index + 1) }
@@ -1196,7 +1196,7 @@ extension Community {
             guard let text = record["spotID"] as? String, let spotID = UUID(uuidString: text),
                   let author = record["authorID"] as? String, !author.isEmpty, author != me,
                   blockedUsers[author] == nil else { return nil }
-            return .rating(spotID: spotID, authorID: author, actor: record["authorName"] as? String ?? "", title: names[spotID] ?? "",
+            return .rating(spotID: spotID, authorID: author, actor: record.text("authorName", .nickname), title: names[spotID] ?? "",
                            stars: Int(record["stars"] as? Int64 ?? 0), date: record["updatedAt"] as? Date ?? record.creationDate ?? Date())
         }
     }
@@ -1212,7 +1212,7 @@ extension Community {
                 guard let record = try? result.get(), let spotID = PublicRecord.spotID(fromName: id.recordName) else { continue }
                 let photos = Set(record["photoIDs"] as? [String] ?? [])
                 for photo in suggestions[spotID.uuidString] ?? [] where photos.contains(photo) {
-                    alerts.append(.photoApproved(photoID: photo, spotID: spotID, title: record["name"] as? String ?? "", date: record.modificationDate ?? Date()))
+                    alerts.append(.photoApproved(photoID: photo, spotID: spotID, title: record.text("name", .spotName), date: record.modificationDate ?? Date()))
                 }
             }
         }

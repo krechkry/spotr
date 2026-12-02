@@ -233,7 +233,7 @@ struct CrewDetailView: View {
             TextField("Name", text: $newName)
             Button("Cancel", role: .cancel) {}
             Button("Save") {
-                let name = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+                let name = ListActions.cleanName(newName)
                 guard !name.isEmpty else { return }
                 crew.name = name
                 try? context.save()

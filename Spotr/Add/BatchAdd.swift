@@ -127,12 +127,7 @@ struct BatchAddView: View {
                 viewer = nil
             }
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                Button("Done") { hideKeyboard() }.fontWeight(.bold)
-            }
-        }
+        .keyboardHideButton()
     }
 
     // MARK: Casti
@@ -298,7 +293,7 @@ struct BatchAddView: View {
                     let typed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
                     let c = item.center
                     let spot = Spot(
-                        name: typed.isEmpty ? item.suggestedName : typed,
+                        name: TextLimits.clean(typed.isEmpty ? item.suggestedName : typed, .spotName),
                         type: item.type ?? .other,
                         latitude: c.latitude,
                         longitude: c.longitude
@@ -363,6 +358,7 @@ private struct BatchSpotRow: View {
                         TextField("Name", text: $spot.name, prompt: Text(spot.suggestedName))
                             .font(.headline)
                             .submitLabel(.done)
+                            .limitedText($spot.name, .spotName)
                     }
                 }
                 if !spot.mergesIntoExisting {
