@@ -25,6 +25,9 @@ struct BatchSpot: Identifiable {
     /// Vybrany z kandidatu. Kdyz `addToExisting`, fotky se pridaji k nemu misto noveho spotu.
     var matchID: UUID?
     var addToExisting = false
+    /// Jezdec sam odpovedel na "Neni to tenhle spot?" (Ano / Ne nebo Jiny spot). Druha kontrola
+    /// duplicit po spocitani otisku fotek pak jeho volbu neprepise (od 2026-12-02).
+    var decided = false
     /// "Pridat jen pro me" u fotky, ktera nevypada jako spot: spot se sam nezverejni.
     var keepPrivate = false
 
@@ -55,15 +58,35 @@ struct BatchSpot: Identifiable {
 
     var match: DuplicateCheck.Candidate? { candidates.first { $0.id == matchID } }
 
+    /// Volba u skupiny je jezdcova: sam odpovedel na otazku, nebo uz vyplnil nazev ci podrobnosti
+    /// (ty by se pri "pridat fotky k existujicimu" schovaly a neulozily).
+    var keepsChoice: Bool { decided || !name.isEmpty || details != SpotDetails() }
+
     /// Kandidati podle polohy skupiny a otisku jejich fotek. Vychozi "je to on" jen u skoro jistych
     /// (stejna fotka nebo do 25 m), jinak se jen pta.
+    ///
+    /// Pousti se dvakrat: hned podle polohy a znovu po spocitani otisku fotek (`findDuplicates`).
+    /// Kdyz uz jezdec rozhodl nebo neco vyplnil, druhe spusteni jen doplni kandidaty, volba zustane.
     mutating func findCandidates(in pool: [DuplicateCheck.Existing], hashes: [URL: UInt64]) {
         let c = center
+        let previous = candidates
         candidates = DuplicateCheck.candidates(
             latitude: c.latitude, longitude: c.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool
         )
-        matchID = candidates.first?.id
-        addToExisting = candidates.first?.isLikely ?? false
+        guard keepsChoice else {
+            matchID = candidates.first?.id
+            addToExisting = candidates.first?.isLikely ?? false
+            return
+        }
+        // Vybrany spot zustane v nabidce, i kdyby ho nove kandidaty vytlacili.
+        if let id = matchID, !candidates.contains(where: { $0.id == id }) {
+            if let old = previous.first(where: { $0.id == id }) { candidates.append(old) } else { matchID = nil }
+        }
+        // Nova otazka (treba stejna fotka dal nez 40 m) se jen ukaze, odpoved "Ne, novy spot" zustane.
+        if matchID == nil {
+            matchID = candidates.first?.id
+            addToExisting = false
+        }
     }
 }
 
@@ -284,8 +307,8 @@ struct BatchAddView: View {
         withAnimation(.snappy) { spots.replaceSubrange(i...i, with: parts) }
     }
 
-    /// Otisky fotek (moje i spotu kolem) a kandidati znovu, i se stejnou fotkou. Co uz uzivatel
-    /// u skupiny rozhodl, se nemeni.
+    /// Otisky fotek (moje i spotu kolem) a kandidati znovu, i se stejnou fotkou. Co uz jezdec
+    /// u skupiny rozhodl nebo vyplnil, se nemeni (`BatchSpot.keepsChoice`).
     private func findDuplicates() async {
         let files = request.photos.map(\.file)
         let mine = await PhotoFingerprint.hashes(of: files)
@@ -626,7 +649,7 @@ private struct BatchSpotRow: View {
                 Spacer(minLength: 4)
                 if spot.candidates.count > 1 {
                     Menu {
-                        Picker("Which spot", selection: $spot.matchID) {
+                        Picker("Which spot", selection: Binding(get: { spot.matchID }, set: { spot.matchID = $0; spot.decided = true })) {
                             ForEach(spot.candidates, id: \.id) { candidate in
                                 Text(known.first { $0.id == candidate.id }?.name ?? "").tag(Optional(candidate.id))
                             }
@@ -637,7 +660,7 @@ private struct BatchSpotRow: View {
                     }
                 }
             }
-            Picker("What to do with the photos", selection: $spot.addToExisting) {
+            Picker("What to do with the photos", selection: Binding(get: { spot.addToExisting }, set: { spot.addToExisting = $0; spot.decided = true })) {
                 Text(match.samePhoto ? "Yes, it's this one" : existing.isCommunity ? "Yes, send photos" : "Yes, add photos").tag(true)
                 Text("No, new spot").tag(false)
             }
