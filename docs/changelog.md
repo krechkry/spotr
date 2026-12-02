@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Zoom na mapě bez shluků zblízka (2026-12-02)
+- Shluky s číslem jsou jen při oddálení na město. Po přiblížení už žádné nejsou, ani když jsou spoty blízko u sebe.
+- Každý spot je ikonka, když má na obrazovce místo. Kde by se ikonky překrývaly, jsou spoty barevné tečky. Nové a Top spoty jsou ikonka se štítkem vždycky.
+- Čím víc přiblížíš, tím víc teček se změní na ikonky. Úplně zblízka (pár domů) jsou už jen ikonky.
+- Posouvání mapy nic nepřepíná, mění se to jen při zoomu a s rezervou, takže to nebliká.
+- Ťuk na spoty skoro na stejném místě ukáže seznam, ze kterého vybereš.
+
 ## Oslava nového levelu (do dalšího buildu, 2026-12-02)
 - Když dosáhneš nového levelu, kolečko v oznámení se doplní do plna, naskočí nový level a kolečko se doplní na tvoje aktuální body.
 - K tomu krátce padá jemné confetti v barvách z mapy. Se zapnutým Omezit pohyb (Zpřístupnění) je oznámení bez confetti a bez animace.

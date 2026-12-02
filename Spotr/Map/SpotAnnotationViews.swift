@@ -1,7 +1,7 @@
 import MapKit
 import UIKit
 
-/// Jeden spot na mape. Stredne je to barevna tecka, zblizka ikonka typu (`pin-<typ>` z asset katalogu).
+/// Jeden spot na mape: barevna tecka, nebo ikonka typu (`pin-<typ>` z asset katalogu), podle `MapZoomLevel` a `IconRoom`.
 final class SpotAnnotationView: MKAnnotationView {
     static let reuseID = "spot"
     static let clusterID = "spots"
@@ -11,6 +11,8 @@ final class SpotAnnotationView: MKAnnotationView {
     /// Stitek Novy / Top vpravo nahore u ikonky.
     private let badgeView = UIImageView()
     private(set) var level: MapZoomLevel = .mid
+    /// Ukazuje se ikonka (jinak tecka).
+    private(set) var showsIcon = false
 
     /// Ikonka spotu: 40 bodu siroka, hrot pinu je v 75/84 vysky (viz `design/generate_icons.py`).
     static let pinSize = CGSize(width: 40, height: 40 * 84 / 72)
@@ -42,20 +44,21 @@ final class SpotAnnotationView: MKAnnotationView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not used") }
 
-    func configure(level: MapZoomLevel, midStyle: MidZoomStyle = .dots) {
+    /// `showsIcon` spocita mapa (`MapZoomLevel.showsIcon` a misto na obrazovce `IconRoom`).
+    func configure(level: MapZoomLevel, showsIcon: Bool) {
         self.level = level
+        self.showsIcon = showsIcon
         guard let spot = annotation as? SpotAnnotation else { return }
         var label = "\(spot.type.name), \(spot.name)"
         if spot.badge == .new { label += ", " + String(localized: "New") }
         if spot.badge == .top { label += ", " + String(localized: "Top") }
         if spot.badge == .draft { label += ", " + String(localized: "Work in progress") }
         accessibilityLabel = label
-        // Z dalky se slucuji spoty blizko sebe, zblizka jen ikonky, ktere by se prekryvaly (husta mista jako
-        // okoli Kongresoveho centra). Stredne se neslucuje nic, prekryv tecek ani ikonek nevadi.
+        // Shluky jen z dalky. Bliz se nic neslucuje, prekryvajici se spoty jsou tecky (viz `IconRoom`).
         clusteringIdentifier = level.clusters ? Self.clusterID : nil
 
         alpha = spot.isGone ? 0.45 : 1
-        if level.showsIcon(badge: spot.badge, midStyle: midStyle) {
+        if showsIcon {
             dot.isHidden = true
             icon.isHidden = false
             icon.image = PinImages.icon(for: spot.type)

@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-02 (zoom na mapě: tečky a ikonky podle místa, shluky jen z dálky)
+- **Zadání po testu buildu 17.** Krystof: "Velký clutters s číslem by se neměly už při zazoomování nad určitou úroveň objevovat. Jedině body a ikonky. [...] Z clutters se stanou body + pár ikonek top/new a zbytek tečky, dokud nemají tečky dost prostoru na to zobrazit spoty bez překrytí nebo s minimálním překrytím." Nahrazuje práh 25 / 35 spotů ve výřezu z dřívějška (ten nehlídal, jestli se ikonky skutečně překrývají, a shluky zblízka dělal MapKit u překrývajících se ikonek).
+- **Shluky jen z dálky.** `clusteringIdentifier` jen v úrovni far (výřez vyšší než asi 5,5 km). Dřív se zblízka slučovaly ikonky, které by se překrývaly, odtud shluky 2 a 3 skoro na úrovni ulic.
+- **Ikonka podle skutečného místa na obrazovce (`IconRoom`).** Pro každý spot vzdálenost k nejbližšímu sousedovi v ikonkách (vodorovně děleno 40 body, svisle 44 body, platí větší). Ikonka od 0,9 (překryv nejvýš 10 %), zpátky na tečku pod 0,75. Mezi tím zůstane, co bylo, takže zoom tam a zpátky nebliká. Posouvání nic nemění (vzdálenost na obrazovce závisí jen na zoomu). Překrývající se spoty jsou tečky oba, ne jen jeden, ať nezáleží na pořadí. Soused je i Nový nebo Top spot, takže pod jeho ikonkou zůstane tečka.
+- **Výkon.** Nejbližší sousedé se počítají jen při změně spotů (filtr, nové spoty), seřazením podle x a hledáním jen v dosahu, 5000 spotů pod půl vteřiny i v testu. Při zoomu je to jen násobení měřítkem a překreslí se jen spoty, u kterých se něco změnilo.
+- **Úplně zblízka všechno ikonky.** Pod výřezem asi 170 m (`closeBelow` 0,0015) jsou ikonky u všech, překrývají se už jen spoty pár metrů od sebe. Ťuk na spoty do 10 bodů od sebe (na jakékoli úrovni bez shluků) ukáže seznam na výběr, místo dřívějšího ťuku na shluk.
+- Nové a Top jako ikonka se štítkem a legenda zůstávají z předchozího kroku. `-midIconsUpTo` je pryč.
+
 ## 2026-12-02 (oslava nového levelu: kolečko a confetti)
 - **Zadání.** Krystof: "Šlo by přidat jemně confetti při novém levelu? A animací jakože se doplní to expící kolečko."
 - **Kolečko v oznámení.** Kolečko s XP v appce dosud nebylo (level ukazoval proužek a kulatý čtverec). Oznámení nového levelu má teď místo čtverce kolečko postupu kolem čísla levelu (`LevelRing`): začne tam, kde byl předchozí level naposled vidět, doplní se do plna, číslo naskočí na nový level a kolečko se doplní na aktuální body. Celé trvá asi 2 s, oznámení pak zůstane ještě 2 s (místo 3 s celkem u odznaků).

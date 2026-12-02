@@ -82,10 +82,15 @@ struct SpotMapView: UIViewRepresentable {
         var lastFocusID: UUID?
         var isAerial = false
         var level: MapZoomLevel = .far
-        /// Vzhled polozoomu (ikonky nebo tecky), drzi se i mimo stredni uroven, at se po navratu neprepina.
-        var midStyle: MidZoomStyle = .dots
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]
+        /// Vzdalenost kazdeho spotu k nejblizsimu sousedovi v ikonkach pri meritku 1 (`IconRoom.nearestReach`).
+        /// Pocita se jen pri zmene spotu, pri zoomu se jen nasobi meritkem.
+        private var reach: [UUID: Double] = [:]
+        /// Spoty, ktere maji na obrazovce misto na ikonku (pamet kvuli rezerve mezi prahy, at to neblika).
+        private var roomy: Set<UUID> = []
+        /// Meritko pri poslednim rozhodnuti (body obrazovky na bod mapy).
+        private var lastScale: Double = 0
 
         init(onSelect: @escaping (UUID) -> Void, onSelectMany: @escaping ([UUID]) -> Void,
              onRegionChange: @escaping (MKCoordinateRegion) -> Void) {
@@ -96,8 +101,6 @@ struct SpotMapView: UIViewRepresentable {
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
             onRegionChange(map.region)
-            // Pocet spotu ve vyrezu se prepocita az po dojeti mapy, ne pri kazdem pohybu prstu.
-            updateMidStyle(on: map, animated: true)
         }
 
         /// Srovna anotace na mape se seznamem spotu: nove prida, smazane odebere, zmenene vymeni.
@@ -115,61 +118,93 @@ struct SpotMapView: UIViewRepresentable {
                 add.append(annotation)
             }
             pins = incoming
+            var changed: [UUID] = []
+            if !remove.isEmpty || !add.isEmpty {
+                // Jiny filtr nebo nove spoty: jini sousede. Napred spocitat, at nove piny hned vi, jestli ikonka.
+                recomputeReach()
+                if lastScale > 0 { changed = updateRoom(scale: lastScale) }
+            }
             if !remove.isEmpty { map.removeAnnotations(remove) }
             if !add.isEmpty { map.addAnnotations(add) }
-            // Jiny filtr nebo nove spoty: ve vyrezu jich muze byt jinak.
-            if !remove.isEmpty || !add.isEmpty { updateMidStyle(on: map, animated: true) }
+            reconfigure(changed, on: map, animated: true)
         }
 
         // MARK: Zobrazeni podle priblizeni
 
         func mapViewDidChangeVisibleRegion(_ map: MKMapView) {
             let newLevel = MapZoomLevel(region: map.region)
-            guard newLevel != level else { return }
+            // Misto na obrazovce se meni jen se zoomem: posouvani mapy nic neprepina.
+            let scale = Self.scale(of: map)
+            var changed: [UUID] = []
+            if scale > 0, lastScale == 0 || abs(scale / lastScale - 1) > 0.02 {
+                changed = updateRoom(scale: scale)
+            }
+            guard newLevel != level else {
+                if level == .mid { reconfigure(changed, on: map, animated: true) }
+                return
+            }
             let old = level
             level = newLevel
-            if newLevel == .mid {
-                // Prichod do polozoomu: hned rozhodnout, jestli ikonky nebo tecky (bez prekresleni, to prijde nize).
-                midStyle = midStyle.next(visible: visibleCount(on: map))
-            }
             if old.clusters != newLevel.clusters {
                 // Zapnuti nebo vypnuti shluku: MapKit cte `clusteringIdentifier` jen pri pridani anotace.
                 let all = Array(annotations.values)
                 map.removeAnnotations(all)
                 map.addAnnotations(all)
             } else {
-                // Jen jina velikost: staci prekreslit, co je videt.
-                for annotation in annotations.values {
-                    (map.view(for: annotation) as? SpotAnnotationView)?.configure(level: newLevel, midStyle: midStyle)
-                }
+                reconfigure(annotations.keys, on: map, animated: true)
             }
         }
 
-        /// Kolik spotu je prave ve vyrezu mapy. Prochazi jen body v pameti, i s tisici spotu je to zlomek milisekundy.
-        private func visibleCount(on map: MKMapView) -> Int {
-            let rect = map.visibleMapRect
-            var count = 0
-            for pin in pins.values where rect.contains(MKMapPoint(CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude))) {
-                count += 1
-            }
-            return count
+        /// Body obrazovky na bod mapy (cim vic, tim je mapa priblizenejsi).
+        private static func scale(of map: MKMapView) -> Double {
+            let width = map.visibleMapRect.size.width
+            return width > 0 ? Double(map.bounds.width) / width : 0
         }
 
-        /// V polozoomu prepne mezi ikonkami a teckami podle poctu spotu ve vyrezu (s rezervou, viz `MidZoomStyle`).
-        func updateMidStyle(on map: MKMapView, animated: Bool) {
-            guard level == .mid else { return }
-            let style = midStyle.next(visible: visibleCount(on: map))
-            guard style != midStyle else { return }
-            midStyle = style
+        /// Nejblizsi sousede vsech spotu (jen pri zmene spotu). Tisice spotu jsou par milisekund.
+        private func recomputeReach() {
+            let ids = Array(pins.keys)
+            let points = ids.map { id -> MKMapPoint in
+                let pin = pins[id]!
+                return MKMapPoint(CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude))
+            }
+            reach = Dictionary(uniqueKeysWithValues: zip(ids, IconRoom.nearestReach(points)))
+            roomy.formIntersection(reach.keys)
+        }
+
+        /// Rozhodne pro vsechny spoty, jestli maji pri tomhle meritku misto na ikonku. Vrati ty, u kterych se to zmenilo.
+        private func updateRoom(scale: Double) -> [UUID] {
+            lastScale = scale
+            var changed: [UUID] = []
+            for (id, reach) in reach {
+                let was = roomy.contains(id)
+                let now = IconRoom.showsIcon(room: IconRoom.room(reach: reach, scale: scale), wasIcon: was)
+                guard now != was else { continue }
+                if now { roomy.insert(id) } else { roomy.remove(id) }
+                changed.append(id)
+            }
+            return changed
+        }
+
+        private func showsIcon(_ spot: SpotAnnotation) -> Bool {
+            level.showsIcon(badge: spot.badge, hasRoom: roomy.contains(spot.id))
+        }
+
+        /// Prekresli spoty, ktere maji view (jsou videt nebo blizko), jen kdyz se u nich neco zmenilo.
+        private func reconfigure(_ ids: some Sequence<UUID>, on map: MKMapView, animated: Bool) {
             let animate = animated && !UIAccessibility.isReduceMotionEnabled
-            for annotation in annotations.values {
-                guard let view = map.view(for: annotation) as? SpotAnnotationView else { continue }
-                if animate {
-                    UIView.transition(with: view, duration: 0.22, options: [.transitionCrossDissolve, .allowUserInteraction]) {
-                        view.configure(level: .mid, midStyle: style)
+            for id in ids {
+                guard let annotation = annotations[id],
+                      let view = map.view(for: annotation) as? SpotAnnotationView else { continue }
+                let icon = showsIcon(annotation)
+                guard icon != view.showsIcon || view.level != level else { continue }
+                if animate && icon != view.showsIcon {
+                    // Tecka a ikonka se kratce prolnou.
+                    UIView.transition(with: view, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction]) {
+                        view.configure(level: self.level, showsIcon: icon)
                     }
                 } else {
-                    view.configure(level: .mid, midStyle: style)
+                    view.configure(level: level, showsIcon: icon)
                 }
             }
         }
@@ -182,7 +217,9 @@ struct SpotMapView: UIViewRepresentable {
             }
             guard annotation is SpotAnnotation else { return nil }
             let view = map.dequeueReusableAnnotationView(withIdentifier: SpotAnnotationView.reuseID, for: annotation)
-            (view as? SpotAnnotationView)?.configure(level: level, midStyle: midStyle)
+            if let spot = annotation as? SpotAnnotation {
+                (view as? SpotAnnotationView)?.configure(level: level, showsIcon: showsIcon(spot))
+            }
             return view
         }
 
@@ -209,10 +246,7 @@ struct SpotMapView: UIViewRepresentable {
                 let members = cluster.memberAnnotations
                 let lats = members.map(\.coordinate.latitude), lons = members.map(\.coordinate.longitude)
                 let spread = max((lats.max() ?? 0) - (lats.min() ?? 0), (lons.max() ?? 0) - (lons.min() ?? 0))
-                if map.region.span.latitudeDelta < 0.004, spread < 0.0002 {
-                    // Spoty skoro na stejnem miste (do 20 m) uz zblizka nejdou rozdelit: vyber ze seznamu.
-                    onSelectMany(members.compactMap { ($0 as? SpotAnnotation)?.id })
-                } else if spread < 0.002 {
+                if spread < 0.002 {
                     // Husty shluk (do 200 m): priblizit na ulici, at se ikonky rozestoupi.
                     let meters = max(spread * 111_000 * 2.5, 160)
                     map.setRegion(MKCoordinateRegion(center: cluster.coordinate, latitudinalMeters: meters, longitudinalMeters: meters), animated: true)
@@ -224,8 +258,24 @@ struct SpotMapView: UIViewRepresentable {
             }
             if let spot = annotation as? SpotAnnotation {
                 map.deselectAnnotation(spot, animated: false)
-                onSelect(spot.id)
+                // Spoty skoro na stejnem miste (na obrazovce do 10 bodu) se pod sebou nedaji trefit: vyber ze seznamu.
+                let stacked = stackedSpots(around: spot, on: map)
+                if stacked.count > 1 {
+                    onSelectMany(stacked)
+                } else {
+                    onSelect(spot.id)
+                }
             }
+        }
+
+        private func stackedSpots(around spot: SpotAnnotation, on map: MKMapView) -> [UUID] {
+            let center = map.convert(spot.coordinate, toPointTo: map)
+            var ids = [spot.id]
+            for case let other as SpotAnnotation in map.annotations(in: map.visibleMapRect) where other.id != spot.id {
+                let p = map.convert(other.coordinate, toPointTo: map)
+                if hypot(p.x - center.x, p.y - center.y) < 10 { ids.append(other.id) }
+            }
+            return ids
         }
     }
 }

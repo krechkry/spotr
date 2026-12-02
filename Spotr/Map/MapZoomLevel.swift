@@ -1,18 +1,19 @@
 import MapKit
 
-/// Jak moc je mapa priblizena. Podle toho se spoty kresli jinak (jako v `design/preview.html`):
-/// z dalky shluky s barevnym kolacem, stredne barevne tecky, zblizka ikonky typu.
+/// Jak moc je mapa priblizena. Podle toho se spoty kresli jinak:
+/// z dalky shluky s barevnym kolacem a poctem, bliz tecky a ikonky podle mista na obrazovce (`IconRoom`),
+/// uplne zblizka jen ikonky.
 enum MapZoomLevel: Int, Comparable {
-    /// Mesto a dal: spoty blizko sebe se slouci do shluku s poctem.
+    /// Mesto a dal: spoty blizko sebe se slouci do shluku s poctem. Jedina uroven se shluky.
     case far
-    /// Ctvrt: kazdy spot je tecka v barve kategorie (pri malo spotech ikonka, viz `MidZoomStyle`).
+    /// Ctvrt az ulice: ikonka tam, kde se neprekryva se sousedni, jinak tecka. Nove a Top vzdy ikonka.
     case mid
-    /// Ulice: kazdy spot ma ikonku sveho typu.
+    /// Par domu: vsechny spoty jako ikonky (prekryvaji se uz jen spoty skoro na stejnem miste).
     case close
 
     /// Hranice podle vysky vyrezu mapy ve stupnich zemepisne sirky (1 stupen je asi 111 km).
-    static let farAbove = 0.05    // vyrez vyssi nez asi 5,5 km
-    static let closeBelow = 0.014 // vyrez nizsi nez asi 1,5 km
+    static let farAbove = 0.05      // vyrez vyssi nez asi 5,5 km
+    static let closeBelow = 0.0015  // vyrez nizsi nez asi 170 m
 
     init(region: MKCoordinateRegion) {
         let span = region.span.latitudeDelta
@@ -25,46 +26,72 @@ enum MapZoomLevel: Int, Comparable {
         }
     }
 
-    /// Slucuji se spoty do shluku? Z dalky vzdy, zblizka jen prekryvajici se ikonky, tecky ne.
-    var clusters: Bool { self != .mid }
+    /// Slucuji se spoty do shluku? Jen z dalky. Bliz uz zadne shluky s cislem (Krystof 2026-12-02).
+    var clusters: Bool { self == .far }
 
-    /// Kresli se spot jako ikonka typu (pin)? Zblizka vzdy, z dalky nikdy (shluky a tecky).
-    /// Stredne podle poctu spotu ve vyrezu (`MidZoomStyle`), zvyraznene spoty (Nove a Top) vzdy.
-    func showsIcon(badge: PinBadge, midStyle: MidZoomStyle) -> Bool {
+    /// Kresli se spot jako ikonka typu (pin)? Z dalky nikdy, zblizka vzdy.
+    /// Mezi tim Nove a Top vzdy, ostatni jen kdyz maji na obrazovce misto (`hasRoom` z `IconRoom`).
+    func showsIcon(badge: PinBadge, hasRoom: Bool) -> Bool {
         switch self {
         case .far: false
         case .close: true
-        case .mid: midStyle == .icons || badge.isHighlight
+        case .mid: badge.isHighlight || hasRoom
         }
     }
 
     static func < (a: MapZoomLevel, b: MapZoomLevel) -> Bool { a.rawValue < b.rawValue }
 }
 
-/// Vzhled stredni urovne (polozoom) podle toho, kolik spotu je ve vyrezu mapy.
-/// Malo spotu: rovnou ikonky jako zblizka. Hodne: tecky a ikonky jen u Novych a Top spotu.
-/// Mezi prahy je rezerva, at se mapa pri posouvani neprepina sem a tam (Krystof 2026-12-02).
-enum MidZoomStyle: Equatable {
-    case icons
-    case dots
+/// Ma ikonka spotu na obrazovce misto, nebo by se prekryvala se sousednim spotem?
+/// Rozhoduje skutecna vzdalenost na obrazovce proti velikosti ikonky, ne pocet spotu (Krystof 2026-12-02:
+/// "tecky, dokud nemaji dost prostoru zobrazit spoty bez prekryti nebo s minimalnim prekrytim").
+///
+/// "Mista" je vzdalenost k nejblizsimu sousedovi v ikonkach: 1 = ikonky se presne dotykaji, 0,5 = prekryv
+/// o polovinu. Vodorovne a svisle zvlast (ikonka je vyssi nez sirsi), plati vetsi z obou.
+/// Nejblizsi sousedi se pocitaji jednou pro cele pole spotu v bodech mapy (`nearestReach`), pri zoomu se jen
+/// nasobi meritkem, takze i tisice spotu jsou pri kazdem pohybu jen jedno nasobeni na spot.
+enum IconRoom {
+    /// Velikost ikonky na obrazovce pro vypocet prekryvu (telo pinu, bez hrotu a stitku).
+    static let iconWidth: Double = 40
+    static let iconHeight: Double = 44
 
-    /// Ikonky, kdyz je ve vyrezu nejvys tolik spotu.
-    static let iconsUpTo: Int = {
-        #if DEBUG
-        // `-midIconsUpTo <n>` (jen Debug): nizsi prah, at jdou tecky vyzkouset i na par ukazkovych spotech.
-        let custom = UserDefaults.standard.integer(forKey: "midIconsUpTo")
-        if custom > 0 { return custom }
-        #endif
-        return 25
-    }()
-    /// Zpatky na tecky, az kdyz je jich vic nez tolik (rezerva 10 spotu).
-    static let dotsAbove = iconsUpTo + 10
+    /// Tecka se zmeni na ikonku, az kdyz ma aspon tolik mista (prekryv nejvys 10 %).
+    static let showAbove = 0.9
+    /// Ikonka se zmeni zpatky na tecku, az kdyz ma min nez tolik (rezerva, at to pri zoomu neblika).
+    static let hideBelow = 0.75
 
-    /// Dalsi vzhled podle poctu viditelnych spotu. Mezi 26 a 35 zustava, co bylo.
-    func next(visible: Int) -> MidZoomStyle {
-        switch self {
-        case .icons: visible > Self.dotsAbove ? .dots : .icons
-        case .dots: visible <= Self.iconsUpTo ? .icons : .dots
+    /// Ikonka, nebo tecka. `wasIcon` je, co se ukazovalo dosud: mezi prahy zustava.
+    static func showsIcon(room: Double, wasIcon: Bool) -> Bool {
+        wasIcon ? room >= hideBelow : room >= showAbove
+    }
+
+    /// Kolik mista ma spot pri danem meritku (body obrazovky na bod mapy).
+    static func room(reach: Double, scale: Double) -> Double {
+        reach * scale
+    }
+
+    /// Pro kazdy bod vzdalenost k nejblizsimu sousedovi v bodech mapy, prepoctena na velikost ikonky:
+    /// max(|dx| / sirka, |dy| / vyska). Bez souseda nekonecno. Body serazene podle x a hledani jen
+    /// do vzdalenosti, ktera jeste muze byt bliz nez dosud nejblizsi soused.
+    static func nearestReach(_ points: [MKMapPoint]) -> [Double] {
+        let n = points.count
+        var best = [Double](repeating: .infinity, count: n)
+        guard n > 1 else { return best }
+        let order = points.indices.sorted { points[$0].x < points[$1].x }
+        for (rank, i) in order.enumerated() {
+            let p = points[i]
+            // Doprava a doleva, dokud muze byt soused bliz nez dosud nejblizsi.
+            for step in [1, -1] {
+                var k = rank + step
+                while k >= 0 && k < n {
+                    let q = points[order[k]]
+                    let dx = abs(q.x - p.x) / iconWidth
+                    if dx >= best[i] { break }
+                    best[i] = min(best[i], max(dx, abs(q.y - p.y) / iconHeight))
+                    k += step
+                }
+            }
         }
+        return best
     }
 }
