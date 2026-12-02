@@ -233,6 +233,14 @@ struct ContentView: View {
                     } else {
                         placeNextFromQueue()
                     }
+                } onExisting: { id in
+                    // Duplicita: novy spot nevznikl, ukaze se ten, ktery uz na mape je.
+                    withAnimation(.smooth(duration: 0.3)) { addRequest = nil }
+                    if placeQueue.isEmpty {
+                        showExistingSpot(id)
+                    } else {
+                        placeNextFromQueue()
+                    }
                 }
                 .id(request.id)
                 .transition(.move(edge: .bottom))
@@ -669,7 +677,7 @@ struct ContentView: View {
             .filter { nearbyRegion.contains($0.coordinate) }
             .prefix(400)
             .map { SpotPin($0) }
-        let request = AddRequest(photo: photo, morePhotos: Array(ordered.dropFirst()), fallbackRegion: region, nearby: Array(nearby))
+        let request = AddRequest(photo: photo, morePhotos: Array(ordered.dropFirst()), fallbackRegion: region, nearby: Array(nearby), known: KnownSpot.all(spots))
         if selectedID != nil {
             // Karta je nad vsim, musi napred zmizet.
             selectedID = nil
@@ -748,12 +756,9 @@ struct ContentView: View {
             placeNextFromQueue()
             return
         }
-        let existing = spots.map {
-            DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude)
-        }
         if isMenuOpen { setMenu(open: false) }
         withAnimation(.smooth(duration: 0.35)) {
-            batchRequest = BatchRequest(photos: photos, existing: existing)
+            batchRequest = BatchRequest(photos: photos, known: KnownSpot.all(spots))
         }
     }
 
@@ -810,10 +815,26 @@ struct ContentView: View {
         Task {
             var photos: [NewSpotPhoto] = []
             for file in copies { photos.append(await NewSpotPhoto.read(file: file)) }
-            receive(photos)
+            // `-batch`: rovnou "Vic spotu" (bez otazky jeden nebo vic).
+            if ProcessInfo.processInfo.arguments.contains("-batch") && photos.count > 1 {
+                startBatch(photos)
+            } else {
+                receive(photos)
+            }
         }
     }
     #endif
+
+    /// Spot, ktery uz na mape byl (pridani se ukazalo jako duplicita): mapa na nej a jeho karta.
+    private func showExistingSpot(_ id: UUID) {
+        guard let spot = spots.first(where: { $0.id == id }) else { return }
+        if !filter.matches(spot) { filter = SpotFilter() }
+        mapFocus = .onSpot(spot.coordinate)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            detent = .medium
+            selectedID = id
+        }
+    }
 
     /// Po ulozeni: mapa se posune na novy spot a otevre se jeho karta.
     private func showNewSpot(_ spot: Spot) {

@@ -9481,6 +9481,256 @@
           }
         }
       }
+    },
+    "Is it this spot?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není to tenhle spot?"
+          }
+        }
+      }
+    },
+    "Is it one of these spots?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není to jeden z těchto spotů?"
+          }
+        }
+      }
+    },
+    "The same photo is already on a spot. Add to it instead of making a second one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stejná fotka už je u spotu. Přidej k němu, ať nevzniká druhý."
+          }
+        }
+      }
+    },
+    "There's already a spot right here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přesně tady už jeden spot je."
+          }
+        }
+      }
+    },
+    "There are already spots right here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přesně tady už spoty jsou."
+          }
+        }
+      }
+    },
+    "Yes, it's this one" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ano, je to on"
+          }
+        }
+      }
+    },
+    "Yes, it's the one I picked" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ano, je to ten vybraný"
+          }
+        }
+      }
+    },
+    "No, it's a different spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne, je to jiný spot"
+          }
+        }
+      }
+    },
+    "Same photo, %@ away" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stejná fotka, %@ odsud"
+          }
+        }
+      }
+    },
+    "Same photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stejná fotka"
+          }
+        }
+      }
+    },
+    "%lld m away" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m odsud"
+          }
+        }
+      }
+    },
+    "Send your photos to the author?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslat fotky autorovi?"
+          }
+        }
+      }
+    },
+    "Add your photos to the spot?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat tvoje fotky ke spotu?"
+          }
+        }
+      }
+    },
+    "Nothing new gets created. %@ approves the photos before they show on the spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový spot nevznikne. %@ fotky schválí a pak budou u spotu vidět."
+          }
+        }
+      }
+    },
+    "The author" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor"
+          }
+        }
+      }
+    },
+    "Nothing new gets created. The photos go to your spot and its card opens." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový spot nevznikne. Fotky se přidají k tvému spotu a otevře se jeho karta."
+          }
+        }
+      }
+    },
+    "No, just open the spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne, jen otevřít spot"
+          }
+        }
+      }
+    },
+    "Which spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Který spot"
+          }
+        }
+      }
+    },
+    "Other spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jiný spot"
+          }
+        }
+      }
+    },
+    "Yes, send photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ano, poslat fotky"
+          }
+        }
+      }
+    },
+    "Yes, add photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ano, přidat fotky"
+          }
+        }
+      }
+    },
+    "No, new spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne, nový spot"
+          }
+        }
+      }
+    },
+    "The author approves the photos before they show on the spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor fotky schválí a pak budou u spotu vidět."
+          }
+        }
+      }
+    },
+    "Send for approval" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslat ke schválení"
+          }
+        }
+      }
+    },
+    "Add my photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat moje fotky"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

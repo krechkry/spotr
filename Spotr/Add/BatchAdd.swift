@@ -7,8 +7,8 @@ import MapKit
 struct BatchRequest: Identifiable {
     let id = UUID()
     let photos: [NewSpotPhoto]
-    /// Ulozene spoty, ke kterym se muzou fotky pridat (kdyz je spot do 25 m).
-    let existing: [DuplicateFinder.Existing]
+    /// Spoty v telefonu (moje i verejne od ostatnich), ke kterym se muzou fotky pridat (duplicity, `DuplicateCheck`).
+    let known: [KnownSpot]
 }
 
 /// Jeden budouci spot v seznamu.
@@ -20,9 +20,11 @@ struct BatchSpot: Identifiable {
     var name = ""
     var street: String?
     var isIncluded = true
-    /// Ulozeny spot do 25 m. Kdyz `addToExisting`, fotky se pridaji k nemu misto noveho spotu.
-    var match: DuplicateFinder.Match?
-    var addToExisting = true
+    /// Spoty, kterymi by to mohlo byt (do 40 m nebo se stejnou fotkou), napred nejpravdepodobnejsi.
+    var candidates: [DuplicateCheck.Candidate] = []
+    /// Vybrany z kandidatu. Kdyz `addToExisting`, fotky se pridaji k nemu misto noveho spotu.
+    var matchID: UUID?
+    var addToExisting = false
 
     var type: SpotType? {
         get { details.type }
@@ -47,7 +49,20 @@ struct BatchSpot: Identifiable {
         return "\(base), \(street)"
     }
 
-    var mergesIntoExisting: Bool { match != nil && addToExisting }
+    var mergesIntoExisting: Bool { matchID != nil && addToExisting }
+
+    var match: DuplicateCheck.Candidate? { candidates.first { $0.id == matchID } }
+
+    /// Kandidati podle polohy skupiny a otisku jejich fotek. Vychozi "je to on" jen u skoro jistych
+    /// (stejna fotka nebo do 25 m), jinak se jen pta.
+    mutating func findCandidates(in pool: [DuplicateCheck.Existing], hashes: [URL: UInt64]) {
+        let c = center
+        candidates = DuplicateCheck.candidates(
+            latitude: c.latitude, longitude: c.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool
+        )
+        matchID = candidates.first?.id
+        addToExisting = candidates.first?.isLikely ?? false
+    }
 }
 
 /// Vysledek ulozeni: co pribylo a ktere fotky bez polohy se maji jeste umistit rucne.
@@ -72,6 +87,9 @@ struct BatchAddView: View {
     @State private var isAskingRules = false
     /// Fotky otevrene pres celou obrazovku.
     @State private var viewer: StripViewer?
+    /// Duplicity: spoty s otisky fotek a otisky mych fotek podle souboru.
+    @State private var pool: [DuplicateCheck.Existing] = []
+    @State private var hashes: [URL: UInt64] = [:]
 
     init(request: BatchRequest, onClose: @escaping () -> Void, onSave: @escaping (BatchResult) -> Void) {
         self.request = request
@@ -81,13 +99,14 @@ struct BatchAddView: View {
         let result = PhotoGrouper.group(photos.map {
             PhotoGrouper.Item(latitude: $0.coordinate?.latitude, longitude: $0.coordinate?.longitude, date: $0.date)
         })
-        let finder = DuplicateFinder(existing: request.existing)
+        // Kandidati na duplicitu: hned podle polohy, stejna fotka az po spocitani otisku (`findDuplicates`).
+        let nearPool = request.known.map { DuplicateCheck.Existing(id: $0.id, latitude: $0.latitude, longitude: $0.longitude) }
         _spots = State(initialValue: result.groups.map { indexes in
             var spot = BatchSpot(photos: indexes.map { photos[$0] })
-            let c = spot.center
-            spot.match = finder.nearest(c.latitude, c.longitude)
+            spot.findCandidates(in: nearPool, hashes: [:])
             return spot
         })
+        _pool = State(initialValue: nearPool)
         _withoutLocation = State(initialValue: result.withoutLocation.map { photos[$0] })
     }
 
@@ -97,7 +116,7 @@ struct BatchAddView: View {
             ScrollView {
                 LazyVStack(spacing: 12) {
                     ForEach($spots) { $spot in
-                        BatchSpotRow(spot: $spot) { split(spot.id) } onPhoto: { i in
+                        BatchSpotRow(spot: $spot, known: request.known) { split(spot.id) } onPhoto: { i in
                             viewer = StripViewer(files: spot.photos.map(\.file), index: i)
                         }
                     }
@@ -122,7 +141,10 @@ struct BatchAddView: View {
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .fontDesign(.rounded)
-        .task { await lookUpStreets() }
+        .task {
+            await findDuplicates()
+            await lookUpStreets()
+        }
         .fullScreenCover(item: $viewer) { request in
             let files = request.files
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
@@ -235,14 +257,30 @@ struct BatchAddView: View {
     private func split(_ id: UUID) {
         guard let i = spots.firstIndex(where: { $0.id == id }), spots[i].photos.count > 1 else { return }
         let original = spots[i]
-        let finder = DuplicateFinder(existing: request.existing)
         let parts = original.photos.map { photo -> BatchSpot in
             var spot = BatchSpot(photos: [photo], details: original.details, street: original.street)
-            let c = spot.center
-            spot.match = finder.nearest(c.latitude, c.longitude)
+            spot.findCandidates(in: pool, hashes: hashes)
             return spot
         }
         withAnimation(.snappy) { spots.replaceSubrange(i...i, with: parts) }
+    }
+
+    /// Otisky fotek (moje i spotu kolem) a kandidati znovu, i se stejnou fotkou. Co uz uzivatel
+    /// u skupiny rozhodl, se nemeni.
+    private func findDuplicates() async {
+        let files = request.photos.map(\.file)
+        let mine = await PhotoFingerprint.hashes(of: files)
+        let coords = request.photos.compactMap(\.coordinate)
+        guard let first = coords.first else { return }
+        let full = await PhotoFingerprint.existing(request.known, latitude: first.latitude, longitude: first.longitude)
+        hashes = mine
+        pool = full
+        for i in spots.indices {
+            let before = spots[i].candidates
+            var updated = spots[i]
+            updated.findCandidates(in: full, hashes: mine)
+            if updated.candidates != before { spots[i] = updated }
+        }
     }
 
     /// Ulice pro navrh nazvu, postupne (Apple omezuje pocet dotazu za minutu).
@@ -266,12 +304,18 @@ struct BatchAddView: View {
     private func save() {
         guard !isSaving else { return }
         hideKeyboard()
-        if shareChoice.isPublic && !Community.shared.rulesAccepted {
+        // Pravidla komunity: pred zverejnenim i pred poslanim fotek k cizimu spotu.
+        let sendsToCommunity = spots.contains { item in
+            item.isIncluded && item.mergesIntoExisting && request.known.first { $0.id == item.matchID }?.isCommunity == true
+        }
+        if (shareChoice.isPublic || sendsToCommunity) && !Community.shared.rulesAccepted {
             isAskingRules = true
             return
         }
         isSaving = true
         let chosen = spots
+        let pool = self.pool
+        let hashes = self.hashes
         let leftOut = spots.filter { !$0.isIncluded }.flatMap(\.photos)
         let toPlace = placeWithoutLocation ? withoutLocation : []
         let dropped = placeWithoutLocation ? [] : withoutLocation
@@ -279,18 +323,32 @@ struct BatchAddView: View {
             var result = BatchResult(toPlace: toPlace)
             let existingByID = Dictionary(uniqueKeysWithValues: fetchExisting(chosen).map { ($0.id, $0) })
             for item in chosen where item.isIncluded {
+                // K existujicimu spotu jen fotky, ktere jeste nema (stejnou fotku znovu ne).
+                var photos = item.photos
+                if item.mergesIntoExisting {
+                    let theirs = pool.first { $0.id == item.matchID }?.hashes ?? []
+                    photos = photos.filter { photo in
+                        guard let h = hashes[photo.file] else { return true }
+                        return !theirs.contains { DuplicateCheck.distance(h, $0) <= DuplicateCheck.samePhotoBits }
+                    }
+                }
                 // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
-                let files = item.photos.map(\.file)
+                let files = photos.map(\.file)
                 let ids = await Task.detached(priority: .userInitiated) {
                     files.compactMap { PhotoStore.save(imageAt: $0) }
                 }.value
                 for photo in item.photos { photo.discard() }
 
                 // Overeno na miste: fotka s polohou do 250 m od pinu (poloha fotky se nikam neuklada).
-                let located = item.photos.map(\.coordinate)
-                if item.mergesIntoExisting, let id = item.match?.existingID, let spot = existingByID[id] {
-                    spot.photoIDs.append(contentsOf: ids)
-                    if !spot.isCommunity, OnSiteCheck.isVerified(photos: located, pin: spot.coordinate) { spot.verifiedOnSite = true }
+                let located = photos.map(\.coordinate)
+                if item.mergesIntoExisting, let id = item.matchID, let spot = existingByID[id] {
+                    if spot.isCommunity {
+                        // Cizi verejny spot: fotky jdou autorovi ke schvaleni.
+                        if !ids.isEmpty { Task { await Community.shared.suggestPhotos(ids, for: spot) } }
+                    } else {
+                        spot.photoIDs.append(contentsOf: ids)
+                        if OnSiteCheck.isVerified(photos: located, pin: spot.coordinate) { spot.verifiedOnSite = true }
+                    }
                     result.merged.append(spot)
                 } else {
                     let typed = item.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -317,7 +375,7 @@ struct BatchAddView: View {
     }
 
     private func fetchExisting(_ items: [BatchSpot]) -> [Spot] {
-        let ids = Set(items.filter { $0.isIncluded && $0.mergesIntoExisting }.compactMap { $0.match?.existingID })
+        let ids = Set(items.filter { $0.isIncluded && $0.mergesIntoExisting }.compactMap(\.matchID))
         guard !ids.isEmpty else { return [] }
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         return all.filter { ids.contains($0.id) }
@@ -332,6 +390,8 @@ struct BatchAddView: View {
 
 private struct BatchSpotRow: View {
     @Binding var spot: BatchSpot
+    /// Spoty v telefonu (pro nahled kandidatu na duplicitu).
+    let known: [KnownSpot]
     var onSplit: () -> Void
     var onPhoto: (Int) -> Void
     @State private var isTyping = false
@@ -352,8 +412,8 @@ private struct BatchSpotRow: View {
                 .accessibilityLabel(spot.isIncluded ? Text("Adding this spot, tap to leave it out") : Text("Left out, tap to add it"))
             }
             if spot.isIncluded {
-                if let match = spot.match {
-                    existingChoice(match)
+                if let match = spot.match, let existing = known.first(where: { $0.id == match.id }) {
+                    existingChoice(existing, match)
                 }
                 if !spot.mergesIntoExisting {
                     // Poradi jako pri pridani jednoho spotu: fotka (nahore), nazev, typ, pak podrobnosti.
@@ -421,16 +481,48 @@ private struct BatchSpotRow: View {
         }
     }
 
-    /// Ulozeny spot do 25 m: pridat fotky k nemu, nebo zalozit novy.
-    private func existingChoice(_ match: DuplicateFinder.Match) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label("Your spot \(match.existingName) is close (\(Int(match.meters.rounded())) m)", systemImage: "mappin.circle.fill")
-                .font(.subheadline.weight(.semibold))
+    /// "Neni to tenhle spot?" (blizko nebo stejna fotka): pridat fotky k nemu, nebo zalozit novy.
+    /// Vic kandidatu: nabidka, ktery to je.
+    private func existingChoice(_ existing: KnownSpot, _ match: DuplicateCheck.Candidate) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(spot.candidates.count > 1 ? "Is it one of these spots?" : "Is it this spot?")
+                .font(.subheadline.weight(.heavy))
+            HStack(spacing: 10) {
+                SpotThumb(spot: existing, size: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(existing.name)
+                        .font(.subheadline.weight(.bold))
+                        .lineLimit(1)
+                    Label(match.samePhoto ? (match.meters > DuplicateCheck.radius ? String(localized: "Same photo, \(DuplicateSheet.distance(match.meters)) away") : String(localized: "Same photo"))
+                                          : String(localized: "\(Int(match.meters.rounded())) m away"),
+                          systemImage: match.samePhoto ? "photo.on.rectangle" : "location.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(match.samePhoto ? Color.orange : Color.accentColor)
+                }
+                Spacer(minLength: 4)
+                if spot.candidates.count > 1 {
+                    Menu {
+                        Picker("Which spot", selection: $spot.matchID) {
+                            ForEach(spot.candidates, id: \.id) { candidate in
+                                Text(known.first { $0.id == candidate.id }?.name ?? "").tag(Optional(candidate.id))
+                            }
+                        }
+                    } label: {
+                        Text("Other spot")
+                            .font(.footnote.weight(.bold))
+                    }
+                }
+            }
             Picker("What to do with the photos", selection: $spot.addToExisting) {
-                Text("Add the photos to it").tag(true)
-                Text("New spot").tag(false)
+                Text(match.samePhoto ? "Yes, it's this one" : existing.isCommunity ? "Yes, send photos" : "Yes, add photos").tag(true)
+                Text("No, new spot").tag(false)
             }
             .pickerStyle(.segmented)
+            if existing.isCommunity && spot.addToExisting {
+                Text("The author approves the photos before they show on the spot.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

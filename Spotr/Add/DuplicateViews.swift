@@ -1,0 +1,348 @@
+import SwiftUI
+import ImageIO
+
+/// Spot, ktery uz telefon ma (muj nebo verejny od ostatnich), jako kandidat na duplicitu pri pridani.
+/// Snimek bez SwiftData, at jde poslat do vypoctu mimo hlavni vlakno.
+struct KnownSpot: Identifiable {
+    let id: UUID
+    let name: String
+    let type: SpotType
+    let latitude: Double
+    let longitude: Double
+    let photoIDs: [String]
+    /// Verejny spot od nekoho jineho: fotky jdou autorovi ke schvaleni.
+    let isCommunity: Bool
+    let authorName: String
+
+    init(_ spot: Spot) {
+        id = spot.id
+        name = spot.name
+        type = spot.type
+        latitude = spot.latitude
+        longitude = spot.longitude
+        photoIDs = spot.photoIDs
+        isCommunity = spot.isCommunity
+        authorName = spot.addedByName
+    }
+
+    /// Vsechny spoty, se kterymi se ma novy spot porovnat (bez skrytych a zablokovanych verejnych).
+    @MainActor
+    static func all(_ spots: [Spot]) -> [KnownSpot] {
+        spots.filter { !Community.shared.isHidden($0) }.map(KnownSpot.init)
+    }
+}
+
+/// Otisk fotky pro hledani stejne fotky (`DuplicateCheck.dHash`). Ulozene fotky spotu nemaji metadata,
+/// takze stejnou fotku jde poznat jen podle obrazu. Otisk se pocita z malinkeho nahledu, je to levne.
+enum PhotoFingerprint {
+    private static let lock = NSLock()
+    private static var cache: [String: UInt64] = [:]
+
+    /// Otisk fotky ze souboru (original z vyberu nebo nahled ulozene fotky).
+    static func hash(of url: URL) -> UInt64? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 64,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        var gray = [UInt8](repeating: 0, count: 72)
+        let drawn = gray.withUnsafeMutableBytes { buffer -> Bool in
+            guard let context = CGContext(
+                data: buffer.baseAddress, width: 9, height: 8, bitsPerComponent: 8, bytesPerRow: 9,
+                space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
+            ) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(image, in: CGRect(x: 0, y: 0, width: 9, height: 8))
+            return true
+        }
+        return drawn ? DuplicateCheck.dHash(gray: gray) : nil
+    }
+
+    /// Otisk ulozene fotky spotu (z nahledu 300 px), zapamatovany do konce behu appky.
+    static func hash(photoID: String) -> UInt64? {
+        lock.lock()
+        let cached = cache[photoID]
+        lock.unlock()
+        if let cached { return cached }
+        guard let hash = hash(of: PhotoStore.url(for: photoID, .thumb)) else { return nil }
+        lock.lock()
+        cache[photoID] = hash
+        lock.unlock()
+        return hash
+    }
+
+    /// Spoty pro `DuplicateCheck` s otisky fotek u tech do 3 km od mista (mimo hlavni vlakno).
+    static func existing(_ known: [KnownSpot], latitude: Double?, longitude: Double?) async -> [DuplicateCheck.Existing] {
+        await Task.detached(priority: .utility) {
+            known.map { spot in
+                var e = DuplicateCheck.Existing(id: spot.id, latitude: spot.latitude, longitude: spot.longitude)
+                let near = latitude.map { DuplicateCheck.inSamePhotoArea(e, latitude: $0, longitude: longitude ?? 0) } ?? true
+                if near { e.hashes = spot.photoIDs.prefix(6).compactMap { hash(photoID: $0) } }
+                return e
+            }
+        }.value
+    }
+
+    /// Otisky novych fotek podle souboru (mimo hlavni vlakno).
+    static func hashes(of files: [URL]) async -> [URL: UInt64] {
+        await Task.detached(priority: .userInitiated) {
+            var result: [URL: UInt64] = [:]
+            for file in files { result[file] = hash(of: file) }
+            return result
+        }.value
+    }
+}
+
+// MARK: - Otazka "Neni to tenhle spot?"
+
+/// Nabidka pri pridani: novy spot je blizko jineho nebo ma stejnou fotku.
+struct DuplicateQuestion: Identifiable {
+    let id = UUID()
+    let spots: [KnownSpot]
+    let candidates: [DuplicateCheck.Candidate]
+    /// Kolik novych fotek jde k vybranemu spotu pridat (stejne fotky, ktere uz ma, se nepocitaji).
+    let addablePhotos: (UUID) -> Int
+}
+
+/// Sheet "Neni to tenhle spot?" / "Neni to jeden z techto spotu?". Ano = nic noveho nevznikne,
+/// muj spot dostane moje fotky (u ciziho jdou autorovi ke schvaleni) a otevre se jeho karta.
+struct DuplicateSheet: View {
+    let question: DuplicateQuestion
+    /// Ano, je to on: id spotu a jestli k nemu pridat moje fotky.
+    var onYes: (UUID, Bool) -> Void
+    /// Ne, je to jiny spot: pridani pokracuje.
+    var onNo: () -> Void
+
+    @State private var selected: UUID?
+    @State private var isConfirmed = false
+
+    init(question: DuplicateQuestion, onYes: @escaping (UUID, Bool) -> Void, onNo: @escaping () -> Void) {
+        self.question = question
+        self.onYes = onYes
+        self.onNo = onNo
+        // Jeden kandidat, nebo skoro jisty prvni (stejna fotka, do 25 m): rovnou vybrany.
+        let first = question.candidates.first
+        _selected = State(initialValue: question.candidates.count == 1 || first?.isLikely == true ? first?.id : nil)
+    }
+
+    private var isSingle: Bool { question.candidates.count == 1 }
+
+    private var selectedSpot: KnownSpot? { question.spots.first { $0.id == selected } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if isConfirmed, let spot = selectedSpot {
+                photosStep(spot)
+            } else {
+                chooseStep
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 26)
+        .padding(.bottom, 12)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .fontDesign(.rounded)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .interactiveDismissDisabled()
+        .animation(.snappy(duration: 0.25), value: isConfirmed)
+        #if DEBUG
+        // `-duplicateYes`: po chvilce samo "Ano, je to on" a pak "Pridat fotky" (zkouseni v simulatoru).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-duplicateYes"), let id = selected ?? question.candidates.first?.id else { return }
+            try? await Task.sleep(for: .seconds(2))
+            selected = id
+            guard question.addablePhotos(id) > 0 else { return onYes(id, false) }
+            isConfirmed = true
+            try? await Task.sleep(for: .seconds(2.5))
+            onYes(id, true)
+        }
+        #endif
+    }
+
+    // MARK: Krok 1: je to on?
+
+    private var chooseStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(isSingle ? "Is it this spot?" : "Is it one of these spots?")
+                    .font(.title2.weight(.heavy))
+                Text(subtitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(question.candidates, id: \.id) { candidate in
+                        if let spot = question.spots.first(where: { $0.id == candidate.id }) {
+                            row(spot, candidate)
+                        }
+                    }
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            VStack(spacing: 8) {
+                Button {
+                    guard let id = selected else { return }
+                    if question.addablePhotos(id) > 0 {
+                        isConfirmed = true
+                    } else {
+                        onYes(id, false)
+                    }
+                } label: {
+                    Label(isSingle ? "Yes, it's this one" : "Yes, it's the one I picked", systemImage: "checkmark")
+                        .font(.headline.weight(.heavy))
+                        .foregroundStyle(selected == nil ? Color.secondary : Color.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(
+                            selected == nil ? AnyShapeStyle(Color(uiColor: .secondarySystemFill)) : AnyShapeStyle(Color.accentColor),
+                            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        )
+                }
+                .buttonStyle(.plain)
+                .disabled(selected == nil)
+                Button(action: onNo) {
+                    Text("No, it's a different spot")
+                        .font(.headline.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+            }
+        }
+    }
+
+    private var subtitle: LocalizedStringKey {
+        if question.candidates.contains(where: \.samePhoto) { return "The same photo is already on a spot. Add to it instead of making a second one." }
+        return isSingle ? "There's already a spot right here." : "There are already spots right here."
+    }
+
+    private func row(_ spot: KnownSpot, _ candidate: DuplicateCheck.Candidate) -> some View {
+        let isSelected = selected == spot.id
+        return Button {
+            withAnimation(.snappy(duration: 0.2)) { selected = spot.id }
+        } label: {
+            HStack(spacing: 12) {
+                SpotThumb(spot: spot, size: 64)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(spot.name)
+                        .font(.headline)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    HStack(spacing: 6) {
+                        Text(spot.type.shortName)
+                        if spot.isCommunity && !spot.authorName.isEmpty {
+                            Text(verbatim: "·")
+                            Text("Added by \(spot.authorName)").lineLimit(1)
+                        }
+                    }
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    Label(distanceText(candidate), systemImage: candidate.samePhoto ? "photo.on.rectangle" : "location.fill")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(candidate.samePhoto ? Color.orange : Color.accentColor)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+            }
+            .padding(10)
+            .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(isSelected ? Color.accentColor : .clear, lineWidth: 2)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func distanceText(_ candidate: DuplicateCheck.Candidate) -> String {
+        let meters = Int(candidate.meters.rounded())
+        if candidate.samePhoto {
+            return meters > Int(DuplicateCheck.radius) ? String(localized: "Same photo, \(Self.distance(candidate.meters)) away") : String(localized: "Same photo")
+        }
+        return String(localized: "\(meters) m away")
+    }
+
+    /// Vzdalenost do textu: metry, od kilometru km s jednim desetinnym mistem.
+    static func distance(_ meters: Double) -> String {
+        if meters < 1000 { return "\(Int(meters.rounded())) m" }
+        return (meters / 1000).formatted(.number.precision(.fractionLength(1))) + " km"
+    }
+
+    // MARK: Krok 2: pridat moje fotky?
+
+    private func photosStep(_ spot: KnownSpot) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                SpotThumb(spot: spot, size: 56)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(spot.isCommunity ? "Send your photos to the author?" : "Add your photos to the spot?")
+                        .font(.title3.weight(.heavy))
+                    Text(spot.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Text(spot.isCommunity
+                 ? "Nothing new gets created. \(spot.authorName.isEmpty ? String(localized: "The author") : spot.authorName) approves the photos before they show on the spot."
+                 : "Nothing new gets created. The photos go to your spot and its card opens.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+            Button {
+                onYes(spot.id, true)
+            } label: {
+                Label(spot.isCommunity ? String(localized: "Send for approval") : String(localized: "Add my photos"),
+                      systemImage: spot.isCommunity ? "paperplane.fill" : "plus")
+                    .font(.headline.weight(.heavy))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            Button {
+                onYes(spot.id, false)
+            } label: {
+                Text("No, just open the spot")
+                    .font(.headline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Color.accentColor)
+        }
+    }
+}
+
+/// Titulni fotka spotu (nahled), bez fotky ikonka typu.
+struct SpotThumb: View {
+    let spot: KnownSpot
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if let id = spot.photoIDs.first, let image = PhotoStore.load(id, .thumb) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Image(spot.type.iconName)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(size * 0.18)
+                    .background(spot.type.color.opacity(0.16))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
