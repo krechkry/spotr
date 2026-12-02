@@ -105,7 +105,7 @@ Poznámky z kroků 3.1 až 3.6:
 ## Opravy po testu buildu 18 (2026-12-02, do dalšího buildu, z inboxu)
 - [x] Filtr fotek: uložený obrázek ze Spotify Wrapped prošel. Teď rozměry displeje bez fotoaparátu = screenshot i u JPEG / HEIC, bez EXIF fotoaparátu = sporné, hodně textu bez znaku spotu = blok (od 18 %) nebo sporné (od 12 %). Na Macu 484 spotů beze změny, Spotify blok. Pravidla v [decisions.md](decisions.md).
 - [x] Víc fotek najednou: druhá kontrola duplicit (po otiscích fotek) přepisovala Ano / Ne a schovala vyplněný název a podrobnosti. Teď volba jezdce zůstane. 5 nových testů `BatchSpotTests`.
-- Ověřeno: build a 227 unit testů zeleně, Spotify a fotka spotu v simulátoru přes `-photoFilterTest`, EXIF fotek ze skutečného výběru fotek dočasným UI testem.
+- Ověřeno: build a 227 unit testů zeleně, Spotify a fotka spotu v simulátoru přes `-photoFilterTest`, EXIF fotek ze skutečného výběru fotek dočasným UI testem. CI zelené na 8244629.
 - [ ] **Na telefonu vyzkoušet:** zkus znovu uložený obrázek ze Spotify (nebo jiný obrázek z appky): má se ukázat Tohle nevypadá jako spot. Běžná fotka spotu z fotoaparátu musí projít bez otázky. U víc fotek najednou odpověz u spotu Ne, nový spot a vyplň název: po chvíli se nesmí nic přepnout.
 - Pozor kvůli moderátorům: fotka bez EXIF (stažená, z WhatsAppu) je teď sporná, takže takový spot čeká na schválení. Dokud nejsou moderátoři, nikdo ho neschválí (viz bod moderátoři níže).
 
