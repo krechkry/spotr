@@ -191,11 +191,21 @@ Stav: nasazeno v produkci (ověřeno 2026-12-01).
 - Menu > Účet > Zveřejňovat nové spoty anonymně: další spot je bez přezdívky.
 - Zveřejněný spot > Zrušit: už se sám znovu nezveřejní.
 
-### Co testovat (další build: pořadí polí)
-- Přidej spot z fotky: pořadí Fotky, Název, Typ, Další typy, Popis (nepovinné), Vyhazování (Nevím), Nejlepší doba (Přes den), Street knowledge. Uložit jde už s fotkou, názvem a typem.
-- Při přidání přidej ABD nebo video part: po uložení je na kartě spotu (u crew spotu jen v crew).
-- Starší spot bez popisu, který měl tužku: po aktualizaci tužka zmizí a sám se zveřejní (ne v crew, ne s Nesdílet veřejně, ne import bez vlastní fotky).
-- Úprava spotu má stejné pořadí. Ukazatel: Vyplněno x z 3, bonus popis a nejlepší doba.
+### Co testovat (build 16)
+Schéma se od buildu 15 nezměnilo, Deploy Schema Changes netřeba.
+
+**Nejdřív (tohle nikdo neproklikal ani v simulátoru, jen build a testy):**
+- Přidej spot z fotky a rovnou v něm přidej ABD nebo video part (street knowledge je poslední část formuláře). Ulož: spot se uloží a zápis je na kartě spotu (u crew spotu jen v crew, u veřejného ho vidí i kámoš).
+- Přidej víc fotek najednou (různá místa): spoty se uloží, hotové se zveřejní, nic nespadne.
+
+**Dál:**
+- Tip Zapni polohu u fotek: na čistě nainstalované appce přidej spot přes plus bez fotky, tip je nahoře. Pak přidej spot z fotky s polohou. Další přidání (i fotka bez polohy) už tip nemá.
+- Klávesnice: šipka dolů nad klávesnicí ji schová (přidání a úprava spotu, street knowledge, nahlášení, přezdívka). Enter v popisu nedělá nový řádek, jen schová klávesnici. S českou klávesnicí zkontroluj, že Enter nepřepíše poslední opravené slovo.
+- Limity: název se zastaví na 60 znacích, popis na 500 (u konce počítadlo). Dlouhý vložený text se ořízne, víc řádků se spojí do jednoho.
+- Pořadí polí v přidání i úpravě: Fotky, Název, Typ, Další typy, Popis (nepovinné), Vyhazování (Nevím), Nejlepší doba (Přes den), Street knowledge. Uložit jde už s fotkou, názvem a typem (ukazatel pak ukáže Hotovo, popis a nejlepší doba jsou bonus).
+- Starší spot, kterému chyběl jen popis (měl tužku): po aktualizaci tužka zmizí a sám se zveřejní (ne v crew, ne s Nesdílet veřejně, ne import bez vlastní fotky).
+- Nahlas cizí spot a zapni Zároveň zablokovat jezdce: jeho spoty zmizí. Na kartě je už jen Nahlásit (žádné samostatné Zablokovat). Odblokuj v menu > Zablokovaní jezdci.
+- Žebříček je pro všechny stejný: zablokovaný jezdec v něm zůstane a tvoje pořadí se nezmění.
 
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
