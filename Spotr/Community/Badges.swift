@@ -566,9 +566,33 @@ final class BadgeTracker {
     /// Jeste nikdy nepocitano: co uz mam (stary uzivatel po aktualizaci), se oznamovat nebude.
     @ObservationIgnored private var isFirstRun: Bool
 
+    /// Bezi pridavani spotu: oznameni pocka, az skonci (at nebrzdi praci). Nastavuje `ContentView`.
+    @ObservationIgnored var isBusy = false {
+        didSet {
+            guard oldValue != isBusy, !isBusy else { return }
+            Task {
+                // Az dojede zavirani formulare.
+                try? await Task.sleep(for: .milliseconds(700))
+                showNext()
+            }
+        }
+    }
+    /// Uz jednou spocitano (do te doby jsou body 0 a nic se nema animovat).
+    @ObservationIgnored private(set) var isLoaded = false
+
     /// Od buildu 11 "odznak.uroven" (v2 byly jen odznaky bez urovni).
     private static let seenKey = "badges.seen.v3"
     private static let levelKey = "badges.seenLevel"
+    private static let shownPointsKey = "level.shownPoints"
+
+    /// Body, ktere jsem naposled videl v ukazateli levelu. Ukazatel se od nich doplni na aktualni stav
+    /// (jednou, pak uz stoji). Nil = jeste nikdy (stary uzivatel po aktualizaci), pak se nic neanimuje.
+    var shownPoints: Int? { UserDefaults.standard.object(forKey: Self.shownPointsKey) as? Int }
+
+    func markShown(_ points: Int) {
+        guard isLoaded, points != shownPoints else { return }
+        UserDefaults.standard.set(points, forKey: Self.shownPointsKey)
+    }
 
     private init() {
         let stored = UserDefaults.standard.stringArray(forKey: Self.seenKey)
@@ -606,6 +630,10 @@ final class BadgeTracker {
         let new = BadgeStats.collect(context: context, myID: sync.myID, nickname: sync.nickname, sports: sync.sports,
                                      contributions: Community.shared.contributions, log: AchievementLog.snapshot)
         if new != stats { stats = new }
+        if !isLoaded {
+            isLoaded = true
+            if shownPoints == nil { UserDefaults.standard.set(new.points, forKey: Self.shownPointsKey) }
+        }
         var reached = Set<String>()
         var fresh: [Milestone] = []
         for badge in Badge.allCases {
@@ -646,7 +674,7 @@ final class BadgeTracker {
     }
 
     private func showNext() {
-        guard celebrating == nil, !showIntro, !queue.isEmpty else { return }
+        guard celebrating == nil, !showIntro, !isBusy, !queue.isEmpty else { return }
         let next = queue.removeFirst()
         celebrating = next
         CelebrationWindow.show(next) { BadgeTracker.shared.dismissCelebration() }

@@ -254,7 +254,7 @@ private struct ProfileCard: View {
 
             NavigationLink(value: MenuPage.leaderboard) {
                 VStack(alignment: .leading, spacing: 10) {
-                    LevelProgress(points: tracker.points, compact: true)
+                    LevelProgress(points: tracker.points, compact: true, animatesGain: true)
                     HStack(spacing: 6) {
                         Image(systemName: "trophy.fill")
                             .font(.caption.weight(.bold))

@@ -162,7 +162,7 @@ private struct MyPointsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            LevelProgress(points: points, compact: true)
+            LevelProgress(points: points, compact: true, animatesGain: true)
             if let rank = Community.shared.myRank {
                 Label(String(localized: "#\(rank) in the leaderboard", comment: "My place in the leaderboard, on the profile card"), systemImage: "trophy.fill")
                     .font(.subheadline.weight(.heavy))

@@ -71,6 +71,11 @@ struct ContentView: View {
     /// Letecka mapa, appka si volbu pamatuje.
     @AppStorage("map.isAerial") private var isAerial = false
 
+    /// Prave se pridava spot (formular, vic fotek najednou, fronta fotek).
+    private var isAddingSpot: Bool {
+        addRequest != nil || batchRequest != nil || choosingBatch != nil || !placeQueue.isEmpty
+    }
+
     var body: some View {
         SpotMapView(
             spots: pins,
@@ -112,6 +117,8 @@ struct ContentView: View {
         .overlay(alignment: .top) { topBar }
         .modifier(CrewEvents(lists: lists, crews: crews, filter: $filter, showToast: showToast, showList: showList, showCrew: showCrew))
         .onChange(of: filter) { _, newValue in newValue.save() }
+        // Oznameni odznaku a levelu pocka, az dojede pridavani spotu (at nebrzdi praci).
+        .onChange(of: isAddingSpot, initial: true) { _, busy in BadgeTracker.shared.isBusy = busy }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
                 .presentationDetents([.medium, .large])

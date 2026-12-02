@@ -54,21 +54,37 @@ struct BadgePin: View {
 }
 
 /// Level jezdce a postup k dalsimu: "LVL 7", prouzek a kolik bodu chybi.
+/// S `animatesGain` (moje body) se prouzek doplni od toho, co jsem videl naposled: pri novem levelu
+/// do plna, pak naskoci novy level a doplni se na aktualni stav. Kazdy prirustek jen jednou.
 struct LevelProgress: View {
     let points: Int
     var compact = false
+    var animatesGain = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Co je prave videt behem animace (nil = skutecny stav).
+    @State private var shownPoints: Int?
+    @State private var shownLevel: Int?
+    @State private var shownFill: Double?
+    @State private var pop = false
 
     var body: some View {
         let p = RiderLevel.progress(points)
+        let level = shownLevel ?? p.level
+        let fill = shownFill ?? Double(p.have) / Double(max(1, p.need))
+        let missing = max(0, RiderLevel.threshold(level + 1) - (shownPoints ?? points))
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: "LVL \(p.level)")
+                Text(verbatim: "LVL \(level)")
                     .font(compact ? .headline.weight(.heavy) : .title2.weight(.heavy))
                     .monospacedDigit()
-                Text(CountText.points(points))
+                    .contentTransition(.numericText(value: Double(level)))
+                    .scaleEffect(pop ? 1.18 : 1, anchor: .leading)
+                Text(CountText.points(shownPoints ?? points))
                     .font(compact ? .subheadline.weight(.semibold) : .headline.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
+                    .contentTransition(.numericText(value: Double(shownPoints ?? points)))
                 Spacer(minLength: 0)
             }
             GeometryReader { geo in
@@ -76,17 +92,108 @@ struct LevelProgress: View {
                     Capsule().fill(Color(white: 0.92))
                     Capsule()
                         .fill(SpotrColors.box)
-                        .frame(width: max(8, geo.size.width * CGFloat(p.have) / CGFloat(max(1, p.need))))
+                        .frame(width: max(8, geo.size.width * min(1, max(0, fill))))
                 }
             }
             .frame(height: compact ? 7 : 9)
-            Text(String(localized: "\(p.need - p.have) to LVL \(p.level + 1)", comment: "Points missing to the next level"))
+            Text(String(localized: "\(missing) to LVL \(level + 1)", comment: "Points missing to the next level"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
+                .contentTransition(.numericText(value: Double(missing)))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "LVL \(p.level), \(CountText.points(points))"))
+        .task(id: points) { await playGain() }
+    }
+
+    /// Doplneni od naposled videnych bodu na `points`.
+    private func playGain() async {
+        let tracker = BadgeTracker.shared
+        guard animatesGain, tracker.isLoaded else { return }
+        let from = shownPoints ?? tracker.shownPoints ?? points
+        let to = points
+        guard to > from, !reduceMotion else {
+            reset()
+            tracker.markShown(to)
+            return
+        }
+        let start = RiderLevel.progress(from)
+        let end = RiderLevel.progress(to)
+        // Vychozi stav bez animace, chvilku stoji, at je doplneni videt.
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            shownPoints = from
+            shownLevel = start.level
+            shownFill = Double(start.have) / Double(max(1, start.need))
+        }
+        try? await Task.sleep(for: .milliseconds(450))
+        if end.level > start.level {
+            withAnimation(.easeInOut(duration: 0.6)) {
+                shownFill = 1
+                shownPoints = RiderLevel.threshold(end.level)
+            }
+            try? await Task.sleep(for: .milliseconds(650))
+            withTransaction(still) { shownFill = 0 }
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
+                shownLevel = end.level
+                pop = true
+            }
+            try? await Task.sleep(for: .milliseconds(260))
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { pop = false }
+        }
+        withAnimation(.easeOut(duration: 0.7)) {
+            shownFill = Double(end.have) / Double(max(1, end.need))
+            shownPoints = to
+        }
+        try? await Task.sleep(for: .milliseconds(720))
+        withTransaction(still) { reset() }
+        tracker.markShown(to)
+    }
+
+    private func reset() {
+        shownPoints = nil
+        shownLevel = nil
+        shownFill = nil
+        pop = false
+    }
+}
+
+/// Kolecko s levelem v oznameni noveho levelu: kruh postupu kolem cisla.
+struct LevelRing: View {
+    let level: Int
+    /// 0...1, kolik je hotovo z aktualniho levelu.
+    let fill: Double
+    var size: CGFloat = 50
+    var pop = false
+
+    var body: some View {
+        let line = size * 0.1
+        ZStack {
+            Circle().stroke(Color(white: 0.88), lineWidth: line)
+            Circle()
+                .trim(from: 0, to: min(1, max(0.001, fill)))
+                .stroke(SpotrColors.box, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            VStack(spacing: -size * 0.05) {
+                Text(verbatim: "LVL")
+                    .font(.system(size: size * 0.17, weight: .heavy, design: .rounded))
+                Text(verbatim: "\(level)")
+                    .font(.system(size: size * 0.32, weight: .heavy, design: .rounded))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(1)
+                    .contentTransition(.numericText(value: Double(level)))
+            }
+            .foregroundStyle(.white)
+            .monospacedDigit()
+            .frame(width: size - line * 3.2, height: size - line * 3.2)
+            .background(SpotrColors.box, in: Circle())
+        }
+        .padding(line / 2)
+        .scaleEffect(pop ? 1.12 : 1)
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
     }
 }
 
@@ -116,7 +223,7 @@ struct AchievementsView: View {
     var body: some View {
         List {
             Section {
-                LevelProgress(points: tracker.points)
+                LevelProgress(points: tracker.points, animatesGain: true)
                     .padding(.vertical, 6)
                 DisclosureGroup(isExpanded: $showRules) {
                     ForEach(RiderPoints.rules) { rule in
@@ -249,11 +356,19 @@ struct ContinentGrid: View {
 }
 
 /// Oznameni noveho odznaku nebo levelu: maly prouzek nahore, lehka haptika, po 3 s zmizi (nebo tuk).
+/// U noveho levelu se kolecko doplni do plna, naskoci novy level, doplni se na aktualni stav a pada
+/// jemne confetti (s Omezit pohyb jen hotove kolecko, bez confetti).
 struct BadgeToast: View {
     let milestone: Milestone
     var dismiss: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
+    /// Kolecko noveho levelu: co je prave videt.
+    @State private var ringLevel = 1
+    @State private var ringFill = 0.0
+    @State private var ringPop = false
+    @State private var confetti: Date?
 
     var body: some View {
         VStack {
@@ -282,11 +397,25 @@ struct BadgeToast: View {
             .onTapGesture(perform: close)
             Spacer()
         }
+        // Za prouzkem: papirky vyleti zpoza nej a padaji pres mapu.
+        .background {
+            if let confetti {
+                Confetti(start: confetti, originY: 78)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .fontDesign(.rounded)
         .sensoryFeedback(.impact(weight: .light), trigger: shown) { _, new in new }
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.7), trigger: ringPop) { _, new in new }
         .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { shown = true } }
         .task {
-            try? await Task.sleep(for: .seconds(3))
+            if case .riderLevel(let level) = milestone {
+                await playLevelUp(level)
+                try? await Task.sleep(for: .seconds(2.2))
+            } else {
+                try? await Task.sleep(for: .seconds(3))
+            }
             close()
         }
         .accessibilityElement(children: .combine)
@@ -296,8 +425,46 @@ struct BadgeToast: View {
     @ViewBuilder private var icon: some View {
         switch milestone {
         case .badge(let badge, _): BadgePin(badge: badge, size: 40)
-        case .riderLevel(let level): LevelMark(level: level, size: 44)
+        case .riderLevel: LevelRing(level: ringLevel, fill: ringFill, size: 50, pop: ringPop)
         }
+    }
+
+    /// Kolecko: od naposled videneho stavu do plna, novy level a doplneni na aktualni body.
+    private func playLevelUp(_ level: Int) async {
+        let tracker = BadgeTracker.shared
+        // Skutecny level: ze skutecnych bodu. Ukazka v simulatoru (`-celebrate level`) jen vymysli postup.
+        let isReal = tracker.level == level
+        let end = isReal ? fraction(tracker.points) : 0.2
+        let seen = tracker.shownPoints.map { RiderLevel.progress($0) }
+        let start = seen.flatMap { $0.level == level - 1 ? Double($0.have) / Double(max(1, $0.need)) : nil } ?? 0.45
+        defer { if isReal { tracker.markShown(tracker.points) } }
+        if reduceMotion {
+            ringLevel = level
+            ringFill = end
+            return
+        }
+        ringLevel = max(1, level - 1)
+        ringFill = start
+        try? await Task.sleep(for: .milliseconds(450))
+        withAnimation(.easeInOut(duration: 0.65)) { ringFill = 1 }
+        try? await Task.sleep(for: .milliseconds(700))
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) { ringFill = 0 }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
+            ringLevel = level
+            ringPop = true
+        }
+        confetti = .now
+        try? await Task.sleep(for: .milliseconds(280))
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { ringPop = false }
+        withAnimation(.easeOut(duration: 0.8)) { ringFill = end }
+        try? await Task.sleep(for: .milliseconds(800))
+    }
+
+    private func fraction(_ points: Int) -> Double {
+        let p = RiderLevel.progress(points)
+        return Double(p.have) / Double(max(1, p.need))
     }
 
     /// "Traveller", u levelu "New level".
