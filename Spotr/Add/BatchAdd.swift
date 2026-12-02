@@ -25,6 +25,8 @@ struct BatchSpot: Identifiable {
     /// Vybrany z kandidatu. Kdyz `addToExisting`, fotky se pridaji k nemu misto noveho spotu.
     var matchID: UUID?
     var addToExisting = false
+    /// "Pridat jen pro me" u fotky, ktera nevypada jako spot: spot se sam nezverejni.
+    var keepPrivate = false
 
     var type: SpotType? {
         get { details.type }
@@ -90,6 +92,12 @@ struct BatchAddView: View {
     /// Duplicity: spoty s otisky fotek a otisky mych fotek podle souboru.
     @State private var pool: [DuplicateCheck.Existing] = []
     @State private var hashes: [URL: UInt64] = [:]
+    /// Kontrola fotek hned pri pridani (od 2026-12-02, `PhotoGate`): vysledek podle souboru.
+    @State private var verdicts: [URL: PhotoVerdict] = [:]
+    /// Fotky vyhozene z "Odebrat fotku" (docasne kopie se smazou pri ulozeni nebo zruseni).
+    @State private var removed: [NewSpotPhoto] = []
+    /// Ulozit s nezodpovezenou otazkou: posun na ten spot.
+    @State private var scrollTarget: UUID?
 
     init(request: BatchRequest, onClose: @escaping () -> Void, onSave: @escaping (BatchResult) -> Void) {
         self.request = request
@@ -113,12 +121,16 @@ struct BatchAddView: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+            ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(spacing: 12) {
                     ForEach($spots) { $spot in
-                        BatchSpotRow(spot: $spot, known: request.known) { split(spot.id) } onPhoto: { i in
+                        BatchSpotRow(spot: $spot, known: request.known, notSpot: notSpot(spot)) { split(spot.id) } onPhoto: { i in
                             viewer = StripViewer(files: spot.photos.map(\.file), index: i)
+                        } onRemoveNotSpot: {
+                            removeNotSpotPhotos(spot.id)
                         }
+                        .id(spot.id)
                     }
                     if !withoutLocation.isEmpty { noLocationSection }
                     // Nesdilet verejne: na konci seznamu, ne v pripnutem panelu s ulozenim (od 2026-12-02).
@@ -131,6 +143,12 @@ struct BatchAddView: View {
                 .padding(.bottom, 100)
             }
             .scrollDismissesKeyboard(.interactively)
+            .onChange(of: scrollTarget) { _, id in
+                guard let id else { return }
+                withAnimation { proxy.scrollTo(id, anchor: .top) }
+                scrollTarget = nil
+            }
+            }
         }
         .overlay(alignment: .bottom) { saveButton }
         .sheet(isPresented: $isAskingRules) {
@@ -145,6 +163,7 @@ struct BatchAddView: View {
             await findDuplicates()
             await lookUpStreets()
         }
+        .task { await checkPhotos() }
         .fullScreenCover(item: $viewer) { request in
             let files = request.files
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
@@ -297,8 +316,43 @@ struct BatchAddView: View {
     }
 
     private func cancel() {
-        for photo in request.photos { photo.discard() }
+        for photo in request.photos + removed { photo.discard() }
         onClose()
+    }
+
+    // MARK: Kontrola fotek (od 2026-12-02)
+
+    /// Fotky projde postupne na pozadi (Vision v telefonu, screenshot z metadat). Seznam jde vyplnovat dal.
+    private func checkPhotos() async {
+        // Kontrola zacala uz po vyberu fotek (`PhotoGate.prefetch`), tady se vysledky jen vezmou.
+        for photo in request.photos where verdicts[photo.file] == nil {
+            let verdict = await PhotoGate.verdict(newPhoto: photo.file, isScreenshot: photo.isScreenshot)
+            withAnimation(.snappy(duration: 0.25)) { verdicts[photo.file] = verdict }
+        }
+    }
+
+    /// Otazka "Tohle nevypada jako spot" u noveho verejneho spotu: duvod a kolik fotek ze skupiny.
+    private func notSpot(_ spot: BatchSpot) -> BatchNotSpot? {
+        guard shareChoice.isPublic, spot.isIncluded, !spot.keepPrivate, !spot.mergesIntoExisting else { return nil }
+        let reasons = spot.photos.compactMap { verdicts[$0.file]?.reason }
+        guard let first = reasons.first else { return nil }
+        return BatchNotSpot(reason: first, count: reasons.count, isAll: reasons.count == spot.photos.count)
+    }
+
+    /// "Odebrat fotku": pryc jen fotky, ktere nevypadaji jako spot. Kdyz jine nezbyly, spot se vynecha.
+    private func removeNotSpotPhotos(_ id: UUID) {
+        guard let i = spots.firstIndex(where: { $0.id == id }) else { return }
+        let (bad, good) = spots[i].photos.reduce(into: ([NewSpotPhoto](), [NewSpotPhoto]())) { parts, photo in
+            if verdicts[photo.file]?.reason != nil { parts.0.append(photo) } else { parts.1.append(photo) }
+        }
+        withAnimation(.snappy(duration: 0.25)) {
+            if good.isEmpty {
+                spots[i].isIncluded = false
+            } else {
+                spots[i].photos = good
+                removed.append(contentsOf: bad)
+            }
+        }
     }
 
     private func save() {
@@ -308,19 +362,28 @@ struct BatchAddView: View {
         let sendsToCommunity = spots.contains { item in
             item.isIncluded && item.mergesIntoExisting && request.known.first { $0.id == item.matchID }?.isCommunity == true
         }
+        // Fotka nevypada jako spot: napred odpovedet u toho spotu (odebrat, nebo jen pro me).
+        if let open = spots.first(where: { notSpot($0) != nil }) {
+            scrollTarget = open.id
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            return
+        }
         if (shareChoice.isPublic || sendsToCommunity) && !Community.shared.rulesAccepted {
             isAskingRules = true
             return
         }
         isSaving = true
+        let removed = self.removed
         let chosen = spots
         let pool = self.pool
         let hashes = self.hashes
+        let verdicts = self.verdicts
         let leftOut = spots.filter { !$0.isIncluded }.flatMap(\.photos)
         let toPlace = placeWithoutLocation ? withoutLocation : []
         let dropped = placeWithoutLocation ? [] : withoutLocation
         Task {
             var result = BatchResult(toPlace: toPlace)
+            var keptPrivate: [Spot] = []
             let existingByID = Dictionary(uniqueKeysWithValues: fetchExisting(chosen).map { ($0.id, $0) })
             for item in chosen where item.isIncluded {
                 // K existujicimu spotu jen fotky, ktere jeste nema (stejnou fotku znovu ne).
@@ -339,8 +402,9 @@ struct BatchAddView: View {
                 }.value
                 for photo in item.photos { photo.discard() }
 
-                // Overeno na miste: fotka s polohou do 250 m od pinu (poloha fotky se nikam neuklada).
-                let located = photos.map(\.coordinate)
+                // Overeno na miste: fotka s polohou do 250 m od pinu (poloha fotky se nikam neuklada),
+                // jen z fotek, ktere filtrem prosly.
+                let located = photos.filter { verdicts[$0.file]?.reason == nil }.map(\.coordinate)
                 if item.mergesIntoExisting, let id = item.matchID, let spot = existingByID[id] {
                     if spot.isCommunity {
                         // Cizi verejny spot: fotky jdou autorovi ke schvaleni.
@@ -364,11 +428,17 @@ struct BatchAddView: View {
                     spot.verifiedOnSite = OnSiteCheck.isVerified(photos: located, pin: c)
                     context.insert(spot)
                     result.added.append(spot)
+                    if item.keepPrivate { keptPrivate.append(spot) }
                 }
             }
-            for photo in leftOut + dropped { photo.discard() }
+            for photo in leftOut + dropped + removed { photo.discard() }
             try? context.save()
             shareChoice.apply(to: result.added, in: context)
+            // "Pridat jen pro me": fotka nevypadala jako spot, tenhle spot se sam nezverejni.
+            if !keptPrivate.isEmpty {
+                for spot in keptPrivate { spot.autoPublish = false }
+                try? context.save()
+            }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             onSave(result)
         }
@@ -388,12 +458,24 @@ struct BatchAddView: View {
 
 // MARK: - Radek jednoho spotu
 
+/// Spot v hromadnem pridani, jehoz fotky nevypadaji jako spot.
+private struct BatchNotSpot {
+    let reason: PhotoBlockReason
+    /// Kolik fotek skupiny nevypada jako spot.
+    let count: Int
+    /// Vsechny fotky skupiny.
+    let isAll: Bool
+}
+
 private struct BatchSpotRow: View {
     @Binding var spot: BatchSpot
     /// Spoty v telefonu (pro nahled kandidatu na duplicitu).
     let known: [KnownSpot]
+    /// Fotka nevypada jako spot (nil = v poradku nebo uz odpovezeno).
+    let notSpot: BatchNotSpot?
     var onSplit: () -> Void
     var onPhoto: (Int) -> Void
+    var onRemoveNotSpot: () -> Void
     @State private var isTyping = false
 
     var body: some View {
@@ -412,6 +494,12 @@ private struct BatchSpotRow: View {
                 .accessibilityLabel(spot.isIncluded ? Text("Adding this spot, tap to leave it out") : Text("Left out, tap to add it"))
             }
             if spot.isIncluded {
+                if let notSpot { notSpotCard(notSpot) }
+                if spot.keepPrivate && !spot.mergesIntoExisting {
+                    Label("Just for you, won't be public", systemImage: "lock.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
                 if let match = spot.match, let existing = known.first(where: { $0.id == match.id }) {
                     existingChoice(existing, match)
                 }
@@ -443,6 +531,42 @@ private struct BatchSpotRow: View {
         .padding(14)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .opacity(spot.isIncluded ? 1 : 0.6)
+    }
+
+    /// "Tohle nevypada jako spot": proc a dve volby (odebrat fotku nebo vynechat spot, jen pro me).
+    private func notSpotCard(_ item: BatchNotSpot) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Label(item.isAll ? Loc.string("This doesn't look like a spot") : Loc.string("\(CountText.photos(item.count)) don't look like a spot"),
+                      systemImage: "exclamationmark.triangle.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.orange)
+                Text(PhotoGate.addingNotice(item.reason))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                Button(action: onRemoveNotSpot) {
+                    Text(item.isAll ? "Leave it out" : item.count == 1 ? "Remove the photo" : "Remove those photos")
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 40)
+                        .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                Button { withAnimation(.snappy(duration: 0.25)) { spot.keepPrivate = true } } label: {
+                    Text("Add just for me")
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 40)
+                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .foregroundStyle(.primary)
+            }
+            .font(.subheadline.weight(.bold))
+            .buttonStyle(.plain)
+            .multilineTextAlignment(.center)
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     /// Podrobnosti spotu: zavrene ukazuji, kolik je vyplneno, po rozbaleni dalsi typy, popis, vyhazovani a nejlepsi doba.

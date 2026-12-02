@@ -26,6 +26,10 @@ struct ContentView: View {
     @State private var addRequest: AddRequest?
     /// Pridani ceka na odpoved "Neni to tenhle spot?" (pridavaci okno se jeste neotevrelo).
     @State private var pendingDuplicate: PendingDuplicate?
+    /// Pridani ceka na odpoved "Tohle nevypada jako spot" (kontrola fotky pred oknem, od 2026-12-02).
+    @State private var pendingNotSpot: PendingNotSpot?
+    /// Bezi kontrola fotky pred otevrenim pridani: "Kontroluju fotku...".
+    @State private var isCheckingPhoto = false
     @State private var isPickingPhoto = false
     @State private var pickedItems: [PhotosPickerItem] = []
     @State private var isLoadingPhoto = false
@@ -104,6 +108,15 @@ struct ContentView: View {
             .padding(.bottom, 34)
         }
         .overlay(alignment: .bottomTrailing) {
+            VStack(alignment: .trailing, spacing: 10) {
+            if isCheckingPhoto {
+                Label("Checking the photo...", systemImage: "eye")
+                    .font(.footnote.weight(.bold))
+                    .padding(.horizontal, 12)
+                    .frame(height: 34)
+                    .background(.regularMaterial, in: Capsule())
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+            }
             AddSpotButton(isLoading: isLoadingPhoto) {
                 isPickingPhoto = true
             } fromMap: {
@@ -113,6 +126,8 @@ struct ContentView: View {
             } addToList: {
                 openSheet { startBulkSelect(selectAll: false) }
             }
+            }
+            .animation(.snappy(duration: 0.2), value: isCheckingPhoto)
             .padding(.trailing, 18)
             .padding(.bottom, 12)
         }
@@ -182,6 +197,23 @@ struct ContentView: View {
                 request.duplicatesDeclined = true
                 // Az sheet zmizi, vyjede pridavaci okno.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { present(request) }
+            }
+        }
+        // Fotka nevypada jako spot: otazka jeste pred pridavacim oknem (od 2026-12-02).
+        .sheet(item: $pendingNotSpot) { pending in
+            NotSpotSheet(pending: pending) {
+                replaceNotSpot(pending)
+            } onKeepPrivate: {
+                pendingNotSpot = nil
+                var request = pending.request
+                request.startPrivate = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { continueAdding(request, pending.duplicates) }
+            } onCancel: {
+                pendingNotSpot = nil
+                let photos = pending.request.allPhotos
+                for photo in photos { photo.discard() }
+                PhotoGate.forgetNew(photos.map(\.file))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { placeNextFromQueue() }
             }
         }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
@@ -723,27 +755,66 @@ struct ContentView: View {
         }
     }
 
-    /// Napred kontrola shody (blizky spot nebo stejna fotka), az pak pridavaci okno. Shoda = jen otazka
-    /// "Neni to tenhle spot?" nad mapou, pridavaci okno vyjede az po "Ne". Bez fotky se poloha zna
-    /// az po posunuti pinu: tam se appka zepta pri Ulozit (primo v panelu).
+    /// Napred kontrola, az pak pridavaci okno. Jedna spolecna kontrola, ktera bezi najednou:
+    /// 1. fotka (`PhotoGate`, od 2026-12-02): nevypada jako spot = otazka "Tohle nevypada jako spot",
+    /// 2. shoda (blizky spot nebo stejna fotka): "Neni to tenhle spot?" nad mapou, okno vyjede az po "Ne".
+    /// Bez fotky se poloha zna az po posunuti pinu: tam se appka zepta pri Ulozit (primo v panelu).
     private func checkThenPresent(_ request: AddRequest) {
         let photos = request.allPhotos
         guard !photos.isEmpty else { return present(request) }
         isLoadingPhoto = true
+        isCheckingPhoto = true
         Task {
-            let check = await DuplicatePrecheck.run(
+            async let duplicates = DuplicatePrecheck.run(
                 photos: photos, known: request.known, reference: request.photo?.coordinate ?? request.fallbackRegion.center
             )
+            let verdicts = await PhotoGate.verdicts(newPhotos: photos)
+            let check = await duplicates
             isLoadingPhoto = false
+            isCheckingPhoto = false
             var request = request
             request.duplicatePool = check.pool
             request.photoHashes = check.hashes
-            if check.candidates.isEmpty {
-                present(request)
-            } else {
+            request.photoVerdicts = verdicts
+            let blocked = photos.compactMap { photo in verdicts[photo.file]?.reason.map { (photo: photo, reason: $0) } }
+            if !blocked.isEmpty && !request.startPrivate {
                 if isMenuOpen { setMenu(open: false) }
-                pendingDuplicate = PendingDuplicate(request: request, question: check.question(known: request.known, photos: photos))
+                pendingNotSpot = PendingNotSpot(request: request, blocked: blocked, duplicates: check)
+            } else {
+                continueAdding(request, check)
             }
+        }
+    }
+
+    /// Po kontrole fotky: otazka na shodu, nebo rovnou pridavaci okno.
+    private func continueAdding(_ request: AddRequest, _ check: DuplicatePrecheck) {
+        if check.candidates.isEmpty {
+            present(request)
+        } else {
+            if isMenuOpen { setMenu(open: false) }
+            pendingDuplicate = PendingDuplicate(request: request, question: check.question(known: request.known, photos: request.allPhotos))
+        }
+    }
+
+    /// "Vybrat jinou fotku" (vsechny fotky spatne): pryc s nimi a znovu vyber fotek.
+    /// "Odebrat fotku" (nektere): pridani pokracuje se zbytkem.
+    private func replaceNotSpot(_ pending: PendingNotSpot) {
+        pendingNotSpot = nil
+        let bad = Set(pending.blocked.map(\.photo.file))
+        let all = pending.request.allPhotos
+        for photo in all where bad.contains(photo.file) { photo.discard() }
+        PhotoGate.forgetNew(Array(bad))
+        let rest = all.filter { !bad.contains($0.file) }
+        if rest.isEmpty {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { isPickingPhoto = true }
+        } else {
+            var request = pending.request
+            let first = rest.first { $0.coordinate != nil } ?? rest[0]
+            request.photo = first
+            request.morePhotos = rest.filter { $0.file != first.file }
+            request.photoHashes = [:]
+            request.duplicatePool = nil
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { checkThenPresent(request) }
         }
     }
 
@@ -763,7 +834,7 @@ struct ContentView: View {
     }
 
     private func takeSharedPhoto() {
-        guard addRequest == nil, pendingDuplicate == nil, batchRequest == nil, choosingBatch == nil, !isLoadingPhoto else { return }
+        guard addRequest == nil, pendingDuplicate == nil, pendingNotSpot == nil, batchRequest == nil, choosingBatch == nil, !isLoadingPhoto else { return }
         let files = SharedInbox.takeNewest(into: NewSpotPhoto.tempFolder)
         guard !files.isEmpty else { return }
         isLoadingPhoto = true
@@ -779,6 +850,8 @@ struct ContentView: View {
 
     /// Fotky z vyberu nebo ze sdileni: jedna rovnou na mapu, u vic se appka zepta.
     private func receive(_ photos: [NewSpotPhoto]) {
+        // Kontrola fotek zacne hned (vysledky si pak vezme pridani i hromadne pridani).
+        if photos.count > 1 { PhotoGate.prefetch(photos) }
         switch photos.count {
         case 0: return
         case 1: startAdding(photo: photos[0])
@@ -854,7 +927,7 @@ struct ContentView: View {
 
     /// Dalsi fotka bez polohy na rucni umisteni.
     private func placeNextFromQueue() {
-        guard addRequest == nil, pendingDuplicate == nil, !placeQueue.isEmpty else { return }
+        guard addRequest == nil, pendingDuplicate == nil, pendingNotSpot == nil, !placeQueue.isEmpty else { return }
         let next = placeQueue.removeFirst()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startAdding(photo: next) }
     }

@@ -20,6 +20,10 @@ struct AddRequest: Identifiable {
     var photoHashes: [URL: UInt64] = [:]
     /// Uzivatel uz rekl "Ne, je to jiny spot": u tohohle pridani se neptat.
     var duplicatesDeclined = false
+    /// Kontrola fotek probehla uz pred otevrenim (`PhotoGate`), vysledek podle souboru.
+    var photoVerdicts: [URL: PhotoVerdict] = [:]
+    /// "Pridat jen pro me" u fotky, ktera nevypada jako spot: zacina se s Nesdilet verejne.
+    var startPrivate = false
 
     /// Vsechny fotky spotu, titulni prvni.
     var allPhotos: [NewSpotPhoto] { (photo.map { [$0] } ?? []) + morePhotos }
@@ -56,6 +60,13 @@ struct PinPlacer: View {
     @State private var photos: [NewSpotPhoto]
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isLoadingPhotos = false
+    /// Kontrola fotek hned pri pridani (od 2026-12-02, `PhotoGate`): vysledek podle souboru.
+    /// OK fotky nic nezdrzuji, u ne-spotu se v panelu ukaze "Tohle nevypada jako spot".
+    @State private var photoVerdicts: [URL: PhotoVerdict] = [:]
+    /// Vyber fotek otevreny z "Vybrat jinou fotku".
+    @State private var isPickingPhotos = false
+    /// Ulozit s fotkou, ktera nevypada jako spot: formular se posune nahoru k otazce.
+    @State private var showNotSpot = 0
     /// Pise se do popisu nebo nejlepsi doby.
     @State private var isTypingDetails = false
 
@@ -124,6 +135,8 @@ struct PinPlacer: View {
         _duplicatesDeclined = State(initialValue: request.duplicatesDeclined)
         _duplicatePool = State(initialValue: request.duplicatePool)
         _photoHashes = State(initialValue: request.photoHashes)
+        _photoVerdicts = State(initialValue: request.photoVerdicts)
+        _shareChoice = State(initialValue: request.startPrivate ? .onlyMe : .everyone)
     }
 
     private var type: SpotType? { details.type }
@@ -175,6 +188,8 @@ struct PinPlacer: View {
         }
         .task { await loadPreviews() }
         .task { await prepareDuplicateCheck() }
+        .task(id: photos.map(\.file)) { await checkPhotos() }
+        .photosPicker(isPresented: $isPickingPhotos, selection: $pickerItems, maxSelectionCount: 10, matching: .images, preferredItemEncoding: .current)
         #if DEBUG
         // `-autoSave`: po chvilce samo zmackne Ulozit (zkouseni "Fotka je odjinud" v simulatoru).
         .task {
@@ -473,9 +488,9 @@ struct PinPlacer: View {
                 Text(name.isEmpty ? suggestedName : name)
                     .font(.headline)
                     .lineLimit(1)
-                Text("Tap to fill in the spot")
+                Text(notSpot == nil ? "Tap to fill in the spot" : "This doesn't look like a spot")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(notSpot == nil ? Color.accentColor : .orange)
             }
             Spacer(minLength: 4)
             Button(action: canSave ? save : zoomCloser) {
@@ -524,6 +539,9 @@ struct PinPlacer: View {
                     // Pole, do ktereho se pise, ma byt nad klavesnici.
                     if typing && focus == .name { withAnimation { proxy.scrollTo(FormRow.name, anchor: .top) } }
                 }
+                .onChange(of: showNotSpot) { _, _ in
+                    withAnimation { proxy.scrollTo(FormRow.photos, anchor: .top) }
+                }
                 #if DEBUG
                 // `-addFormBottom`: formular odscrollovany na konec (Nesdilet verejne), jen zkouseni v simulatoru.
                 .task {
@@ -548,7 +566,7 @@ struct PinPlacer: View {
         .animation(.snappy(duration: 0.25), value: isTyping)
     }
 
-    private enum FormRow: Hashable { case name, knowledge, share }
+    private enum FormRow: Hashable { case photos, name, knowledge, share }
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -556,6 +574,7 @@ struct PinPlacer: View {
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Photos", systemImage: "photo.on.rectangle.angled")
                 if !photos.isEmpty && !isTyping { photoBanner }
+                if let notSpot { notSpotCard(notSpot) }
                 PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images, preferredItemEncoding: .current) {
                     HStack(spacing: 8) {
                         if isLoadingPhotos {
@@ -574,6 +593,7 @@ struct PinPlacer: View {
                 .buttonStyle(.plain)
                 .disabled(isLoadingPhotos)
             }
+            .id(FormRow.photos)
             // 2. Nazev.
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Name", systemImage: "character.cursor.ibeam")
@@ -785,6 +805,13 @@ struct PinPlacer: View {
     private func save() {
         guard !isSaving else { return }
         hideKeyboard()
+        // Fotka nevypada jako spot a spot ma byt verejny: napred odpovedet (jina fotka, nebo jen pro me).
+        if notSpot != nil {
+            withAnimation(.snappy(duration: 0.3)) { isCollapsed = false }
+            showNotSpot += 1
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            return
+        }
         // Neni to spot, ktery uz na mape je? (Jednou, po "Ne" uz ne.)
         if askAboutDuplicates() { return }
         // Fotka s polohou daleko od pinu: spis je spatne pin. Jen se zeptat, nezakazovat.
@@ -808,7 +835,9 @@ struct PinPlacer: View {
         details.apply(to: spot)
         let photos = self.photos
         // Overeno na miste: fotka s polohou do 250 m od pinu. Poloha fotky se nikam neuklada.
-        spot.verifiedOnSite = OnSiteCheck.isVerified(photos: photos.map(\.coordinate), pin: center)
+        // Jen fotky, ktere filtrem prosly (kancelar s polohou na miste spot neoveri).
+        let passing = photos.filter { photoVerdicts[$0.file]?.reason == nil }
+        spot.verifiedOnSite = OnSiteCheck.isVerified(photos: passing.map(\.coordinate), pin: center)
         Task {
             if !photos.isEmpty {
                 // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
@@ -830,6 +859,83 @@ struct PinPlacer: View {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             onSave(spot)
         }
+    }
+
+    // MARK: Kontrola fotek (od 2026-12-02)
+
+    /// Prvni fotka, ktera nevypada jako spot, kdyz ma byt spot verejny. "Jen pro me" otazku schova
+    /// (zpet na verejne ji ukaze znovu, fotka by stejne do komunity nesla).
+    private var notSpot: NotSpotPhoto? {
+        guard shareChoice.isPublic else { return nil }
+        for (i, photo) in photos.enumerated() {
+            if let reason = photoVerdicts[photo.file]?.reason { return NotSpotPhoto(index: i, file: photo.file, reason: reason) }
+        }
+        return nil
+    }
+
+    /// Projde nove fotky (Vision v telefonu, screenshot z metadat). Bezi na pozadi, formular jde vyplnovat dal.
+    private func checkPhotos() async {
+        for photo in photos where photoVerdicts[photo.file] == nil {
+            let verdict = await PhotoGate.verdict(newPhoto: photo.file, isScreenshot: photo.isScreenshot)
+            withAnimation(.snappy(duration: 0.25)) { photoVerdicts[photo.file] = verdict }
+        }
+    }
+
+    /// "Tohle nevypada jako spot" pod fotkou: proc a dve volby.
+    private func notSpotCard(_ item: NotSpotPhoto) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                if photos.count > 1, item.index < photos.count {
+                    bannerImage(item.index, photos[item.index])
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("This doesn't look like a spot", systemImage: "exclamationmark.triangle.fill")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.orange)
+                    Text(PhotoGate.addingNotice(item.reason))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            HStack(spacing: 8) {
+                Button { replacePhoto(item.file) } label: {
+                    Text("Choose another photo")
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 40)
+                        .background(Color.accentColor.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                Button { withAnimation(.snappy(duration: 0.25)) { shareChoice = .onlyMe } } label: {
+                    Text("Add just for me")
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 40)
+                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .foregroundStyle(.primary)
+            }
+            .font(.subheadline.weight(.bold))
+            .buttonStyle(.plain)
+            .multilineTextAlignment(.center)
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .transition(.opacity)
+    }
+
+    /// "Vybrat jinou fotku": tahle fotka pryc (i docasna kopie) a hned vyber fotek.
+    private func replacePhoto(_ file: URL) {
+        guard let i = photos.firstIndex(where: { $0.file == file }) else { return }
+        let photo = photos.remove(at: i)
+        photo.discard()
+        PhotoGate.forgetNew([file])
+        photoVerdicts[file] = nil
+        photoHashes[file] = nil
+        previews = [:]
+        Task { await loadPreviews() }
+        isPickingPhotos = true
     }
 
     // MARK: Duplicity
@@ -895,6 +1001,13 @@ struct PinPlacer: View {
             onExisting(id)
         }
     }
+}
+
+/// Fotka, ktera pri pridani nevypada jako spot.
+private struct NotSpotPhoto {
+    let index: Int
+    let file: URL
+    let reason: PhotoBlockReason
 }
 
 // MARK: - Casti

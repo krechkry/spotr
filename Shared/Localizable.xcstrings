@@ -1221,6 +1221,16 @@
         }
       }
     },
+    "Add just for me" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat jen pro mě"
+          }
+        }
+      }
+    },
     "Add more info" : {
       "localizations" : {
         "cs" : {
@@ -1883,6 +1893,16 @@
         }
       }
     },
+    "Checking the photo..." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroluju fotku…"
+          }
+        }
+      }
+    },
     "Chill" : {
       "localizations" : {
         "cs" : {
@@ -1929,6 +1949,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vybrat fotku"
+          }
+        }
+      }
+    },
+    "Choose another photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat jinou fotku"
           }
         }
       }
@@ -3576,12 +3606,12 @@
         }
       }
     },
-    "It looks like a room at home." : {
+    "It looks like the inside of a flat or an office." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vypadá to jako pokoj nebo byt."
+            "value" : "Vypadá to jako byt nebo kancelář zevnitř."
           }
         }
       }
@@ -3672,6 +3702,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
+          }
+        }
+      }
+    },
+    "Just for you, won't be public" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro tebe, nebude veřejný"
           }
         }
       }
@@ -3792,6 +3832,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odejít z %@?"
+          }
+        }
+      }
+    },
+    "Leave it out" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechat"
           }
         }
       }
@@ -4977,6 +5027,16 @@
         }
       }
     },
+    "Only photos of spots go public." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veřejně jdou jen fotky spotů."
+          }
+        }
+      }
+    },
     "Only you see it until it's filled in." : {
       "localizations" : {
         "cs" : {
@@ -5257,12 +5317,12 @@
         }
       }
     },
-    "Photos are shared smaller and without location data." : {
+    "Photos are shared smaller and without location data. Faces get blurred in the public version." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotky se sdílí zmenšené a bez polohy."
+            "value" : "Fotky se sdílí zmenšené a bez polohy. Obličeje se ve veřejné verzi rozmažou."
           }
         }
       }
@@ -5287,12 +5347,12 @@
         }
       }
     },
-    "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data." : {
+    "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data. Faces get blurred in the public version." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotky z importované mapy zůstanou jen u tebe. Sdílí se jen tvoje vlastní fotky, zmenšené a bez polohy."
+            "value" : "Fotky z importované mapy zůstanou jen u tebe. Sdílí se jen tvoje vlastní fotky, zmenšené a bez polohy. Obličeje se ve veřejné verzi rozmažou."
           }
         }
       }
@@ -5557,12 +5617,42 @@
         }
       }
     },
+    "Remove the photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat fotku"
+          }
+        }
+      }
+    },
+    "Remove those photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odebrat ty fotky"
+          }
+        }
+      }
+    },
     "Thanks. Reported, and the rider is blocked for you." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Díky. Nahlášeno a jezdec je u tebe zablokovaný."
+          }
+        }
+      }
+    },
+    "The photo is mostly people. Take a photo of the spot itself." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na fotce jsou hlavně lidi. Vyfoť samotný spot."
           }
         }
       }
@@ -9462,12 +9552,12 @@
         }
       }
     },
-    "Spots are public by default, so everyone can find them. Turn this on to keep it for yourself or your crew." : {
+    "Spots are public by default, so everyone can find them. Faces in the photos get blurred in the public version. Turn this on to keep it for yourself or your crew." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spoty jsou veřejné, ať je najde každý. Zapni, když si ho chceš nechat pro sebe nebo pro crew."
+            "value" : "Spoty jsou veřejné, ať je najde každý. Obličeje na fotkách se ve veřejné verzi rozmažou. Zapni, když si ho chceš nechat pro sebe nebo pro crew."
           }
         }
       }
