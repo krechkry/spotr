@@ -178,6 +178,18 @@ enum PhotoCheckRules {
     /// Od tolika uz to je selfie i se spotem v pozadi.
     static let selfieFaceArea = 0.2
 
+    // MARK: Text pres velkou cast obrazku (od 2026-12-02)
+    // Krystof: filtr pustil ulozeny obrazek ze Spotify Wrapped (velky fialovy text "75" na tmavem pozadi).
+    // Vision rozpoznani textu (`VNRecognizeTextRequest`, presny rezim): radky textu jako podil plochy obrazku.
+    // Spotify: 0,20 (stitky jen document a screenshot 0,44, pod prahy). Na 484 fotkach spotu: nejvys 0,11
+    // (nadrazi s cedulemi, schody se znakem spotu), bez znaku spotu nejvys 0,10 (velka cedule knihkupectvi).
+    // Graffiti na spotech 0,04. Fotka se znakem spotu (graffiti, schody, zabradli...) text vubec neresi.
+
+    /// Text zabira aspon tolik obrazku a fotka nema znak spotu: grafika, ne fotka spotu.
+    static let graphicTextArea = 0.18
+    /// Od tolika je to sporne (moderator se podiva).
+    static let unsureTextArea = 0.12
+
     /// Rozhodnuti: ok, blok s duvodem, nebo sporne (projde, podiva se moderator).
     /// - Parameters:
     ///   - labels: stitky z Vision a jejich jistota (0 az 1).
@@ -185,9 +197,22 @@ enum PhotoCheckRules {
     ///   - isScreenshot: fotka je podle metadat screenshot (`ScreenshotHint`).
     ///   - largestPerson: nejvetsi postava jako podil plochy obrazku.
     ///   - peopleArea: vsechny postavy dohromady.
+    ///   - textArea: radky rozpoznaneho textu jako podil plochy obrazku.
+    ///   - noCameraInfo: original nema zadne EXIF udaje fotoaparatu (`PhotoOrigin.noCamera`).
     static func decide(labels: [String: Float], largestFace: Double = 0, isScreenshot: Bool = false,
-                       largestPerson: Double = 0, peopleArea: Double = 0) -> PhotoVerdict {
+                       largestPerson: Double = 0, peopleArea: Double = 0,
+                       textArea: Double = 0, noCameraInfo: Bool = false) -> PhotoVerdict {
         if isScreenshot { return .blocked(.screenshot) }
+        let verdict = decideContent(labels: labels, largestFace: largestFace, largestPerson: largestPerson,
+                                    peopleArea: peopleArea, textArea: textArea)
+        // Bez udaju fotoaparatu (ulozeny obrazek z jine appky, stazena fotka): aspon sporne.
+        if verdict == .ok && noCameraInfo { return .unsure(.screenshot) }
+        return verdict
+    }
+
+    /// Rozhodnuti podle obsahu obrazku (stitky, obliceje, postavy, text).
+    private static func decideContent(labels: [String: Float], largestFace: Double, largestPerson: Double,
+                                      peopleArea: Double, textArea: Double) -> PhotoVerdict {
         if largestFace >= selfieFaceArea { return .blocked(.portrait) }
         let looksLikeSpot = spotLabels.contains { (labels[$0] ?? 0) >= rescueThreshold }
         let mostlyPeople = largestPerson >= mainPersonArea || peopleArea >= mainPeopleArea
@@ -203,8 +228,11 @@ enum PhotoCheckRules {
         if largestFace >= portraitFaceArea { return .blocked(.portrait) }
         // Nejsilnejsi duvod vyhrava (fotka s jidlem na stole v kuchyni = jidlo).
         if let reason = strongestGroup(labels, margin: 0) { return .blocked(reason) }
+        // Hodne textu bez znaku spotu: grafika (ulozeny obrazek z appky, plakat, citat).
+        if textArea >= graphicTextArea { return .blocked(.document) }
         // Sporne: tesne pod prahy.
         if largestPerson >= unsurePersonArea { return .unsure(.people) }
+        if textArea >= unsureTextArea { return .unsure(.document) }
         if looksLikeHomeInterior(labels, factor: unsureIndoorFactor) { return .unsure(.home) }
         if let reason = strongestGroup(labels, margin: unsureMargin) { return .unsure(reason) }
         return .ok
@@ -224,10 +252,30 @@ enum PhotoCheckRules {
     }
 }
 
+/// Odkud fotka je podle metadat originalu (ulozena kopie v `PhotoStore` metadata nema).
+enum PhotoOrigin: Equatable {
+    /// Ma EXIF udaje fotoaparatu (znacka, model nebo expozice): fotka z fotaku.
+    case camera
+    /// Screenshot (blok, `ScreenshotHint`).
+    case screenshot
+    /// Zadne udaje fotoaparatu: ulozeny obrazek z jine appky, stazena nebo preposlana fotka. Sporne.
+    case noCamera
+
+    static func classify(userComment: String?, cameraMake: String?, cameraModel: String?, hasExposure: Bool,
+                         width: Int, height: Int) -> PhotoOrigin {
+        if ScreenshotHint.isScreenshot(userComment: userComment, cameraMake: cameraMake, width: width, height: height) {
+            return .screenshot
+        }
+        let hasCamera = [cameraMake, cameraModel].contains { !($0 ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+        return hasCamera || hasExposure ? .camera : .noCamera
+    }
+}
+
 /// Screenshot podle metadat fotky. PHAsset (`mediaSubtypes.photoScreenshot`) by potreboval pristup ke galerii,
 /// o ktery si Spotr schvalne nerika (vyber fotek bezi mimo appku), proto metadata:
-/// iPhone zapisuje do EXIF komentare "Screenshot". Jinak PNG bez fotoaparatu (Make) s presnymi rozmery displeje.
-/// Rozmery jen u PNG: na Krystofove testovaci mape byla obycejna zmensena fotka 1334 x 750 (jako iPhone 8).
+/// iPhone zapisuje do EXIF komentare "Screenshot". Jinak obrazek bez fotoaparatu (Make) s presnymi rozmery displeje.
+/// Od 2026-12-02 i JPEG a HEIC (drive jen PNG): Krystofovi prosel obrazek ze Spotify Wrapped, JPEG 1080 x 1920
+/// bez EXIF. Zmensena fotka z importovane mapy (1334 x 750) se tim taky oznaci, do komunity ale nejde nikdy.
 enum ScreenshotHint {
     /// Rozmery displeju iPhonu v pixelech (sirka x vyska na vysku).
     static let screenSizes: Set<[Int]> = [
@@ -236,10 +284,9 @@ enum ScreenshotHint {
         [1206, 2622], [1320, 2868], [1260, 2736],
     ]
 
-    static func isScreenshot(userComment: String?, cameraMake: String?, width: Int, height: Int, isPNG: Bool) -> Bool {
+    static func isScreenshot(userComment: String?, cameraMake: String?, width: Int, height: Int) -> Bool {
         if let userComment, userComment.localizedCaseInsensitiveContains("screenshot") { return true }
         if let cameraMake, !cameraMake.trimmingCharacters(in: .whitespaces).isEmpty { return false }
-        guard isPNG else { return false }
         return screenSizes.contains([min(width, height), max(width, height)])
     }
 }

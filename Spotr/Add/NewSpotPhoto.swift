@@ -14,8 +14,11 @@ struct NewSpotPhoto {
     let coordinate: CLLocationCoordinate2D?
     /// Kdy byla fotka vyfocena (jen k serazeni vic fotek).
     var date: Date? = nil
+    /// Odkud fotka je podle metadat originalu: fotak, screenshot, nebo obrazek bez udaju fotoaparatu.
+    var origin: PhotoOrigin = .camera
+
     /// Screenshot podle metadat (nema smysl radit "zapni polohu").
-    var isScreenshot = false
+    var isScreenshot: Bool { origin == .screenshot }
 
     /// Docasna slozka pro fotky, ze kterych se zrovna dela spot.
     static let tempFolder: URL = {
@@ -32,7 +35,7 @@ struct NewSpotPhoto {
                 thumbnail: PhotoLocation.thumbnail(of: file),
                 coordinate: PhotoLocation.coordinate(in: file),
                 date: PhotoLocation.captureDate(in: file),
-                isScreenshot: CGImageSourceCreateWithURL(file as CFURL, nil).map(PhotoStore.isScreenshot) ?? false
+                origin: CGImageSourceCreateWithURL(file as CFURL, nil).map(PhotoStore.origin) ?? .camera
             )
             // Fotka s polohou: poloha u fotek je zapnuta, tip "Zapni polohu" neni potreba.
             if photo.coordinate != nil { PhotoLocationGuide.noteLocatedPhoto() }

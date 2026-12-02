@@ -157,15 +157,64 @@ final class PhotoCheckTests: XCTestCase {
     // MARK: Screenshot z metadat
 
     func testScreenshotHint() {
-        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: "Screenshot", cameraMake: nil, width: 100, height: 100, isPNG: false))
-        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 1179, height: 2556, isPNG: true))
-        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 2556, height: 1179, isPNG: true))
+        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: "Screenshot", cameraMake: nil, width: 100, height: 100))
+        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 1179, height: 2556))
+        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 2556, height: 1179))
         // Fotka z telefonu: fotoaparat je v metadatech.
-        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: "Apple", width: 1179, height: 2556, isPNG: true))
-        // Zmensena fotka bez metadat s rozmery jako iPhone 8 (skutecny pripad z testovaci mapy) projde.
-        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 1334, height: 750, isPNG: false))
-        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 1600, height: 1200, isPNG: true))
-        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: "Apple", width: 4032, height: 3024, isPNG: false))
+        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: "Apple", width: 1179, height: 2556))
+        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 1600, height: 1200))
+        XCTAssertFalse(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: "Apple", width: 4032, height: 3024))
+    }
+
+    /// Krystofuv pripad (2026-12-02): ulozeny obrazek ze Spotify Wrapped, JPEG 1080 x 1920 bez EXIF fotoaparatu.
+    func testSavedAppImageInScreenSizeIsScreenshot() {
+        XCTAssertTrue(ScreenshotHint.isScreenshot(userComment: nil, cameraMake: nil, width: 1080, height: 1920))
+        XCTAssertEqual(PhotoOrigin.classify(userComment: nil, cameraMake: nil, cameraModel: nil, hasExposure: false,
+                                            width: 1080, height: 1920), .screenshot)
+        // Fotka z iPhonu ve stejnych rozmerech (orezana) ma znacku: neni screenshot.
+        XCTAssertEqual(PhotoOrigin.classify(userComment: nil, cameraMake: "Apple", cameraModel: "iPhone 14 Pro", hasExposure: true,
+                                            width: 1080, height: 1920), .camera)
+    }
+
+    func testPhotoOrigin() {
+        XCTAssertEqual(PhotoOrigin.classify(userComment: nil, cameraMake: "Apple", cameraModel: "iPhone 14 Pro", hasExposure: true,
+                                            width: 4032, height: 3024), .camera)
+        // Staci jeden udaj fotoaparatu (nektere appky znacku smazou, expozice zustane).
+        XCTAssertEqual(PhotoOrigin.classify(userComment: nil, cameraMake: nil, cameraModel: nil, hasExposure: true,
+                                            width: 4032, height: 3024), .camera)
+        XCTAssertEqual(PhotoOrigin.classify(userComment: nil, cameraMake: " ", cameraModel: "Pixel 8", hasExposure: false,
+                                            width: 4000, height: 3000), .camera)
+        // Zadny udaj fotoaparatu: stazeny nebo ulozeny obrazek.
+        XCTAssertEqual(PhotoOrigin.classify(userComment: nil, cameraMake: nil, cameraModel: nil, hasExposure: false,
+                                            width: 1600, height: 1200), .noCamera)
+    }
+
+    func testNoCameraInfoIsUnsure() {
+        // Jinak by prosla: aspon sporne, moderator se podiva.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["stairs": 0.9], noCameraInfo: true), .unsure(.screenshot))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: [:], noCameraInfo: true), .unsure(.screenshot))
+        // Blok a jine sporne maji prednost.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["food": 0.9], noCameraInfo: true), .blocked(.food))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: [:], largestPerson: 0.15, noCameraInfo: true), .unsure(.people))
+        // S udaji fotoaparatu beze zmeny.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["stairs": 0.9]), .ok)
+    }
+
+    // MARK: Text pres velkou cast obrazku
+
+    func testBigTextIsGraphic() {
+        // Spotify Wrapped na Macu: text 0,20, stitky document a screenshot 0,44.
+        let spotify: [String: Float] = ["document": 0.44, "screenshot": 0.44, "sign": 0.07]
+        XCTAssertEqual(PhotoCheckRules.decide(labels: spotify, textArea: 0.20), .blocked(.document))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: [:], textArea: 0.14), .unsure(.document))
+    }
+
+    func testSignsAndGraffitiOnSpotsPass() {
+        // Velka cedule knihkupectvi bez znaku spotu (nejvic textu na 484 spotech bez znaku spotu).
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["structure": 0.53, "outdoor": 0.48, "building": 0.48], textArea: 0.104), .ok)
+        // Graffiti nebo cedule na spotu: znak spotu, text se neresi vubec.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["graffiti": 0.69, "art": 0.69], textArea: 0.5), .ok)
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["stairs": 0.76, "structure": 0.77], textArea: 0.3), .ok)
     }
 
     // MARK: Overeno na miste

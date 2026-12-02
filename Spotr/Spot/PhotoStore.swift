@@ -50,24 +50,32 @@ enum PhotoStore {
             delete([id])
             return nil
         }
-        // Screenshot jde poznat jen z originalu (ulozena kopie metadata nema): zapamatovat si to pro komunitu.
-        if isScreenshot(source) { PhotoFacts.markScreenshot(id) }
+        // Screenshot a obrazek bez fotoaparatu jdou poznat jen z originalu (ulozena kopie metadata nema):
+        // zapamatovat si to pro komunitu.
+        switch origin(source) {
+        case .screenshot: PhotoFacts.markScreenshot(id)
+        case .noCamera: PhotoFacts.markNoCamera(id)
+        case .camera: break
+        }
         PhotoFacts.markOrigin(id, imported: imported)
         return id
     }
 
-    /// Screenshot podle metadat originalu (`ScreenshotHint`).
-    static func isScreenshot(_ source: CGImageSource) -> Bool {
-        guard let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else { return false }
+    /// Odkud fotka je podle metadat originalu (`PhotoOrigin`, `ScreenshotHint`). Bez metadat vubec: bez fotoaparatu.
+    static func origin(_ source: CGImageSource) -> PhotoOrigin {
+        let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
         let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any]
         let tiff = props[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
         let width = (props[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue ?? 0
         let height = (props[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue ?? 0
-        return ScreenshotHint.isScreenshot(
+        let exposure = [kCGImagePropertyExifExposureTime, kCGImagePropertyExifFNumber, kCGImagePropertyExifISOSpeedRatings]
+            .contains { exif?[$0] != nil }
+        return PhotoOrigin.classify(
             userComment: exif?[kCGImagePropertyExifUserComment] as? String,
             cameraMake: tiff?[kCGImagePropertyTIFFMake] as? String,
-            width: width, height: height,
-            isPNG: (CGImageSourceGetType(source) as String?) == UTType.png.identifier
+            cameraModel: tiff?[kCGImagePropertyTIFFModel] as? String,
+            hasExposure: exposure,
+            width: width, height: height
         )
     }
 

@@ -876,7 +876,7 @@ struct PinPlacer: View {
     /// Projde nove fotky (Vision v telefonu, screenshot z metadat). Bezi na pozadi, formular jde vyplnovat dal.
     private func checkPhotos() async {
         for photo in photos where photoVerdicts[photo.file] == nil {
-            let verdict = await PhotoGate.verdict(newPhoto: photo.file, isScreenshot: photo.isScreenshot)
+            let verdict = await PhotoGate.verdict(newPhoto: photo.file, origin: photo.origin)
             withAnimation(.snappy(duration: 0.25)) { photoVerdicts[photo.file] = verdict }
         }
     }

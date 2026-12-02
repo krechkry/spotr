@@ -36,6 +36,10 @@ struct PhotoFilterTestView: View {
                                 Label(reason.why, systemImage: "eye.slash.fill")
                                     .font(.footnote.weight(.bold))
                                     .foregroundStyle(.orange)
+                            } else if let reason = row.verdict.unsureReason {
+                                Label("Unsure (\(reason.rawValue)), moderator checks", systemImage: "questionmark.circle.fill")
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundStyle(.yellow)
                             } else {
                                 Label("OK", systemImage: "checkmark.circle.fill")
                                     .font(.footnote.weight(.bold))
@@ -53,8 +57,9 @@ struct PhotoFilterTestView: View {
     }
 
     private var summary: String {
-        let blocked = rows.filter { $0.verdict != .ok }.count
-        return (isRunning ? "Checking... " : "") + "\(rows.count) photos, \(rows.count - blocked) OK, \(blocked) blocked"
+        let blocked = rows.filter { $0.verdict.reason != nil }.count
+        let unsure = rows.filter { $0.verdict.unsureReason != nil }.count
+        return (isRunning ? "Checking... " : "") + "\(rows.count) photos, \(rows.count - blocked - unsure) OK, \(unsure) unsure, \(blocked) blocked"
     }
 
     private func run() async {
@@ -65,14 +70,17 @@ struct PhotoFilterTestView: View {
         for file in files {
             let row = await Task.detached(priority: .userInitiated) { () -> Row in
                 let source = CGImageSourceCreateWithURL(file as CFURL, nil)
-                let screenshot = source.map(PhotoStore.isScreenshot) ?? false
+                let origin = source.map(PhotoStore.origin) ?? .camera
                 let analysis = PhotoGate.analyze(file)
-                let verdict: PhotoVerdict = screenshot ? .blocked(.screenshot) : (analysis?.verdict ?? .ok)
+                let verdict: PhotoVerdict = origin == .screenshot ? .blocked(.screenshot)
+                    : (analysis?.verdict(noCameraInfo: origin == .noCamera) ?? .ok)
                 let top = (analysis?.labels ?? [:]).sorted { $0.value > $1.value }.prefix(4)
                     .map { "\($0.key) \(String(format: "%.2f", $0.value))" }.joined(separator: ", ")
                 let face = (analysis?.largestFace ?? 0) > 0 ? ", face \(String(format: "%.2f", analysis!.largestFace))" : ""
+                let text = (analysis?.textArea ?? 0) > 0 ? ", text \(String(format: "%.2f", analysis!.textArea))" : ""
+                let camera = origin == .camera ? "" : ", \(origin == .screenshot ? "screenshot" : "no camera EXIF")"
                 return Row(id: file.lastPathComponent, image: PhotoLocation.thumbnail(of: file, maxPixels: 160), verdict: verdict,
-                           labels: analysis == nil ? "Vision failed" : top + face)
+                           labels: analysis == nil ? "Vision failed" : top + face + text + camera)
             }.value
             rows.append(row)
         }

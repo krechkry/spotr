@@ -8,6 +8,8 @@ import CoreML
 enum PhotoFacts {
     struct Fact: Codable {
         var screenshot: Bool?
+        /// Original nemel zadne udaje fotoaparatu (`PhotoOrigin.noCamera`, od 2026-12-02).
+        var noCamera: Bool?
         /// Fotka pridana v appce (z galerie, fotaku, Sdilet > Spotr).
         var own: Bool?
         /// Fotka z importovane mapy (cizi, do komunity nikdy).
@@ -17,7 +19,7 @@ enum PhotoFacts {
     }
 
     /// Verze pravidel: po zmene prahu se fotky zkontroluji znovu.
-    static let rulesVersion = 3
+    static let rulesVersion = 4
 
     private static let lock = NSLock()
     private static let file = PhotoStore.folder.appendingPathComponent("photo-facts.json")
@@ -48,6 +50,10 @@ enum PhotoFacts {
     }
 
     static func isScreenshot(_ id: String) -> Bool { fact(id)?.screenshot == true }
+
+    static func markNoCamera(_ id: String) {
+        update { $0[id, default: Fact()].noCamera = true }
+    }
 
     static func markOrigin(_ id: String, imported: Bool) {
         update {
@@ -80,10 +86,11 @@ enum PhotoGate {
         if let cached = PhotoFacts.cachedVerdict(id) { return cached }
         let url = PhotoStore.url(for: id, .full)
         let screenshot = PhotoFacts.isScreenshot(id)
+        let noCamera = PhotoFacts.fact(id)?.noCamera == true
         let result = await Task.detached(priority: .userInitiated) { () -> PhotoVerdict? in
             if screenshot { return .blocked(.screenshot) }
             guard let analysis = analyze(url) else { return nil }
-            return analysis.verdict
+            return analysis.verdict(noCameraInfo: noCamera)
         }.value
         // Kdyz se rozpoznani nepovede (fotka jeste neni stazena, chyba Vision), fotka projde a nic se nezapamatuje.
         guard let result else { return .ok }
@@ -118,9 +125,12 @@ enum PhotoGate {
         /// Nejvetsi postava a vsechny postavy dohromady (podil plochy obrazku).
         var largestPerson: Double = 0
         var peopleArea: Double = 0
+        /// Radky rozpoznaneho textu jako podil plochy obrazku (jen u fotek bez znaku spotu, jinak 0).
+        var textArea: Double = 0
 
-        var verdict: PhotoVerdict {
-            PhotoCheckRules.decide(labels: labels, largestFace: largestFace, largestPerson: largestPerson, peopleArea: peopleArea)
+        func verdict(noCameraInfo: Bool) -> PhotoVerdict {
+            PhotoCheckRules.decide(labels: labels, largestFace: largestFace, largestPerson: largestPerson, peopleArea: peopleArea,
+                                   textArea: textArea, noCameraInfo: noCameraInfo)
         }
     }
 
@@ -132,9 +142,13 @@ enum PhotoGate {
         let faces = VNDetectFaceRectanglesRequest()
         let humans = VNDetectHumanRectanglesRequest()
         humans.upperBodyOnly = false
+        // Text (od 2026-12-02): presny rezim, rychly cte "1111" a "llll" v kazdem zabradli.
+        let text = VNRecognizeTextRequest()
+        text.recognitionLevel = .accurate
+        text.usesLanguageCorrection = true
         #if targetEnvironment(simulator)
         // Simulator nema Neural Engine ani GPU pro Vision ("Failed to create espresso context"): jen procesor.
-        for request in [classify, faces, humans] as [VNRequest] {
+        for request in [classify, faces, humans, text] as [VNRequest] {
             for (stage, devices) in (try? request.supportedComputeStageDevices) ?? [:] {
                 if let cpu = devices.first(where: { if case .cpu = $0 { return true } else { return false } }) {
                     request.setComputeDevice(cpu, for: stage)
@@ -142,9 +156,10 @@ enum PhotoGate {
             }
         }
         #endif
+        // Original z fotaku je ulozeny nalezato s priznakem otoceni: Vision ho musi videt tak, jak byl vyfocen.
+        let handler = VNImageRequestHandler(cgImage: image, orientation: orientation(of: source), options: [:])
         do {
-            // Original z fotaku je ulozeny nalezato s priznakem otoceni: Vision ho musi videt tak, jak byl vyfocen.
-            try VNImageRequestHandler(cgImage: image, orientation: orientation(of: source), options: [:]).perform([classify, faces, humans])
+            try handler.perform([classify, faces, humans])
         } catch {
             print("Photo check failed: \(error)")
             return nil
@@ -155,7 +170,23 @@ enum PhotoGate {
         }
         let largestFace = (faces.results ?? []).map { Double($0.boundingBox.width * $0.boundingBox.height) }.max() ?? 0
         let people = (humans.results ?? []).map { Double($0.boundingBox.width * $0.boundingBox.height) }
-        return Analysis(labels: labels, largestFace: largestFace, largestPerson: people.max() ?? 0, peopleArea: people.reduce(0, +))
+        var analysis = Analysis(labels: labels, largestFace: largestFace, largestPerson: people.max() ?? 0, peopleArea: people.reduce(0, +))
+        // Text jen u fotek bez znaku spotu (u nich se pravidlo textu nepouziva): setri cas u bezne fotky spotu.
+        if !PhotoCheckRules.spotLabels.contains(where: { (labels[$0] ?? 0) >= PhotoCheckRules.rescueThreshold }),
+           (try? handler.perform([text])) != nil {
+            analysis.textArea = textArea(text.results ?? [])
+        }
+        return analysis
+    }
+
+    /// Plocha radku textu (podil obrazku). Jen radky s aspon dvema pismeny nebo cislicemi a rozumnou jistotou.
+    static func textArea(_ lines: [VNRecognizedTextObservation]) -> Double {
+        let area = lines.reduce(0.0) { sum, line in
+            guard let best = line.topCandidates(1).first, best.confidence >= 0.3,
+                  best.string.filter({ $0.isLetter || $0.isNumber }).count >= 2 else { return sum }
+            return sum + Double(line.boundingBox.width * line.boundingBox.height)
+        }
+        return min(area, 1)
     }
 
     /// Otoceni fotky z EXIF (1 = rovne). Kopie v `PhotoStore` uz jsou prekreslene rovne.
@@ -172,13 +203,13 @@ enum PhotoGate {
 
     /// Kontrola nove fotky pri pridani (docasny original, jeste neni v `PhotoStore`).
     /// Screenshot se pozna z metadat, zbytek Vision. Kdyz rozpoznani selze, fotka projde.
-    static func verdict(newPhoto file: URL, isScreenshot: Bool) async -> PhotoVerdict {
-        if isScreenshot { return .blocked(.screenshot) }
+    static func verdict(newPhoto file: URL, origin: PhotoOrigin) async -> PhotoVerdict {
+        if origin == .screenshot { return .blocked(.screenshot) }
         let task: Task<PhotoVerdict, Never> = newLock.withLock {
             if let running = newChecks[file] { return running }
             let task = Task.detached(priority: .userInitiated) { () -> PhotoVerdict in
                 guard let analysis = analyze(file) else { return .ok }
-                return analysis.verdict
+                return analysis.verdict(noCameraInfo: origin == .noCamera)
             }
             newChecks[file] = task
             return task
@@ -189,7 +220,7 @@ enum PhotoGate {
     /// Vysledky pro vic novych fotek (po jedne, at Vision nebezi stokrat najednou).
     static func verdicts(newPhotos photos: [NewSpotPhoto]) async -> [URL: PhotoVerdict] {
         var result: [URL: PhotoVerdict] = [:]
-        for photo in photos { result[photo.file] = await verdict(newPhoto: photo.file, isScreenshot: photo.isScreenshot) }
+        for photo in photos { result[photo.file] = await verdict(newPhoto: photo.file, origin: photo.origin) }
         return result
     }
 

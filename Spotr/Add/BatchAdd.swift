@@ -349,7 +349,7 @@ struct BatchAddView: View {
     private func checkPhotos() async {
         // Kontrola zacala uz po vyberu fotek (`PhotoGate.prefetch`), tady se vysledky jen vezmou.
         for photo in request.photos where verdicts[photo.file] == nil {
-            let verdict = await PhotoGate.verdict(newPhoto: photo.file, isScreenshot: photo.isScreenshot)
+            let verdict = await PhotoGate.verdict(newPhoto: photo.file, origin: photo.origin)
             withAnimation(.snappy(duration: 0.25)) { verdicts[photo.file] = verdict }
         }
     }
