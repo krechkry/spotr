@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Čistší otázka na duplicitní spot (2026-12-02)
+- Při přidání z fotky Spotr napřed zkontroluje, jestli už spot neexistuje. Když ano, ukáže jen otázku "Není to tenhle spot?" nad mapou, bez přidávacího formuláře pod ní.
+- Formulář přidání vyjede až po "Ne, je to jiný spot", nebo rovnou, když žádný podobný spot není. Po "Ano, je to on" se formulář vůbec neotevře.
+- Při přidání bez fotky se Spotr zeptá až při Uložit, přímo v panelu dole místo formuláře.
+
 ## Duplicitní spoty a Nesdílet veřejně na konci (build 17, 2026-12-02)
 - Když přidáváš spot na místo, kde už spot je (do 40 m), nebo ze stejné fotky jako jiný spot, Spotr se zeptá "Není to tenhle spot?" (nebo "jeden z těchto spotů?") s fotkou, názvem, typem a vzdáleností.
 - Ano, je to on: nový spot nevznikne. Tvoje fotky se přidají k tvému spotu, u spotu od někoho jiného jdou autorovi ke schválení. Pak se otevře karta spotu. Stejná fotka, kterou spot už má, se znovu nepřidá.
