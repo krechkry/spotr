@@ -382,8 +382,8 @@ struct PublishSheet: View {
                         }
                     } footer: {
                         Text(ownPhotos.count == spot.photoIDs.count
-                             ? "Photos are shared smaller and without location data."
-                             : "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data.")
+                             ? "Photos are shared smaller and without location data. Faces get blurred in the public version."
+                             : "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data. Faces get blurred in the public version.")
                     }
                 }
 

@@ -532,7 +532,7 @@ final class Community {
         if failed, !spots.isEmpty { print("Some public changes will retry later") }
     }
 
-    /// Nahraje fotku do verejne databaze (mensi kopie 1200 px, bez GPS).
+    /// Nahraje fotku do verejne databaze (mensi kopie 1200 px, bez GPS, s rozmazanymi obliceji).
     /// - Parameter ownerID: vlastnik spotu, kdyz jde o cizi spot (dostane ji ke schvaleni). Prazdne = muj spot.
     private func uploadPhoto(_ id: String, spotID: UUID, ownerID: String, anonymous: Bool, geohash: String) async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "public-\(id)", directoryHint: .isDirectory)
@@ -541,6 +541,8 @@ final class Community {
         let full = folder.appending(path: "full.jpg"), thumb = folder.appending(path: "thumb.jpg")
         guard PhotoStore.writeCopy(id, maxPixels: PhotoStore.publicSize, quality: 0.72, to: full) else { throw CKError(.assetFileNotFound) }
         try? FileManager.default.copyItem(at: PhotoStore.url(for: id, .thumb), to: thumb)
+        // Obliceje (i hlavy postav) se ve verejne verzi a nahledu rozmazou, moje kopie zustava puvodni.
+        await Task.detached(priority: .utility) { FaceBlur.blurFile(full, alsoIn: [thumb]) }.value
         let record = CKRecord(recordType: PublicRecord.photo, recordID: CKRecord.ID(recordName: PublicRecord.photoName(id)))
         record["spotID"] = spotID.uuidString
         record["spotOwnerID"] = ownerID

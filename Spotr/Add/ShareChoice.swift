@@ -86,7 +86,7 @@ struct ShareChoiceSection: View {
             VStack(alignment: .leading, spacing: 6) {
                 ShareChoiceRow(choice: $choice)
                 Text(choice.isPublic
-                     ? "Spots are public by default, so everyone can find them. Turn this on to keep it for yourself or your crew."
+                     ? "Spots are public by default, so everyone can find them. Faces in the photos get blurred in the public version. Turn this on to keep it for yourself or your crew."
                      : "Only you, or only the crew you pick, will see this spot.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
