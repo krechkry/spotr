@@ -24,6 +24,8 @@ struct ContentView: View {
 
     // Pridani spotu (krok 1.3)
     @State private var addRequest: AddRequest?
+    /// Pridani ceka na odpoved "Neni to tenhle spot?" (pridavaci okno se jeste neotevrelo).
+    @State private var pendingDuplicate: PendingDuplicate?
     @State private var isPickingPhoto = false
     @State private var pickedItems: [PhotosPickerItem] = []
     @State private var isLoadingPhoto = false
@@ -152,6 +154,24 @@ struct ContentView: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+        // Duplicita jeste pred pridavacim oknem: samostatna otazka nad mapou.
+        .sheet(item: $pendingDuplicate) { pending in
+            DuplicateSheet(question: pending.question) { id, addPhotos in
+                pendingDuplicate = nil
+                Task {
+                    let request = pending.request
+                    await DuplicateActions.useExisting(id, photos: request.allPhotos, hashes: request.photoHashes,
+                                                       pool: request.duplicatePool ?? [], addPhotos: addPhotos, in: context)
+                    finishExisting(id)
+                }
+            } onNo: {
+                pendingDuplicate = nil
+                var request = pending.request
+                request.duplicatesDeclined = true
+                // Az sheet zmizi, vyjede pridavaci okno.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { present(request) }
+            }
+        }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
         .sheet(item: $importRequest) { request in
             ImportSheet(initialFile: request.file, initialLink: request.link) { summary in
@@ -236,11 +256,7 @@ struct ContentView: View {
                 } onExisting: { id in
                     // Duplicita: novy spot nevznikl, ukaze se ten, ktery uz na mape je.
                     withAnimation(.smooth(duration: 0.3)) { addRequest = nil }
-                    if placeQueue.isEmpty {
-                        showExistingSpot(id)
-                    } else {
-                        placeNextFromQueue()
-                    }
+                    finishExisting(id)
                 }
                 .id(request.id)
                 .transition(.move(edge: .bottom))
@@ -395,6 +411,10 @@ struct ContentView: View {
             if let spot = spots.first(where: { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }) {
                 let meters = i + 2 < args.count ? Double(args[i + 2]) ?? 1200 : 1200
                 mapFocus = MapFocus(region: MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: meters, longitudinalMeters: meters))
+                // S `-addSpot`: pridani bez fotky rovnou na tomhle spotu (zkouseni otazky pri Ulozit).
+                if args.contains("-addSpot") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { startAdding(photo: nil) }
+                }
             }
         } else if let i = args.firstIndex(of: "-openSpotNamed"), i + 1 < args.count {
             // `-openSpotNamed <text>`: karta prvniho spotu, jehoz jmeno obsahuje text (napr. komunitni spot z `-demoCommunity`).
@@ -681,9 +701,42 @@ struct ContentView: View {
         if selectedID != nil {
             // Karta je nad vsim, musi napred zmizet.
             selectedID = nil
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { present(request) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { checkThenPresent(request) }
         } else {
-            present(request)
+            checkThenPresent(request)
+        }
+    }
+
+    /// Napred kontrola shody (blizky spot nebo stejna fotka), az pak pridavaci okno. Shoda = jen otazka
+    /// "Neni to tenhle spot?" nad mapou, pridavaci okno vyjede az po "Ne". Bez fotky se poloha zna
+    /// az po posunuti pinu: tam se appka zepta pri Ulozit (primo v panelu).
+    private func checkThenPresent(_ request: AddRequest) {
+        let photos = request.allPhotos
+        guard !photos.isEmpty else { return present(request) }
+        isLoadingPhoto = true
+        Task {
+            let check = await DuplicatePrecheck.run(
+                photos: photos, known: request.known, reference: request.photo?.coordinate ?? request.fallbackRegion.center
+            )
+            isLoadingPhoto = false
+            var request = request
+            request.duplicatePool = check.pool
+            request.photoHashes = check.hashes
+            if check.candidates.isEmpty {
+                present(request)
+            } else {
+                if isMenuOpen { setMenu(open: false) }
+                pendingDuplicate = PendingDuplicate(request: request, question: check.question(known: request.known, photos: photos))
+            }
+        }
+    }
+
+    /// Po "Ano, je to on": dalsi fotka z fronty, nebo mapa na existujici spot s kartou.
+    private func finishExisting(_ id: UUID) {
+        if placeQueue.isEmpty {
+            showExistingSpot(id)
+        } else {
+            placeNextFromQueue()
         }
     }
 
@@ -694,7 +747,7 @@ struct ContentView: View {
     }
 
     private func takeSharedPhoto() {
-        guard addRequest == nil, batchRequest == nil, choosingBatch == nil, !isLoadingPhoto else { return }
+        guard addRequest == nil, pendingDuplicate == nil, batchRequest == nil, choosingBatch == nil, !isLoadingPhoto else { return }
         let files = SharedInbox.takeNewest(into: NewSpotPhoto.tempFolder)
         guard !files.isEmpty else { return }
         isLoadingPhoto = true
@@ -785,7 +838,7 @@ struct ContentView: View {
 
     /// Dalsi fotka bez polohy na rucni umisteni.
     private func placeNextFromQueue() {
-        guard addRequest == nil, !placeQueue.isEmpty else { return }
+        guard addRequest == nil, pendingDuplicate == nil, !placeQueue.isEmpty else { return }
         let next = placeQueue.removeFirst()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { startAdding(photo: next) }
     }
@@ -1111,4 +1164,11 @@ private struct CrewEvents: ViewModifier {
                 if let id = filter.crewID, !ids.contains(id) { filter.crewID = nil }
             }
     }
+}
+
+/// Pridani, ktere ceka na odpoved "Neni to tenhle spot?".
+struct PendingDuplicate: Identifiable {
+    let id = UUID()
+    let request: AddRequest
+    let question: DuplicateQuestion
 }

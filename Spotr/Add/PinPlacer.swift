@@ -15,6 +15,11 @@ struct AddRequest: Identifiable {
     var nearby: [SpotPin]
     /// Vsechny spoty v telefonu (moje i verejne od ostatnich), at jde poznat duplicita (`DuplicateCheck`).
     var known: [KnownSpot] = []
+    /// Kontrola shody probehla uz pred otevrenim (ContentView): spoty s otisky a otisky mych fotek.
+    var duplicatePool: [DuplicateCheck.Existing]?
+    var photoHashes: [URL: UInt64] = [:]
+    /// Uzivatel uz rekl "Ne, je to jiny spot": u tohohle pridani se neptat.
+    var duplicatesDeclined = false
 
     /// Vsechny fotky spotu, titulni prvni.
     var allPhotos: [NewSpotPhoto] { (photo.map { [$0] } ?? []) + morePhotos }
@@ -71,8 +76,6 @@ struct PinPlacer: View {
     @State private var shareChoice: ShareChoice = .everyone
     /// Pravidla komunity se odsouhlasi jednou, pri prvnim ulozeni verejneho spotu.
     @State private var isAskingRules = false
-    /// Co udelat po odsouhlaseni pravidel (vychozi ulozit spot).
-    @State private var afterRules: (() -> Void)?
     /// Duplicity: spoty k porovnani s otisky fotek (nil = jeste se pocitaji), otisky mych fotek podle souboru.
     @State private var duplicatePool: [DuplicateCheck.Existing]?
     @State private var photoHashes: [URL: UInt64] = [:]
@@ -118,6 +121,9 @@ struct PinPlacer: View {
         // Bez polohy je napred potreba najit misto: velka mapa a hledani, panel jen jako radek.
         _isCollapsed = State(initialValue: request.photo?.coordinate == nil)
         _photos = State(initialValue: request.allPhotos)
+        _duplicatesDeclined = State(initialValue: request.duplicatesDeclined)
+        _duplicatePool = State(initialValue: request.duplicatePool)
+        _photoHashes = State(initialValue: request.photoHashes)
     }
 
     private var type: SpotType? { details.type }
@@ -147,18 +153,7 @@ struct PinPlacer: View {
         .sheet(isPresented: $isAskingRules) {
             CommunityRulesSheet {
                 isAskingRules = false
-                let next = afterRules ?? save
-                afterRules = nil
-                next()
-            }
-        }
-        .sheet(item: $duplicateQuestion) { question in
-            DuplicateSheet(question: question) { id, addPhotos in
-                duplicateQuestion = nil
-                useExisting(id, addPhotos: addPhotos)
-            } onNo: {
-                duplicateQuestion = nil
-                duplicatesDeclined = true
+                save()
             }
         }
         .alert("Location is off", isPresented: $locator.isDenied) {
@@ -430,7 +425,9 @@ struct PinPlacer: View {
 
     private func panel(formHeight: CGFloat) -> some View {
         Group {
-            if isCollapsed {
+            if let question = duplicateQuestion {
+                duplicatePanel(question, height: formHeight + 150)
+            } else if isCollapsed {
                 collapsedPanel
             } else {
                 fullPanel(formHeight: formHeight)
@@ -745,11 +742,10 @@ struct PinPlacer: View {
     // MARK: Akce
 
     private func setCollapsed(_ collapsed: Bool) {
-        guard collapsed != isCollapsed else { return }
+        // Otazka "Neni to tenhle spot?" v panelu: panel zustava otevreny.
+        guard collapsed != isCollapsed, duplicateQuestion == nil else { return }
         if collapsed && isTyping { hideKeyboard() }
         withAnimation(.snappy(duration: 0.3)) { isCollapsed = collapsed }
-        // Panel se otevira = pin je doladeny a jde se vyplnovat: neni tu uz nejaky spot?
-        if !collapsed { askAboutDuplicates() }
     }
 
     /// Tuk nebo posun mapy: schovat klavesnici a zmensit panel.
@@ -790,7 +786,7 @@ struct PinPlacer: View {
         guard !isSaving else { return }
         hideKeyboard()
         // Neni to spot, ktery uz na mape je? (Jednou, po "Ne" uz ne.)
-        if askAboutDuplicates(onlySamePhoto: false) { return }
+        if askAboutDuplicates() { return }
         // Fotka s polohou daleko od pinu: spis je spatne pin. Jen se zeptat, nezakazovat.
         if !confirmedFar, let far = OnSiteCheck.farPhoto(photos: photos.map(\.coordinate), pin: center) {
             farQuestion = FarPhotoQuestion(coordinate: far)
@@ -798,7 +794,6 @@ struct PinPlacer: View {
         }
         guard completeness.isReady else { return }
         if shareChoice.isPublic && !Community.shared.rulesAccepted {
-            afterRules = nil
             isAskingRules = true
             return
         }
@@ -839,85 +834,64 @@ struct PinPlacer: View {
 
     // MARK: Duplicity
 
-    /// Otisky mych fotek a spotu kolem (mimo hlavni vlakno). Fotka s polohou se zepta hned,
-    /// stejna fotka i bez polohy (tu jde poznat kdekoli).
+    /// Spoty k porovnani, kdyz kontrola neprobehla uz pred otevrenim (pridani bez fotky). Bez fotky
+    /// jde jen o vzdalenost, otisky se nepocitaji.
     private func prepareDuplicateCheck() async {
-        let byFile = await PhotoFingerprint.hashes(of: photos.map(\.file))
+        guard duplicatePool == nil else { return }
         let reference = request.photo?.coordinate ?? request.fallbackRegion.center
+        let byFile = await PhotoFingerprint.hashes(of: photos.map(\.file))
         let pool = await PhotoFingerprint.existing(request.known, latitude: reference.latitude, longitude: reference.longitude)
         photoHashes = byFile
         duplicatePool = pool
-        // Panel se jeste vysouva: chvilku pockat, at se otazka neukaze pres animaci.
-        try? await Task.sleep(for: .milliseconds(500))
-        askAboutDuplicates(onlySamePhoto: !hasLocation)
     }
 
-    /// Zepta se "Neni to tenhle spot?", kdyz je pin blizko jineho spotu nebo ma nektery spot stejnou fotku.
-    /// Vraci true, kdyz se pta. Z dalky (pin nejde ulozit) jen stejna fotka.
-    @discardableResult
-    private func askAboutDuplicates(onlySamePhoto: Bool = false) -> Bool {
+    /// Pri Ulozit: je pin blizko jineho spotu, nebo ma nektery spot stejnou fotku? Otazka se ukaze
+    /// primo v panelu misto formulare (ne jako dalsi okno pres panel). Vraci true, kdyz se pta.
+    private func askAboutDuplicates() -> Bool {
         guard !duplicatesDeclined, duplicateQuestion == nil, !isSaving else { return false }
         let pool = duplicatePool ?? request.known.map {
             DuplicateCheck.Existing(id: $0.id, latitude: $0.latitude, longitude: $0.longitude)
         }
-        var found = DuplicateCheck.candidates(
+        let found = DuplicateCheck.candidates(
             latitude: center.latitude, longitude: center.longitude,
             hashes: photos.compactMap { photoHashes[$0.file] }, among: pool
         )
-        if onlySamePhoto || !canSave { found = found.filter(\.samePhoto) }
         guard !found.isEmpty else { return false }
         let ids = Set(found.map(\.id))
+        let photos = self.photos, hashes = photoHashes
         hideKeyboard()
-        duplicateQuestion = DuplicateQuestion(
-            spots: request.known.filter { ids.contains($0.id) },
-            candidates: found,
-            addablePhotos: { id in photosToAdd(to: id).count }
-        )
+        withAnimation(.snappy(duration: 0.3)) {
+            isCollapsed = false
+            duplicateQuestion = DuplicateQuestion(
+                spots: request.known.filter { ids.contains($0.id) },
+                candidates: found,
+                addablePhotos: { id in DuplicateActions.addable(photos, hashes: hashes, to: id, pool: pool).count }
+            )
+        }
         return true
     }
 
-    /// Moje fotky, ktere spot jeste nema (stejnou fotku znovu nepridavat).
-    private func photosToAdd(to id: UUID) -> [NewSpotPhoto] {
-        let theirs = duplicatePool?.first { $0.id == id }?.hashes ?? []
-        return photos.filter { photo in
-            guard let mine = photoHashes[photo.file] else { return true }
-            return !theirs.contains { DuplicateCheck.distance(mine, $0) <= DuplicateCheck.samePhotoBits }
+    /// Otazka v panelu: Ano = existujici spot, Ne = zpet k formulari a ulozit.
+    private func duplicatePanel(_ question: DuplicateQuestion, height: CGFloat) -> some View {
+        DuplicateSheet(question: question) { id, addPhotos in
+            useExisting(id, addPhotos: addPhotos)
+        } onNo: {
+            duplicatesDeclined = true
+            withAnimation(.snappy(duration: 0.3)) { duplicateQuestion = nil }
+            save()
         }
+        .padding(.top, 4)
+        .frame(height: height)
+        .transition(.opacity)
     }
 
-    /// "Ano, je to on": novy spot nevznikne. Moje fotky jdou k mojemu spotu, k cizimu autorovi ke schvaleni.
+    /// "Ano, je to on": novy spot nevznikne (`DuplicateActions`) a otevre se karta existujiciho.
     private func useExisting(_ id: UUID, addPhotos: Bool) {
-        guard let spot = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []).first else {
-            duplicatesDeclined = true
-            return
-        }
-        let adding = addPhotos ? photosToAdd(to: id) : []
-        if spot.isCommunity && !adding.isEmpty && !Community.shared.rulesAccepted {
-            afterRules = { useExisting(id, addPhotos: addPhotos) }
-            isAskingRules = true
-            return
-        }
+        guard !isSaving else { return }
         isSaving = true
-        let all = photos
+        let photos = self.photos, hashes = photoHashes, pool = duplicatePool ?? []
         Task {
-            var ids: [String] = []
-            if !adding.isEmpty {
-                let files = adding.map(\.file)
-                ids = await Task.detached(priority: .userInitiated) {
-                    files.compactMap { PhotoStore.save(imageAt: $0) }
-                }.value
-            }
-            for photo in all { photo.discard() }
-            if spot.isCommunity {
-                if !ids.isEmpty { Task { await Community.shared.suggestPhotos(ids, for: spot) } }
-            } else if !ids.isEmpty {
-                spot.photoIDs.append(contentsOf: ids)
-                // Overeno na miste: fotka s polohou do 250 m od spotu (poloha fotky se nikam neuklada).
-                if OnSiteCheck.isVerified(photos: adding.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
-                try? context.save()
-                Task { await Community.shared.publishReadySpots(explain: true) }
-            }
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            await DuplicateActions.useExisting(id, photos: photos, hashes: hashes, pool: pool, addPhotos: addPhotos, in: context)
             onExisting(id)
         }
     }

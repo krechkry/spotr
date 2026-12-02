@@ -1,5 +1,7 @@
 import SwiftUI
+import SwiftData
 import ImageIO
+import CoreLocation
 
 /// Spot, ktery uz telefon ma (muj nebo verejny od ostatnich), jako kandidat na duplicitu pri pridani.
 /// Snimek bez SwiftData, at jde poslat do vypoctu mimo hlavni vlakno.
@@ -106,8 +108,82 @@ struct DuplicateQuestion: Identifiable {
     let addablePhotos: (UUID) -> Int
 }
 
-/// Sheet "Neni to tenhle spot?" / "Neni to jeden z techto spotu?". Ano = nic noveho nevznikne,
+/// Vysledek kontroly pred otevrenim pridani: spoty s otisky, otisky mych fotek a kandidati.
+struct DuplicatePrecheck {
+    var pool: [DuplicateCheck.Existing]
+    var hashes: [URL: UInt64]
+    var candidates: [DuplicateCheck.Candidate]
+
+    /// Krystof (build 17): "nemelo by vubec vyjet to pridavaci menu, prvne check na shodu - teprve pak
+    /// pridavaci okno, pokud o shodu nejde." Fotka s polohou: blizke spoty i stejna fotka,
+    /// fotka bez polohy jen stejna fotka (poloha se zna az po posunuti pinu).
+    static func run(photos: [NewSpotPhoto], known: [KnownSpot], reference: CLLocationCoordinate2D) async -> DuplicatePrecheck {
+        let hashes = await PhotoFingerprint.hashes(of: photos.map(\.file))
+        let pool = await PhotoFingerprint.existing(known, latitude: reference.latitude, longitude: reference.longitude)
+        let located = photos.first?.coordinate
+        let at = located ?? reference
+        var found = DuplicateCheck.candidates(
+            latitude: at.latitude, longitude: at.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool
+        )
+        if located == nil { found = found.filter(\.samePhoto) }
+        return DuplicatePrecheck(pool: pool, hashes: hashes, candidates: found)
+    }
+
+    func question(known: [KnownSpot], photos: [NewSpotPhoto]) -> DuplicateQuestion {
+        let ids = Set(candidates.map(\.id))
+        let pool = self.pool, hashes = self.hashes
+        return DuplicateQuestion(
+            spots: known.filter { ids.contains($0.id) },
+            candidates: candidates,
+            addablePhotos: { id in DuplicateActions.addable(photos, hashes: hashes, to: id, pool: pool).count }
+        )
+    }
+}
+
+/// "Ano, je to on": novy spot nevznikne, moje fotky jdou k existujicimu spotu.
+@MainActor
+enum DuplicateActions {
+    /// Moje fotky, ktere spot jeste nema (stejnou fotku znovu nepridavat).
+    nonisolated static func addable(_ photos: [NewSpotPhoto], hashes: [URL: UInt64], to id: UUID, pool: [DuplicateCheck.Existing]) -> [NewSpotPhoto] {
+        let theirs = pool.first { $0.id == id }?.hashes ?? []
+        return photos.filter { photo in
+            guard let mine = hashes[photo.file] else { return true }
+            return !theirs.contains { DuplicateCheck.distance(mine, $0) <= DuplicateCheck.samePhotoBits }
+        }
+    }
+
+    /// K mojemu spotu se fotky rovnou pridaji, k cizimu verejnemu jdou autorovi ke schvaleni
+    /// (pravidla komunity odsouhlasi `DuplicateSheet`). Docasne kopie originalu se vzdy smazou.
+    static func useExisting(_ id: UUID, photos: [NewSpotPhoto], hashes: [URL: UInt64], pool: [DuplicateCheck.Existing],
+                            addPhotos: Bool, in context: ModelContext) async {
+        let spot = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []).first
+        let adding = addPhotos && spot != nil ? addable(photos, hashes: hashes, to: id, pool: pool) : []
+        var ids: [String] = []
+        if !adding.isEmpty {
+            // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
+            let files = adding.map(\.file)
+            ids = await Task.detached(priority: .userInitiated) {
+                files.compactMap { PhotoStore.save(imageAt: $0) }
+            }.value
+        }
+        for photo in photos { photo.discard() }
+        guard let spot, !ids.isEmpty else { return }
+        if spot.isCommunity {
+            Task { await Community.shared.suggestPhotos(ids, for: spot) }
+        } else {
+            spot.photoIDs.append(contentsOf: ids)
+            // Overeno na miste: fotka s polohou do 250 m od spotu (poloha fotky se nikam neuklada).
+            if OnSiteCheck.isVerified(photos: adding.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
+            try? context.save()
+            Task { await Community.shared.publishReadySpots(explain: true) }
+        }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+}
+
+/// "Neni to tenhle spot?" / "Neni to jeden z techto spotu?". Ano = nic noveho nevznikne,
 /// muj spot dostane moje fotky (u ciziho jdou autorovi ke schvaleni) a otevre se jeho karta.
+/// Pred pridanim samostatny sheet nad mapou, pri Ulozit primo v panelu pridani (ne sheet pres panel).
 struct DuplicateSheet: View {
     let question: DuplicateQuestion
     /// Ano, je to on: id spotu a jestli k nemu pridat moje fotky.
@@ -117,6 +193,8 @@ struct DuplicateSheet: View {
 
     @State private var selected: UUID?
     @State private var isConfirmed = false
+    /// Fotky k cizimu spotu: napred pravidla komunity (jednou).
+    @State private var isAskingRules = false
 
     init(question: DuplicateQuestion, onYes: @escaping (UUID, Bool) -> Void, onNo: @escaping () -> Void) {
         self.question = question
@@ -148,7 +226,19 @@ struct DuplicateSheet: View {
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled()
         .animation(.snappy(duration: 0.25), value: isConfirmed)
+        .sheet(isPresented: $isAskingRules) {
+            CommunityRulesSheet {
+                isAskingRules = false
+                if let id = selected { onYes(id, true) }
+            }
+        }
         #if DEBUG
+        // `-duplicateNo`: po chvilce samo "Ne, je to jiny spot".
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-duplicateNo") else { return }
+            try? await Task.sleep(for: .seconds(2))
+            onNo()
+        }
         // `-duplicateYes`: po chvilce samo "Ano, je to on" a pak "Pridat fotky" (zkouseni v simulatoru).
         .task {
             guard ProcessInfo.processInfo.arguments.contains("-duplicateYes"), let id = selected ?? question.candidates.first?.id else { return }
@@ -299,7 +389,11 @@ struct DuplicateSheet: View {
                 .foregroundStyle(.secondary)
             Spacer(minLength: 0)
             Button {
-                onYes(spot.id, true)
+                if spot.isCommunity && !Community.shared.rulesAccepted {
+                    isAskingRules = true
+                } else {
+                    onYes(spot.id, true)
+                }
             } label: {
                 Label(spot.isCommunity ? String(localized: "Send for approval") : String(localized: "Add my photos"),
                       systemImage: spot.isCommunity ? "paperplane.fill" : "plus")
