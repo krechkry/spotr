@@ -7633,6 +7633,16 @@
         }
       }
     },
+    "Tap to show all spot types" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni pro všechny typy spotů"
+          }
+        }
+      }
+    },
     "Tap to fill in the spot" : {
       "localizations" : {
         "cs" : {
