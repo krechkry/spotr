@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Legenda se třemi podobami a zelený Random jib (do dalšího buildu, 2026-12-02)
+- Legenda vlevo dole se ťuknutím přepíná dokola: barvy (jako dosud) > všechny typy spotů s ikonkami ve dvou sloupcích > malé tlačítko s barevnými tečkami > zpátky barvy. Přechod je plynulý a appka si pamatuje, jak jsi ji nechal.
+- Random jib má místo šedé světle zelenou barvu se zeleným symbolem. Na mapě je dobře vidět i v parku a na satelitu.
+- Fajfka u typu ve filtru je na žluté a zelené tmavá, ať je čitelná.
+
 ## Přehlednější filtr a Moje importy (do dalšího buildu, 2026-12-02)
 - Typy spotů ve filtru jsou malé řádky ve dvou sloupcích (ikonka, název, počet, zaškrtnutí). Celý filtr jde přehlédnout bez dlouhého scrollu.
 - V sekci Komunita jsou místo Jen moje, Nové a Top dvě zaškrtávací pole: Veřejné (spoty sdílené s komunitou, moje i od ostatních) a Soukromé (moje nesdílené). Obě jsou zapnutá, poslední zapnuté nejde vypnout. Nové a Top spoty jsou na mapě dál zvýrazněné ikonkou.

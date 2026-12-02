@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-02 (legenda ve třech podobách, Random jib zelený)
+- **Proč.** Krystof (inbox, `legenda-tri-faze.png`): ťuknutí legendu zmenšilo, čekal, že se rozbalí a ukáže všechny typy. A šedá u Random jib se mu nelíbí, chce hezkou světlou zelenou.
+- **Tři podoby dokola: základní > všechny typy > malé tlačítko > základní** (`LegendMode` v `MapLegend.swift`). Ukládá se `map.legendMode`, stará sbalená legenda (`map.legendOpen` = false) se převede na malé tlačítko.
+- **Všechny typy ve dvou sloupcích po celých kategoriích** (barvy zůstanou u sebe), Nové a Top dole v pravém sloupci. Rozdělení se počítá samo (`LegendMode.columns`), nový typ se zařadí bez úprav. Místo posouvání má písmo legendy strop (velikost textu do xxLarge), takže se vejde i na malý telefon. Malé tlačítko = pět barevných teček v řadě.
+- **Random jib #4ADE80 (světlá sytá zelená), symbol tmavě zelený #0F3D1F.** Parky na Apple mapě jsou bledé žlutozelené, stromy a tráva na satelitu tmavé: sytá světlá zelená s bílým okrajem se neztratí ani v jednom (ověřeno v simulátoru na Letné a Stromovce, standard i satelit). Odstín se liší od žluté, modré i fialové. Bílý symbol by na světlé zelené byl slabý, proto tmavý jako u žluté (`glyph_color` v `generate_icons.py`, `SpotCategory.glyphColor` v kódu). Id typu zůstává "other".
+- **Fajfka ve filtru bere barvu symbolu kategorie** (`SpotCategory.glyphColor`), takže je tmavá i na žluté (dřív bílá na žluté).
+
 ## 2026-12-02 (filtr Veřejné a Soukromé, Moje importy)
 - **Proč.** Krystof (inbox, screenshoty filtru): typy jsou velké dlaždice 4 vedle sebe a zabírají skoro celou obrazovku. Jen moje, Nové a Top chce nahradit dvěma poli Veřejné a Soukromé. A chce správce importů v menu místo mazání po jednom.
 - **Typy ve dvou sloupcích kompaktních řádků** (ikonka 20 bodů, krátký název, počet, fajfka). Jeden sloupec by byl se 13 typy zase dlouhý.
