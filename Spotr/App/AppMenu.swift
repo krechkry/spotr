@@ -16,9 +16,12 @@ struct AppMenu: View {
     var showCrew: (UUID) -> Void = { _ in }
     /// Otevrit rovnou stranku (napr. Seznamy po prijeti pozvanky do crew).
     var startPage: MenuPage? = nil
+    /// Filtr mapy (Moje importy > Schovat z mapy).
+    var filter: Binding<SpotFilter> = .constant(SpotFilter())
 
     @Query private var lists: [SpotList]
     @Query private var crews: [SpotCrew]
+    @Query private var spots: [Spot]
 
     @State private var path = NavigationPath()
     /// Jak daleko je menu prstem odtazene doleva.
@@ -86,6 +89,10 @@ struct AppMenu: View {
                             SettingsRow(title: "Import a map", value: nil, systemImage: "square.and.arrow.down.on.square")
                         }
                         Divider().padding(.leading, 44)
+                        NavigationLink(value: MenuPage.imports) {
+                            SettingsRow(title: "My imports", value: importsValue, systemImage: "tray.full")
+                        }
+                        Divider().padding(.leading, 44)
                         NavigationLink(value: MenuPage.rules) {
                             SettingsRow(title: "Community rules", value: nil, systemImage: "checkmark.shield")
                         }
@@ -136,6 +143,8 @@ struct AppMenu: View {
                 case .moderation: ModerationView()
                 case .notifications: AlertSettingsView()
                 case .photoLocation: MenuPhotoLocationPage()
+                case .imports: ImportsView(filter: filter)
+                case .importSource(let name): ImportDetailView(name: name, filter: filter)
                 }
             }
             .toolbar {
@@ -191,6 +200,12 @@ struct AppMenu: View {
 
     private var badgesSubtitle: String {
         String(localized: "\(Badge.earnedLevels(BadgeTracker.shared.stats)) of \(Badge.totalLevels) levels", comment: "Achievements tile in the menu")
+    }
+
+    /// Pocet importu u Moje importy (nic, kdyz zadny neni).
+    private var importsValue: String? {
+        let count = Set(spots.lazy.filter(ImportLibrary.isImported).map(\.importSource)).count
+        return count > 0 ? "\(count)" : nil
     }
 
     /// U Upozorneni jen "vypnuto", kdyz jsou vypnuta.

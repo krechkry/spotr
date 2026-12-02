@@ -273,6 +273,8 @@ private struct SpotSelection: View {
 
 /// Prvni krok pridani do seznamu: do ktereho seznamu (nebo novy).
 struct ListChooser: View {
+    /// Po vyberu seznamu se vybiraji spoty (false = pridaji se rovnou, treba cely import).
+    var picksSpotsAfter = true
     var choose: (SpotList) -> Void
 
     @Environment(\.modelContext) private var context
@@ -317,7 +319,11 @@ struct ListChooser: View {
                         }
                     }
                 } footer: {
-                    Text("Then you pick the spots. A spot can be in many lists, but only in one crew list.")
+                    if picksSpotsAfter {
+                        Text("Then you pick the spots. A spot can be in many lists, but only in one crew list.")
+                    } else {
+                        Text("A spot can be in many lists, but only in one crew list.")
+                    }
                 }
             }
         }

@@ -143,6 +143,9 @@ enum MenuPage: Hashable {
     case notifications
     /// Navod "Poloha u fotek" (jak ji zapnout ve Fotoaparatu).
     case photoLocation
+    /// Moje importy: seznam importu a jeden import podle jmena zdroje.
+    case imports
+    case importSource(String)
 }
 
 /// Jeden seznam: spoty, prejmenovani, presun do crew, smazani.

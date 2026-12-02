@@ -371,6 +371,8 @@ struct ContentView: View {
         let args = ProcessInfo.processInfo.arguments
         // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
         if args.contains("-demoLists") { DemoLists.make(in: context) }
+        // `-demoImports`: dva vymyslene importy pro Moje importy (jeden spot zverejneny, jeden v seznamu).
+        if args.contains("-demoImports") { ImportDemo.make(in: context) }
         // `-demoKnowledge`: ukazkove ABD a video party u prvniho spotu podle jmena.
         if args.contains("-demoKnowledge"), let first = spots.sorted(by: { $0.name < $1.name }).first {
             DemoLists.knowledge(for: first, in: context)
@@ -426,6 +428,8 @@ struct ContentView: View {
             case "rules": menuStartPage = .rules
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation
+            case "imports": menuStartPage = .imports
+            case "import": menuStartPage = ImportLibrary.summaries(of: (try? context.fetch(FetchDescriptor<Spot>())) ?? []).first.map { .importSource($0.name) }
             case "lists": menuStartPage = .lists
             case "crews": menuStartPage = .crews
             case "crew": menuStartPage = crews.first.map { .crew($0.id) }
@@ -511,7 +515,8 @@ struct ContentView: View {
                     setMenu(open: false)
                     showCrew(id)
                 },
-                startPage: menuStartPage
+                startPage: menuStartPage,
+                filter: $filter
             )
             .transition(.move(edge: .leading))
         }

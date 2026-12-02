@@ -946,7 +946,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spot může být v několika seznamech, ale jen v jednom crew seznamu."
+            "value" : "Spot může být v mnoha seznamech, ale jen v jednom crew seznamu."
           }
         }
       }
@@ -1207,6 +1207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidej ke spotu video part."
+          }
+        }
+      }
+    },
+    "Add all to a list" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat všechny do seznamu"
           }
         }
       }
@@ -1489,6 +1499,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Všechny (%lld)"
+          }
+        }
+      }
+    },
+    "All its spots get the new name as their source." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny jeho spoty dostanou nové jméno jako zdroj."
           }
         }
       }
@@ -2434,6 +2454,16 @@
         }
       }
     },
+    "Delete %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat %@"
+          }
+        }
+      }
+    },
     "Delete %@?" : {
       "localizations" : {
         "cs" : {
@@ -2450,6 +2480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smazat spot"
+          }
+        }
+      }
+    },
+    "Delete spots of this import" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat spoty tohoto importu"
           }
         }
       }
@@ -2490,6 +2530,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Smazat spot %@?"
+          }
+        }
+      }
+    },
+    "Delete the spots of %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat spoty importu %@?"
+          }
+        }
+      }
+    },
+    "Deleted: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazáno: %@"
           }
         }
       }
@@ -3315,6 +3375,16 @@
         }
       }
     },
+    "hidden from the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "schované z mapy"
+          }
+        }
+      }
+    },
     "Hide" : {
       "localizations" : {
         "cs" : {
@@ -3331,6 +3401,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skrýt podrobnosti"
+          }
+        }
+      }
+    },
+    "Hide from the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schovat z mapy"
+          }
+        }
+      }
+    },
+    "Hide from the map only changes the filter (Filter > Source). The spots stay in the app." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schovat z mapy jen nastaví filtr (Filtr > Zdroj). Spoty v appce zůstanou."
           }
         }
       }
@@ -3482,6 +3572,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import mapy"
+          }
+        }
+      }
+    },
+    "Import details" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
           }
         }
       }
@@ -3742,6 +3842,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nechat tak"
+          }
+        }
+      }
+    },
+    "Kept (shared, in a crew or in a list): %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zůstalo (zveřejněné, v crew nebo v seznamu): %lld"
           }
         }
       }
@@ -4337,6 +4447,16 @@
         }
       }
     },
+    "My imports" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje importy"
+          }
+        }
+      }
+    },
     "My lists" : {
       "localizations" : {
         "cs" : {
@@ -4563,6 +4683,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zatím žádná crew"
+          }
+        }
+      }
+    },
+    "No imports yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím žádné importy"
           }
         }
       }
@@ -4903,6 +5033,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nic ke schválení"
+          }
+        }
+      }
+    },
+    "Nothing to delete: every spot of this import is shared publicly, in a crew or in a list." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není co smazat: všechny spoty importu jsou zveřejněné, v crew nebo v seznamu."
           }
         }
       }
@@ -5647,6 +5787,56 @@
         }
       }
     },
+    "Rename the import" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přejmenovat import"
+          }
+        }
+      }
+    },
+    "Spots shared publicly, in a crew or in a list stay: %lld." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty zveřejněné, v crew nebo v seznamu zůstanou: %lld."
+          }
+        }
+      }
+    },
+    "Spots shared publicly, in a crew or in a list stay: %lld. You can delete them one by one on the spot card." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty zveřejněné, v crew nebo v seznamu zůstanou: %lld. Smazat je jde jednotlivě na kartě spotu."
+          }
+        }
+      }
+    },
+    "Spots you bring in from Google My Maps, KML, GPX or other files show up here, one row per map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tady budou spoty, které přineseš z Google My Maps, KML, GPX nebo jiných souborů, každá mapa na jednom řádku."
+          }
+        }
+      }
+    },
+    "Tap an import to rename it, add it to a list, hide it from the map or delete its spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni na import: přejmenovat, přidat do seznamu, schovat z mapy nebo smazat jeho spoty."
+          }
+        }
+      }
+    },
     "Thanks. Reported, and the rider is blocked for you." : {
       "localizations" : {
         "cs" : {
@@ -5663,6 +5853,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na fotce jsou hlavně lidi. Vyfoť samotný spot."
+          }
+        }
+      }
+    },
+    "This can't be undone. The spots and their photos disappear from this iPhone and from your iCloud." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejde to vrátit. Spoty i jejich fotky zmizí z tohoto iPhonu i z tvého iCloudu."
           }
         }
       }

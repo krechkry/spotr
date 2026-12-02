@@ -66,7 +66,10 @@ final class ImportPhotoDownloader {
             }
             for _ in 0..<parallel { addNext() }
             for await (id, results) in group {
-                if let spot = byID[id] {
+                // Spot mezitim smazany (treba cely import v Moje importy): stazene fotky zahodit.
+                if let spot = byID[id], spot.isDeleted || spot.modelContext == nil {
+                    for case .saved(let photoID) in results.map(\.1) { PhotoStore.delete([photoID]) }
+                } else if let spot = byID[id] {
                     var finished: Set<String> = []
                     for (url, outcome) in results {
                         switch outcome {

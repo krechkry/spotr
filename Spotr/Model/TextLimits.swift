@@ -22,6 +22,8 @@ enum TextKind: CaseIterable {
     case placeSearch
     /// Odkaz na mapu v importu (odkazy z Google byvaji dlouhe).
     case importLink
+    /// Jmeno importu (zdroj spotu), prejmenovani v Moje importy.
+    case importName
 
     var limit: Int {
         switch self {
@@ -38,6 +40,7 @@ enum TextKind: CaseIterable {
         case .reportNote: 300
         case .placeSearch: 100
         case .importLink: 2000
+        case .importName: 100
         }
     }
 
