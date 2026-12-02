@@ -116,18 +116,9 @@ final class CommunityTests: XCTestCase {
     }
 
     func testFilterCommunityOptions() {
+        // Nove a Top uz nejsou filtr (od 2026-12-02), jen zvyrazneni na mape. Komunitni spot je verejny.
         var filter = SpotFilter()
-        filter.onlyNew = true
-        XCTAssertTrue(filter.matches(types: [.gap], isSample: false, source: SpotSource.communityKey, isMine: false, isNew: true))
-        XCTAssertFalse(filter.matches(types: [.gap], isSample: false, source: SpotSource.communityKey, isMine: false, isNew: false))
-        filter = SpotFilter()
-        filter.onlyTop = true
-        XCTAssertTrue(filter.matches(types: [.gap], isSample: false, source: "", isTop: true))
-        XCTAssertFalse(filter.matches(types: [.gap], isSample: false, source: ""))
-        filter = SpotFilter()
-        filter.onlyMine = true
-        XCTAssertFalse(filter.matches(types: [.gap], isSample: false, source: SpotSource.communityKey, isMine: false))
-        XCTAssertTrue(filter.matches(types: [.gap], isSample: false, source: "", isMine: true))
+        filter.togglePublic()
         XCTAssertEqual(filter.activeCount, 1)
 
         // Komunitni spot ma vlastni zdroj ve filtru.

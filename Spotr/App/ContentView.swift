@@ -53,6 +53,7 @@ struct ContentView: View {
     // Filtr (krok 1.5)
     /// Filtr si appka pamatuje i po zavreni.
     @State private var filter = SpotFilter.load()
+    @State private var filterDetent: PresentationDetent = .medium
     @State private var isFilterOpen = false
     /// Burger menu vlevo nahore.
     @State private var isMenuOpen = false
@@ -138,7 +139,7 @@ struct ContentView: View {
         .onChange(of: isAddingSpot, initial: true) { _, busy in BadgeTracker.shared.isBusy = busy }
         .sheet(isPresented: $isFilterOpen) {
             FilterSheet(filter: $filter, spots: spots)
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.medium, .large], selection: $filterDetent)
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(isPresented: $isOnboarding) {
@@ -472,6 +473,8 @@ struct ContentView: View {
             // `-selectSpots`: vyber vic spotu do seznamu (spoty ve vyrezu mapy).
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { startBulkSelect(selectAll: false) }
         } else if args.contains("-openFilter") {
+            // S `-cardLarge` cely filtr na vysku (kvuli screenshotum spodnich sekci).
+            if args.contains("-cardLarge") { filterDetent = .large }
             isFilterOpen = true
         } else if args.contains("-openMenu") {
             setMenu(open: true)
@@ -560,9 +563,7 @@ struct ContentView: View {
         let shown = spots.filter { !community.isHidden($0) }
         guard filter.isActive else { return shown }
         let members = listMembers
-        let top = topIDs
-        let me = CloudSync.shared.myID
-        return shown.filter { filter.matches($0, listMembers: members, topIDs: top, myID: me) }
+        return shown.filter { filter.matches($0, listMembers: members) }
     }
 
     /// Piny na mapu (se stitkem Novy / Top a vybledle zbourane spoty).
@@ -691,6 +692,7 @@ struct ContentView: View {
     }
 
     private func openFilter() {
+        filterDetent = .medium
         openSheet { isFilterOpen = true }
     }
 

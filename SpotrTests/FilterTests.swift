@@ -35,7 +35,7 @@ final class FilterTests: XCTestCase {
         var filter = SpotFilter()
         filter.toggle(.gap)
         filter.toggle(.bank)
-        filter.onlyMine = true
+        filter.togglePrivate()
         filter.toggleSource("Google My Maps: Test")
         XCTAssertEqual(filter.activeCount, 4)
     }
@@ -48,12 +48,52 @@ final class FilterTests: XCTestCase {
         XCTAssertFalse(filter.matches(types: [.railDown], isSample: false, source: ""))
     }
 
-    func testOnlyMineHidesSamples() {
+    func testPublicAndPrivate() {
         var filter = SpotFilter()
-        filter.onlyMine = true
-        XCTAssertFalse(filter.matches(types: [.bank], isSample: true, source: SpotSource.sampleKey))
-        XCTAssertTrue(filter.matches(types: [.bank], isSample: false, source: "Google My Maps: Test"))
+        // Vychozi: obe zapnute, filtr neni aktivni a projde vsechno.
+        XCTAssertTrue(filter.showPublic && filter.showPrivate)
+        XCTAssertFalse(filter.isActive)
+        XCTAssertTrue(filter.matches(types: [.bank], isSample: false, source: "", isPublic: true))
+        XCTAssertTrue(filter.matches(types: [.bank], isSample: false, source: "", isPublic: false))
+
+        // Jen verejne: soukrome a ukazkove spoty zmizi.
+        XCTAssertTrue(filter.togglePrivate())
+        XCTAssertTrue(filter.isActive)
         XCTAssertEqual(filter.activeCount, 1)
+        XCTAssertTrue(filter.matches(types: [.bank], isSample: false, source: SpotSource.communityKey, isPublic: true))
+        XCTAssertFalse(filter.matches(types: [.bank], isSample: false, source: "", isPublic: false))
+        XCTAssertFalse(filter.matches(types: [.bank], isSample: true, source: SpotSource.sampleKey))
+
+        // Posledni zapnutou vypnout nejde.
+        XCTAssertFalse(filter.togglePublic())
+        XCTAssertTrue(filter.showPublic)
+
+        // Jen soukrome.
+        filter.togglePrivate()
+        filter.togglePublic()
+        XCTAssertFalse(filter.showPublic)
+        XCTAssertFalse(filter.togglePrivate())
+        XCTAssertTrue(filter.matches(types: [.bank], isSample: false, source: "", isPublic: false))
+        XCTAssertFalse(filter.matches(types: [.bank], isSample: false, source: "", isPublic: true))
+    }
+
+    func testPublicAndPrivateWithSpots() {
+        var filter = SpotFilter()
+        filter.togglePublic()
+        let mine = Spot(name: "Moje", type: .gap, latitude: 0, longitude: 0)
+        let published = Spot(name: "Zverejneny", type: .gap, latitude: 0, longitude: 0)
+        published.publishedAt = Date()
+        let other = Spot(name: "Cizi", type: .gap, latitude: 0, longitude: 0)
+        other.isCommunity = true
+        XCTAssertTrue(filter.matches(mine))
+        XCTAssertFalse(filter.matches(published))
+        XCTAssertFalse(filter.matches(other))
+
+        filter = SpotFilter()
+        filter.togglePrivate()
+        XCTAssertFalse(filter.matches(mine))
+        XCTAssertTrue(filter.matches(published))
+        XCTAssertTrue(filter.matches(other))
     }
 
     func testSources() {
@@ -77,16 +117,27 @@ final class FilterTests: XCTestCase {
         filter.save(to: defaults)
         XCTAssertEqual(SpotFilter.load(from: defaults), filter)
 
-        // Od faze 3 je "Jen moje" zase v UI a pamatuje se (spolu s Nove a Top).
-        var mine = filter
-        mine.onlyMine = true
-        mine.onlyTop = true
-        mine.save(to: defaults)
-        XCTAssertEqual(SpotFilter.load(from: defaults), mine)
+        // Verejne / Soukrome se pamatuje taky.
+        var onlyPublic = filter
+        onlyPublic.togglePrivate()
+        onlyPublic.save(to: defaults)
+        XCTAssertEqual(SpotFilter.load(from: defaults), onlyPublic)
 
         // Filtr ulozeny starsi verzi (bez novych voleb) jde porad nacist.
         defaults.set(Data(#"{"types":["gap"],"onlyMine":false,"sources":[]}"#.utf8), forKey: "mapFilter")
         XCTAssertEqual(SpotFilter.load(from: defaults).types, [.gap])
+
+        // Stara pole Jen moje, Nove a Top (do 2026-12-02) se ignoruji, Verejne i Soukrome jsou zapnute.
+        defaults.set(Data(#"{"types":["gap"],"onlyMine":true,"onlyNew":true,"onlyTop":true,"sources":["x"]}"#.utf8), forKey: "mapFilter")
+        let old = SpotFilter.load(from: defaults)
+        XCTAssertEqual(old.types, [.gap])
+        XCTAssertEqual(old.sources, ["x"])
+        XCTAssertTrue(old.showPublic && old.showPrivate)
+        XCTAssertEqual(old.activeCount, 2)
+
+        // Obe vypnute (rozbity zaznam) = obe zapnute, jinak by mapa byla prazdna.
+        defaults.set(Data(#"{"showPublic":false,"showPrivate":false}"#.utf8), forKey: "mapFilter")
+        XCTAssertEqual(SpotFilter.load(from: defaults), SpotFilter())
 
         // Prazdny filtr se neuklada, po zruseni je zase videt vse.
         SpotFilter().save(to: defaults)

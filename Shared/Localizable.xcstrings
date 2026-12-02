@@ -5067,26 +5067,6 @@
         }
       }
     },
-    "Only mine" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jen moje"
-          }
-        }
-      }
-    },
-    "Only mine = spots you added (in the app or by import). New = shared with the community in the last 2 weeks. Top = rated 4.5 or more by at least 3 riders." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jen moje = spoty, které jsi přidal ty (v appce i importem). Nové = zveřejněné za poslední 2 týdny. Top = hodnocení 4,5 a víc aspoň od 3 jezdců."
-          }
-        }
-      }
-    },
     "Only the person who created the crew can make its invite link." : {
       "localizations" : {
         "cs" : {
@@ -5537,6 +5517,16 @@
         }
       }
     },
+    "Private" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soukromé"
+          }
+        }
+      }
+    },
     "Private property" : {
       "localizations" : {
         "cs" : {
@@ -5563,6 +5553,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil hotový"
+          }
+        }
+      }
+    },
+    "Public" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veřejné"
+          }
+        }
+      }
+    },
+    "Public = spots shared with the community, yours and other riders'. Private = your spots that are not shared." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veřejné = spoty sdílené s komunitou, moje i od ostatních. Soukromé = moje spoty, které nesdílím."
           }
         }
       }
@@ -6758,7 +6768,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odkud"
+            "value" : "Zdroj"
           }
         }
       }
@@ -8039,16 +8049,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Top"
-          }
-        }
-      }
-    },
-    "Top rated" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top hodnocené"
           }
         }
       }

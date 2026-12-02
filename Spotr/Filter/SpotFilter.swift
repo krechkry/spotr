@@ -8,63 +8,56 @@ import Foundation
 struct SpotFilter: Equatable, Codable {
     /// Vybrane typy. Prazdne = vsechny typy.
     var types: Set<SpotType> = []
-    /// Jen moje: spoty, ktere jsem pridal ja (v appce i importem), tedy bez ukazkovych.
-    /// Ve fazi 3 navic bez spotu od komunity.
-    var onlyMine = false
     /// Vybrane zdroje (`SpotSource.key`). Prazdne = vsechny zdroje.
     var sources: Set<String> = []
     /// Jen spoty z jednoho seznamu (faze 2). Nil = vsechny spoty.
     var listID: UUID?
     /// Jen spoty jedne crew (vsechny jeji spoty, i mimo seznamy). Nil = vsechny spoty.
     var crewID: UUID?
-    /// Jen nove verejne spoty (zverejnene za posledni 2 tydny, faze 3).
-    var onlyNew = false
-    /// Jen Top spoty (nejlepe hodnocene, faze 3).
-    var onlyTop = false
+    /// Verejne spoty: moje zverejnene i cizi komunitni (od 2026-12-02, nahradilo Jen moje, Nove a Top).
+    var showPublic = true
+    /// Soukrome spoty: moje nezverejnene (i ukazkove a crew spoty, ktere nejsou verejne).
+    var showPrivate = true
 
-    var isActive: Bool { !types.isEmpty || onlyMine || !sources.isEmpty || listID != nil || crewID != nil || onlyNew || onlyTop }
+    var isActive: Bool { !types.isEmpty || !sources.isEmpty || listID != nil || crewID != nil || !showPublic || !showPrivate }
 
     /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Kazdy typ se pocita zvlast, vsechny typy jsou si rovny.
+    /// Vypnute Verejne nebo Soukrome se pocita jako jedna volba.
     var activeCount: Int {
-        types.count + (onlyMine ? 1 : 0) + sources.count + (listID != nil ? 1 : 0) + (crewID != nil ? 1 : 0) + (onlyNew ? 1 : 0) + (onlyTop ? 1 : 0)
+        types.count + sources.count + (listID != nil ? 1 : 0) + (crewID != nil ? 1 : 0) + (showPublic && showPrivate ? 0 : 1)
     }
 
     init() {}
 
     /// - Parameters:
     ///   - listMembers: spoty vybraneho seznamu (`listID`) nebo crew (`crewID`). Nil = seznam se nehlida.
-    ///   - topIDs: Top spoty (podle hodnoceni), kvuli `onlyTop`.
-    func matches(_ spot: Spot, listMembers: Set<UUID>? = nil, topIDs: Set<UUID> = [], myID: String = "") -> Bool {
+    func matches(_ spot: Spot, listMembers: Set<UUID>? = nil) -> Bool {
         if listID != nil || crewID != nil, let listMembers, !listMembers.contains(spot.id) { return false }
-        let isMine = !spot.isSample && !spot.isCommunity && !spot.isAddedByOther(myID: myID)
-        return matches(
-            types: spot.allTypes, isSample: spot.isSample, source: SpotSource.key(for: spot),
-            isMine: isMine, isNew: spot.isPublic && Highlight.isNew(publishedAt: spot.publishedAt), isTop: topIDs.contains(spot.id)
-        )
+        return matches(types: spot.allTypes, isSample: spot.isSample, source: SpotSource.key(for: spot), isPublic: spot.isPublic)
     }
 
     /// Stejne jako `matches(_:)`, jen bez databaze (kvuli testum).
-    func matches(types spotTypes: [SpotType], isSample: Bool, source: String, isMine: Bool? = nil, isNew: Bool = false, isTop: Bool = false) -> Bool {
-        if onlyMine && !(isMine ?? !isSample) { return false }
-        if onlyNew && !isNew { return false }
-        if onlyTop && !isTop { return false }
+    func matches(types spotTypes: [SpotType], isSample: Bool, source: String, isPublic: Bool = false) -> Bool {
+        if isPublic ? !showPublic : !showPrivate { return false }
         if !sources.isEmpty && !sources.contains(source) { return false }
         if !types.isEmpty && !spotTypes.contains(where: types.contains) { return false }
         return true
     }
 
-    // Ulozeny filtr ze starsi verze nema nove volby: chybejici hodnoty = vypnuto.
-    private enum CodingKeys: String, CodingKey { case types, onlyMine, sources, listID, crewID, onlyNew, onlyTop }
+    // Ulozeny filtr ze starsi verze nema nove volby: chybejici hodnoty = vychozi. Stara pole
+    // onlyMine, onlyNew a onlyTop (do 2026-12-02) se ignoruji.
+    private enum CodingKeys: String, CodingKey { case types, sources, listID, crewID, showPublic, showPrivate }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         types = try c.decodeIfPresent(Set<SpotType>.self, forKey: .types) ?? []
-        onlyMine = try c.decodeIfPresent(Bool.self, forKey: .onlyMine) ?? false
         sources = try c.decodeIfPresent(Set<String>.self, forKey: .sources) ?? []
         listID = try c.decodeIfPresent(UUID.self, forKey: .listID)
         crewID = try c.decodeIfPresent(UUID.self, forKey: .crewID)
-        onlyNew = try c.decodeIfPresent(Bool.self, forKey: .onlyNew) ?? false
-        onlyTop = try c.decodeIfPresent(Bool.self, forKey: .onlyTop) ?? false
+        showPublic = try c.decodeIfPresent(Bool.self, forKey: .showPublic) ?? true
+        showPrivate = try c.decodeIfPresent(Bool.self, forKey: .showPrivate) ?? true
+        // Obe vypnute by schovaly vsechno: radsi obe zapnout.
+        if !showPublic && !showPrivate { showPublic = true; showPrivate = true }
     }
 
     // MARK: Pamatovani
@@ -92,6 +85,23 @@ struct SpotFilter: Equatable, Codable {
     /// Tuknuti na typ v celem filtru: prida ho, nebo odebere.
     mutating func toggle(_ type: SpotType) {
         if types.contains(type) { types.remove(type) } else { types.insert(type) }
+    }
+
+    /// Verejne zapnout nebo vypnout. Posledni zapnutou z dvojice Verejne / Soukrome vypnout nejde
+    /// (nebylo by videt nic), vrati false.
+    @discardableResult
+    mutating func togglePublic() -> Bool {
+        if showPublic && !showPrivate { return false }
+        showPublic.toggle()
+        return true
+    }
+
+    /// Soukrome zapnout nebo vypnout, stejne pravidlo jako `togglePublic`.
+    @discardableResult
+    mutating func togglePrivate() -> Bool {
+        if showPrivate && !showPublic { return false }
+        showPrivate.toggle()
+        return true
     }
 
     mutating func toggleSource(_ key: String) {
