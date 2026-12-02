@@ -12,11 +12,10 @@ import SwiftData
 // - Autorova appka rozhodnuti uvidi (`applyMyReviews`): schvaleno = stitek zmizi, odmitnuto = spot je zase
 //   jen jeho (zverejneni se zrusi) a prijde upozorneni s duvodem.
 
-/// Sporne fotky podle filtru fotek. Filtr (session filtr-interier) bude mit treti vysledek "sporne":
-/// fotka projde, ale moderator se na ni podiva. Do te doby neni nic sporne (v rezimu Jen sporne nic neceka).
+/// Sporne fotky podle filtru fotek (`PhotoVerdict.unsure`): fotka projde, ale moderator se na ni podiva.
 enum ReviewPhotos {
     static func unsure(_ ids: [String]) async -> [String] {
-        []
+        await PhotoGate.unsure(ids)
     }
 }
 
