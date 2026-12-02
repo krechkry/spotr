@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Pohodlnější psaní a limity textu (další build, 2026-12-02)
+- Klávesnici jde všude schovat tlačítkem se šipkou dolů v liště nad klávesnicí (přidání spotu, úprava spotu, street knowledge, nahlášení, sdílení s komunitou, import, přezdívka). V delších formulářích ji schová i tah prstem dolů.
+- Enter už nedělá nový řádek. V popisu, triku nebo nahlášení potvrdí a schová klávesnici, v odkazu na mapu rovnou načte mapu. Dlouhý text se dál zalomí na víc řádků.
+- Vložený text s více řádky se spojí do jednoho.
+- Textová pole mají limit znaků (třeba název spotu 60, popis 500, přezdívka 24). U popisu, triku a nahlášení se blízko limitu ukáže počítadlo. Delší vložený text se ořízne.
+- Názvy a popisy z importovaných map a texty od ostatních jezdců se taky oříznou na stejné limity.
+
 ## Blokování neovlivní žebříček (další build, 2026-12-01)
 - Žebříček a tvoje pořadí jsou pro všechny stejné. Zablokovaný jezdec v žebříčku zůstane i s přezdívkou a počítá se do tvého pořadí.
 - Zablokovat jezdce jde jen při nahlášení: v okně Nahlásit je přepínač Zároveň zablokovat jezdce (u spotu, fotky i zápisu street knowledge). Na kartě je místo Nahlásit nebo zablokovat jen Nahlásit.
