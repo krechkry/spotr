@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Opravy po testu buildu 18 (další build, 2026-12-02)
+- Filtr fotek pozná i obrázky uložené z jiných appek (třeba Spotify Wrapped): obrázek přesně ve velikosti displeje iPhonu bez údajů o fotoaparátu je jako screenshot, nezveřejní se.
+- Obrázek, kde text zabírá velkou část (plakát, citát, grafika z appky), "vypadá jako dokument nebo text". Graffiti a cedule na spotech to neovlivní.
+- Fotka bez jakýchkoli údajů o fotoaparátu (stažená, uložená z jiné appky) se může zveřejnit, ale napřed se na ni podívá moderátor. Fotky z fotoaparátu telefonu se to netýká.
+- Víc fotek najednou: když u spotu odpovíš na "Není to tenhle spot?" nebo vyplníš název či podrobnosti, appka tvoji volbu už sama nepřepne na "přidat fotky k existujícímu spotu". Vyplněné údaje se uloží.
+
 ## Kontrola fotky hned při přidání, bez lidí a s rozmazanými obličeji (build 18, 2026-12-02)
 - Po výběru fotky (z appky, Sdílet > Spotr i víc fotek najednou) Spotr fotku napřed zkontroluje ("Kontroluju fotku…") a teprve pak otevře přidání. Fotky, které vypadají jako spot, nic nezdrží.
 - Když fotka nevypadá jako spot, hned se ukáže "Tohle nevypadá jako spot" s důvodem a volbami Vybrat jinou fotku (u víc fotek Odebrat fotku) a Přidat jen pro mě (spot se uloží s Nesdílet veřejně).
