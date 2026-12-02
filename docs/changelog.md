@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Moderace nových spotů (do dalšího buildu, 2026-12-02)
+- Nový veřejný spot může počkat na schválení moderátorem. Než ho moderátor schválí, vidíš ho jen ty, na kartě se štítkem Čeká na schválení. Ostatní ho uvidí až po schválení.
+- Na schválení teď čekají jen sporné spoty (fotka, u které si filtr fotek není jistý). Ostatní jsou veřejné hned jako dřív.
+- Když moderátor spot neschválí, zůstane ti na mapě jako soukromý a přijde ti upozornění s důvodem. Spot můžeš opravit a zveřejnit znovu. Když ho schválí, přijde ti upozornění Tvůj spot je veřejný.
+- Pro moderátory: upozornění Nový spot ke schválení. Ťuk otevře obrazovku jako Tinder: fotka přes celou obrazovku, pod ní velký název, typ a popis, další fotky ťukem vlevo / vpravo. Swipe doprava schválí, doleva odmítne (s rychlým důvodem), pozadí se při tahu barví zeleně nebo červeně. K tomu tlačítka a Zpět u posledního rozhodnutí.
+- Stejná obrazovka je i pro nahlášené spoty, fotky a zápisy (doprava Nechat, doleva Odstranit). V menu > Moderace je tlačítko Projet swipem a nastavení, které spoty čekají (jen sporné nebo všechny nové).
+
 ## Zoom na mapě bez shluků zblízka (2026-12-02)
 - Shluky s číslem jsou jen při oddálení na město. Po přiblížení už žádné nejsou, ani když jsou spoty blízko u sebe.
 - Každý spot je ikonka, když má na obrazovce místo. Kde by se ikonky překrývaly, jsou spoty barevné tečky. Nové a Top spoty jsou ikonka se štítkem vždycky.

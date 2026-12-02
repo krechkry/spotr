@@ -276,6 +276,23 @@ Bez role appka při Nechat / Odstranit napíše "Nejde to. Tvůj iCloud účet p
 
 Pravidla: nahlášený obsah se nikdy sám nesmaže. U nahlašovatele se skryje hned, všem po 3 nahlášeních od různých lidí, a moderátorům přijde jedno upozornění. **Nechat** vrátí obsah všem a vynuluje nahlášení. **Odstranit** ho skryje natrvalo pro všechny (jde vrátit v Moderaci > Odstraněno), autorovi zůstane soukromý spot a přijde mu upozornění. App Store chce, aby se nahlášení řešila do 24 hodin.
 
+## Další build: schéma (moderace nových spotů)
+Další build posílá u typu **PublicSpot** nové pole **review** (spot čeká na schválení, s indexem QUERYABLE), u typu **Moderation** nové pole **reason** (důvod odstranění nebo neschválení) a nový typ **ModConfig** (nastavení, které spoty čekají). Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-02). Bez nasazení appka funguje jako dřív: spoty jsou veřejné hned a nic nečeká.
+1. [CloudKit Console](https://icloud.developer.apple.com) > **CloudKit Database**.
+2. Nahoře kontejner **iCloud.cz.krechler.spotr** (pozor, ne Bombocut) a prostředí **Development**.
+3. Vlevo dole **Deploy Schema Changes...**
+4. V okně má být nový typ **ModConfig**, pole **review** u PublicSpot (s indexem) a pole **reason** u Moderation. Nic se nemaže.
+5. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+Stav: čeká na Krystofa.
+
+### Moderace nových spotů (pro moderátory)
+- Nový veřejný spot může čekat na schválení. Které čekají, se nastavuje v menu > **Moderace** > **Čeká na schválení**: **Jen sporné** (výchozí, spoty s fotkou, u které si filtr fotek není jistý) nebo **Všechny nové spoty**. Platí pro všechny hned, bez nového buildu. Změnit to jde jen s rolí Moderator.
+- Moderátorovi přijde upozornění **Nový spot ke schválení**. Ťuk otevře obrazovku se spotem přes celý displej (nebo menu > Moderace > **Projet swipem**). Doprava = schválit (spot uvidí všichni), doleva = neschválit a vybrat důvod (autorovi zůstane soukromý a přijde mu upozornění s důvodem). Další fotky ťukem vlevo / vpravo na fotce. **Zpět** vrátí poslední rozhodnutí.
+- Na stejné obrazovce jsou i nahlášené spoty, fotky a zápisy (3 a víc nahlášení): doprava **Nechat**, doleva **Odstranit**.
+- Nastavení bez moderátora (Krystof v prohlížeči): [CloudKit Console](https://icloud.developer.apple.com) > **CloudKit Database** > kontejner **iCloud.cz.krechler.spotr**, prostředí **Production** > **Records** > **Public Database**, **_defaultZone**, typ **ModConfig** > **Query Records**. Když tam záznam je, otevři ho a pole **reviewMode** změň na `all` (všechny nové) nebo `unsure` (jen sporné) > **Save**. Když tam žádný není, **+** (nový záznam), typ **ModConfig**, pole **reviewMode** = `all` nebo `unsure` > **Save**. Platí poslední změněný záznam. Appka si ho načte při dalším spuštění nebo posunu mapy.
+- Dokud nejsou moderátoři, spoty ve frontě nikdo neschválí. V režimu Jen sporné to postihne jen sporné spoty (dokud filtr fotek sporné neumí, žádné).
+
 ## Build 15: schéma (moderace a street knowledge veřejně)
 Build 15 posílá nové typy **PublicKnowledge** (ABD a video party u veřejných spotů) a **ModQueue** (obsah se 3+ nahlášeními, push moderátorům), u typu **Report** nové pole **note** (text u důvodu Jiné) a u typu **Moderation** nová pole **spotID** a **targetUserID** a indexy (QUERYABLE) u **action**, **targetKind** a **targetUserID**. Ve vývojovém prostředí už jsou (Claude, `cktool import-schema`, 2026-12-01). Bez nasazení appka funguje, jen se street knowledge nezveřejní, moderátorům nechodí push a autor se nedozví o odstranění.
 1. [CloudKit Console](https://icloud.developer.apple.com) > **CloudKit Database**.
