@@ -258,6 +258,19 @@ Schéma se od buildu 19 nezměnilo, Development a Production jsou shodné (ově�
 - Legenda vlevo dole: ťukni třikrát, přepne se na všechny typy, pak na malé tlačítko, pak zpátky. Po zavření a otevření appky zůstane, jak jsi ji nechal.
 - Random jib je světle zelený: je dobře vidět v parku a na satelitu?
 
+### Co testovat (build 21)
+Schéma se od buildu 20 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-03), Deploy Schema Changes netřeba.
+
+**Nové oprávnění: přístup ke galerii.** Appka se zeptá až po ťuknutí na Spárovat. Popis u otázky je česky i anglicky (podle jazyka telefonu).
+
+**Párování spotů z importu s fotkami z galerie:**
+- Importuj svoji mapu. V dalším kroku má být okno **Spárovat spoty s obrázky z galerie podle polohy?** Ťukni na Spárovat a povol přístup.
+- Rychlost: jak dlouho trvá procházení galerie a pak kontrola fotek na velké galerii? Průběh je vidět a jde zastavit (při kontrole ukáže, co se už našlo).
+- Sedí fotky ke spotům (do 40 m)? Nenabízí appka selfie, lidi, screenshoty nebo uložené obrázky? Sporné fotky mají být na konci a nevybrané.
+- Přidej pár fotek: spot s názvem a typem se pak sám zveřejní (když u něj není Nesdílet veřejně), obličeje ve veřejné verzi rozmazané.
+- Přístup jen k vybraným fotkám: funguje taky, další fotky jde vybrat přímo v okně.
+- Totéž v menu > **Moje importy** > import > **Spárovat s fotkami z galerie**.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.

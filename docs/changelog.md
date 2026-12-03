@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Párování spotů s fotkami z galerie (do dalšího buildu, 2026-12-03)
+## Párování spotů s fotkami z galerie (build 21, 2026-12-03)
 - Po importu mapy se nabídne další krok: Spárovat spoty s obrázky z galerie podle polohy? Ťukni na Spárovat, nebo Teď ne.
 - Spotr projde galerii a ke každému importovanému spotu bez tvé vlastní fotky najde fotky vyfocené do 40 m od něj. Nabídne jen fotky, na kterých je vidět spot: žádné selfie, lidi, screenshoty ani uložené obrázky. Sporné fotky jsou na konci a nejsou vybrané.
 - Návrhy vidíš po spotech a sám vybereš, které přidat. Předvybraná je jen nejlepší fotka u každého spotu. Bez tvého potvrzení se nic nepřidá.
