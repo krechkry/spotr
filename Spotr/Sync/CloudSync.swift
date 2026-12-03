@@ -511,8 +511,16 @@ final class CloudSync: CKSyncEngineDelegate {
             if case .saveRecord(let id) = change { return id }
             return nil
         })
+        // Zaznamy, ktere jsem v telefonu smazal a smazani jeste ceka na odeslani (treba cely import).
+        // Starsi verze ze serveru by spot vratila do telefonu a pak by po smazani na serveru zustal
+        // jen tady. Smazani vyhrava.
+        let pendingDeletes = Set(engine.state.pendingRecordZoneChanges.compactMap { change -> CKRecord.ID? in
+            if case .deleteRecord(let id) = change { return id }
+            return nil
+        })
         for modification in ordered {
             let record = modification.record
+            if pendingDeletes.contains(record.recordID) { continue }
             if let share = record as? CKShare {
                 applyShare(share, cache: &cache)
                 continue

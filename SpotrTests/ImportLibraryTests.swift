@@ -17,7 +17,7 @@ final class ImportLibraryTests: XCTestCase {
             spot("b.gpx", daysAgo: 5), spot("c.kml"), spot(""),
             spot("Sample", sample: true), spot("Cizi", community: true),
         ]
-        let list = ImportLibrary.summaries(of: spots)
+        let list = ImportLibrary.summaries(of: spots, myID: "me")
         XCTAssertEqual(list.map(\.name), ["Google My Maps: A", "b.gpx", "c.kml"])
         XCTAssertEqual(list.first?.count, 2)
         // Datum je posledni import do zdroje.
@@ -25,25 +25,53 @@ final class ImportLibraryTests: XCTestCase {
         XCTAssertNil(list.last?.importedAt)
     }
 
-    func testDeletionKeepsPublishedCrewAndListed() {
+    func testDeletionDeletesAllButPublished() {
+        // Pravidlo od 2026-12-03: smaze se vsechno krome zverejnenych, i v crew a v seznamech.
         let plain = spot("a.gpx")
         let published = spot("a.gpx")
         published.publishedAt = Date()
         let crew = spot("a.gpx")
         crew.zoneName = "crew-123"
         let listed = spot("a.gpx")
-        let plan = ImportLibrary.deletionPlan([plain, published, crew, listed], listedIDs: [listed.id])
-        XCTAssertEqual(plan.delete.map(\.id), [plain.id])
-        XCTAssertEqual(plan.keep.count, 3)
-        XCTAssertEqual(ImportLibrary.keepReason(published, listedIDs: []), .published)
-        XCTAssertEqual(ImportLibrary.keepReason(crew, listedIDs: []), .crew)
-        XCTAssertEqual(ImportLibrary.keepReason(listed, listedIDs: [listed.id]), .list)
-        XCTAssertNil(ImportLibrary.keepReason(plain, listedIDs: []))
+        let publishedInCrew = spot("a.gpx")
+        publishedInCrew.publishedAt = Date()
+        publishedInCrew.zoneName = "crew-123"
+        let plan = ImportLibrary.deletionPlan([plain, published, crew, listed, publishedInCrew], listedIDs: [listed.id, published.id])
+        XCTAssertEqual(plan.delete.map(\.id), [plain.id, crew.id, listed.id])
+        XCTAssertEqual(plan.detach.map(\.id), [published.id, publishedInCrew.id])
+        XCTAssertEqual(plan.inCrew, 1)
+        XCTAssertEqual(plan.inList, 1)
+        XCTAssertTrue(ImportLibrary.stays(isPublished: true))
+        XCTAssertFalse(ImportLibrary.stays(isPublished: false))
+    }
+
+    func testSpotsFromOtherCrewMembersAreNotMyImport() {
+        // Spot, ktery do crew pridal nekdo jiny ze sveho importu, neni v mych importech a nesmaze se.
+        let mine = spot("a.gpx")
+        mine.addedByID = "me"
+        let old = spot("a.gpx") // z doby bez iCloudu, bez autora
+        let other = spot("a.gpx")
+        other.addedByID = "honza"
+        other.zoneName = "crew-123"
+        XCTAssertEqual(ImportLibrary.spots(of: "a.gpx", in: [mine, old, other], myID: "me").map(\.id), [mine.id, old.id])
+        XCTAssertEqual(ImportLibrary.summaries(of: [mine, old, other], myID: "me").first?.count, 2)
+        XCTAssertFalse(ImportLibrary.isImported(other, myID: "me"))
+    }
+
+    func testEmptiedLists() {
+        let a = UUID(), b = UUID(), c = UUID()
+        let gone = UUID(), stays = UUID()
+        let entries: [(listID: UUID, spotID: UUID)] = [(a, gone), (b, gone), (b, stays), (c, stays)]
+        // Seznam a mel jen mazany spot, b ma jeste jiny, c se nemeni.
+        XCTAssertEqual(ImportLibrary.emptiedLists(entries: entries, deleting: [gone]), [a])
+        XCTAssertEqual(ImportLibrary.emptiedLists(entries: entries, deleting: []), [])
     }
 
     func testOnlySpotsOfTheImport() {
-        let a = spot("a.gpx"), b = spot("b.gpx"), other = spot("a.gpx", community: true)
-        XCTAssertEqual(ImportLibrary.spots(of: "a.gpx", in: [a, b, other]).map(\.id), [a.id])
+        let a = spot("a.gpx")
+        let b = spot("b.gpx")
+        let other = spot("a.gpx", community: true)
+        XCTAssertEqual(ImportLibrary.spots(of: "a.gpx", in: [a, b, other], myID: "").map(\.id), [a.id])
     }
 
     func testCleanName() {

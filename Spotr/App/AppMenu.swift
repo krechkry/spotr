@@ -204,7 +204,8 @@ struct AppMenu: View {
 
     /// Pocet importu u Moje importy (nic, kdyz zadny neni).
     private var importsValue: String? {
-        let count = Set(spots.lazy.filter(ImportLibrary.isImported).map(\.importSource)).count
+        let myID = CloudSync.shared.myID
+        let count = Set(spots.lazy.filter { ImportLibrary.isImported($0, myID: myID) }.map(\.importSource)).count
         return count > 0 ? "\(count)" : nil
     }
 

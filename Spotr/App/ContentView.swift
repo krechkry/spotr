@@ -429,7 +429,7 @@ struct ContentView: View {
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation
             case "imports": menuStartPage = .imports
-            case "import": menuStartPage = ImportLibrary.summaries(of: (try? context.fetch(FetchDescriptor<Spot>())) ?? []).first.map { .importSource($0.name) }
+            case "import": menuStartPage = ImportLibrary.summaries(of: (try? context.fetch(FetchDescriptor<Spot>())) ?? [], myID: CloudSync.shared.myID).first.map { .importSource($0.name) }
             case "lists": menuStartPage = .lists
             case "crews": menuStartPage = .crews
             case "crew": menuStartPage = crews.first.map { .crew($0.id) }

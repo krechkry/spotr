@@ -41,7 +41,7 @@ struct ImportsView: View {
                         }
                     }
                 } footer: {
-                    Text("Tap an import to rename it, add it to a list, hide it from the map or delete its spots.")
+                    Text("Tap an import to rename it, add it to a list, hide it from the map or delete it.")
                 }
             }
         }
@@ -53,7 +53,7 @@ struct ImportsView: View {
         }
     }
 
-    private var imports: [ImportSummary] { ImportLibrary.summaries(of: spots) }
+    private var imports: [ImportSummary] { ImportLibrary.summaries(of: spots, myID: CloudSync.shared.myID) }
 }
 
 /// Jeden radek importu: ikonka, jmeno, pocet spotu a datum.
@@ -103,8 +103,8 @@ struct ImportDetailView: View {
 
     var body: some View {
         let importName = currentName ?? name
-        let importSpots = ImportLibrary.spots(of: importName, in: spots)
-        let summary = ImportLibrary.summaries(of: importSpots).first
+        let importSpots = ImportLibrary.spots(of: importName, in: spots, myID: myID)
+        let summary = ImportLibrary.summaries(of: importSpots, myID: myID).first
         let isHidden = filter.isSourceHidden(importName)
         List {
             Section {
@@ -168,14 +168,12 @@ struct ImportDetailView: View {
                 Button(role: .destructive) {
                     deleting = summary
                 } label: {
-                    Label("Delete spots of this import", systemImage: "trash")
+                    Label("Delete this import", systemImage: "trash")
                         .foregroundStyle(.red)
                 }
                 .disabled(importSpots.isEmpty)
             } footer: {
-                if keptCount(importSpots) > 0 {
-                    Text("Spots shared publicly, in a crew or in a list stay: \(keptCount(importSpots)). You can delete them one by one on the spot card.")
-                }
+                Text(ImportsText.deleteFooter(plan(importSpots)))
             }
         }
         .navigationTitle("Import details")
@@ -205,7 +203,7 @@ struct ImportDetailView: View {
         .importDeleteDialog(item: $deleting, filter: $filter, result: $result)
         .sheet(isPresented: $isPairing) {
             NavigationStack {
-                GalleryPairView(spots: withoutPhoto(ImportLibrary.spots(of: currentName ?? name, in: spots)), afterImport: false) {
+                GalleryPairView(spots: withoutPhoto(ImportLibrary.spots(of: currentName ?? name, in: spots, myID: myID)), afterImport: false) {
                     isPairing = false
                 }
             }
@@ -225,10 +223,10 @@ struct ImportDetailView: View {
             try? await Task.sleep(for: .milliseconds(800))
             if args.contains("-importDeleteYes") {
                 let done = ImportActions.delete(name, in: context)
-                if done.kept == 0 { filter.forgetSource(name) }
+                filter.forgetSource(name)
                 result = ImportActions.message(done)
             } else if args.contains("-importDelete") {
-                deleting = ImportLibrary.summaries(of: ImportLibrary.spots(of: name, in: spots)).first
+                deleting = ImportLibrary.summaries(of: ImportLibrary.spots(of: name, in: spots, myID: myID), myID: myID).first
             }
         }
         #endif
@@ -236,21 +234,22 @@ struct ImportDetailView: View {
             Button("OK") {
                 result = nil
                 // Vsechny spoty importu jsou pryc: zpet na seznam importu.
-                if ImportLibrary.spots(of: currentName ?? name, in: spots).isEmpty { dismiss() }
+                if ImportLibrary.spots(of: currentName ?? name, in: spots, myID: myID).isEmpty { dismiss() }
             }
         }
     }
 
     private var allSourceKeys: [String] { SpotSource.all(in: spots).map(\.key) }
 
+    private var myID: String { CloudSync.shared.myID }
+
     /// Spoty importu bez vlastni fotky (k parovani s galerii).
     private func withoutPhoto(_ importSpots: [Spot]) -> [Spot] {
         importSpots.filter { GalleryPairing.needsPhoto(isCommunity: $0.isCommunity, isSample: $0.isSample, hasOwnPhoto: $0.hasOwnPhoto) }
     }
 
-    private func keptCount(_ importSpots: [Spot]) -> Int {
-        let listed = Set(entries.map(\.spotID))
-        return ImportLibrary.deletionPlan(importSpots, listedIDs: listed).keep.count
+    private func plan(_ importSpots: [Spot]) -> ImportDeletionPlan {
+        ImportLibrary.deletionPlan(importSpots, listedIDs: Set(entries.map(\.spotID)))
     }
 
     private func toggleHidden(_ key: String) {
@@ -275,37 +274,58 @@ struct ImportDetailView: View {
 enum ImportActions {
     struct DeleteResult: Equatable {
         var deleted = 0
+        /// Zverejnene spoty, ktere zustaly (uz bez importu).
         var kept = 0
     }
 
-    /// Smaze spoty importu i s fotkami v telefonu. Zverejnene, v crew a v seznamech necha
-    /// (`ImportLibrary.keepReason`). Smazani se propise do iCloudu pri ulozeni, stejne jako
-    /// smazani jednoho spotu.
+    /// Smaze import uplne, aby sel kdykoli nahrat znovu nacisto (pravidlo od 2026-12-03):
+    /// - spoty, ktere nejsou zverejnene, se smazou i s fotkami, vyradi se ze seznamu a z crew
+    ///   (u crew zmizi i ostatnim). Seznamy, ve kterych byly jen tyhle spoty, se smazou taky
+    ///   (crew seznamy ne, ty patri cele crew).
+    /// - zverejnene spoty zustanou, ale ztrati prislusnost k importu (zdroj, odkaz a datum).
+    /// Smazani i zmeny se propisou do iCloudu pri ulozeni (`CloudSync.scan`), stejne jako smazani
+    /// jednoho spotu na karte.
     static func delete(_ name: String, in context: ModelContext) -> DeleteResult {
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-        let listed = Set(((try? context.fetch(FetchDescriptor<ListEntry>())) ?? []).map(\.spotID))
-        let plan = ImportLibrary.deletionPlan(ImportLibrary.spots(of: name, in: all), listedIDs: listed)
+        let entries = (try? context.fetch(FetchDescriptor<ListEntry>())) ?? []
+        let plan = ImportLibrary.deletionPlan(ImportLibrary.spots(of: name, in: all, myID: CloudSync.shared.myID),
+                                              listedIDs: Set(entries.map(\.spotID)))
+        let deleting = Set(plan.delete.map(\.id))
+        let emptied = ImportLibrary.emptiedLists(entries: entries.map { ($0.listID, $0.spotID) }, deleting: deleting)
         for spot in plan.delete {
             PhotoStore.delete(spot.photoIDs)
             ListActions.cleanUp(afterDeleting: spot.id, in: context)
             context.delete(spot)
         }
+        for spot in plan.detach {
+            spot.importSource = ""
+            spot.importSourceURL = ""
+            spot.importedAt = nil
+        }
+        if !emptied.isEmpty {
+            for list in (try? context.fetch(FetchDescriptor<SpotList>())) ?? [] where emptied.contains(list.id) && !list.isCrew {
+                context.delete(list)
+            }
+        }
         try? context.save()
-        return DeleteResult(deleted: plan.delete.count, kept: plan.keep.count)
+        return DeleteResult(deleted: plan.delete.count, kept: plan.detach.count)
     }
 
     /// Prejmenuje import: nove jmeno zdroje u vsech jeho spotu.
     static func rename(_ old: String, to new: String, in context: ModelContext) {
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-        for spot in ImportLibrary.spots(of: old, in: all) { spot.importSource = new }
+        for spot in ImportLibrary.spots(of: old, in: all, myID: CloudSync.shared.myID) { spot.importSource = new }
         try? context.save()
     }
 
-    /// Hlaska po smazani, treba "Smazano 25 spotu, 3 zustaly".
+    /// Hlaska po smazani, treba "Import je smazany. Smazano: 25 spotu. Zverejnene zustaly na mape: 3".
     static func message(_ result: DeleteResult) -> String {
-        var text = Loc.string("Deleted: \(CountText.spots(result.deleted))")
+        var text = String(localized: "The import is deleted.")
+        if result.deleted > 0 {
+            text += " " + Loc.string("Deleted: \(CountText.spots(result.deleted))") + "."
+        }
         if result.kept > 0 {
-            text += ". " + Loc.string("Kept (shared, in a crew or in a list): \(result.kept)")
+            text += " " + Loc.string("Shared publicly, still on the map: \(result.kept)")
         }
         return text
     }
@@ -321,6 +341,18 @@ enum ImportsText {
         }
         if isHidden { parts.append(String(localized: "hidden from the map")) }
         return parts.joined(separator: " · ")
+    }
+
+    /// Napoveda pod Smazat import: co se smaze a co zustane.
+    static func deleteFooter(_ plan: ImportDeletionPlan) -> String {
+        var lines = [String(localized: "Deletes the spots and their photos from this iPhone, your iCloud, your lists and crews, so you can import the map again from scratch.")]
+        if plan.inCrew > 0 {
+            lines.append(Loc.string("Spots in a crew disappear for the other members too: \(plan.inCrew)."))
+        }
+        if !plan.detach.isEmpty {
+            lines.append(Loc.string("Spots shared publicly stay on the map, just without this import: \(plan.detach.count)."))
+        }
+        return lines.joined(separator: " ")
     }
 }
 
@@ -343,10 +375,11 @@ private struct ImportDeleteDialog: ViewModifier {
     func body(content: Content) -> some View {
         content
             .confirmationDialog(title, isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } }), titleVisibility: .visible) {
-                if let item, plan(item).delete.count > 0 {
-                    Button(Loc.string("Delete \(CountText.spots(plan(item).delete.count))"), role: .destructive) {
+                if let item {
+                    let count = plan(item).delete.count
+                    Button(count > 0 ? Loc.string("Delete \(CountText.spots(count))") : String(localized: "Remove the import"), role: .destructive) {
                         let done = ImportActions.delete(item.name, in: context)
-                        if done.kept == 0 { filter.forgetSource(item.name) }
+                        filter.forgetSource(item.name)
                         self.item = nil
                         result = ImportActions.message(done)
                     }
@@ -357,24 +390,27 @@ private struct ImportDeleteDialog: ViewModifier {
             }
     }
 
-    private func plan(_ item: ImportSummary) -> (delete: [Spot], keep: [Spot]) {
-        ImportLibrary.deletionPlan(ImportLibrary.spots(of: item.name, in: spots), listedIDs: Set(entries.map(\.spotID)))
+    private func plan(_ item: ImportSummary) -> ImportDeletionPlan {
+        ImportLibrary.deletionPlan(ImportLibrary.spots(of: item.name, in: spots, myID: CloudSync.shared.myID), listedIDs: Set(entries.map(\.spotID)))
     }
 
     private var title: String {
         guard let item else { return "" }
-        return String(localized: "Delete the spots of \(item.name)?")
+        return String(localized: "Delete the import \(item.name)?")
     }
 
     private var message: String {
         guard let item else { return "" }
         let plan = plan(item)
-        var text = String(localized: "This can't be undone. The spots and their photos disappear from this iPhone and from your iCloud.")
-        if !plan.keep.isEmpty {
-            text += "\n\n" + Loc.string("Spots shared publicly, in a crew or in a list stay: \(plan.keep.count).")
-        }
         if plan.delete.isEmpty {
-            text = Loc.string("Nothing to delete: every spot of this import is shared publicly, in a crew or in a list.")
+            return Loc.string("Every spot of this import is shared publicly. They stay on the map, only the import disappears.")
+        }
+        var text = String(localized: "This can't be undone. The spots and their photos disappear from this iPhone, your iCloud and your lists.")
+        if plan.inCrew > 0 {
+            text += "\n\n" + Loc.string("\(CountText.spots(plan.inCrew)) in a crew disappear for the other crew members too.")
+        }
+        if !plan.detach.isEmpty {
+            text += "\n\n" + Loc.string("Spots shared publicly stay on the map, just without this import: \(plan.detach.count).")
         }
         return text
     }
@@ -382,7 +418,8 @@ private struct ImportDeleteDialog: ViewModifier {
 
 #if DEBUG
 /// Jen pro zkouseni v simulatoru (`-demoImports`): dva vymyslene importy, jeden spot zverejneny
-/// a jeden v seznamu (pri smazani importu zustanou).
+/// (pri smazani importu zustane, jen bez importu), jeden v seznamu (smaze se a vyradi ze seznamu)
+/// a s `-demoLists` jeden v crew.
 @MainActor
 enum ImportDemo {
     static func make(in context: ModelContext) {
@@ -399,7 +436,11 @@ enum ImportDemo {
         }
         let street = "Google My Maps: Street test"
         let a = add("Test rail 1", .railFlat, 50.087, 14.421, source: street, age: 2)
-        _ = add("Test ledge", .boxFlat, 50.081, 14.428, source: street, age: 2)
+        let ledge = add("Test ledge", .boxFlat, 50.081, 14.428, source: street, age: 2)
+        // S `-demoLists` je jeden spot v moji crew (pri smazani zmizi i ostatnim, potvrzeni to rekne).
+        if let crew = ((try? context.fetch(FetchDescriptor<SpotCrew>())) ?? []).first(where: { !$0.isJoined }) {
+            ledge.zone = crew.zone
+        }
         _ = add("Test stairs", .stairs, 50.079, 14.437, source: street, age: 2)
         _ = add("Test bank", .bank, 50.092, 14.447, source: street, age: 2)
         let b = add("Test gap", .gap, 50.075, 14.409, source: street, age: 2)

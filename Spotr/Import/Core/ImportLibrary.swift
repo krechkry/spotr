@@ -11,28 +11,31 @@ struct ImportSummary: Identifiable, Equatable {
     var id: String { name }
 }
 
-/// Proc spot z importu zustal pri hromadnem smazani.
-enum ImportKeepReason: Equatable {
-    /// Je verejny v komunite (smazani by ho nestahlo z verejne databaze).
-    case published
-    /// Je v crew (vidi ho ostatni).
-    case crew
-    /// Je v nekterem mem seznamu.
-    case list
+/// Co se stane se spoty importu pri smazani celeho importu (pravidlo od 2026-12-03).
+struct ImportDeletionPlan {
+    /// Smazou se uplne: z telefonu, z iCloudu, ze seznamu i z crew.
+    var delete: [Spot] = []
+    /// Zverejnene v komunite: zustanou, jen uz nepatri k importu (smazani by je nestahlo z verejne databaze).
+    var detach: [Spot] = []
+    /// Kolik smazanych spotu je v crew (zmizi i ostatnim clenum).
+    var inCrew = 0
+    /// Kolik smazanych spotu je v nekterem seznamu.
+    var inList = 0
 }
 
 /// Cista logika spravce importu (Moje importy v menu). Bez databaze, kvuli testum.
 enum ImportLibrary {
-    /// Spot je moje importovany (ne cizi komunitni a ne ukazkovy).
-    static func isImported(_ spot: Spot) -> Bool {
-        !spot.importSource.isEmpty && !spot.isCommunity && !spot.isSample
+    /// Spot je moje importovany: ne cizi komunitni, ne ukazkovy a ne od nekoho jineho z crew
+    /// (jeho import neni muj a smazat ho nemam).
+    static func isImported(_ spot: Spot, myID: String) -> Bool {
+        !spot.importSource.isEmpty && !spot.isCommunity && !spot.isSample && !spot.isAddedByOther(myID: myID)
     }
 
     /// Vsechny importy, nejnovejsi nahore (bez data na konci podle abecedy).
-    static func summaries(of spots: [Spot]) -> [ImportSummary] {
+    static func summaries(of spots: [Spot], myID: String) -> [ImportSummary] {
         var counts: [String: Int] = [:]
         var dates: [String: Date] = [:]
-        for spot in spots where isImported(spot) {
+        for spot in spots where isImported(spot, myID: myID) {
             counts[spot.importSource, default: 0] += 1
             if let date = spot.importedAt, date > (dates[spot.importSource] ?? .distantPast) {
                 dates[spot.importSource] = date
@@ -51,32 +54,40 @@ enum ImportLibrary {
     }
 
     /// Spoty jednoho importu.
-    static func spots(of name: String, in spots: [Spot]) -> [Spot] {
-        spots.filter { isImported($0) && $0.importSource == name }
+    static func spots(of name: String, in spots: [Spot], myID: String) -> [Spot] {
+        spots.filter { isImported($0, myID: myID) && $0.importSource == name }
     }
 
-    /// Proc spot pri smazani celeho importu zustane. Nil = jde smazat.
-    /// Bezpecne pravidlo (2026-12-02): zverejnene, v crew a v seznamech se nemazou, smazat jdou
-    /// jednotlive na karte spotu.
-    static func keepReason(isPublished: Bool, isInCrew: Bool, isInList: Bool) -> ImportKeepReason? {
-        if isPublished { return .published }
-        if isInCrew { return .crew }
-        if isInList { return .list }
-        return nil
-    }
+    /// Spot pri smazani celeho importu zustane: jen kdyz je zverejneny v komunite. Pravidlo od
+    /// 2026-12-03 (Krystof: "Nechavej jen ty verejne."), nahrazuje bezpecne pravidlo z 2026-12-02,
+    /// ktere nechavalo i spoty v crew a v seznamech (import pak nesel smazat ani nahrat znovu nacisto).
+    static func stays(isPublished: Bool) -> Bool { isPublished }
 
-    static func keepReason(_ spot: Spot, listedIDs: Set<UUID>) -> ImportKeepReason? {
-        keepReason(isPublished: spot.publishedAt != nil, isInCrew: !spot.zoneName.isEmpty, isInList: listedIDs.contains(spot.id))
-    }
-
-    /// Ktere spoty importu se smazou a ktere zustanou.
-    static func deletionPlan(_ spots: [Spot], listedIDs: Set<UUID>) -> (delete: [Spot], keep: [Spot]) {
-        var delete: [Spot] = []
-        var keep: [Spot] = []
+    /// Ktere spoty importu se smazou a ktere zustanou (bez prislusnosti k importu).
+    static func deletionPlan(_ spots: [Spot], listedIDs: Set<UUID>) -> ImportDeletionPlan {
+        var plan = ImportDeletionPlan()
         for spot in spots {
-            if keepReason(spot, listedIDs: listedIDs) == nil { delete.append(spot) } else { keep.append(spot) }
+            if stays(isPublished: spot.isPublished) {
+                plan.detach.append(spot)
+            } else {
+                plan.delete.append(spot)
+                if !spot.zoneName.isEmpty { plan.inCrew += 1 }
+                if listedIDs.contains(spot.id) { plan.inList += 1 }
+            }
         }
-        return (delete, keep)
+        return plan
+    }
+
+    /// Seznamy, ve kterych byly jen mazane spoty: po smazani by zustaly prazdne (typicky seznam,
+    /// ktery vznikl pri importu). `entries` jsou dvojice seznam a spot.
+    static func emptiedLists(entries: [(listID: UUID, spotID: UUID)], deleting: Set<UUID>) -> Set<UUID> {
+        var all: Set<UUID> = []
+        var kept: Set<UUID> = []
+        for entry in entries {
+            all.insert(entry.listID)
+            if !deleting.contains(entry.spotID) { kept.insert(entry.listID) }
+        }
+        return all.subtracting(kept)
     }
 
     /// Nove jmeno importu: na jeden radek, oriznute, bez mezer okolo. Prazdne = neplatne.
@@ -117,7 +128,7 @@ extension SpotFilter {
         sources.insert(new)
     }
 
-    /// Zdroj zmizel (vsechny jeho spoty smazane): pryc i z filtru. Kdyz byl jediny vybrany,
+    /// Zdroj zmizel (import smazany): pryc i z filtru. Kdyz byl jediny vybrany,
     /// filtr zdroju se zrusi a je videt vse.
     mutating func forgetSource(_ key: String) {
         sources.remove(key)
