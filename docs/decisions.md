@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-03 (párování spotů s fotkami z galerie)
+- **Proč.** Krystof (inbox 2026-12-03): spoty z importované mapy nemůžou jít veřejně, protože fotky z mapy se nepočítají jako vlastní. Jezdec ale ty spoty často sám fotil a fotky má v galerii s polohou.
+- **Okruh 40 m** (`GalleryPairing.radius`, jedno místo). GPS ve fotce bývá mimo 10 až 30 m, víc už chytá fotky ze sousední ulice. Fotka s uvedenou přesností horší než 100 m se nepoužije. Fotka patří jen k nejbližšímu spotu, takže se nenabídne dvakrát.
+- **Jen spoty bez vlastní fotky** (`GalleryPairing.needsPhoto`): u ostatních není co doplnit. Cizí komunitní a ukázkové spoty nikdy.
+- **Napřed poloha z metadat, Vision až na kandidáty.** Průchod galerie čte jen `PHAsset.location`, datum a příznak screenshotu (rychlé i u desítek tisíc fotek, obrázky se nenačítají). Kandidáti u spotu: nejbližší napřed, z fotek vyfocených do 20 s po sobě jen jedna (dávka), nejvýš 8 na kontrolu, kontrola se zastaví po 3 dobrých. Pro Vision stačí zmenšená verze 1024 px, u fotek v iCloudu se nestahuje celý originál.
+- **Stejný filtr jako při zveřejnění** (`PhotoCheckRules` přes `PhotoGate.analyze`, nově i z obrázku v paměti). Zablokované se nenabídnou nikdy. Sporné a fotky, kde rozpoznání selhalo, jdou až za dobré a nejsou předvybrané (při zveřejnění by fotka s chybou rozpoznání prošla, tady radši ne). Screenshot pozná už galerie. Uložené obrázky z appek polohu skoro nikdy nemají, takže kontrola "bez fotoaparátu" tu nic nepřidá.
+- **Appka nic nepřidá sama: předvybraná je jen nejlepší dobrá fotka u spotu**, přidá se až po Přidat fotky. Odškrtávat stovky spotů od nuly by bylo zdlouhavé, a výběr je pořád na jezdci.
+- **Fotka z galerie jde na začátek fotek spotu** (titulní), je to skutečná fotka spotu, lepší než fotka z cizí mapy. Ukládá se přes `PhotoStore.save(imageData:)` jako vlastní (`PhotoFacts.own`, tedy `ownPhotoIDs`) bez metadat, výsledek filtru se rovnou zapamatuje. Pak `publishReadySpots`: spot s vlastní fotkou, názvem a typem se zveřejní sám podle dnešních pravidel (import má `autoPublish`). Obličeje se rozmažou až při zveřejnění, jako dnes.
+- **Přístup ke galerii až po ťuknutí na Spárovat** (`NSPhotoLibraryUsageDescription`, česky v `InfoPlist.xcstrings`). Omezený přístup stačí (projdou vybrané fotky, další jde vybrat v okně přes systémový výběr), systémová otázka při každém spuštění je vypnutá (`PHPhotoLibraryPreventAutomaticLimitedAccessAlert`). Odmítnutí: obrazovka s Otevřít Nastavení. Zbytek appky dál používá jen výběr fotek bez přístupu ke galerii.
+- **Nabídka po importu jen, když je co párovat.** Jinak se import zavře jako dřív. Stažení okna dolů import dokončí (mapa, hláška), ukládá se už před nabídkou.
+- **Schéma CloudKitu beze změny.**
+
 ## 2026-12-02 (legenda ve třech podobách, Random jib zelený)
 - **Proč.** Krystof (inbox, `legenda-tri-faze.png`): ťuknutí legendu zmenšilo, čekal, že se rozbalí a ukáže všechny typy. A šedá u Random jib se mu nelíbí, chce hezkou světlou zelenou.
 - **Tři podoby dokola: základní > všechny typy > malé tlačítko > základní** (`LegendMode` v `MapLegend.swift`). Ukládá se `map.legendMode`, stará sbalená legenda (`map.legendOpen` = false) se převede na malé tlačítko.

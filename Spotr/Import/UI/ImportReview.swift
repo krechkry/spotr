@@ -76,6 +76,14 @@ struct ImportReview: View {
         .navigationBarBackButtonHidden(isSaving)
         .interactiveDismissDisabled(isSaving)
         .task { prepare() }
+        #if DEBUG
+        // `-importAutoSave`: import se sam ulozi (zkouseni dalsiho kroku v simulatoru, napr. parovani s galerii).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-importAutoSave") else { return }
+            try? await Task.sleep(for: .milliseconds(1500))
+            if !isSaving { save() }
+        }
+        #endif
         .onChange(of: deleteSamples) { _, _ in findDuplicates() }
     }
 

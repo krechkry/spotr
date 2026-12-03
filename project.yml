@@ -53,6 +53,8 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "Only when you tap the location button: the map moves to where you are. Your location is never saved or sent anywhere."
+        # Parovani spotu s fotkami z galerie (od 2026-12-03): cteni galerie az po tuknuti na Sparovat.
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Only when you tap Pair after an import: Spotr finds your photos taken near your spots, and you pick which ones to add. Photo locations are compared only on this iPhone and never saved or sent."
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES

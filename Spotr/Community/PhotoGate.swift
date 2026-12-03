@@ -138,6 +138,11 @@ enum PhotoGate {
     static func analyze(_ url: URL) -> Analysis? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return nil }
+        return analyze(image, orientation: orientation(of: source))
+    }
+
+    /// Stitky a obliceje z obrazku v pameti (napr. zmensena fotka z galerie pri parovani, `GalleryPairing`).
+    static func analyze(_ image: CGImage, orientation: CGImagePropertyOrientation) -> Analysis? {
         let classify = VNClassifyImageRequest()
         let faces = VNDetectFaceRectanglesRequest()
         let humans = VNDetectHumanRectanglesRequest()
@@ -157,7 +162,7 @@ enum PhotoGate {
         }
         #endif
         // Original z fotaku je ulozeny nalezato s priznakem otoceni: Vision ho musi videt tak, jak byl vyfocen.
-        let handler = VNImageRequestHandler(cgImage: image, orientation: orientation(of: source), options: [:])
+        let handler = VNImageRequestHandler(cgImage: image, orientation: orientation, options: [:])
         do {
             try handler.perform([classify, faces, humans])
         } catch {

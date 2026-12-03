@@ -1,5 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
+import SwiftData
 
 /// Prvni krok importu: vlozit odkaz na Google mapu nebo vybrat soubor. Po nacteni ukaze kontrolu (`ImportReview`).
 struct ImportSheet: View {
@@ -10,12 +11,16 @@ struct ImportSheet: View {
     var onDone: (ImportCommitter.Summary) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @State private var link = ""
     @State private var isLoading = false
     @State private var errorText: String?
     @State private var isPickingFile = false
     @State private var review: ReviewItem?
     @State private var didOpenInitial = false
+    /// Po ulozeni importu: nabidka parovani s fotkami z galerie (od 2026-12-03).
+    @State private var pairing: PairingItem?
+    @State private var didFinish = false
 
     var body: some View {
         NavigationStack {
@@ -88,8 +93,13 @@ struct ImportSheet: View {
             }
             .navigationDestination(item: $review) { item in
                 ImportReview(batch: item.batch) { summary in
-                    onDone(summary)
-                    dismiss()
+                    offerPairing(summary)
+                }
+                .navigationDestination(item: $pairing) { item in
+                    GalleryPairView(spots: item.spots, afterImport: true) {
+                        finish(item.summary)
+                        dismiss()
+                    }
                 }
             }
             .fileImporter(isPresented: $isPickingFile, allowedContentTypes: ImportFileTypes.all) { result in
@@ -97,6 +107,10 @@ struct ImportSheet: View {
             }
         }
         .fontDesign(.rounded)
+        // Okno stazene dolu u nabidky parovani: import je ulozeny, dokoncit ho.
+        .onDisappear {
+            if let pairing { finish(pairing.summary) }
+        }
         .onAppear {
             guard !didOpenInitial else { return }
             didOpenInitial = true
@@ -107,6 +121,28 @@ struct ImportSheet: View {
                 loadLink()
             }
         }
+    }
+
+    /// Dalsi krok po importu: Sparovat spoty s fotkami z galerie? Jen kdyz je co parovat
+    /// (spoty bez vlastni fotky), jinak se import rovnou zavre.
+    private func offerPairing(_ summary: ImportCommitter.Summary) {
+        let ids = Set(summary.spotIDs)
+        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter {
+            ids.contains($0.id) && GalleryPairing.needsPhoto(isCommunity: $0.isCommunity, isSample: $0.isSample, hasOwnPhoto: $0.hasOwnPhoto)
+        }
+        if spots.isEmpty {
+            finish(summary)
+            dismiss()
+        } else {
+            pairing = PairingItem(summary: summary, spots: spots)
+        }
+    }
+
+    /// Import je hotovy (mapa, hlaska, stahovani fotek). Jen jednou, i kdyz clovek okno stahne dolu.
+    private func finish(_ summary: ImportCommitter.Summary) {
+        guard !didFinish else { return }
+        didFinish = true
+        onDone(summary)
     }
 
     private func loadLink() {
@@ -143,6 +179,14 @@ struct ImportSheet: View {
             }
         }
     }
+}
+
+private struct PairingItem: Identifiable, Hashable {
+    let id = UUID()
+    let summary: ImportCommitter.Summary
+    let spots: [Spot]
+    static func == (a: PairingItem, b: PairingItem) -> Bool { a.id == b.id }
+    func hash(into h: inout Hasher) { h.combine(id) }
 }
 
 private struct ReviewItem: Identifiable, Hashable {

@@ -2,6 +2,15 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Párování spotů s fotkami z galerie (do dalšího buildu, 2026-12-03)
+- Po importu mapy se nabídne další krok: Spárovat spoty s obrázky z galerie podle polohy? Ťukni na Spárovat, nebo Teď ne.
+- Spotr projde galerii a ke každému importovanému spotu bez tvé vlastní fotky najde fotky vyfocené do 40 m od něj. Nabídne jen fotky, na kterých je vidět spot: žádné selfie, lidi, screenshoty ani uložené obrázky. Sporné fotky jsou na konci a nejsou vybrané.
+- Návrhy vidíš po spotech a sám vybereš, které přidat. Předvybraná je jen nejlepší fotka u každého spotu. Bez tvého potvrzení se nic nepřidá.
+- Přidaná fotka se počítá jako tvoje vlastní, takže spot s názvem a typem se pak sám zveřejní (když u něj není Nesdílet veřejně). Obličeje se ve veřejné verzi rozmažou jako vždy.
+- Totéž jde spustit kdykoli později v menu > Moje importy > import > Spárovat s fotkami z galerie.
+- Spotr se na přístup ke galerii zeptá až po ťuknutí na Spárovat. Funguje i s přístupem jen k vybraným fotkám (další jde vybrat přímo v okně). Poloha fotek se porovnává jen v telefonu a nikam se neukládá ani neposílá.
+- Průběh je vidět (procházení galerie, pak kontrola fotek) a jde kdykoli zastavit. Zastavení při kontrole ukáže, co se už našlo.
+
 ## Legenda se třemi podobami a zelený Random jib (build 20, 2026-12-02)
 - Legenda vlevo dole se ťuknutím přepíná dokola: barvy (jako dosud) > všechny typy spotů s ikonkami ve dvou sloupcích > malé tlačítko s barevnými tečkami > zpátky barvy. Přechod je plynulý a appka si pamatuje, jak jsi ji nechal.
 - Random jib má místo šedé světle zelenou barvu se zeleným symbolem. Na mapě je dobře vidět i v parku a na satelitu.

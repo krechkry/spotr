@@ -15,6 +15,11 @@
 		</dict>
 	</array>
 
+	<!-- Parovani s galerii (od 2026-12-03): pri omezenem pristupu ke galerii neukazovat systemovou otazku
+	     pri kazdem spusteni. Dalsi fotky jde vybrat primo v okne parovani. -->
+	<key>PHPhotoLibraryPreventAutomaticLimitedAccessAlert</key>
+	<true/>
+
 	<!-- Nazvy typu souboru jsou anglicky, cesky preklad je v Spotr/InfoPlist.xcstrings.
 	     Import (krok 1.4): Spotr umi otevrit mapy a tabulky se souradnicemi z appky Soubory a "Otevrit v...".
 	     Rank Alternate: Spotr se nabidne, ale nezabere soubory jinym appkam. -->

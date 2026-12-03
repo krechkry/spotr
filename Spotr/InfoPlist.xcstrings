@@ -85,6 +85,23 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen když po importu ťukneš na Spárovat: Spotr najde tvoje fotky vyfocené u tvých spotů a ty vybereš, které přidat. Poloha fotek se porovnává jen v tomhle iPhonu a nikam se neukládá ani neposílá."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only when you tap Pair after an import: Spotr finds your photos taken near your spots, and you pick which ones to add. Photo locations are compared only on this iPhone and never saved or sent."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

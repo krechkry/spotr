@@ -98,6 +98,8 @@ struct ImportDetailView: View {
     @State private var result: String?
     /// Jmeno po prejmenovani (stranka pak ukazuje nove jmeno).
     @State private var currentName: String?
+    /// Parovani s fotkami z galerie (od 2026-12-03).
+    @State private var isPairing = false
 
     var body: some View {
         let importName = currentName ?? name
@@ -149,6 +151,20 @@ struct ImportDetailView: View {
             }
 
             Section {
+                Button {
+                    isPairing = true
+                } label: {
+                    Label("Pair with photos from the gallery", systemImage: "photo.on.rectangle.angled")
+                }
+                .disabled(withoutPhoto(importSpots).isEmpty)
+            } footer: {
+                let missing = withoutPhoto(importSpots).count
+                Text(missing == 0
+                     ? Loc.string("Every spot of this import has your own photo.")
+                     : Loc.string("Finds photos you took near the spots without your own photo (\(missing)). You pick which ones to add."))
+            }
+
+            Section {
                 Button(role: .destructive) {
                     deleting = summary
                 } label: {
@@ -187,7 +203,22 @@ struct ImportDetailView: View {
             .fontDesign(.rounded)
         }
         .importDeleteDialog(item: $deleting, filter: $filter, result: $result)
+        .sheet(isPresented: $isPairing) {
+            NavigationStack {
+                GalleryPairView(spots: withoutPhoto(ImportLibrary.spots(of: currentName ?? name, in: spots)), afterImport: false) {
+                    isPairing = false
+                }
+            }
+            .fontDesign(.rounded)
+        }
         #if DEBUG
+        // `-pairPhotos`: rovnou okno parovani s fotkami z galerie (s `-pairStart` i Sparovat, `-pairNoVision` bez Vision).
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("-pairPhotos") {
+                try? await Task.sleep(for: .milliseconds(700))
+                isPairing = true
+            }
+        }
         // `-importDelete`: rovnou potvrzeni smazani, `-importDeleteYes`: rovnou smazat (zkouseni v simulatoru).
         .task {
             let args = ProcessInfo.processInfo.arguments
@@ -211,6 +242,11 @@ struct ImportDetailView: View {
     }
 
     private var allSourceKeys: [String] { SpotSource.all(in: spots).map(\.key) }
+
+    /// Spoty importu bez vlastni fotky (k parovani s galerii).
+    private func withoutPhoto(_ importSpots: [Spot]) -> [Spot] {
+        importSpots.filter { GalleryPairing.needsPhoto(isCommunity: $0.isCommunity, isSample: $0.isSample, hasOwnPhoto: $0.hasOwnPhoto) }
+    }
 
     private func keptCount(_ importSpots: [Spot]) -> Int {
         let listed = Set(entries.map(\.spotID))

@@ -141,6 +141,26 @@
         }
       }
     },
+    "%lld m" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        }
+      }
+    },
+    "%lld m · Not sure" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m · nejisté"
+          }
+        }
+      }
+    },
     "%lld XP to level %lld" : {
       "localizations" : {
         "cs" : {
@@ -971,6 +991,16 @@
         }
       }
     },
+    "A spot with your own photo goes public on its own, unless it is set to Don't share publicly." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot s vlastní fotkou se sám zveřejní, když u něj není Nesdílet veřejně."
+          }
+        }
+      }
+    },
     "A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type." : {
       "localizations" : {
         "cs" : {
@@ -1301,6 +1331,16 @@
         }
       }
     },
+    "Add photos (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat fotky (%lld)"
+          }
+        }
+      }
+    },
     "Add photos to %lld spots" : {
       "localizations" : {
         "cs" : {
@@ -1459,6 +1499,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přidané v appce"
+          }
+        }
+      }
+    },
+    "Adding photos…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidávám fotky…"
           }
         }
       }
@@ -1919,6 +1969,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontroluju fotku…"
+          }
+        }
+      }
+    },
+    "Checking the photos…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontroluju fotky…"
           }
         }
       }
@@ -2774,6 +2834,26 @@
         }
       }
     },
+    "Every spot here already has your own photo." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny spoty tady už mají tvoji vlastní fotku."
+          }
+        }
+      }
+    },
+    "Every spot of this import has your own photo." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny spoty z tohohle importu mají tvoji vlastní fotku."
+          }
+        }
+      }
+    },
     "Everyone in the crew sees it right away." : {
       "localizations" : {
         "cs" : {
@@ -3020,6 +3100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtr, zapnuto %lld"
+          }
+        }
+      }
+    },
+    "Finds photos you took near the spots without your own photo (%lld). You pick which ones to add." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najde fotky z galerie vyfocené u spotů bez tvé vlastní fotky (%lld). Které přidat, vybereš ty."
           }
         }
       }
@@ -4206,6 +4296,16 @@
         }
       }
     },
+    "Looking through your gallery…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procházím galerii…"
+          }
+        }
+      }
+    },
     "Lots of people don't know it's off. With it, adding spots is way faster." : {
       "localizations" : {
         "cs" : {
@@ -4757,6 +4857,16 @@
         }
       }
     },
+    "No matching photos found" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné fotky k párování"
+          }
+        }
+      }
+    },
     "No more spots to add." : {
       "localizations" : {
         "cs" : {
@@ -4803,6 +4913,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Žádná upozornění"
+          }
+        }
+      }
+    },
+    "No photo of a spot was taken within %lld m of these spots. Photos need location turned on in the Camera." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do %lld m od těchhle spotů není v galerii žádná fotka spotu. Fotky musí mít zapnutou polohu ve Fotoaparátu."
           }
         }
       }
@@ -4923,6 +5043,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejde to. Tvůj iCloud účet potřebuje roli Moderator."
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ne"
           }
         }
       }
@@ -5177,6 +5307,16 @@
         }
       }
     },
+    "Only photos that show a spot. No selfies, people, screenshots or saved pictures." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen fotky, na kterých je vidět spot. Žádné selfie, lidi, screenshoty ani uložené obrázky."
+          }
+        }
+      }
+    },
     "Only you see it until it's filled in." : {
       "localizations" : {
         "cs" : {
@@ -5347,6 +5487,36 @@
         }
       }
     },
+    "Pair" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spárovat"
+          }
+        }
+      }
+    },
+    "Pair spots with photos from your gallery by location?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spárovat spoty s obrázky z galerie podle polohy?"
+          }
+        }
+      }
+    },
+    "Pair with photos from the gallery" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spárovat s fotkami z galerie"
+          }
+        }
+      }
+    },
     "Pass it on" : {
       "localizations" : {
         "cs" : {
@@ -5437,6 +5607,16 @@
         }
       }
     },
+    "Photos added: %lld, spots: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidané fotky: %1$lld, spoty: %2$lld"
+          }
+        }
+      }
+    },
     "Photos are shared smaller and without location data. Faces get blurred in the public version." : {
       "localizations" : {
         "cs" : {
@@ -5473,6 +5653,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky z importované mapy zůstanou jen u tebe. Sdílí se jen tvoje vlastní fotky, zmenšené a bez polohy. Obličeje se ve veřejné verzi rozmažou."
+          }
+        }
+      }
+    },
+    "Photos from your gallery" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky z galerie"
           }
         }
       }
@@ -5797,6 +5987,66 @@
         }
       }
     },
+    "Select more photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat další fotky"
+          }
+        }
+      }
+    },
+    "Select photos to add" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyber fotky k přidání"
+          }
+        }
+      }
+    },
+    "Selected photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybraná fotka"
+          }
+        }
+      }
+    },
+    "Spot %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot %1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "Spotr can't see your photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr nevidí tvoje fotky"
+          }
+        }
+      }
+    },
+    "Spotr sees only some of your photos. Select more" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr vidí jen část tvých fotek. Vybrat další"
+          }
+        }
+      }
+    },
     "Spots shared publicly, in a crew or in a list stay: %lld." : {
       "localizations" : {
         "cs" : {
@@ -5817,12 +6067,52 @@
         }
       }
     },
+    "Spots with your own photo, a name and a type go public on their own, unless they are set to Don't share publicly. Faces get blurred in the public version." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty s vlastní fotkou, názvem a typem se samy zveřejní, když u nich není Nesdílet veřejně. Obličeje se ve veřejné verzi rozmažou."
+          }
+        }
+      }
+    },
+    "Spots without your own photo: %lld. Spotr looks for photos in your gallery taken within %lld m of them. You pick which ones to add." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotů bez tvé vlastní fotky: %1$lld. Spotr v galerii najde fotky vyfocené do %2$lld m od nich. Které přidat, vybereš ty."
+          }
+        }
+      }
+    },
     "Spots you bring in from Google My Maps, KML, GPX or other files show up here, one row per map." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tady budou spoty, které přineseš z Google My Maps, KML, GPX nebo jiných souborů, každá mapa na jednom řádku."
+          }
+        }
+      }
+    },
+    "Stop and show what's found" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit a ukázat, co se našlo"
+          }
+        }
+      }
+    },
+    "Tap a photo to select it. Only the best photo of each spot is selected. Photos marked Not sure are at the end." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťukni na fotku a vyber ji. Předvybraná je jen nejlepší fotka u každého spotu. Nejisté fotky jsou na konci."
           }
         }
       }
@@ -5863,6 +6153,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejde to vrátit. Spoty i jejich fotky zmizí z tohoto iPhonu i z tvého iCloudu."
+          }
+        }
+      }
+    },
+    "To pair spots with your photos, allow access in Settings > Spotr > Photos. Adding photos one by one works without it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na párování spotů s fotkami povol přístup v Nastavení > Spotr > Fotky. Přidávat fotky po jedné jde i bez toho."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkusit znovu"
           }
         }
       }
@@ -8929,6 +9239,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tvoje anonymní id ve Spotru, bez jména a e-mailu. Pošli ho týmu Spotru, pokud budeš moderátor."
+          }
+        }
+      }
+    },
+    "Your photos and their location stay on this iPhone. Only the photos you add go to the spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje fotky a jejich poloha zůstávají v tomhle iPhonu. Ke spotům se přidají jen fotky, které vybereš."
           }
         }
       }
