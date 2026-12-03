@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-03 (Zveřejnit pro komunitu v Upravit)
+- **Proč.** Krystof (inbox 2026-12-03): je otravné spot doplnit v Upravit, odejít a hledat Zveřejnit dole na kartě. Chce tlačítko dole v Upravit, šedé, dokud není vyplněno dost, pak zelené. Řekl "přesuň", takže z karty zmizelo.
+- **Kdy se ukáže:** stejně jako dřív na kartě. Můj spot, ještě nezveřejněný, v mojí zóně (`zone.isMine`, crew spoty ne), neodstraněný moderátorem. U zveřejněného spotu dole nic nepřibude, zůstává Uložit nahoře.
+- **Šedé = `SpotCompleteness.isReady` z rozpracované úpravy** (vlastní fotka, název, typ; popis je od 2026-12-02 bonus), reaguje živě. Pod šedým "Chybí: fotka, název", jen povinné věci. Šedé i během ukládání přidaných fotek.
+- **Zelené ťuknutí = uložit úpravu a otevřít okno Zveřejnit** (`PublishSheet`, stejně jako dřív z karty): přezdívka nebo anonymně a fotky zůstávají volba jezdce, poprvé napřed pravidla komunity. Úprava se zapíše hned (`SpotEditor.commit`), takže zrušení okna Zveřejnit nic neztratí, úprava zůstane otevřená. Po zveřejnění se úprava zavře.
+- **Uložit bez zveřejnění = Uložit nahoře v liště, beze změny.** Nejjednodušší a nic nového se učit. Spot s `autoPublish` (nový spot bez Nesdílet veřejně, import) se tím ale dál sám zveřejní, až je hotový (pravidlo z buildu 15 platí). Proto pod zeleným tlačítkem krátce: "Uložit ho zveřejní taky." nebo "Uložit ho nechá jen pro tebe.", ať je jasné, co Uložit udělá.
+- **Spot s Nesdílet veřejně zelené tlačítko má.** Nesdílet veřejně jen vypíná samo zveřejnění, ruční zveřejnění šlo z karty vždycky. V datech se navíc nedá odlišit od starého spotu bez `autoPublish`, a bez tlačítka by takový spot nešel zveřejnit vůbec. Text pod tlačítkem říká, že Uložit ho nechá jen pro tebe.
+- **Na kartě zůstává jen stav** (Jen ty vidíš tenhle spot, Zveřejněno, Čeká na schválení, neschválený s důvodem, Zrušit zveřejnění) a u nezveřejněného spotu nápověda "Zveřejnit pro komunitu jde v Upravit". Okno Zveřejnit jde v Debug dál otevřít z karty (`-openPublish`).
+- **Ladicí argumenty:** `-editShare` odscrolluje úpravu dolů, `-editShareTap` sám ťukne na zelené tlačítko.
+
 ## 2026-12-03 (párování spotů s fotkami z galerie)
 - **Proč.** Krystof (inbox 2026-12-03): spoty z importované mapy nemůžou jít veřejně, protože fotky z mapy se nepočítají jako vlastní. Jezdec ale ty spoty často sám fotil a fotky má v galerii s polohou.
 - **Okruh 40 m** (`GalleryPairing.radius`, jedno místo). GPS ve fotce bývá mimo 10 až 30 m, víc už chytá fotky ze sousední ulice. Fotka s uvedenou přesností horší než 100 m se nepoužije. Fotka patří jen k nejbližšímu spotu, takže se nenabídne dvakrát.

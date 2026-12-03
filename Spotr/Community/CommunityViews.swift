@@ -45,6 +45,7 @@ struct CommunityCardSection: View {
         }
         #if DEBUG
         // `-openPublish`: rovnou okno Zverejnit u otevreneho mojeho spotu (zkouseni filtru fotek).
+        // Tlacitko je v Upravit, okno jde v Debug otevrit i z karty.
         .task {
             guard ProcessInfo.processInfo.arguments.contains("-openPublish"), !spot.isPublic else { return }
             try? await Task.sleep(for: .seconds(1))
@@ -172,6 +173,11 @@ struct CommunityCardSection: View {
                         Text("Goes public once it's filled in")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
+                    } else if spot.zone.isMine && !community.isRemoved(spot) {
+                        // Tlacitko Zverejnit je od 2026-12-03 dole v Upravit (`SpotEditor`).
+                        Text("Share it with the community in Edit")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 if let rejected = community.rejection(of: spot) {
@@ -197,27 +203,7 @@ struct CommunityCardSection: View {
                     .accessibilityLabel("Stop sharing")
             }
         }
-        if !spot.isPublished && spot.zone.isMine && spot.isDraft {
-            // Rozpracovany spot se zverejnit neda: napred doplnit (co chybi, ukazuje karta nize).
-            Label("Fill in the spot to share it", systemImage: "pencil.circle")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        } else if !spot.isPublished && spot.zone.isMine && !community.isRemoved(spot) {
-            Button {
-                guarded(.publish)
-            } label: {
-                Label("Share with the community", systemImage: "globe.europe.africa.fill")
-                    .font(.body.weight(.bold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 12)
-                    .foregroundStyle(.white)
-                    .background(Color.green, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
-            .buttonStyle(.plain)
-        }
+        // Zverejnit pro komunitu je od 2026-12-03 dole v Upravit (`SpotEditor`), tady jen stav.
     }
 
     // MARK: Cizi spot
@@ -263,19 +249,16 @@ struct CommunityCardSection: View {
 
     private func run(_ action: RulesAction) {
         switch action {
-        case .publish: isPublishing = true
         case .status(let status): community.setStatus(status, for: spot)
         }
     }
 }
 
 private enum RulesAction: Identifiable {
-    case publish
     case status(SpotStatus)
 
     var id: String {
         switch self {
-        case .publish: "publish"
         case .status(let s): "status-\(s.rawValue)"
         }
     }

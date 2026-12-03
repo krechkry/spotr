@@ -29,6 +29,9 @@ struct SpotEditor: View {
     @State private var isSavingPhotos = false
     @State private var isConfirmingDelete = false
     @State private var didFinish = false
+    /// Zelene "Zverejnit pro komunitu" dole: okno Zverejnit (anonymne, fotky) a predtim pravidla.
+    @State private var isPublishing = false
+    @State private var isAskingRulesToShare = false
 
     init(spot: Spot, onDelete: @escaping () -> Void) {
         self.spot = spot
@@ -40,6 +43,7 @@ struct SpotEditor: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             Form {
                 if !spot.isSample {
                     Section {
@@ -107,12 +111,30 @@ struct SpotEditor: View {
                 } footer: {
                     Text("Tricks already done here (ABD) and video parts filmed at this spot, sorted by sport. Saved right away.")
                 }
+                if canShare {
+                    shareSection
+                }
                 Section {
                     Button("Delete spot", role: .destructive) {
                         isConfirmingDelete = true
                     }
                     .frame(maxWidth: .infinity)
                 }
+                .id("bottom")
+            }
+            #if DEBUG
+            // `-editShare`: uprava odscrollovana uplne dolu (Zverejnit pro komunitu a Smazat) (jen zkouseni v simulatoru).
+            .task {
+                guard ProcessInfo.processInfo.arguments.contains("-editShare") else { return }
+                try? await Task.sleep(for: .milliseconds(700))
+                proxy.scrollTo("bottom", anchor: .bottom)
+                // `-editShareTap`: samo tukne na zelene Zverejnit (kdyz je spot hotovy).
+                if ProcessInfo.processInfo.arguments.contains("-editShareTap"), canShare, draftCompleteness.isReady {
+                    try? await Task.sleep(for: .milliseconds(800))
+                    share()
+                }
+            }
+            #endif
             }
             .scrollDismissesKeyboard(.interactively)
             .keyboardHideButton()
@@ -167,6 +189,24 @@ struct SpotEditor: View {
                 save()
             }
         }
+        .sheet(isPresented: $isAskingRulesToShare, onDismiss: {
+            // Pravidla odsouhlasena: rovnou okno Zverejnit. Zavrena bez souhlasu: uprava je ulozena, nic se nezverejni.
+            if Community.shared.rulesAccepted { isPublishing = true }
+        }) {
+            CommunityRulesSheet {
+                isAskingRulesToShare = false
+            }
+        }
+        .sheet(isPresented: $isPublishing, onDismiss: {
+            // Zverejneno: uprava je hotova. Zruseno: uprava zustane otevrena (zmeny uz jsou ulozene).
+            if spot.publishedAt != nil {
+                didFinish = true
+                dismiss()
+            }
+        }) {
+            PublishSheet(spot: spot)
+                .presentationDetents([.large])
+        }
         .farPhotoAlert($farQuestion, moveTitle: "Move the spot to the photo") { coordinate in
             movedTo = coordinate
             becameVerified = true
@@ -191,6 +231,15 @@ struct SpotEditor: View {
             isAskingRules = true
             return
         }
+        commit()
+        didFinish = true
+        // Rozpracovany spot je doplneny: zverejni se sam (kdyz u nej neni "Nesdilet verejne" a neni v crew).
+        Task { await Community.shared.publishReadySpots(explain: true) }
+        dismiss()
+    }
+
+    /// Zapise upravu do spotu (uprava zustane otevrena). Pak uz se nic neztrati, i kdyz se uprava zavre.
+    private func commit() {
         // Odznaky: doplneni udaju u spotu, ktery uz v mape byl, a nova fotka ke staremu spotu.
         let filledBefore = SpotCompleteness(spot: spot).filled
         let hadNewPhoto = draft.photoIDs.contains { !spot.photoIDs.contains($0) }
@@ -214,10 +263,66 @@ struct SpotEditor: View {
         }
         if hadNewPhoto && AchievementLog.isOld(spot) { AchievementLog.record(.freshShot, spot.id.uuidString) }
         PhotoStore.delete(removed + addedPhotoIDs.filter { !draft.photoIDs.contains($0) })
-        didFinish = true
-        // Rozpracovany spot je doplneny: zverejni se sam (kdyz u nej neni "Nesdilet verejne" a neni v crew).
-        Task { await Community.shared.publishReadySpots(explain: true) }
-        dismiss()
+        // Pridane fotky uz patri spotu, pri zavreni upravy se nesmi smazat.
+        addedPhotoIDs = []
+        movedTo = nil
+        draft = Draft(spot)
+        original = draft
+    }
+
+    // MARK: Zverejnit pro komunitu (od 2026-12-03, driv na karte spotu)
+
+    /// Muj spot, ktery jeste neni verejny, v mojí zone (crew spoty ne, stejne jako driv na karte).
+    /// I spot s "Nesdilet verejne": zverejnit ho jde dal, jen ne samo.
+    private var canShare: Bool {
+        !spot.isCommunity && spot.publishedAt == nil && spot.zone.isMine && !Community.shared.isRemoved(spot)
+    }
+
+    private var draftCompleteness: SpotCompleteness {
+        SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasOwnPhotoInDraft, note: draft.note, hasBestTime: true)
+    }
+
+    /// Velke tlacitko dole: sede, dokud chybi neco povinneho (pod nim co chybi), pak zelene.
+    private var shareSection: some View {
+        let state = draftCompleteness
+        let ready = state.isReady && !isSavingPhotos
+        return Section {
+            Button(action: share) {
+                Label("Share with the community", systemImage: "globe.europe.africa.fill")
+                    .font(.body.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+                    .foregroundStyle(ready ? Color.white : Color.secondary)
+                    .background(ready ? Color.green : Color(uiColor: .tertiarySystemFill),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .animation(.easeInOut(duration: 0.25), value: ready)
+            }
+            .buttonStyle(.plain)
+            .disabled(!ready)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        } footer: {
+            Group {
+                if !state.isReady {
+                    Text("Missing: \(state.missingRequired.joined(separator: ", "))")
+                } else if spot.autoPublish && spot.zoneName.isEmpty {
+                    Text("Save shares it too.")
+                } else {
+                    Text("Save keeps it only for you.")
+                }
+            }
+            .padding(.top, 4)
+        }
+    }
+
+    /// Ulozi upravu a otevre okno Zverejnit (pod prezdivkou nebo anonymne), poprve s pravidly komunity.
+    private func share() {
+        commit()
+        if Community.shared.rulesAccepted {
+            isPublishing = true
+        } else {
+            isAskingRulesToShare = true
+        }
     }
 
     /// Vlastni fotka v rozpracovane uprave (u spotu z importu se fotky z mapy nepocitaji).

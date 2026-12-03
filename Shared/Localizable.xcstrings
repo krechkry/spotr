@@ -3465,6 +3465,36 @@
         }
       }
     },
+    "Save keeps it only for you." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit ho nechá jen pro tebe."
+          }
+        }
+      }
+    },
+    "Save shares it too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit ho zveřejní taky."
+          }
+        }
+      }
+    },
+    "Share it with the community in Edit" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit pro komunitu jde v Upravit"
+          }
+        }
+      }
+    },
     "hidden from the map" : {
       "localizations" : {
         "cs" : {

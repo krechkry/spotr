@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Zveřejnit pro komunitu v Upravit (do dalšího buildu, 2026-12-03)
+- Tlačítko Zveřejnit pro komunitu je teď dole v Upravit, ne na kartě spotu. Spot doplníš a zveřejníš na jednom místě, bez hledání.
+- Dokud spotu chybí něco povinného (fotka, název, typ), je tlačítko šedé a pod ním je napsané, co chybí. Jakmile to doplníš, rozsvítí se zeleně.
+- Ťuknutí uloží úpravy a otevře okno Zveřejnit (pod přezdívkou nebo anonymně, s fotkami nebo bez). Poprvé se ukážou pravidla komunity.
+- Uložit nahoře funguje dál jako dřív, pod zeleným tlačítkem je napsané, jestli Uložit spot nechá jen pro tebe, nebo ho taky zveřejní.
+- U už zveřejněného spotu se nic nemění. Na kartě zůstává stav zveřejnění a čekání na schválení, u nezveřejněného spotu je tam nápověda, že zveřejnit jde v Upravit.
+
 ## Párování spotů s fotkami z galerie (build 21, 2026-12-03)
 - Po importu mapy se nabídne další krok: Spárovat spoty s obrázky z galerie podle polohy? Ťukni na Spárovat, nebo Teď ne.
 - Spotr projde galerii a ke každému importovanému spotu bez tvé vlastní fotky najde fotky vyfocené do 40 m od něj. Nabídne jen fotky, na kterých je vidět spot: žádné selfie, lidi, screenshoty ani uložené obrázky. Sporné fotky jsou na konci a nejsou vybrané.
