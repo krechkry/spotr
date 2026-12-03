@@ -271,6 +271,13 @@ Schéma se od buildu 20 nezměnilo, Development a Production jsou shodné (ově�
 - Přístup jen k vybraným fotkám: funguje taky, další fotky jde vybrat přímo v okně.
 - Totéž v menu > **Moje importy** > import > **Spárovat s fotkami z galerie**.
 
+### Co testovat (build 22)
+Schéma se od buildu 21 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-03), Deploy Schema Changes netřeba.
+
+- **Zveřejnit pro komunitu je dole v Upravit**, na kartě spotu už není. Otevři svůj soukromý spot > Upravit: tlačítko je šedé a píše, co chybí. Doplň to: zezelená. Ťukni a spot se zveřejní.
+- **Smazat import:** menu > Moje importy > import > Smazat import. Smaže všechno kromě zveřejněných spotů, i spoty v seznamech a v crew (zmizí i ostatním členům crew, potvrzení řekne počet). Zkus to na importu, kde zůstaly nějaké spoty (v seznamu nebo crew): zmizí, zůstanou jen zveřejněné. Import zmizí ze seznamu.
+- Stejný soubor nebo mapu pak **importuj znovu**: nahraje se načisto. Jen spoty, které zůstaly zveřejněné, ukáže jako běžné duplicity podle polohy. Smaž import i na jednom zařízení a podívej se na druhé: spoty zmizí i tam (iCloud).
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.

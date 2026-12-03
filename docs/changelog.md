@@ -2,13 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Smazat import úplně (do dalšího buildu, 2026-12-03)
+## Smazat import úplně (build 22, 2026-12-03)
 - Menu > Moje importy > import > Smazat import teď smaže import úplně. Zmizí ze stránky Moje importy i ze Zdroje ve filtru a stejnou mapu jde kdykoli naimportovat znovu načisto.
 - Smažou se všechny jeho spoty i s fotkami, i ty, které jsi dal do seznamu nebo do crew. Ze seznamů se vyřadí, seznam, ve kterém byly jen tyhle spoty, se smaže taky. Spoty v crew zmizí i ostatním členům crew, potvrzení to řekne i s počtem.
 - Zůstanou jen spoty zveřejněné v komunitě. Jsou dál na mapě u všech, jen už nepatří k importu. Při novém importu stejné mapy je Spotr ukáže jako běžné duplicity podle polohy a sám se rozhodneš, jestli je sloučit.
 - Smazání se propíše do iCloudu, takže spoty zmizí i na tvém druhém zařízení.
 
-## Zveřejnit pro komunitu v Upravit (do dalšího buildu, 2026-12-03)
+## Zveřejnit pro komunitu v Upravit (build 22, 2026-12-03)
 - Tlačítko Zveřejnit pro komunitu je teď dole v Upravit, ne na kartě spotu. Spot doplníš a zveřejníš na jednom místě, bez hledání.
 - Dokud spotu chybí něco povinného (fotka, název, typ), je tlačítko šedé a pod ním je napsané, co chybí. Jakmile to doplníš, rozsvítí se zeleně.
 - Ťuknutí uloží úpravy a otevře okno Zveřejnit (pod přezdívkou nebo anonymně, s fotkami nebo bez). Poprvé se ukážou pravidla komunity.
