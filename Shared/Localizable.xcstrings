@@ -881,16 +881,6 @@
         }
       }
     },
-    "3D view" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3D pohled"
-          }
-        }
-      }
-    },
     "4. Respect locals and property. Don't share spots inside private homes or places that put people in danger." : {
       "localizations" : {
         "cs" : {
@@ -1729,16 +1719,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schválená fotka od někoho jiného"
-          }
-        }
-      }
-    },
-    "Back to 2D" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zpět do 2D"
           }
         }
       }
@@ -3691,16 +3671,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otevře Google Překladač v prohlížeči"
-          }
-        }
-      }
-    },
-    "Or drag two fingers up" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nebo táhni dvěma prsty nahoru"
           }
         }
       }

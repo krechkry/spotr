@@ -117,6 +117,13 @@ struct SpotMapView: UIViewRepresentable {
             let region = Self.flatRegion(of: map)
             onRegionChange(region)
             elevation.regionChanged(region, map: map)
+            // Skoro plocha mapa po pusteni: dosklopit na uplne plochou (smer severu zustava).
+            if MapCameraState.snapsToFlat(pitch: map.camera.pitch) {
+                let camera = map.camera
+                let flat = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
+                                       fromDistance: camera.centerCoordinateDistance, pitch: 0, heading: camera.heading)
+                map.setCamera(flat, animated: !UIAccessibility.isReduceMotionEnabled)
+            }
         }
 
         func mapView(_ map: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
@@ -151,6 +158,9 @@ struct SpotMapView: UIViewRepresentable {
                 let width = rect.width / zoom, height = rect.height / zoom
                 rect = MKMapRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height)
                 map.setVisibleMapRect(rect, animated: true)
+            case .demoPitch(let pitch):
+                map.setCamera(MKMapCamera(lookingAtCenter: camera.centerCoordinate, fromDistance: camera.centerCoordinateDistance,
+                                          pitch: pitch, heading: camera.heading), animated: true)
             #endif
             }
         }

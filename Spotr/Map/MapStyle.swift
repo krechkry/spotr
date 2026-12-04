@@ -31,6 +31,8 @@ enum MapCameraCommand {
     #if DEBUG
     /// Jen pro testovani: posun o `dx`, `dy` sirek obrazovky a zoom `zoom` krat (jako tah prstem).
     case demoMove(dx: Double, dy: Double, zoom: Double)
+    /// Jen pro testovani: sklopit o `pitch` stupnu (jako pusteni skoro rovne, overeni dosnapovani).
+    case demoPitch(Double)
     #endif
 }
 
@@ -50,6 +52,15 @@ final class MapCameraState {
     @ObservationIgnored var perform: (MapCameraCommand) -> Void = { _ in }
 
     var isTilted: Bool { pitch > 5 }
+
+    /// Pod timto sklonem (stupne) se mapa po pusteni sama dosklopi na uplne plochou, at omylem nezustane
+    /// v trosce 3D pri navratu dvema prsty dolu (Krystof 2026-12-04).
+    static let snapFlatBelow: Double = 12
+
+    /// Ma se mapa po pusteni dosnapovat na plochou? Ano jen pri malem, ale ne nulovem sklonu.
+    static func snapsToFlat(pitch: Double) -> Bool {
+        pitch > 0.5 && pitch < snapFlatBelow
+    }
     /// Kompas je videt, kdyz je mapa sklopena nebo otocena.
     var showsCompass: Bool { Self.showsCompass(pitch: pitch, heading: heading) }
 

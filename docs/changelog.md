@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## 3D jen gestem (do dalšího buildu, 2026-12-04)
+- Nabídka mapy je jednodušší: jen Mapa, Satelit a Výšky. 3D pohled a nápověda z ní zmizely.
+- Do 3D se jde dál dvěma prsty nahoru, zpět dvěma prsty dolů nebo ťukem na kompas.
+- Když mapu při návratu pustíš skoro rovně, sama se dosklopí na úplně plochou. Nezůstane omylem trochu nakloněná.
+
 ## Výšková mapa bez blikání (do dalšího buildu, 2026-12-04)
 - Výšková mapa při posouvání a zoomu už nebliká. Barvy zůstávají vidět, i když se mapa přebarvuje: nové barvy se nejdřív připraví a pak se vymění naráz.
 - Barvy se přepočítají až po zastavení mapy a jen když se výšky ve výřezu opravdu změní (třeba přejedeš z roviny ke kopcům nebo hodně přiblížíš). Při běžném posunu po městě zůstanou stejné, takže se dají porovnávat.

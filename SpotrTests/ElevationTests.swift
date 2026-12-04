@@ -235,6 +235,18 @@ final class ElevationTests: XCTestCase {
         XCTAssertTrue(MapCameraState.showsCompass(pitch: 0, heading: 90))
     }
 
+    func testAlmostFlatMapSnapsToFlat() {
+        // Pusteno skoro rovne: dosnapovat na plochou.
+        XCTAssertTrue(MapCameraState.snapsToFlat(pitch: 5))
+        XCTAssertTrue(MapCameraState.snapsToFlat(pitch: 11.5))
+        // Uz plocha, nebo opravdu 3D: nechat.
+        XCTAssertFalse(MapCameraState.snapsToFlat(pitch: 0))
+        XCTAssertFalse(MapCameraState.snapsToFlat(pitch: 0.3))
+        XCTAssertFalse(MapCameraState.snapsToFlat(pitch: MapCameraState.snapFlatBelow))
+        XCTAssertFalse(MapCameraState.snapsToFlat(pitch: 30))
+        XCTAssertFalse(MapCameraState.snapsToFlat(pitch: MapCameraState.tiltPitch))
+    }
+
     func testFlatViewMatchesFlatMap() {
         // Sklopena mapa s meritkem jako plocha 0,03 stupne vysoka: zoom spotu zustane stredni (tecky a ikonky).
         let center = MKMapPoint(CLLocationCoordinate2D(latitude: 50.08, longitude: 14.43))

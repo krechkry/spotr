@@ -380,6 +380,10 @@ struct ContentView: View {
         if args.contains("-map3D") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { MapCameraState.shared.perform(.tilt) }
         }
+        // `-mapPitch <stupne>`: mapa se po chvili trochu sklopi (pod 12 stupnu se ma sama dosnapovat na plochou).
+        if let i = args.firstIndex(of: "-mapPitch"), i + 1 < args.count, let pitch = Double(args[i + 1]) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { MapCameraState.shared.perform(.demoPitch(pitch)) }
+        }
         // `-demoMapMove`: mapa se sama posouva a zoomuje (posun, priblizeni, oddaleni), na video vyskove mapy.
         if args.contains("-demoMapMove") {
             let steps: [(Double, Double, Double)] = [(0.4, 0, 1), (0, 0.4, 1), (0, 0, 2), (-0.5, 0, 1), (0, 0, 2),

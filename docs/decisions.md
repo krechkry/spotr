@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-04 (3D jen gestem, CHANGE z buildu 24)
+- **3D pryč z nabídky mapy (Krystof).** Nabídka mapy má jen Mapa, Satelit a Výšky (u Výšek dál řádek Modrá je nízko, červená vysoko). Položka 3D pohled i nápověda Nebo táhni dvěma prsty nahoru jsou pryč, texty smazané i z překladů. 3D jen systémovým gestem, zpět gestem nebo kompasem. Ladicí `-map3D` zůstává.
+- **Dosnapování na plochou.** Když se mapa po pohybu zastaví se sklonem pod 12 stupňů (a nad 0,5), sama se plynule sklopí na 0 (`MapCameraState.snapsToFlat`, `snapFlatBelow`, v `regionDidChange`). Otočení (sever) zůstává, to je záměr jezdce. 12 stupňů je na oko skoro rovně, opravdové 3D začíná výš (volba 3D měla 60). Ověřeno v simulátoru `-mapPitch 8` (dosklopí se) a `-mapPitch 25` a `-map3D` (zůstane 3D).
+
 ## 2026-12-04 (výšková mapa bez blikání, FIX z buildu 24)
 - **Chyba.** Krystof na buildu 24: výšková mapa při pohybu hodně bliká, dlaždice se dlouho načítají a občas zůstane bílý čtverec. Příčina: po každém posunu se spočítal nový rozsah barev a skoro vždy se lišil o víc než 4 %, `MKTileOverlayRenderer.reloadData()` pak zahodil všechny dlaždice a mapa byla prázdná, dokud se znovu nenačetly a nepřekódovaly do PNG. Dlaždice, která se nestáhla, už se sama nezkusila znovu (bílý čtverec). V simulátoru na videu: před opravou byla vrstva většinu času pryč (průměrně 21 % obrazovky barevně, 253 z 267 snímků pod 80 %), po opravě 95 % a pod 80 % jen 5 snímků (0,2 s po skoku oddálení na čtyřnásobek, kde ještě nic nebylo stažené).
 - **Vlastní kreslení místo `MKTileOverlay`.** `MKTileOverlay` neumí přebarvit bez zahození dlaždic. Vrstva je teď vlastní `MKOverlay` a `ElevationRenderer` (`MKOverlayRenderer`) kreslí dlaždice z paměti nakreslených obrázků (`NSCache`, do 64 MB). Každý obrázek nese číslo rozsahu barev. Dlaždice se starými barvami se kreslí dál a na pozadí se připraví nová, chybějící dlaždice se nahradí zvětšeným kusem nadřazené (až 6 zoomů níž) nebo po oddálení čtyřmi menšími. Nic se tedy nemaže dřív, než je náhrada. Překreslí se jen hotová dlaždice (`setNeedsDisplay` jejího obdélníku).

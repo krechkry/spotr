@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// Kulate tlacitko vpravo nahore vedle filtru: nabidka podkladu mapy (Mapa, Satelit, Vysky) a 3D.
+/// Kulate tlacitko vpravo nahore vedle filtru: nabidka podkladu mapy (Mapa, Satelit, Vysky). 3D jen gestem.
 /// Slozena mapa ve stejne barve jako trychtyr, bez modre. Ikonka ukazuje vybrany podklad.
 struct MapStyleMenu: View {
     @Binding var style: MapStyle
-    private var camera: MapCameraState { MapCameraState.shared }
 
     var body: some View {
         Menu {
@@ -18,18 +17,8 @@ struct MapStyleMenu: View {
                 EmptyView()
             }
             .pickerStyle(.inline)
-            if style.allows3D {
-                // Napoveda jako nadpis sekce (UIMenu ukazuje nadpisy, paticky ne).
-                Section {
-                    Button {
-                        camera.perform(camera.isTilted ? .flat : .tilt)
-                    } label: {
-                        Label(camera.isTilted ? "Back to 2D" : "3D view", systemImage: camera.isTilted ? "square" : "view.3d")
-                    }
-                } header: {
-                    Text("Or drag two fingers up")
-                }
-            } else {
+            // 3D jen gestem (dva prsty nahoru), v nabidce neni (Krystof 2026-12-04).
+            if style == .elevation {
                 Section {
                     Text("Blue is low, red is high")
                 }
