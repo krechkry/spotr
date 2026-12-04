@@ -99,3 +99,31 @@ enum TranslationRule {
         return result
     }
 }
+
+/// Preklad v Google Prekladaci v prohlizeci (od 2026-12-04, Krystof: "Google na tuknuti"): jen pro jazyky,
+/// ktere Apple neumi (cestina), jen po tuknuti ctenare a jen verejny text spotu. Appka nic neposila sama.
+enum WebTranslation {
+    /// Google bere v odkazu rozumne dlouhy text, delsi se zkrati.
+    static let maxLength = 1500
+
+    static func url(text: String, source: String, target: String) -> URL? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        var parts = URLComponents(string: "https://translate.google.com/")!
+        parts.queryItems = [
+            URLQueryItem(name: "sl", value: TranslationRule.base(source)),
+            URLQueryItem(name: "tl", value: TranslationRule.base(target)),
+            URLQueryItem(name: "text", value: String(trimmed.prefix(maxLength))),
+            URLQueryItem(name: "op", value: "translate"),
+        ]
+        return parts.url
+    }
+
+    /// Jazyky, ktere Apple Translation umi (zakladni kody, zjisteno 2026-12-04 na OS 27). Jen pro iOS 17,
+    /// kde se to neda zjistit za behu (`LanguageAvailability` je az od iOS 18): ostatni jazyky jdou do Googlu.
+    static let appleLanguages: Set<String> = [
+        "ar", "da", "de", "en", "es", "fi", "fr", "he", "hi", "id", "it", "ja", "ko", "ms",
+        "nb", "nl", "pl", "pt", "ru", "sv", "th", "tr", "uk", "vi", "zh",
+    ]
+}
+

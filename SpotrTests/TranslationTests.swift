@@ -57,4 +57,21 @@ final class TranslationTests: XCTestCase {
         XCTAssertEqual(TranslationRule.targets(preferred: ["de-AT", "de-DE"], app: "en"), ["de-AT", "en"])
         XCTAssertEqual(TranslationRule.base("zh-Hant"), "zh")
     }
+
+    func testGoogleLink() throws {
+        let url = try XCTUnwrap(WebTranslation.url(text: "Zábradlí u schodů & ochranka", source: "cs", target: "en-GB"))
+        let parts = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        XCTAssertEqual(parts.host, "translate.google.com")
+        let items = Dictionary(uniqueKeysWithValues: (parts.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        XCTAssertEqual(items["sl"], "cs")
+        XCTAssertEqual(items["tl"], "en")
+        XCTAssertEqual(items["text"], "Zábradlí u schodů & ochranka")
+        XCTAssertNil(WebTranslation.url(text: "  ", source: "cs", target: "en"))
+        let long = try XCTUnwrap(WebTranslation.url(text: String(repeating: "a", count: 5000), source: "cs", target: "en"))
+        let text = URLComponents(url: long, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "text" }?.value
+        XCTAssertEqual(text?.count, WebTranslation.maxLength)
+        // Cestinu Apple neumi, spanelstinu ano.
+        XCTAssertFalse(WebTranslation.appleLanguages.contains("cs"))
+        XCTAssertTrue(WebTranslation.appleLanguages.contains("es"))
+    }
 }

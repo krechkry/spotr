@@ -3,10 +3,11 @@ import Translation
 
 /// Preklad textu na karte spotu (od 2026-12-04): nazev, popis, nejlepsi doba a street knowledge.
 /// Preklada Apple Translation primo v telefonu ctenare, nic se neposila ven ani neuklada do iCloudu.
+/// Jazyky, ktere Apple neumi (cestina), maji tlacitko do Google Prekladace v prohlizeci (jen po tuknuti).
 ///
 /// Chovani: kdyz je jazykovy balicek v telefonu stazeny, karta se prelozi sama. Kdyz neni, ukaze se
 /// tlacitko Prelozit a o stazeni si system rekne az po tuknuti. Po stazeni uz se dalsi karty prekladaji samy.
-/// iOS 17.4 az 17.x: jen tlacitko se systemovym oknem prekladu. Pod 17.4 nic.
+/// iOS 17.4 az 17.x: jen tlacitko se systemovym oknem prekladu, pod 17.4 jen Google Prekladac.
 @MainActor
 @Observable
 final class SpotTranslation {
@@ -17,11 +18,13 @@ final class SpotTranslation {
         case offer
         case working
         case done
-        /// Apple tenhle jazyk neumi (treba cestina).
+        /// Apple tenhle jazyk neumi (treba cestina): tlacitko do Google Prekladace v prohlizeci (`webURL`).
         case unsupported
     }
 
     private(set) var phase: Phase = .none
+    /// Google Prekladac s textem spotu, kdyz Apple jazyk neumi. Otevre se jen po tuknuti ctenare.
+    private(set) var webURL: URL?
     /// Jazyk spotu (nebo prvniho prekladaneho zapisu) pro stitek "Prelozeno z ...".
     private(set) var sourceLanguage: String?
     /// Ukazovat preklad (jinak original). Posledni volba se pamatuje pro dalsi karty.
@@ -84,16 +87,28 @@ final class SpotTranslation {
             }
         }
         sourceLanguage = bySource.first?.0
+        webURL = nil
         guard !bySource.isEmpty else { jobs = []; phase = .none; return }
+        let targets = TranslationRule.targets(preferred: Locale.preferredLanguages, app: Bundle.main.preferredLocalizations.first)
+        /// Nepodporovany jazyk: verejny text spotu (a zapisy ve stejnem jazyce) do Google Prekladace.
+        func offerWeb(_ source: String, _ texts: [String]) {
+            webURL = targets.first.flatMap { WebTranslation.url(text: texts.joined(separator: "\n\n"), source: source, target: $0) }
+            phase = webURL == nil ? .none : .unsupported
+        }
 
         guard #available(iOS 18, *) else {
-            // iOS 17.4+: systemove okno prekladu jen pro spot.
-            phase = spotSource != nil && bySource.first?.0 == spotSource ? .offer : .none
+            // iOS 17: dostupnost jazyka nejde zjistit za behu. Jazyk, ktery Apple umi, od 17.4 systemove okno
+            // prekladu (jen spot), ostatni (cestina) a starsi iOS Google Prekladac.
+            guard let first = bySource.first, first.0 == spotSource else { phase = .none; return }
+            if #available(iOS 17.4, *), WebTranslation.appleLanguages.contains(first.0) {
+                phase = .offer
+            } else {
+                offerWeb(first.0, first.1)
+            }
             return
         }
         var found: [Job] = []
         var allInstalled = true
-        let targets = TranslationRule.targets(preferred: Locale.preferredLanguages, app: Bundle.main.preferredLocalizations.first)
         let availability = LanguageAvailability()
         for (source, texts) in bySource {
             for target in targets {
@@ -111,7 +126,10 @@ final class SpotTranslation {
         guard sig == signature else { return }
         jobs = found
         sourceLanguage = found.first?.source ?? bySource.first?.0
-        guard !found.isEmpty else { phase = .unsupported; return }
+        guard !found.isEmpty else {
+            if let first = bySource.first { offerWeb(first.0, first.1) } else { phase = .none }
+            return
+        }
 
         // Uz prelozene drive (mezipamet v pameti appky): hned, bez prekladace.
         if found.allSatisfy({ job in job.texts.allSatisfy { TranslationCache.get(job.source, job.target, $0) != nil } }) {
@@ -268,6 +286,7 @@ struct TranslationBar: View {
     @Bindable var translation: SpotTranslation
     /// iOS 17.4: tuk otevre systemove okno prekladu.
     var onPresent: () -> Void
+    @Environment(\.openURL) private var openURL
 
     private var languageName: String {
         guard let code = translation.sourceLanguage else { return "" }
@@ -276,8 +295,44 @@ struct TranslationBar: View {
 
     var body: some View {
         switch translation.phase {
-        case .none, .unsupported:
+        case .none:
             EmptyView()
+        case .unsupported:
+            // Apple jazyk neumi: Google Prekladac v prohlizeci, jen po tuknuti.
+            if let url = translation.webURL {
+                HStack(spacing: 8) {
+                Button {
+                    openURL(url)
+                } label: {
+                    HStack(spacing: 6) {
+                        Label(String(localized: "Translate from \(languageName)"), systemImage: "translate")
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.heavy))
+                    }
+                    .lineLimit(1)
+                    .fixedSize()
+                    .font(.subheadline.weight(.bold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Color.accentColor.opacity(0.12), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHint(Text("Opens Google Translate in the browser"))
+                Text("Opens Google Translate")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                }
+                #if DEBUG
+                // `-translateTap`: samo tukne i na Google Prekladac (zkouseni v simulatoru).
+                .task {
+                    guard ProcessInfo.processInfo.arguments.contains("-translateTap") else { return }
+                    try? await Task.sleep(for: .milliseconds(1200))
+                    openURL(url)
+                }
+                #endif
+            }
         case .offer:
             Button {
                 if #available(iOS 18, *) { translation.start() } else { onPresent() }

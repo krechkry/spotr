@@ -3535,6 +3535,26 @@
         }
       }
     },
+    "Opens Google Translate" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Google Překladač"
+          }
+        }
+      }
+    },
+    "Opens Google Translate in the browser" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře Google Překladač v prohlížeči"
+          }
+        }
+      }
+    },
     "Original" : {
       "localizations" : {
         "cs" : {
