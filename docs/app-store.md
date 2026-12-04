@@ -278,6 +278,14 @@ Schéma se od buildu 21 nezměnilo, Development a Production jsou shodné (ově�
 - **Smazat import:** menu > Moje importy > import > Smazat import. Smaže všechno kromě zveřejněných spotů, i spoty v seznamech a v crew (zmizí i ostatním členům crew, potvrzení řekne počet). Zkus to na importu, kde zůstaly nějaké spoty (v seznamu nebo crew): zmizí, zůstanou jen zveřejněné. Import zmizí ze seznamu.
 - Stejný soubor nebo mapu pak **importuj znovu**: nahraje se načisto. Jen spoty, které zůstaly zveřejněné, ukáže jako běžné duplicity podle polohy. Smaž import i na jednom zařízení a podívej se na druhé: spoty zmizí i tam (iCloud).
 
+### Co testovat (build 23)
+Schéma se od buildu 22 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-04), Deploy Schema Changes netřeba. Překlad od Applu (Translation) nepotřebuje žádné nové oprávnění ani položku v Info.plist, App Store nic dalšího nechce vysvětlit. Google Překladač se otevírá jen odkazem v prohlížeči (popsané v [privacy.md](privacy.md)).
+
+- **Filtr:** typy a Zdroj mají bez výběru u všech matně šedou fajfku (vidíš všechno). Ťukni na typ: dostane modrou fajfku, ostatní se odškrtnou a na mapě jsou jen vybrané. Zrušit filtr vrátí šedé fajfky.
+- **Překlad cizích spotů:** otevři cizí spot v jiném jazyce (třeba španělsky nebo anglicky s telefonem v češtině, iOS 18 a novější). Název, popis, nejlepší doba a street knowledge se přeloží přímo na kartě, pod názvem je štítek Přeloženo s přepínačem Originál / Přeloženo. Když jazyk není stažený, je tam tlačítko Přeložit a iPhone se zeptá na stažení.
+- **Čeština a jazyky, které Apple neumí:** u českého spotu s telefonem v angličtině je tlačítko Přeložit se šipkou, otevře Google Překladač v prohlížeči. Tvoje vlastní spoty se nepřekládají nikdy.
+- **Menu > Jazyk:** stránka ve Spotru s Podle telefonu / Čeština / English. Vyber jazyk, zavři appku (přejeď nahoru z přepínače aplikací) a otevři znovu: appka je v novém jazyce. Podle telefonu vrátí jazyk iPhonu.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
