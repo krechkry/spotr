@@ -37,7 +37,7 @@ TYPES = [
 {GROUND}<path d="M9 22 H39"/><path d="M14 22 V36 M34 22 V36"/>"""},
     {"id": "rail-down", "name": "Uprail / downrail", "cat": "rail", "color": "#B3261E", "glyph": f"""
 <path d="M4 38 H9 V34.5 H16.5 V31 H24 V27.5 H31.5 V24 H44" {CTX}/>
-<path d="M9 25.4 L39 11.1"/><path d="M13 23.5 V34.5 M35 13 V24"/>"""},
+<path d="M9 25.4 L39 11.1"/><path d="M13 23.5 V33 M35 13 V22.5" stroke-linecap="butt"/>"""},
     {"id": "box-flat", "name": "Bedna", "cat": "box", "color": "#2F7DE1", "glyph": f"""
 {GROUND}<rect x="8" y="22" width="32" height="14" rx="1" {SOLID}/>"""},
     {"id": "box-down", "name": "Upledge / downledge", "cat": "box", "color": "#1A4FA8", "glyph": f"""

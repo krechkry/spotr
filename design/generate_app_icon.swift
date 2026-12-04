@@ -82,13 +82,20 @@ ctx.setStrokeColor(rgb(0xFFFFFF, 0.5))
 ctx.setLineWidth(3 * scale)
 ctx.strokePath()
 
-// Rail a dve nohy
-ctx.beginPath()
-ctx.move(to: p(9, 25.4)); ctx.addLine(to: p(39, 11.1))
-ctx.move(to: p(13, 23.5)); ctx.addLine(to: p(13, 34.5))
-ctx.move(to: p(35, 13)); ctx.addLine(to: p(35, 24))
+// Rail s kulatymi konci
 ctx.setStrokeColor(rgb(0xFFFFFF))
 ctx.setLineWidth(4 * scale)
+ctx.beginPath()
+ctx.move(to: p(9, 25.4)); ctx.addLine(to: p(39, 11.1))
+ctx.strokePath()
+
+// Dve nohy s rovnym koncem. Dole stoji presne na horni hrane sveho schodu
+// (cara schodu je 3 siroka, horni hrana je 1.5 nad jejim stredem):
+// leva na spodnim schodu (y 34.5), prava na hornim (y 24). Nahore konci uvnitr railu.
+ctx.setLineCap(.butt)
+ctx.beginPath()
+ctx.move(to: p(13, 23.5)); ctx.addLine(to: p(13, 34.5 - 1.5))
+ctx.move(to: p(35, 13)); ctx.addLine(to: p(35, 24 - 1.5))
 ctx.strokePath()
 
 let image = ctx.makeImage()!

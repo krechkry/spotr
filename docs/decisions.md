@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-04 (ikona appky: nohy zábradlí, FIX)
+- **Chyba (Krystof).** Nohy zábradlí v ikoně appky měly kulaté konce: levá přečuhovala pod spodní schod, pravá končila uvnitř horního schodu. Ikona je potřeba čistá pro verzi 1.0 v App Store Connect.
+- **Oprava.** Nohy mají rovný konec (butt cap) a končí přesně na horní hraně svého schodu (čára schodu je 3 na mřížce 48, horní hrana 1,5 nad jejím středem: levá noha y 33, pravá y 22,5). Nahoře končí uvnitř railu, takže tam rovný konec není vidět. Rail zůstává s kulatými konci, zbytek ikony beze změny (`design/generate_app_icon.swift`).
+- **Ikonka typu Uprail / downrail.** Stejná chyba byla v ikonce spotu `rail-down` (`design/generate_icons.py`), opravená stejně a přegenerovaná. U `rail-flat` nohy dál končí kulatě v zemi, tam to nevadí (zem je rovná a široká, nic nepřečuhuje mimo).
+
 ## 2026-12-04 (hledání na mapě)
 - **Proč.** Krystof: lupa nahoře na mapě na prázdném místě vlevo od zvonku, hledat jen základní věci (adresy, ulice, města, městské části), žádné firmy a podniky.
 - **Jedno hledání pro celou appku.** Lupa používá stejnou třídu jako hledání při přidání spotu (`AddressSearch` v `Spotr/Add/PlacerHelpers.swift`), jen s jiným rozsahem: přidání spotu dál hledá i podniky (`.places`, spot bývá u obchodního centra), lupa jen adresy (`.addresses`). Seznamy návrhů a výsledků jsou společné (`PlaceSuggestionList`, `PlaceResultList`).

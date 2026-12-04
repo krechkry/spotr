@@ -2,6 +2,9 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Ikona appky (2026-12-04)
+- Ikona appky je čistší: nohy zábradlí mají rovný konec a stojí přesně na schodech. Stejně opravená je ikonka spotu Uprail / downrail na mapě.
+
 ## Hledání na mapě (build 25, 2026-12-04)
 - Nahoře na mapě je nová lupa, vlevo od zvonku. Ťukni a piš: už při psaní nabízí místa.
 - Hledá jen adresy, ulice, města, obce a městské části. Žádné firmy, obchody ani restaurace, ať se v návrzích neztratíš.

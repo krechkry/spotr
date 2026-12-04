@@ -102,6 +102,9 @@ Poznámky z kroků 3.1 až 3.6:
 - Hodnocení je záznam na člověka, ve veřejné databázi stejně (jeden člověk = jedno hodnocení spotu). Průměr a počet se počítá v appce, u velkých počtů souhrnný záznam.
 - Navíc přibude: stav spotu (stojí / zmetalovaný / zbouraný) jako záznamy updatů, nahlášení a moderace, vlastnictví (upravit jen vlastní, u cizích přidat fotku ke schválení), export GeoJSON.
 
+## Ikona appky: nohy zábradlí (2026-12-04, z inboxu)
+- [x] FIX: nohy zábradlí v ikoně appky a v ikonce spotu Uprail / downrail mají rovný konec a stojí přesně na schodech. Ikona 1024 × 1024 bez průhlednosti. Do dalšího buildu, pak nahrát v App Store Connect s verzí 1.0.
+
 ## Hledání na mapě (2026-12-04, build 25, z inboxu)
 - V buildu 25 (nahraný do TestFlightu 2026-12-04 kolem 19:40, přes API klíč, z b2ba6a4). Co testovat v [app-store.md](app-store.md#co-testovat-build-25). Schéma beze změny. Pravidla v [decisions.md](decisions.md).
 - [x] Lupa nahoře na mapě vlevo od zvonku (`SearchButton`), ťuk otevře pole s návrhy při psaní (`MapSearchPanel` v `Spotr/Map/MapSearch.swift`). Jen adresy, ulice, města, obce a čtvrti, firmy pryč (Apple `.address` a filtr `PlaceSearchRules.looksLikeBusiness`). Návrhy podle okolí výřezu.
