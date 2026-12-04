@@ -103,6 +103,10 @@ What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
+What to Test (build 25, nastavené u buildu 25 přes API 2026-12-04):
+
+> New in this build: search on the map (magnifier next to the bell) finds addresses, streets, cities and neighbourhoods, no shops. The elevation map no longer flickers while you move the map and loads faster. 3D is now only a gesture: tilt with two fingers up, back with two fingers down; an almost flat map snaps back to flat. Please also keep trying: add a spot from a photo, share it with the community (switch "Don't share publicly" on to keep one private), browse and rate spots from other riders. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (0.1, původní):
 
 > Spotr 0.1, the first test version. For now your spots live only on your phone and disappear if you delete the app. Try importing your own map from Google My Maps (+ > Import a map), adding a spot from a photo (+ > From photos, or Share > Spotr in Photos, a whole album works too), the spot card with photos, directions and street view, the satellite map (button above +) and the category filter at the top. If something breaks or feels off, send a screenshot and a few words.
@@ -302,6 +306,13 @@ Schéma se od buildu 23 nezměnilo, Development a Production jsou shodné (ově�
 - **Kompas:** když je mapa sklopená nebo otočená, ukáže se vpravo dole. Ťuk vrátí plochou mapu na sever.
 - **Výšková mapa:** barvy od modré (nízko) po červenou (vysoko), ulice a názvy dál vidět. Po posunu nebo zoomu se stupnice vlevo dole přepočítá na výřez (je vidět i malý kopec v ulici). Jak rychle se výšky načtou na mobilních datech?
 - **Plynulost 3D:** sklop mapu na satelitu nad Prahou a posouvej: neseká se to? Spoty, tečky a shluky se chovají jako na ploché mapě?
+
+### Co testovat (build 25)
+Schéma se od buildu 24 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-04), Deploy Schema Changes netřeba. Info.plist a entitlements beze změny.
+
+- **Výšková mapa bez blikání:** zapni Výšky a rychle posouvej a zoomuj po Praze, i na mobilních datech. Barvy nesmí blikat ani mizet, přebarví se naráz až po zastavení. Zůstane někde bílý čtverec bez barev?
+- **3D jen gestem:** nabídka mapy má jen Mapa / Satelit / Výšky. Dva prsty nahoru do 3D, dolů zpět. Když mapu pustíš skoro rovně, sama se dosklopí na plochou. Nepřekáží to?
+- **Hledání:** lupa nahoře vlevo od zvonku. Napiš ulici, čtvrť nebo město: návrhy z okolí nahoře, žádné obchody ani restaurace. Po výběru se mapa posune a přiblíží podle druhu místa (město celé, ulice zblízka), místo krátce zabliká.
 
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
