@@ -52,9 +52,11 @@ Stav 2026-11-30. Beta = Spotr 0.1 v TestFlightu: nejdřív interně (jen Krystof
 
 ### Krystof v App Store Connect > TestFlight
 - [ ] 6. **Interní testování:** + u Interní testování > nová skupina (třeba "Krystof") > přidat sebe > přidat build. Do telefonu appka TestFlight z App Storu, pozvánka přijde mailem. Bez kontroly Applu, jde hned.
-- [ ] 7. **Informace o testu:** popis bety (text níž), e-mail pro zpětnou vazbu (tvůj), Privacy Policy URL (adresa nahoře).
+- [x] 7. **Informace o testu** (stav 2026-12-04, ověřeno přes App Store Connect API): kontakt pro review a e-mail pro zpětnou vazbu vyplnil Krystof (údaje nejsou v gitu), přihlášení (Sign-in required) vypnuté. Popis bety (en-GB, text níž) aktualizovaný na komunitu a iCloud a Privacy Policy URL doplnil Claude přes API.
 - [ ] 8. Vyzkoušet na telefonu (seznam níž). Co nesedí, do inboxu, opravím a nahraju další build.
 - [ ] 9. **Externí testování** (kamarádi, jezdci): + u Externí testování > nová skupina > přidat build > Co testovat (text níž) > kontakt pro review (jméno, e-mail, telefon, vyplníš ty, do gitu nepatří) > Odeslat ke kontrole. Po schválení zapnout veřejný odkaz a poslat ho lidem (až 10 000 testerů).
+  - Stav 2026-12-04: build 24 je zpracovaný (VALID) a má vyplněné What to Test (en-GB, text v sekci Texty v angličtině). Skupina **Jezdci** s veřejným odkazem zatím **není založená** a build 24 **není odeslaný** ke kontrole: Claude to přes API neudělal, protože souhlas s veřejnou betou přišel jen přes jinou session, ne od Krystofa přímo. V App Store Connect už je externí skupina "Spotr Beta" (bez veřejného odkazu).
+  - Krystof (App Store Connect > Spotr > TestFlight): Externí testování > **+** > skupina **Jezdci** > přidat build **24** > **Odeslat ke kontrole** (Submit for Review). Po odeslání ve skupině zapnout **Veřejný odkaz** (Public Link), limit testerů podle chuti. Odkaz začne fungovat po schválení Applem (obvykle do 1 až 2 dnů). Nebo napiš Claudovi přímo v jeho session "založ skupinu Jezdci a odešli build 24", udělá to přes API (klíč umí upravovat TestFlight, popis bety a What to Test přes něj prošly).
 
 ### Na telefonu vyzkoušet před externí betou
 - Sdílet > Spotr z Galerie (dostane appka GPS z fotky? přepne se do appky sama?), i víc fotek najednou.
@@ -93,9 +95,15 @@ Jméno v obchodě: **Spotr: Street Spots**. Na ploše telefonu zůstává "Spotr
 
 Beta App Description (TestFlight > Test Information):
 
-> Spotr is a map of street spots for BMX, skate, scoot and inline. Save a spot from a photo in a few taps, and the app gives rails, ledges, stairs and transitions their own colors and icons. Free, no ads, non-commercial.
+> Spotr is a community map of street spots for BMX, skate, scoot and inline. Save a spot from a photo in a few taps: the location comes from the photo and you just fine-tune the pin. Rails, ledges, stairs and transitions get their own colors and icons. Spots are shared with the community by default, so you can browse, rate and add photos to spots from other riders. Your own spots, lists and crews sync through your iCloud. Free, no ads, non-commercial.
 
-What to Test (0.1):
+(Aktualizováno v App Store Connect 2026-12-04.)
+
+What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12-04):
+
+> Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (0.1, původní):
 
 > Spotr 0.1, the first test version. For now your spots live only on your phone and disappear if you delete the app. Try importing your own map from Google My Maps (+ > Import a map), adding a spot from a photo (+ > From photos, or Share > Spotr in Photos, a whole album works too), the spot card with photos, directions and street view, the satellite map (button above +) and the category filter at the top. If something breaks or feels off, send a screenshot and a few words.
 
