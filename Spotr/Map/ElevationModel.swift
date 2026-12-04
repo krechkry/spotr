@@ -317,11 +317,17 @@ enum ElevationTiling {
 /// Fronta kresleni dlazdic: nejnovejsi pozadavek prvni (to, na co se jezdec prave diva), nejvys `maxActive`
 /// najednou, stare pozadavky nad `limit` se zahodi. Nepovedena dlazdice se zkusi znovu po case (bez bileho ctverce).
 struct TileQueue {
-    var limit = 64
-    var maxActive = 8
+    let limit: Int
+    let maxActive: Int
     private(set) var pending: [TileKey] = []
     private(set) var active: Set<TileKey> = []
     private var failures: [TileKey: (count: Int, at: Double)] = [:]
+
+    /// Vlastni init: automaticky by kvuli soukromemu `failures` nebyl videt mimo soubor (starsi Swift v CI).
+    init(limit: Int = 64, maxActive: Int = 8) {
+        self.limit = limit
+        self.maxActive = maxActive
+    }
 
     /// Prvni opakovani po 2 s, pak dvojnasobne az po minutu (bez internetu se nezahlti).
     static func retryDelay(failures: Int) -> Double {
