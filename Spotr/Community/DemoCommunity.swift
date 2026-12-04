@@ -13,6 +13,7 @@ enum DemoCommunity {
         guard existing == 0 else {
             // Data uz jsou z minula, jen znovu body a level (nejsou v databazi).
             addKnowledge(in: context, now: now)
+            foreignTexts(in: context)
             setDemoStats(pending: [], now: now, context: context)
             return
         }
@@ -67,7 +68,29 @@ enum DemoCommunity {
         }
         try? context.save()
         addKnowledge(in: context, now: now)
+        foreignTexts(in: context)
         setDemoStats(pending: pending, now: now, context: context)
+    }
+
+    /// `-demoForeign`: cizi spoty a zapis v jinych jazycich, at jde zkouset preklad (`SpotTranslation`).
+    /// Letna cesky, Stalin ledges spanelsky (i jeden zapis), Vinohrady nemecky.
+    private static func foreignTexts(in context: ModelContext) {
+        guard ProcessInfo.processInfo.arguments.contains("-demoForeign") else { return }
+        let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        let notes = [
+            "Letná handrail": "Dlouhé zalomené zábradlí u schodů, hladký rozjezd. Večer chodí ochranka.",
+            "Stalin ledges": "Bordillos de mármol bajo el monumento, casi siempre encerados por la tarde.",
+            "Vinohrady hubba": "Hubba neben der Schule, nur am Wochenende. Der Hausmeister ist ziemlich streng.",
+        ]
+        for spot in all where spot.isCommunity {
+            if let note = notes[spot.name] { spot.note = note }
+        }
+        let knowledge = (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []
+        if let ledges = all.first(where: { $0.name == "Stalin ledges" }),
+           let item = knowledge.first(where: { $0.spotID == ledges.id && $0.zone == .community }) {
+            item.title = "Bri flip a crooks por todo el bordillo largo"
+        }
+        try? context.save()
     }
 
     /// Verejne ABD a video party od ostatnich (u ciziho spotu a u mojeho zverejneneho), at jde zkusit

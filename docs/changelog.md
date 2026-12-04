@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Překlad spotů (2026-12-04, do dalšího buildu)
+- Cizí spoty se ti samy přeloží do jazyka telefonu: název, popis, nejlepší doba a zápisy street knowledge (ABD a video party). Překládá Apple přímo v telefonu, nic se nikam neposílá a ukládá se jen originál.
+- Pod názvem spotu je štítek Přeloženo (třeba španělština) s přepínačem Originál / Přeloženo. Appka si pamatuje, co jsi naposledy vybral.
+- Když jazyk ještě nemáš v telefonu stažený, ukáže se tlačítko Přeložit. Až po ťuknutí se iPhone zeptá na stažení, pak už se karty v tom jazyce překládají samy.
+- Překládají se jen texty v jiném jazyce, než čteš, a jen když si je Spotr jazykem jistý. Krátké názvy jako Kicker nebo Schody zůstanou, jak jsou. Tvoje vlastní texty se nepřekládají nikdy.
+- Funguje od iOS 18. Na iOS 17.4 až 17.x je tlačítko Přeložit se systémovým oknem překladu, na starším iOS překlad není.
+- Čeština zatím chybí: Apple ji ve svém překladači nemá. Až ji přidá, české spoty se začnou cizincům překládat samy.
+
 ## Filtr: všechno zaškrtnuté matně (2026-12-04)
 - Typy spotů a Zdroj ve filtru už nevypadají jako nic nezaškrtnuté. Ve výchozím stavu mají všechna políčka matně šedou fajfku: vidíš všechno.
 - Když ťukneš na typ nebo zdroj, dostane modrou fajfku a ostatní se odškrtnou úplně. Na mapě jsou pak jen vybrané. Zrušit filtr vrátí šedé fajfky u všech.

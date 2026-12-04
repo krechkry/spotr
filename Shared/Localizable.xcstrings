@@ -3535,6 +3535,16 @@
         }
       }
     },
+    "Original" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originál"
+          }
+        }
+      }
+    },
     "Remove the import" : {
       "localizations" : {
         "cs" : {
@@ -3581,6 +3591,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zveřejněné, zůstaly na mapě: %lld"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit"
           }
         }
       }
@@ -6253,6 +6273,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na párování spotů s fotkami povol přístup v Nastavení > Spotr > Fotky. Přidávat fotky po jedné jde i bez toho."
+          }
+        }
+      }
+    },
+    "Translate from %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeložit (%@)"
+          }
+        }
+      }
+    },
+    "Translated" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeloženo"
+          }
+        }
+      }
+    },
+    "Translated from %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přeloženo (%@)"
+          }
+        }
+      }
+    },
+    "Translating…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Překládám…"
           }
         }
       }

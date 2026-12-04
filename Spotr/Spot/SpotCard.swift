@@ -22,12 +22,31 @@ struct SpotCard: View {
     /// Fotky k cizimu spotu cekaji na odsouhlaseni pravidel komunity.
     @State private var waitingForRules: [PhotosPickerItem]?
     @Query private var ratings: [SpotRating]
+    /// Zapisy street knowledge (kvuli prekladu, zobrazuje je `KnowledgeSection`).
+    @Query private var knowledge: [SpotKnowledge]
+    /// Preklad nazvu, popisu a street knowledge do jazyka ctenare (`SpotTranslation`).
+    @State private var translation = SpotTranslation()
+    /// iOS 17.4: systemove okno prekladu.
+    @State private var isPresentingTranslation = false
 
     init(spot: Spot, onDelete: @escaping () -> Void) {
         self.spot = spot
         self.onDelete = onDelete
         let id = spot.id
         _ratings = Query(filter: #Predicate<SpotRating> { $0.spotID == id })
+        _knowledge = Query(filter: #Predicate<SpotKnowledge> { $0.spotID == id })
+    }
+
+    /// Muj vlastni spot (ne cizi verejny, ne od nekoho z crew): jeho texty se neprekladaji.
+    private var isMine: Bool { !spot.isCommunity && !spot.isAddedByOther(myID: CloudSync.shared.myID) }
+    private var visibleKnowledge: [SpotKnowledge] { knowledge.filter { !Community.shared.isHidden($0) } }
+    /// Zmena textu = znovu rozpoznat jazyk.
+    private var translationSignature: String {
+        ([spot.name, spot.note, spot.bestTime] + visibleKnowledge.map(\.title)).joined(separator: "\u{1}")
+    }
+    /// iOS 17.4: text pro systemove okno prekladu.
+    private var translationSource: String {
+        [spot.name, spot.note, spot.bestTime].filter { !$0.isEmpty }.joined(separator: "\n\n")
     }
 
     /// Fotky bez nahlasenych (u verejnych spotu).
@@ -44,9 +63,10 @@ struct SpotCard: View {
                     if isNew || isTop || spot.verifiedOnSite {
                         HighlightBadges(isNew: isNew, isTop: isTop, isVerified: spot.verifiedOnSite)
                     }
-                    Text(spot.name)
+                    Text(translation.text(spot.name))
                         .font(.title2.weight(.heavy))
                         .lineLimit(3)
+                    TranslationBar(translation: translation) { isPresentingTranslation = true }
                     FlowLayout(spacing: 6) {
                         ForEach(Array(spot.allTypes.enumerated()), id: \.element) { index, type in
                             TypeChip(type: type, isMain: index == 0)
@@ -61,6 +81,7 @@ struct SpotCard: View {
                 // Popis, vyhazovani, nejlepsi doba a street knowledge ve stejnem poradi jako ve formulari.
                 details
                 KnowledgeSection(spot: spot)
+                    .environment(translation)
                     .id("knowledge")
                 RatingSection(spot: spot)
                 CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
@@ -84,6 +105,14 @@ struct SpotCard: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .fontDesign(.rounded)
+        .translationHost(translation, presentText: translationSource, isPresenting: $isPresentingTranslation)
+        .task(id: translationSignature) {
+            await translation.prepare(
+                spotTexts: [spot.name, spot.note, spot.bestTime],
+                spotIsMine: isMine,
+                knowledge: visibleKnowledge.map { (text: $0.title, isMine: KnowledgeActions.isMine($0)) }
+            )
+        }
         .confirmationDialog("Directions to the spot", isPresented: $isChoosingNavigation, titleVisibility: .visible) {
             Button("Apple Maps") { Navigation.openAppleMaps(spot) }
             Button("Google Maps") { Navigation.openGoogleMaps(spot) }
@@ -253,7 +282,7 @@ struct SpotCard: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !spot.note.isEmpty {
-                Text(spot.note)
+                Text(translation.text(spot.note))
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -270,7 +299,7 @@ struct SpotCard: View {
                             }
                         }
                         if !spot.bestTime.isEmpty {
-                            Text(spot.bestTime)
+                            Text(translation.text(spot.bestTime))
                         }
                     }
                 } else {

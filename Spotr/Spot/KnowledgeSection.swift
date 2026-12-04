@@ -156,6 +156,8 @@ private struct SportHeader: View {
 struct KnowledgeRow: View {
     let item: SpotKnowledge
     @Environment(\.openURL) private var openURL
+    /// Preklad z karty spotu (jen na karte, jinde nil).
+    @Environment(SpotTranslation.self) private var translation: SpotTranslation?
 
     var body: some View {
         if let url = item.videoURL {
@@ -183,7 +185,7 @@ struct KnowledgeRow: View {
                             .foregroundStyle(.white)
                             .background(Color.orange, in: Capsule())
                     }
-                    Text(item.title)
+                    Text(translation?.text(item.title) ?? item.title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(Color.primary)
                         .multilineTextAlignment(.leading)
@@ -280,6 +282,12 @@ enum KnowledgeActions {
         if item.authorID.isEmpty || item.authorID == "me" || item.authorID == me { return true }
         if item.zone == .community { return false }
         return !spot.isCommunity && !spot.isAddedByOther(myID: CloudSync.shared.myID)
+    }
+
+    /// Muj zapis (neprekladat).
+    static func isMine(_ item: SpotKnowledge) -> Bool {
+        let me = CloudSync.shared.authorID
+        return item.authorID.isEmpty || item.authorID == "me" || item.authorID == me
     }
 
     static func delete(_ item: SpotKnowledge, in context: ModelContext) {
