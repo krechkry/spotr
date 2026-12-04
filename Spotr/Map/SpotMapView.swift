@@ -5,8 +5,8 @@ import MapKit
 /// (SwiftUI `Map` to v iOS 17 neumi).
 struct SpotMapView: UIViewRepresentable {
     var spots: [SpotPin]
-    /// Letecka mapa (satelit se jmeny ulic) misto ztlumene obycejne mapy.
-    var isAerial = false
+    /// Podklad: obycejna, letecka nebo vyskova mapa.
+    var style: MapStyle = .standard
     /// Kam mapu posunout (napr. na nove ulozeny spot). Kazdy novy pozadavek ma jine `id`.
     var focus: MapFocus? = nil
     var onSelect: (UUID) -> Void
@@ -22,15 +22,16 @@ struct SpotMapView: UIViewRepresentable {
     )
 
     /// Podklad mapy. Obycejna je ztlumena bez restauraci, obchodu a dalsiho sumu, at vyniknou spoty.
-    /// Letecka je satelit se jmeny ulic (hybrid), taky bez obchodu.
-    static func configuration(isAerial: Bool) -> MKMapConfiguration {
-        if isAerial {
-            let config = MKHybridMapConfiguration(elevationStyle: .flat)
+    /// Letecka je satelit se jmeny ulic (hybrid), taky bez obchodu. Obe s relefem a budovami od Applu,
+    /// ve sklopene mape (3D) jsou videt kopce a domy. Vyskova mapa je plocha obycejna s barevnou vrstvou.
+    static func configuration(style: MapStyle) -> MKMapConfiguration {
+        if style == .satellite {
+            let config = MKHybridMapConfiguration(elevationStyle: .realistic)
             config.pointOfInterestFilter = .excludingAll
             config.showsTraffic = false
             return config
         }
-        let config = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        let config = MKStandardMapConfiguration(elevationStyle: style == .elevation ? .flat : .realistic, emphasisStyle: .muted)
         config.pointOfInterestFilter = .excludingAll
         config.showsTraffic = false
         return config
@@ -44,12 +45,18 @@ struct SpotMapView: UIViewRepresentable {
         let map = MKMapView()
         map.delegate = context.coordinator
 
-        map.preferredConfiguration = Self.configuration(isAerial: isAerial)
-        context.coordinator.isAerial = isAerial
+        map.preferredConfiguration = Self.configuration(style: style)
+        context.coordinator.style = style
         map.pointOfInterestFilter = .excludingAll
         map.selectableMapFeatures = []
         map.showsUserLocation = false
-        map.isPitchEnabled = false
+        // Sklopeni dvema prsty nahoru (3D). Vyskova mapa je jen 2D. Kompas je vlastni (`MapCompassButton`).
+        map.isPitchEnabled = style.allows3D
+        map.showsCompass = false
+        context.coordinator.map = map
+        MapCameraState.shared.perform = { [weak coordinator = context.coordinator] command in
+            coordinator?.perform(command)
+        }
 
         map.register(SpotAnnotationView.self, forAnnotationViewWithReuseIdentifier: SpotAnnotationView.reuseID)
         map.register(SpotClusterView.self, forAnnotationViewWithReuseIdentifier: SpotClusterView.reuseID)
@@ -57,6 +64,7 @@ struct SpotMapView: UIViewRepresentable {
         map.setRegion(Self.startRegion, animated: false)
         context.coordinator.level = MapZoomLevel(region: Self.startRegion)
         context.coordinator.sync(spots, on: map)
+        context.coordinator.elevation.setOn(style == .elevation, map: map, region: Self.startRegion)
         return map
     }
 
@@ -64,9 +72,12 @@ struct SpotMapView: UIViewRepresentable {
         context.coordinator.onSelect = onSelect
         context.coordinator.onSelectMany = onSelectMany
         context.coordinator.onRegionChange = onRegionChange
-        if context.coordinator.isAerial != isAerial {
-            context.coordinator.isAerial = isAerial
-            map.preferredConfiguration = Self.configuration(isAerial: isAerial)
+        if context.coordinator.style != style {
+            context.coordinator.style = style
+            map.preferredConfiguration = Self.configuration(style: style)
+            map.isPitchEnabled = style.allows3D
+            if !style.allows3D { context.coordinator.perform(.flat) }
+            context.coordinator.elevation.setOn(style == .elevation, map: map, region: Coordinator.flatRegion(of: map))
         }
         context.coordinator.sync(spots, on: map)
         if let focus, focus.id != context.coordinator.lastFocusID {
@@ -80,7 +91,10 @@ struct SpotMapView: UIViewRepresentable {
         var onSelectMany: ([UUID]) -> Void
         var onRegionChange: (MKCoordinateRegion) -> Void
         var lastFocusID: UUID?
-        var isAerial = false
+        var style: MapStyle = .standard
+        weak var map: MKMapView?
+        /// Barevna vyskova vrstva (jen u vyskove mapy).
+        let elevation = ElevationController()
         var level: MapZoomLevel = .far
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]
@@ -100,7 +114,53 @@ struct SpotMapView: UIViewRepresentable {
         }
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
-            onRegionChange(map.region)
+            let region = Self.flatRegion(of: map)
+            onRegionChange(region)
+            elevation.regionChanged(region, map: map)
+        }
+
+        func mapView(_ map: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            if overlay === elevation.overlay { return elevation.makeRenderer() }
+            return MKOverlayRenderer(overlay: overlay)
+        }
+
+        // MARK: 3D a kompas
+
+        /// Sklopit do 3D, nebo zpet na plochou mapu na sever (tuk na kompas, volba v prepinaci mapy).
+        func perform(_ command: MapCameraCommand) {
+            guard let map else { return }
+            let camera = map.camera
+            let animate = !UIAccessibility.isReduceMotionEnabled
+            switch command {
+            case .tilt:
+                guard style.allows3D else { return }
+                let tilted = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
+                                         fromDistance: camera.centerCoordinateDistance,
+                                         pitch: MapCameraState.tiltPitch, heading: camera.heading)
+                map.setCamera(tilted, animated: animate)
+            case .flat:
+                guard camera.pitch > 0.5 || camera.heading.truncatingRemainder(dividingBy: 360) != 0 else { return }
+                let flat = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
+                                       fromDistance: camera.centerCoordinateDistance, pitch: 0, heading: 0)
+                map.setCamera(flat, animated: animate)
+            }
+        }
+
+        /// Vyrez, jako by mapa byla plocha a nesklopena: stred obrazovky a meritko uprostred.
+        /// Ve sklopene mape je `map.region` obrovsky (az k obzoru), zoom spotu i stahovani komunity by se rozbily.
+        static func flatRegion(of map: MKMapView) -> MKCoordinateRegion {
+            guard map.camera.pitch > 0.5 || map.camera.heading != 0,
+                  let perPoint = centerMapPointsPerScreenPoint(of: map) else { return map.region }
+            return FlatView.region(center: MKMapPoint(map.centerCoordinate), size: map.bounds.size, mapPointsPerPoint: perPoint)
+        }
+
+        /// Kolik bodu mapy je jeden bod obrazovky uprostred (vodorovne, tam sklopeni nemeni meritko).
+        private static func centerMapPointsPerScreenPoint(of map: MKMapView) -> Double? {
+            let mid = CGPoint(x: map.bounds.midX, y: map.bounds.midY)
+            let a = MKMapPoint(map.convert(CGPoint(x: mid.x - 50, y: mid.y), toCoordinateFrom: map))
+            let b = MKMapPoint(map.convert(CGPoint(x: mid.x + 50, y: mid.y), toCoordinateFrom: map))
+            let distance = hypot(b.x - a.x, b.y - a.y)
+            return distance.isFinite && distance > 0 ? distance / 100 : nil
         }
 
         /// Srovna anotace na mape se seznamem spotu: nove prida, smazane odebere, zmenene vymeni.
@@ -132,7 +192,8 @@ struct SpotMapView: UIViewRepresentable {
         // MARK: Zobrazeni podle priblizeni
 
         func mapViewDidChangeVisibleRegion(_ map: MKMapView) {
-            let newLevel = MapZoomLevel(region: map.region)
+            MapCameraState.shared.update(pitch: map.camera.pitch, heading: map.camera.heading)
+            let newLevel = MapZoomLevel(region: Self.flatRegion(of: map))
             // Misto na obrazovce se meni jen se zoomem: posouvani mapy nic neprepina.
             let scale = Self.scale(of: map)
             var changed: [UUID] = []
@@ -157,6 +218,11 @@ struct SpotMapView: UIViewRepresentable {
 
         /// Body obrazovky na bod mapy (cim vic, tim je mapa priblizenejsi).
         private static func scale(of map: MKMapView) -> Double {
+            if map.camera.pitch > 0.5 || map.camera.heading != 0 {
+                // Sklopena nebo otocena mapa: meritko uprostred obrazovky (`visibleMapRect` saha az k obzoru).
+                guard let perPoint = centerMapPointsPerScreenPoint(of: map) else { return 0 }
+                return 1 / perPoint
+            }
             let width = map.visibleMapRect.size.width
             return width > 0 ? Double(map.bounds.width) / width : 0
         }

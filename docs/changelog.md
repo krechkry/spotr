@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Výšková mapa a 3D (do dalšího buildu, 2026-12-04)
+- Tlačítko mapy vpravo nahoře teď nabídne Mapa, Satelit a Výšky, a k tomu 3D pohled. Appka si volbu pamatuje.
+- Výšky: barevná vrstva přes mapu ukáže, kde jsou kopce. Modrá je nízko, pak tyrkysová, zelená, žlutá, oranžová a červená vysoko. Ulice a názvy jsou dál vidět. Hodí se, když hledáš cestu ke spotu bez zbytečného kopce.
+- Barvy se přizpůsobí výřezu: ukazují nejnižší a nejvyšší místo na obrazovce, takže je vidět i malý kopec v ulici. Po posunu nebo přiblížení se samy přepočítají. Vlevo dole je malá stupnice s metry.
+- Výšky se stahují jen při zapnuté výškové mapě a zůstávají v telefonu, podruhé se už nestahují. Zdroj dat (Terrain Tiles od Mapzenu na AWS) je pod stupnicí a v menu > O appce.
+- 3D: na mapě i satelitu jde mapu sklopit dvěma prsty nahoru (nebo 3D pohled v nabídce mapy). Jsou vidět kopce a domy, na satelitu jako z letadla. Zpět dvěma prsty dolů nebo ťukem na kompas, který se ukáže vpravo dole, když je mapa sklopená nebo otočená.
+- Spoty, tečky a shluky se v 3D chovají stejně jako na ploché mapě.
+
 ## Jazyk přímo ve Spotru (build 23, 2026-12-04)
 - Menu > Jazyk teď otevře malou stránku ve Spotru: Podle telefonu, Čeština nebo English. Dřív posílal do Nastavení iPhonu, které se ale často otevřelo na úplně jiné stránce (třeba u polohy fotek).
 - Jazyk se přepne, až Spotr zavřeš a znovu otevřeš. Stránka to po výběru napíše i s návodem, jak appku zavřít.

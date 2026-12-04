@@ -488,6 +488,15 @@ private struct AboutView: View {
             } footer: {
                 Text("The code is open source under GPLv3. The name, icon and art are reserved.")
             }
+            Section {
+                NavigationLink {
+                    ElevationSourcesView()
+                } label: {
+                    Text("Elevation map data")
+                }
+            } footer: {
+                Text("Maps and satellite: Apple Maps. Elevation map: Terrain Tiles by Mapzen on AWS Open Data (USGS, EU-DEM, Copernicus and more).")
+            }
         }
         .navigationTitle("About Spotr")
         .navigationBarTitleDisplayMode(.inline)

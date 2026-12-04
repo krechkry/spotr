@@ -75,8 +75,10 @@ struct ContentView: View {
     /// Obrazovka moderace jako Tinder (z upozorneni moderatora).
     @State private var isReviewOpen = false
 
-    /// Letecka mapa, appka si volbu pamatuje.
-    @AppStorage("map.isAerial") private var isAerial = false
+    /// Podklad mapy (obycejna, letecka, vyskova), appka si volbu pamatuje.
+    @AppStorage("map.style") private var mapStyleRaw = MapStyle.restore(
+        saved: nil, oldAerial: UserDefaults.standard.bool(forKey: "map.isAerial")).rawValue
+    private var mapStyle: MapStyle { MapStyle(rawValue: mapStyleRaw) ?? .standard }
 
     /// Prave se pridava spot (formular, vic fotek najednou, fronta fotek).
     private var isAddingSpot: Bool {
@@ -86,7 +88,7 @@ struct ContentView: View {
     var body: some View {
         SpotMapView(
             spots: pins,
-            isAerial: isAerial,
+            style: mapStyle,
             focus: mapFocus,
             onSelect: { id in
                 detent = .medium
@@ -102,6 +104,7 @@ struct ContentView: View {
         // Legenda barev a hlaska komunity vlevo dole, nad logem Apple Map a odkazem Licence.
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
+                if mapStyle == .elevation { ElevationLegend() }
                 MapLegend()
                 CommunityHint()
             }
@@ -118,6 +121,7 @@ struct ContentView: View {
                     .background(.regularMaterial, in: Capsule())
                     .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
             }
+            MapCompassButton()
             AddSpotButton(isLoading: isLoadingPhoto) {
                 isPickingPhoto = true
             } fromMap: {
@@ -369,6 +373,13 @@ struct ContentView: View {
         // `-openFilter` otevre filtr, `-openMenu` burger menu, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
         // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
         let args = ProcessInfo.processInfo.arguments
+        // `-mapStandard`, `-mapSatellite`, `-mapElevation`: podklad mapy. `-map3D`: mapa se po chvili sama sklopi do 3D.
+        if args.contains("-mapStandard") { mapStyleRaw = MapStyle.standard.rawValue }
+        if args.contains("-mapSatellite") { mapStyleRaw = MapStyle.satellite.rawValue }
+        if args.contains("-mapElevation") { mapStyleRaw = MapStyle.elevation.rawValue }
+        if args.contains("-map3D") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { MapCameraState.shared.perform(.tilt) }
+        }
         // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
         if args.contains("-demoLists") { DemoLists.make(in: context) }
         // `-demoImports`: dva vymyslene importy pro Moje importy (jeden spot zverejneny, jeden v seznamu).
@@ -530,7 +541,7 @@ struct ContentView: View {
                 MenuButton { openSheet { setMenu(open: true) } }
                 Spacer()
                 BellButton { openSheet { isAlertsOpen = true } }
-                MapStyleButton(isAerial: $isAerial)
+                MapStyleMenu(style: Binding(get: { mapStyle }, set: { mapStyleRaw = $0.rawValue }))
                 FilterButton(filter: filter) { openFilter() }
             }
             .padding(.horizontal, 14)
@@ -1114,30 +1125,6 @@ private struct MenuButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Menu")
-    }
-}
-
-/// Kulate tlacitko vpravo nahore vedle filtru: prepina obycejnou a leteckou mapu.
-/// Slozena mapa ve stejne barve jako trychtyr, bez modre. Zapnuta letecka mapa = plna (vyplnena) ikonka.
-private struct MapStyleButton: View {
-    @Binding var isAerial: Bool
-
-    var body: some View {
-        Button {
-            withAnimation(.snappy(duration: 0.2)) { isAerial.toggle() }
-        } label: {
-            Image(systemName: isAerial ? "map.fill" : "map")
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(Color.primary)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 44, height: 44)
-                .background(.regularMaterial, in: Circle())
-                .shadow(color: .black.opacity(0.16), radius: 5, y: 2)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Satellite map")
-        .accessibilityAddTraits(isAerial ? .isSelected : [])
     }
 }
 

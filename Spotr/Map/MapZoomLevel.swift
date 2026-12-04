@@ -95,3 +95,15 @@ enum IconRoom {
         return best
     }
 }
+
+/// Sklopena mapa (3D) jako plocha: vyrez se stredem obrazovky a meritkem uprostred.
+/// Ve sklopene mape saha skutecny vyrez az k obzoru. Zoom spotu (`MapZoomLevel`, `IconRoom`) a stahovani
+/// komunity ale maji pocitat s tim, co je uprostred, jako by se jezdec dival shora.
+enum FlatView {
+    /// `mapPointsPerPoint` = kolik bodu mapy je jeden bod obrazovky uprostred.
+    static func region(center: MKMapPoint, size: CGSize, mapPointsPerPoint: Double) -> MKCoordinateRegion {
+        let width = Double(size.width) * mapPointsPerPoint
+        let height = Double(size.height) * mapPointsPerPoint
+        return MKCoordinateRegion(MKMapRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height))
+    }
+}

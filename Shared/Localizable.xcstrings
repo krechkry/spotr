@@ -171,6 +171,16 @@
         }
       }
     },
+    "%lld to %lld m" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld až %2$lld m"
+          }
+        }
+      }
+    },
     "%lld XP to level %lld" : {
       "localizations" : {
         "cs" : {
@@ -867,6 +877,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3. Žádná nenávist, obtěžování, násilí ani sexuální obsah. Nulová tolerance: obsah zmizí a účet se zablokuje."
+          }
+        }
+      }
+    },
+    "3D view" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D pohled"
           }
         }
       }
@@ -1713,6 +1733,26 @@
         }
       }
     },
+    "Back to 2D" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět do 2D"
+          }
+        }
+      }
+    },
+    "Back to flat map facing north" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět na plochou mapu severem nahoru"
+          }
+        }
+      }
+    },
     "Backed up in iCloud" : {
       "localizations" : {
         "cs" : {
@@ -1849,6 +1889,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zablokování ti schová jeho spoty, fotky a street knowledge. Žebříček zůstane stejný."
+          }
+        }
+      }
+    },
+    "Blue is low, red is high" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modrá je nízko, červená vysoko"
           }
         }
       }
@@ -2504,6 +2554,16 @@
         }
       }
     },
+    "Data sources" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdroje dat"
+          }
+        }
+      }
+    },
     "Daytime" : {
       "localizations" : {
         "cs" : {
@@ -2830,6 +2890,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upravit spot"
+          }
+        }
+      }
+    },
+    "Elevation" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výšky"
+          }
+        }
+      }
+    },
+    "Elevation data" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výšková data"
+          }
+        }
+      }
+    },
+    "Elevation map data" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data výškové mapy"
           }
         }
       }
@@ -3535,6 +3625,46 @@
         }
       }
     },
+    "Map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa"
+          }
+        }
+      }
+    },
+    "Map type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ mapy"
+          }
+        }
+      }
+    },
+    "Maps and satellite: Apple Maps. Elevation map: Terrain Tiles by Mapzen on AWS Open Data (USGS, EU-DEM, Copernicus and more)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa a satelit: Apple Maps. Výšková mapa: Terrain Tiles od Mapzenu na AWS Open Data (USGS, EU-DEM, Copernicus a další)."
+          }
+        }
+      }
+    },
+    "No elevation data offline" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez internetu nejsou výšky"
+          }
+        }
+      }
+    },
     "Not shown" : {
       "localizations" : {
         "cs" : {
@@ -3561,6 +3691,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otevře Google Překladač v prohlížeči"
+          }
+        }
+      }
+    },
+    "Or drag two fingers up" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebo táhni dvěma prsty nahoru"
           }
         }
       }
@@ -3611,6 +3751,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Podle telefonu vezme první jazyk iPhonu, který Spotr umí, jinak angličtinu."
+          }
+        }
+      }
+    },
+    "Satellite" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satelit"
           }
         }
       }
@@ -3691,6 +3841,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ťukni na import a můžeš ho přejmenovat, přidat do seznamu, schovat z mapy nebo smazat."
+          }
+        }
+      }
+    },
+    "Terrain Tiles" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terrain Tiles"
+          }
+        }
+      }
+    },
+    "The elevation map uses free Terrain Tiles by Mapzen (a Linux Foundation project), hosted on AWS Open Data. Tiles are downloaded only while the elevation map is on and kept on the phone for later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výšková mapa používá volné dlaždice Terrain Tiles od Mapzenu (projekt Linux Foundation) na AWS Open Data. Stahují se jen při zapnuté výškové mapě a zůstávají v telefonu na příště."
           }
         }
       }
