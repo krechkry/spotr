@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Filtr: všechno zaškrtnuté matně (2026-12-04)
+- Typy spotů a Zdroj ve filtru už nevypadají jako nic nezaškrtnuté. Ve výchozím stavu mají všechna políčka matně šedou fajfku: vidíš všechno.
+- Když ťukneš na typ nebo zdroj, dostane modrou fajfku a ostatní se odškrtnou úplně. Na mapě jsou pak jen vybrané. Zrušit filtr vrátí šedé fajfky u všech.
+- Funguje to stejně jako dřív, jen je to vidět. Nápověda pod sekcemi to říká jednou větou.
+
 ## Smazat import úplně (build 22, 2026-12-03)
 - Menu > Moje importy > import > Smazat import teď smaže import úplně. Zmizí ze stránky Moje importy i ze Zdroje ve filtru a stejnou mapu jde kdykoli naimportovat znovu načisto.
 - Smažou se všechny jeho spoty i s fotkami, i ty, které jsi dal do seznamu nebo do crew. Ze seznamů se vyřadí, seznam, ve kterém byly jen tyhle spoty, se smaže taky. Spoty v crew zmizí i ostatním členům crew, potvrzení to řekne i s počtem.

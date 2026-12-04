@@ -1613,6 +1613,16 @@
         }
       }
     },
+    "All, nothing selected" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny, nic nevybráno"
+          }
+        }
+      }
+    },
     "Allow push notifications" : {
       "localizations" : {
         "cs" : {
@@ -3364,6 +3374,26 @@
         }
       }
     },
+    "Grey ticks = all sources are shown. Tap a source to show only the ones you pick (blue)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šedé fajfky = vidíš všechny zdroje. Ťukni na zdroj a uvidíš jen ty vybrané (modře)."
+          }
+        }
+      }
+    },
+    "Grey ticks = all types are shown. Tap a type to show only the ones you pick (blue). A spot shows up when it has any of them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šedé fajfky = vidíš všechny typy. Ťukni na typ a uvidíš jen ty vybrané (modře). Spot se ukáže, když má aspoň jeden z nich."
+          }
+        }
+      }
+    },
     "Guess the type from the name" : {
       "localizations" : {
         "cs" : {
@@ -3491,6 +3521,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skryto u tebe. Nahlášení se nepodařilo odeslat, zkus to později."
+          }
+        }
+      }
+    },
+    "Not shown" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nezobrazené"
           }
         }
       }
@@ -5247,32 +5287,12 @@
         }
       }
     },
-    "Nothing selected = all sources." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nic nevybráno = všechny zdroje."
-          }
-        }
-      }
-    },
     "Nothing selected = all spots." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nic nevybráno = všechny spoty."
-          }
-        }
-      }
-    },
-    "Nothing selected = all types. A spot shows up when it has any of the selected types." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nic nevybráno = všechny typy. Spot se ukáže, když má aspoň jeden z vybraných typů."
           }
         }
       }

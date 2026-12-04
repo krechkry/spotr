@@ -16,6 +16,7 @@ struct FilterSheet: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             List {
                 if !lists.isEmpty {
                     Section {
@@ -46,7 +47,8 @@ struct FilterSheet: View {
                 Section {
                     LazyVGrid(columns: columns, spacing: 6) {
                         ForEach(SpotType.allCases) { type in
-                            TypeRow(type: type, count: typeCounts[type, default: 0], isOn: filter.types.contains(type)) {
+                            TypeRow(type: type, count: typeCounts[type, default: 0],
+                                    mark: CheckState(isSelected: filter.types.contains(type), noneSelected: filter.types.isEmpty)) {
                                 filter.toggle(type)
                             }
                         }
@@ -55,7 +57,7 @@ struct FilterSheet: View {
                 } header: {
                     Text("Spot types")
                 } footer: {
-                    Text("Nothing selected = all types. A spot shows up when it has any of the selected types.")
+                    Text("Grey ticks = all types are shown. Tap a type to show only the ones you pick (blue). A spot shows up when it has any of them.")
                 }
 
                 // Komunita: verejne a soukrome spoty (od 2026-12-02). Posledni zapnutou volbu vypnout nejde.
@@ -88,16 +90,30 @@ struct FilterSheet: View {
                                     Text("\(source.count)")
                                         .foregroundStyle(Color(uiColor: .secondaryLabel))
                                         .monospacedDigit()
-                                    Checkmark(isOn: filter.sources.contains(source.key))
+                                    Checkmark(state: CheckState(isSelected: filter.sources.contains(source.key),
+                                                                noneSelected: filter.sources.isEmpty))
                                 }
                             }
+                            .accessibilityValue(CheckState(isSelected: filter.sources.contains(source.key),
+                                                           noneSelected: filter.sources.isEmpty).accessibilityValue)
+                            .accessibilityAddTraits(filter.sources.contains(source.key) ? .isSelected : [])
                         }
                     } header: {
                         Text("Source")
+                            .id("source")
                     } footer: {
-                        Text("Nothing selected = all sources.")
+                        Text("Grey ticks = all sources are shown. Tap a source to show only the ones you pick (blue).")
                     }
                 }
+            }
+            #if DEBUG
+            // `-filterSource`: filtr rovnou odscrollovany na Zdroj (kvuli screenshotum v simulatoru).
+            .task {
+                guard ProcessInfo.processInfo.arguments.contains("-filterSource") else { return }
+                try? await Task.sleep(for: .milliseconds(600))
+                withAnimation { proxy.scrollTo("source", anchor: .top) }
+            }
+            #endif
             }
             .navigationTitle("Filter")
             .navigationBarTitleDisplayMode(.inline)
@@ -130,11 +146,13 @@ struct FilterSheet: View {
     private var publicCount: Int { spots.filter(\.isPublic).count }
 }
 
-/// Jeden typ v kompaktnim radku: mala ikonka, kratky nazev, pocet a fajfka. Vybrany ma podklad v barve typu.
+/// Jeden typ v kompaktnim radku: mala ikonka, kratky nazev, pocet a fajfka. Vybrany ma podklad v barve typu
+/// a modrou fajfku, kdyz neni vybrane nic, maji vsechny matnou sedou fajfku (od 2026-12-04).
 private struct TypeRow: View {
     let type: SpotType
     let count: Int
-    let isOn: Bool
+    let mark: CheckState
+    private var isOn: Bool { mark == .selected }
     var action: () -> Void
 
     var body: some View {
@@ -154,10 +172,8 @@ private struct TypeRow: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color(uiColor: .secondaryLabel))
                     .monospacedDigit()
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                CheckSymbol(state: mark)
                     .font(.system(size: 17, weight: .semibold))
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(isOn ? type.category.glyphColor : Color.secondary.opacity(0.5), isOn ? type.color : Color.clear)
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
@@ -174,6 +190,7 @@ private struct TypeRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(type.name), \(count)"))
+        .accessibilityValue(mark.accessibilityValue)
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
@@ -205,13 +222,61 @@ private struct VisibilityRow: View {
     }
 }
 
-private struct Checkmark: View {
-    let isOn: Bool
+/// Fajfka u typu a zdroje (od 2026-12-04). Logika filtru zustava: nic vybrane = vsechno videt.
+/// Jen vzhled: kdyz neni vybrane nic, jsou zaskrtnute vsechny, ale matne sede. Kdyz neco vybrane je,
+/// ma to modrou fajfku a ostatni prazdne kolecko.
+enum CheckState: Equatable {
+    /// Vybrane jezdcem: modra fajfka.
+    case selected
+    /// Nic neni vybrane, takze je videt vsechno: matna seda fajfka.
+    case allByDefault
+    /// Neco jineho je vybrane a tohle ne: prazdne kolecko.
+    case off
+
+    init(isSelected: Bool, noneSelected: Bool) {
+        self = isSelected ? .selected : (noneSelected ? .allByDefault : .off)
+    }
+
+    /// Co rekne VoiceOver (vybrane rika samo pres `isSelected`).
+    var accessibilityValue: Text {
+        switch self {
+        case .selected: Text(verbatim: "")
+        case .allByDefault: Text("All, nothing selected")
+        case .off: Text("Not shown")
+        }
+    }
+}
+
+/// Samotny symbol fajfky podle stavu, velikost a tloustka podle okoli.
+private struct CheckSymbol: View {
+    let state: CheckState
 
     var body: some View {
-        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+        switch state {
+        case .selected:
+            Image(systemName: "checkmark.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.white, Color.accentColor)
+        case .allByDefault:
+            Image(systemName: "checkmark.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.white, Color(uiColor: .systemGray3))
+        case .off:
+            Image(systemName: "circle")
+                .foregroundStyle(Color.secondary.opacity(0.5))
+        }
+    }
+}
+
+private struct Checkmark: View {
+    let state: CheckState
+
+    init(state: CheckState) { self.state = state }
+    init(isOn: Bool) { state = isOn ? .selected : .off }
+
+    var body: some View {
+        CheckSymbol(state: state)
             .font(.title3)
-            .foregroundStyle(isOn ? Color.accentColor : Color.secondary.opacity(0.5))
             .frame(width: 28)
     }
 }

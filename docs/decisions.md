@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-04 (filtr matně zaškrtnutý)
+- **Proč.** Krystof (inbox, `filtr-zdroj-nezaskrtnute.png`): ve výchozím stavu nebylo u typů ani u Zdroje nic zaškrtnuté, přitom je vidět všechno. "Nic nevybráno = všechny" mate. Zadání: "udělej že jsou všechny zaškrtlý ale matně. A když vybereš jeden typ tak se zaškrtne modře a ty ostatní už nebudou zaškrtnutý vůbec."
+- **Logika filtru beze změny** (`SpotFilter`: prázdný výběr = vše, uložený filtr, počet na trychtýři, `hideSource`). Mění se jen vzhled ve `FilterSheet`: tři stavy `CheckState` (vybrané = modrá fajfka, nic vybrané = matně šedá fajfka `systemGray3` u všech, jinak prázdné kolečko). Proto žádná migrace a nový zdroj nebo typ je sám "zaškrtnutý matně", dokud jezdec nic nevybere.
+- **Fajfka u vybraného typu je modrá**, ne v barvě typu (dřív barevná). Krystof chtěl modrou a jednotnou s Veřejné, Soukromé a Zdrojem. Podklad a okraj vybraného typu v jeho barvě zůstávají.
+- **Seznam nahoře beze změny**: je to jeden výběr a "nic" neznamená všechny seznamy, ale všechny spoty i mimo seznamy, matné fajfky by tam lhaly.
+- **VoiceOver**: matně = "Všechny, nic nevybráno", prázdné u ostatních = "Nezobrazené", vybrané = systémové Vybráno.
+- Nový testovací argument `-filterSource` (jen Debug): filtr rovnou odscrollovaný na Zdroj.
+
 ## 2026-12-03 (smazat import úplně)
 - **Proč.** Krystofovi po smazání importu Google seznamu zůstal v Moje importy import se 2 spoty (byly v seznamu nebo v crew) a nešel nahrát znovu načisto: zbylé spoty se při novém importu nabízely jako duplicity a sloučení je vrátilo k importu. Krystof rozhodl: "Nechávej jen ty veřejné." **Nahrazuje bezpečné pravidlo z 2026-12-02** (zveřejněné, crew a seznamy se nemažou).
 - **Smaže se vše, co není zveřejněné** (`ImportLibrary.stays(isPublished:)`, `deletionPlan` vrací `ImportDeletionPlan`): spot i s fotkami (`PhotoStore`), záznamy v seznamech, hodnocení a street knowledge (`ListActions.cleanUp`), stejně jako smazání jednoho spotu na kartě. iCloud se srovná přes deníček otisků (`CloudSync.scan`, `SyncDiff`): smazání ze soukromé zóny i ze sdílené zóny crew, fotky taky.
