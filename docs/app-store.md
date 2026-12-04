@@ -286,6 +286,15 @@ Schéma se od buildu 22 nezměnilo, Development a Production jsou shodné (ově�
 - **Čeština a jazyky, které Apple neumí:** u českého spotu s telefonem v angličtině je tlačítko Přeložit se šipkou, otevře Google Překladač v prohlížeči. Tvoje vlastní spoty se nepřekládají nikdy.
 - **Menu > Jazyk:** stránka ve Spotru s Podle telefonu / Čeština / English. Vyber jazyk, zavři appku (přejeď nahoru z přepínače aplikací) a otevři znovu: appka je v novém jazyce. Podle telefonu vrátí jazyk iPhonu.
 
+### Co testovat (build 24)
+Schéma se od buildu 23 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-04), Deploy Schema Changes netřeba. Info.plist a entitlements beze změny.
+
+- **Nabídka tlačítka mapy** (vpravo nahoře): Mapa / Satelit / Výšky a 3D pohled. Volba se pamatuje i po zavření appky.
+- **Sklopení dvěma prsty:** dva prsty nahoru sklopí mapu do 3D, dolů zpátky. Nesmí se to plést se zoomem (roztažení prstů) ani s posunem mapy.
+- **Kompas:** když je mapa sklopená nebo otočená, ukáže se vpravo dole. Ťuk vrátí plochou mapu na sever.
+- **Výšková mapa:** barvy od modré (nízko) po červenou (vysoko), ulice a názvy dál vidět. Po posunu nebo zoomu se stupnice vlevo dole přepočítá na výřez (je vidět i malý kopec v ulici). Jak rychle se výšky načtou na mobilních datech?
+- **Plynulost 3D:** sklop mapu na satelitu nad Prahou a posouvej: neseká se to? Spoty, tečky a shluky se chovají jako na ploché mapě?
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.

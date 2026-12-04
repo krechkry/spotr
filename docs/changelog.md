@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Výšková mapa a 3D (do dalšího buildu, 2026-12-04)
+## Výšková mapa a 3D (build 24, 2026-12-04)
 - Tlačítko mapy vpravo nahoře teď nabídne Mapa, Satelit a Výšky, a k tomu 3D pohled. Appka si volbu pamatuje.
 - Výšky: barevná vrstva přes mapu ukáže, kde jsou kopce. Modrá je nízko, pak tyrkysová, zelená, žlutá, oranžová a červená vysoko. Ulice a názvy jsou dál vidět. Hodí se, když hledáš cestu ke spotu bez zbytečného kopce.
 - Barvy se přizpůsobí výřezu: ukazují nejnižší a nejvyšší místo na obrazovce, takže je vidět i malý kopec v ulici. Po posunu nebo přiblížení se samy přepočítají. Vlevo dole je malá stupnice s metry.
