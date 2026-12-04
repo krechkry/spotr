@@ -425,6 +425,7 @@ struct ContentView: View {
             case "badges": menuStartPage = .badges
             case "notifications": menuStartPage = .notifications
             case "photolocation": menuStartPage = .photoLocation
+            case "language": menuStartPage = .language
             case "rules": menuStartPage = .rules
             case "blocked": menuStartPage = .blocked
             case "moderation": menuStartPage = .moderation

@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-04 (jazyk v menu)
+- **Chyba.** Krystof na buildu 22: "Změna jazyka mě hodí do menu o poloze fotek." Řádek Jazyk v menu otevíral Nastavení iPhonu odkazem `UIApplication.openSettingsURLString`.
+- **Příčina je v iOS, ne ve Spotru.** Ověřeno v simulátoru (iOS 27.2): když v Nastavení už byla otevřená jiná stránka, Nastavení odkaz na stránku appky přeskočí a ukáže poslední otevřenou stránku. Krystof předtím podle návodu Poloha u fotek šel do Soukromí > Polohové služby > Fotoaparát a Nastavení tam zůstalo. Totéž hlásí vývojáři na fórech Applu od iOS 18, bez opravy. Z appky Nastavení spolehlivě donutit nejde (zkoušené i jiné tvary odkazu).
+- **Rozhodnutí (Krystof, varianta A "Výběr ve Spotru").** Jazyk se vybírá přímo ve Spotru na stránce menu > Jazyk: Podle telefonu, Čeština, English (`Spotr/App/LanguagePage.swift`). Volba se zapíše do klíče `AppleLanguages` v nastavení appky, stejného, který používá Nastavení > Aplikace > Spotr > Jazyk, takže obě cesty dávají stejný výsledek. Podle telefonu klíč smaže.
+- **Projeví se po novém spuštění.** iOS jazyk běžící appky přepnout neumí a appka se sama ukončit nemá (Apple to při kontrole nebere). Stránka proto po změně ukáže návod, jak Spotr zavřít a znovu otevřít, jen když bude jazyk po spuštění opravdu jiný.
+- **Záložní cesta.** Dole tlačítko Otevřít Nastavení iPhonu s radou: když se otevře jiná stránka, vrátit se na hlavní stránku Nastavení a jít do Aplikace > Spotr. Čeština a English jsou na stránce vždy ve svém jazyce, aby je našel i ten, kdo druhému jazyku nerozumí.
+
 ## 2026-12-04 (překlad spotů)
 - **Proč.** Krystof: "Přidej automaticky překlad pro názvy a popisy spotů. Já je třeba píšu česky, ale musí to moct přečíst i cizinec." Odsouhlasený návrh: Apple Translation přímo v telefonu, bez serveru a klíčů.
 - **Ukládá se jen originál.** Překlad dělá telefon čtenáře (`SpotTranslation`), do CloudKitu ani schématu nic nepřibylo. Hotové překlady jen v paměti appky (`TranslationCache`), po zavření se zapomenou (překlad v telefonu je rychlý).

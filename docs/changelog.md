@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Jazyk přímo ve Spotru (2026-12-04, do dalšího buildu)
+- Menu > Jazyk teď otevře malou stránku ve Spotru: Podle telefonu, Čeština nebo English. Dřív posílal do Nastavení iPhonu, které se ale často otevřelo na úplně jiné stránce (třeba u polohy fotek).
+- Jazyk se přepne, až Spotr zavřeš a znovu otevřeš. Stránka to po výběru napíše i s návodem, jak appku zavřít.
+- Dole zůstalo tlačítko Otevřít Nastavení iPhonu s radou, co dělat, když se Nastavení otevře na jiné stránce.
+
 ## Překlad spotů (2026-12-04, do dalšího buildu)
 - Cizí spoty se ti samy přeloží do jazyka telefonu: název, popis, nejlepší doba a zápisy street knowledge (ABD a video party). Překládá Apple přímo v telefonu, nic se nikam neposílá a ukládá se jen originál.
 - Pod názvem spotu je štítek Přeloženo (třeba španělština) s přepínačem Originál / Přeloženo. Appka si pamatuje, co jsi naposledy vybral.

@@ -75,10 +75,9 @@ struct AppMenu: View {
                             SettingsRow(title: "Photo location", value: nil, systemImage: "location.viewfinder")
                         }
                         Divider().padding(.leading, 44)
-                        // iOS umi prepnout jazyk jen pro jednu appku: Nastaveni > Spotr > Jazyk.
-                        // Appka sama jazyk neprepina, jen tam otevre nastaveni.
-                        Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
-                            SettingsRow(title: "Language", value: AppInfo.languageName, systemImage: "globe", isExternal: true)
+                        // Jazyk se vybira primo ve Spotru (odkaz do Nastaveni iPhonu iOS casto otevre jinou stranku).
+                        NavigationLink(value: MenuPage.language) {
+                            SettingsRow(title: "Language", value: AppInfo.languageName, systemImage: "globe")
                         }
                         Divider().padding(.leading, 44)
                         // Import mapy jen jako maly radek (na mape je velke plus, ktere ho umi taky).
@@ -114,11 +113,6 @@ struct AppMenu: View {
                     .buttonStyle(.plain)
                     .background(Color(uiColor: .systemBackground).opacity(0.7), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .padding(.top, 14)
-                    Text("To change the language, Spotr opens iPhone Settings: Apps > Spotr > Language.")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 6)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
@@ -143,6 +137,7 @@ struct AppMenu: View {
                 case .moderation: ModerationView()
                 case .notifications: AlertSettingsView()
                 case .photoLocation: MenuPhotoLocationPage()
+                case .language: LanguagePage()
                 case .imports: ImportsView(filter: filter)
                 case .importSource(let name): ImportDetailView(name: name, filter: filter)
                 }

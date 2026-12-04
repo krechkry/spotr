@@ -3525,6 +3525,16 @@
         }
       }
     },
+    "In iPhone Settings go to Apps > Spotr > Language. If Settings opens on a different page, tap back until you reach the main Settings page, then go to Apps > Spotr." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Nastavení iPhonu jdi do Aplikace > Spotr > Jazyk. Když se Nastavení otevře na jiné stránce, ťukej na Zpět až na hlavní stránku Nastavení a pak jdi do Aplikace > Spotr."
+          }
+        }
+      }
+    },
     "Not shown" : {
       "localizations" : {
         "cs" : {
@@ -3555,6 +3565,16 @@
         }
       }
     },
+    "Or in iPhone Settings" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebo v Nastavení iPhonu"
+          }
+        }
+      }
+    },
     "Original" : {
       "localizations" : {
         "cs" : {
@@ -3571,6 +3591,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odebrat import"
+          }
+        }
+      }
+    },
+    "Same as iPhone" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle telefonu"
+          }
+        }
+      }
+    },
+    "Same as iPhone uses the first language of your iPhone that Spotr speaks, otherwise English." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle telefonu vezme první jazyk iPhonu, který Spotr umí, jinak angličtinu."
           }
         }
       }
@@ -6297,6 +6337,16 @@
         }
       }
     },
+    "To switch the language, close Spotr and open it again: swipe up from the bottom edge, then swipe Spotr up and away." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jazyk se přepne, až Spotr zavřeš a znovu otevřeš: přejeď prstem od spodního okraje nahoru a Spotr odsuň nahoru pryč."
+          }
+        }
+      }
+    },
     "Translate from %@" : {
       "localizations" : {
         "cs" : {
@@ -8709,16 +8759,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Do seznamu"
-          }
-        }
-      }
-    },
-    "To change the language, Spotr opens iPhone Settings: Apps > Spotr > Language." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jazyk se mění v Nastavení iPhonu: Aplikace > Spotr > Jazyk. Spotr ho tam otevře."
           }
         }
       }

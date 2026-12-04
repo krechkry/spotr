@@ -143,6 +143,8 @@ enum MenuPage: Hashable {
     case notifications
     /// Navod "Poloha u fotek" (jak ji zapnout ve Fotoaparatu).
     case photoLocation
+    /// Jazyk appky (Podle telefonu / Cestina / English).
+    case language
     /// Moje importy: seznam importu a jeden import podle jmena zdroje.
     case imports
     case importSource(String)
