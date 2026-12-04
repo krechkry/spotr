@@ -380,6 +380,16 @@ struct ContentView: View {
         if args.contains("-map3D") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { MapCameraState.shared.perform(.tilt) }
         }
+        // `-demoMapMove`: mapa se sama posouva a zoomuje (posun, priblizeni, oddaleni), na video vyskove mapy.
+        if args.contains("-demoMapMove") {
+            let steps: [(Double, Double, Double)] = [(0.4, 0, 1), (0, 0.4, 1), (0, 0, 2), (-0.5, 0, 1), (0, 0, 2),
+                                                     (0.3, 0.3, 1), (0, 0, 0.25), (-0.4, -0.2, 1), (0, 0, 0.5), (0.5, 0, 1)]
+            for (i, step) in steps.enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4 + Double(i) * 2.5) {
+                    MapCameraState.shared.perform(.demoMove(dx: step.0, dy: step.1, zoom: step.2))
+                }
+            }
+        }
         // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
         if args.contains("-demoLists") { DemoLists.make(in: context) }
         // `-demoImports`: dva vymyslene importy pro Moje importy (jeden spot zverejneny, jeden v seznamu).

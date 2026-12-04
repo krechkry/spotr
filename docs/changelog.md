@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Výšková mapa bez blikání (do dalšího buildu, 2026-12-04)
+- Výšková mapa při posouvání a zoomu už nebliká. Barvy zůstávají vidět, i když se mapa přebarvuje: nové barvy se nejdřív připraví a pak se vymění naráz.
+- Barvy se přepočítají až po zastavení mapy a jen když se výšky ve výřezu opravdu změní (třeba přejedeš z roviny ke kopcům nebo hodně přiblížíš). Při běžném posunu po městě zůstanou stejné, takže se dají porovnávat.
+- Dlaždice se načítají rychleji: nejdřív to, na co se právě díváš, okolí výřezu se přednačte, a než je dlaždice hotová, ukáže se zvětšený kousek té hrubší. Už stažené výšky se znovu nestahují.
+- Bílý čtverec bez barev nezůstane: dlaždice, která se nestáhla (slabý signál), se sama zkusí znovu.
+
 ## Výšková mapa a 3D (build 24, 2026-12-04)
 - Tlačítko mapy vpravo nahoře teď nabídne Mapa, Satelit a Výšky, a k tomu 3D pohled. Appka si volbu pamatuje.
 - Výšky: barevná vrstva přes mapu ukáže, kde jsou kopce. Modrá je nízko, pak tyrkysová, zelená, žlutá, oranžová a červená vysoko. Ulice a názvy jsou dál vidět. Hodí se, když hledáš cestu ke spotu bez zbytečného kopce.

@@ -140,8 +140,6 @@ struct ElevationRange: Equatable {
     static let minimumSpan = 12.0
     /// Kolik nejnizsich a nejvyssich vzorku ignorovat (chyby v datech, komin, jeden pixel).
     static let trim = 0.005
-    /// Mensi zmena se neprekresluje (4 % rozsahu na kazdem konci), at mapa pri posunu zbytecne neblika.
-    static let redrawAbove = 0.04
 
     /// Rozsah ze vzorku vysek. Bez platnych vzorku nil. Hodnoty pod -11 000 m jsou chyby v datech.
     static func of(_ samples: [Float]) -> ElevationRange? {
@@ -163,12 +161,6 @@ struct ElevationRange: Equatable {
         min(max((meters - low) / span, 0), 1)
     }
 
-    /// Je novy rozsah tak podobny, ze se mapa nemusi prebarvit?
-    func isClose(to other: ElevationRange) -> Bool {
-        let limit = max(span, other.span) * Self.redrawAbove
-        return abs(low - other.low) <= limit && abs(high - other.high) <= limit
-    }
-
     /// Hodnoty pro legendu: nejnizsi, prostredni a nejvyssi, zaokrouhlene na metry.
     var legendValues: [Int] {
         [Int(low.rounded()), Int(((low + high) / 2).rounded()), Int(high.rounded())]
@@ -183,6 +175,12 @@ struct WorldRect: Equatable {
     var maxY: Double
 
     var width: Double { maxX - minX }
+
+    /// Obdelnik zvetseny na kazdou stranu o `fraction` sirky a vysky, oriznuty na svet (prednacteni okoli).
+    func expanded(by fraction: Double) -> WorldRect {
+        let dx = width * fraction, dy = (maxY - minY) * fraction
+        return WorldRect(minX: max(minX - dx, 0), minY: max(minY - dy, 0), maxX: min(maxX + dx, 1), maxY: min(maxY + dy, 1))
+    }
 }
 
 /// Jak zjistit rozsah vysek ve vyrezu: par dlazdic pres vyrez a vzorky z nich.
@@ -238,5 +236,126 @@ enum ElevationColoring {
             pixels[i * 4 + 2] = c.b
         }
         return pixels
+    }
+}
+
+// MARK: Prekreslovani bez blikani (FIX 2026-12-04, build 24)
+// Vrstva se kresli po dlazdicich sama (`ElevationRenderer`). Kazda dlazdice si pamatuje, s jakym rozsahem barev
+// je nakreslena. Kdyz dlazdice chybi, kresli se zvetseny kus nadrazene dlazdice, kdyz ma stare barvy, kresli se
+// stare a mezitim se pripravi nove. Nic se tedy nemaze driv, nez je nahrada.
+
+extension ElevationRange {
+    /// Prebarvit, kdyz vyrez vybocuje ze soucasneho rozsahu o vic nez 8 % rozsahu na kterekoli strane...
+    static let recolorOutside = 0.08
+    /// ...nebo kdyz je rozsah ve vyrezu mensi nez polovina soucasneho (priblizeni na rovinu, barvy by byly mdle).
+    static let recolorNarrower = 0.5
+
+    /// Pravidlo, kdy prebarvit mapu po dokonceni pohybu. Vrati novy rozsah, nebo nil (barvy nechat).
+    /// Mala zmena se neprebarvuje: vysky kousek mimo rozsah maji krajni barvu, to oko nepozna.
+    static func recolor(current: ElevationRange?, view: ElevationRange) -> ElevationRange? {
+        guard let current else { return view }
+        let margin = current.span * recolorOutside
+        if view.low < current.low - margin || view.high > current.high + margin { return view }
+        if view.span < current.span * recolorNarrower { return view }
+        return nil
+    }
+}
+
+extension TileKey {
+    /// Dlazdice ve svete 0 az 1.
+    var worldRect: WorldRect {
+        let n = Double(1 << z)
+        return WorldRect(minX: Double(x) / n, minY: Double(y) / n, maxX: Double(x + 1) / n, maxY: Double(y + 1) / n)
+    }
+
+    /// Ctyri dlazdice o zoom vys (nahrada po oddaleni, kdyz jsou v pameti mensi dlazdice a vetsi jeste ne).
+    var children: [TileKey] {
+        [TileKey(z: z + 1, x: x * 2, y: y * 2), TileKey(z: z + 1, x: x * 2 + 1, y: y * 2),
+         TileKey(z: z + 1, x: x * 2, y: y * 2 + 1), TileKey(z: z + 1, x: x * 2 + 1, y: y * 2 + 1)]
+    }
+
+    /// Nadrazena dlazdice o `levels` zoomu niz.
+    func ancestor(_ levels: Int) -> TileKey {
+        let levels = min(max(levels, 0), z)
+        return TileKey(z: z - levels, x: x >> levels, y: y >> levels)
+    }
+}
+
+/// Ktere dlazdice kreslit: zoom podle meritka mapy a dlazdice v obdelniku.
+enum ElevationTiling {
+    /// Nad zoomem 18 se uz jen zvetsuje (data jsou do 15, 18 je osminasobek, dost na plynule barvy).
+    static let maxZoom = 18
+    /// Strana nakreslene dlazdice v pixelech. Data maji 256 pixelu na dlazdici, vic by jen zdrzovalo.
+    static let imageSide = 256
+    /// Kolik zoomu niz hledat nahradni (zvetsenou) dlazdici, nez je ta prava hotova.
+    static let fallbackLevels = 6
+
+    /// Zoom dlazdic pro meritko MapKitu (`zoomScale` = body obrazovky na bod mapy, svet ma 2^28 bodu,
+    /// dlazdice 256 bodu): z = 28 - 8 + log2(zoomScale), zaokrouhleno nahoru. MapKit vrstvu kresli s meritkem
+    /// zaokrouhlenym nahoru na mocninu dvou (overeno v simulatoru), predkresleni tak trefi stejne dlazdice.
+    static func zoom(zoomScale: Double) -> Int {
+        guard zoomScale > 0, zoomScale.isFinite else { return 0 }
+        return min(max(Int((20 + log2(zoomScale) - 1e-6).rounded(.up)), 0), maxZoom)
+    }
+
+    /// Dlazdice, ktere obdelnik zasahuje (hrana obdelniku na hrane dlazdice se nepocita).
+    static func tiles(in rect: WorldRect, zoom: Int) -> [TileKey] {
+        let n = 1 << zoom
+        let tiny = 1e-9
+        func index(_ v: Double) -> Int { min(max(Int(floor(v * Double(n))), 0), n - 1) }
+        guard rect.maxX > rect.minX, rect.maxY > rect.minY else { return [] }
+        var keys: [TileKey] = []
+        for y in index(rect.minY)...index(rect.maxY - tiny) {
+            for x in index(rect.minX)...index(rect.maxX - tiny) {
+                keys.append(TileKey(z: zoom, x: x, y: y))
+            }
+        }
+        return keys
+    }
+}
+
+/// Fronta kresleni dlazdic: nejnovejsi pozadavek prvni (to, na co se jezdec prave diva), nejvys `maxActive`
+/// najednou, stare pozadavky nad `limit` se zahodi. Nepovedena dlazdice se zkusi znovu po case (bez bileho ctverce).
+struct TileQueue {
+    var limit = 64
+    var maxActive = 8
+    private(set) var pending: [TileKey] = []
+    private(set) var active: Set<TileKey> = []
+    private var failures: [TileKey: (count: Int, at: Double)] = [:]
+
+    /// Prvni opakovani po 2 s, pak dvojnasobne az po minutu (bez internetu se nezahlti).
+    static func retryDelay(failures: Int) -> Double {
+        min(2 * pow(2, Double(max(failures, 1) - 1)), 60)
+    }
+
+    /// Pridat pozadavek. False, kdyz uz bezi nebo nedavno selhal a jeste se nema zkouset znovu.
+    @discardableResult
+    mutating func push(_ key: TileKey, now: Double) -> Bool {
+        guard !active.contains(key) else { return false }
+        if let failed = failures[key], now - failed.at < Self.retryDelay(failures: failed.count) { return false }
+        pending.removeAll { $0 == key }
+        pending.append(key)
+        if pending.count > limit { pending.removeFirst(pending.count - limit) }
+        return true
+    }
+
+    /// Dalsi dlazdice ke kresleni, kdyz je volno.
+    mutating func next() -> TileKey? {
+        guard active.count < maxActive, let key = pending.popLast() else { return nil }
+        active.insert(key)
+        return key
+    }
+
+    /// Dlazdice dokreslena (`ok`), nebo se nepovedla (bez dat). Vrati, za kolik sekund ji zkusit znovu.
+    @discardableResult
+    mutating func finish(_ key: TileKey, ok: Bool, now: Double) -> Double? {
+        active.remove(key)
+        if ok {
+            failures[key] = nil
+            return nil
+        }
+        let count = (failures[key]?.count ?? 0) + 1
+        failures[key] = (count, now)
+        return Self.retryDelay(failures: count)
     }
 }

@@ -2,7 +2,8 @@ import XCTest
 import MapKit
 @testable import Spotr
 
-/// Vyskova mapa (2026-12-04): Terrarium, barevna skala, rozsah vyrezu, overzoom a 3D bez rozbiti zoomu spotu.
+/// Vyskova mapa (2026-12-04): Terrarium, barevna skala, rozsah vyrezu, overzoom, 3D bez rozbiti zoomu spotu
+/// a prekreslovani bez blikani (kdy prebarvit, dlazdice, fronta s opakovanim).
 /// Vsechna data jsou vymyslena.
 final class ElevationTests: XCTestCase {
     func testTerrariumMeters() {
@@ -92,10 +93,104 @@ final class ElevationTests: XCTestCase {
         XCTAssertNil(ElevationRange.of([.nan, -40_000]))
     }
 
-    func testSmallChangeDoesNotRedraw() {
-        let a = ElevationRange(low: 180, high: 380)
-        XCTAssertTrue(a.isClose(to: ElevationRange(low: 183, high: 377)))
-        XCTAssertFalse(a.isClose(to: ElevationRange(low: 200, high: 380)))
+    // MARK: Bez blikani (FIX 2026-12-04, build 24)
+
+    func testRecolorOnlyOnBigChange() {
+        let now = ElevationRange(low: 180, high: 380) // rozsah 200 m, 8 % = 16 m
+        // Bez barev: hned.
+        XCTAssertEqual(ElevationRange.recolor(current: nil, view: now), now)
+        // Posun po Praze: vyrez uvnitr rozsahu nebo kousek venku, barvy zustanou.
+        XCTAssertNil(ElevationRange.recolor(current: now, view: ElevationRange(low: 183, high: 377)))
+        XCTAssertNil(ElevationRange.recolor(current: now, view: ElevationRange(low: 200, high: 380)))
+        XCTAssertNil(ElevationRange.recolor(current: now, view: ElevationRange(low: 170, high: 392)))
+        // Vyrez vybocuje vic nez o 8 %: prebarvit.
+        XCTAssertNotNil(ElevationRange.recolor(current: now, view: ElevationRange(low: 160, high: 380)))
+        XCTAssertNotNil(ElevationRange.recolor(current: now, view: ElevationRange(low: 180, high: 420)))
+        // Priblizeni na rovinu: rozsah ve vyrezu pod polovinou, prebarvit (jinak by vsechno bylo jedna barva).
+        XCTAssertEqual(ElevationRange.recolor(current: now, view: ElevationRange(low: 200, high: 290)),
+                       ElevationRange(low: 200, high: 290))
+        XCTAssertNil(ElevationRange.recolor(current: now, view: ElevationRange(low: 200, high: 310)))
+    }
+
+    func testTileWorldRectAndAncestor() {
+        let key = TileKey(z: 3, x: 5, y: 2)
+        XCTAssertEqual(key.worldRect, WorldRect(minX: 5.0 / 8, minY: 2.0 / 8, maxX: 6.0 / 8, maxY: 3.0 / 8))
+        XCTAssertEqual(key.ancestor(1), TileKey(z: 2, x: 2, y: 1))
+        XCTAssertEqual(key.ancestor(3), TileKey(z: 0, x: 0, y: 0))
+        XCTAssertEqual(key.ancestor(9), TileKey(z: 0, x: 0, y: 0))
+        XCTAssertEqual(key.ancestor(0), key)
+        // Ctyri mensi dlazdice presne pokryji dlazdici.
+        XCTAssertEqual(Set(key.children.map { $0.ancestor(1) }), [key])
+        XCTAssertEqual(Set(key.children).count, 4)
+        // Okoli vyrezu: o pul na kazdou stranu, ne za okraj sveta.
+        let wide = WorldRect(minX: 0.4, minY: 0.4, maxX: 0.6, maxY: 0.5).expanded(by: 0.5)
+        XCTAssertEqual(wide.minX, 0.3, accuracy: 1e-12)
+        XCTAssertEqual(wide.maxY, 0.55, accuracy: 1e-12)
+        XCTAssertEqual(WorldRect(minX: 0, minY: 0, maxX: 1, maxY: 1).expanded(by: 0.5), WorldRect(minX: 0, minY: 0, maxX: 1, maxY: 1))
+        // Nadrazena dlazdice obsahuje celou dlazdici.
+        let parent = key.ancestor(2).worldRect
+        XCTAssertLessThanOrEqual(parent.minX, key.worldRect.minX)
+        XCTAssertGreaterThanOrEqual(parent.maxY, key.worldRect.maxY)
+    }
+
+    func testTilingZoomAndTiles() {
+        // Meritko 1 = mapa v plnem rozliseni MapKitu (zoom 20), 2^-5 = zoom 15, maly zoom nedosahne pod 0.
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: pow(2, -5)), 15)
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: pow(2, -8)), 12)
+        // Mezi mocninami dvou nahoru, jako MapKit (meritko vyrezu 2^-6,28 kresli jako 2^-6).
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: pow(2, -5) * 1.2), 16)
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: pow(2, -6.281)), 14)
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: pow(2, -7.018)), 13)
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: 1), ElevationTiling.maxZoom)
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: 1e-12), 0)
+        XCTAssertEqual(ElevationTiling.zoom(zoomScale: 0), 0)
+        // Obdelnik presne na dlazdici: jen ta jedna (ne i sousedni za hranou).
+        let key = TileKey(z: 12, x: 2210, y: 1387)
+        XCTAssertEqual(ElevationTiling.tiles(in: key.worldRect, zoom: 12), [key])
+        // O zoom vys: ctyri dlazdice.
+        XCTAssertEqual(ElevationTiling.tiles(in: key.worldRect, zoom: 13).count, 4)
+        XCTAssertEqual(ElevationTiling.tiles(in: WorldRect(minX: 0.5, minY: 0.5, maxX: 0.5, maxY: 0.6), zoom: 4), [])
+    }
+
+    func testTileQueueNewestFirstAndLimit() {
+        var queue = TileQueue(limit: 3, maxActive: 2)
+        let a = TileKey(z: 10, x: 1, y: 1), b = TileKey(z: 10, x: 2, y: 1)
+        let c = TileKey(z: 10, x: 3, y: 1), d = TileKey(z: 10, x: 4, y: 1)
+        for key in [a, b, c, d] { queue.push(key, now: 0) }
+        // Nejstarsi (a) se zahodil, nejnovejsi jde prvni.
+        XCTAssertEqual(queue.pending, [b, c, d])
+        XCTAssertEqual(queue.next(), d)
+        XCTAssertEqual(queue.next(), c)
+        // Dve bezi, dalsi az po dokonceni.
+        XCTAssertNil(queue.next())
+        // Bezici dlazdice se znovu nezaradi.
+        XCTAssertFalse(queue.push(d, now: 0))
+        XCTAssertNil(queue.finish(d, ok: true, now: 1))
+        XCTAssertEqual(queue.next(), b)
+        // Znovu pozadana dlazdice jde na zacatek.
+        queue.push(a, now: 1)
+        queue.push(c, now: 1) // c jeste bezi
+        XCTAssertEqual(queue.pending, [a])
+    }
+
+    func testTileQueueRetriesFailedTileLater() {
+        var queue = TileQueue()
+        let key = TileKey(z: 14, x: 8848, y: 5550)
+        queue.push(key, now: 0)
+        XCTAssertEqual(queue.next(), key)
+        // Bez internetu: znovu za 2 s, pak 4 s, nejvys minuta.
+        XCTAssertEqual(queue.finish(key, ok: false, now: 0), 2)
+        XCTAssertFalse(queue.push(key, now: 1))
+        XCTAssertTrue(queue.push(key, now: 2.5))
+        XCTAssertEqual(queue.next(), key)
+        XCTAssertEqual(queue.finish(key, ok: false, now: 3), 4)
+        XCTAssertFalse(queue.push(key, now: 6))
+        XCTAssertTrue(queue.push(key, now: 7.5))
+        XCTAssertEqual(TileQueue.retryDelay(failures: 20), 60)
+        // Povedlo se: dalsi pozadavek hned.
+        XCTAssertEqual(queue.next(), key)
+        XCTAssertNil(queue.finish(key, ok: true, now: 8))
+        XCTAssertTrue(queue.push(key, now: 8))
     }
 
     func testSamplingTilesAndSamples() {

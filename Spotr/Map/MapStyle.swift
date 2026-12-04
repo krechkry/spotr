@@ -28,6 +28,10 @@ enum MapCameraCommand {
     case tilt
     /// Zpet na plochou mapu severem nahoru.
     case flat
+    #if DEBUG
+    /// Jen pro testovani: posun o `dx`, `dy` sirek obrazovky a zoom `zoom` krat (jako tah prstem).
+    case demoMove(dx: Double, dy: Double, zoom: Double)
+    #endif
 }
 
 /// Sklopeni a otoceni mapy pro kompas a volbu 3D. Meni se jen pri vetsi zmene, at se pri tahani mapy

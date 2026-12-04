@@ -143,6 +143,15 @@ struct SpotMapView: UIViewRepresentable {
                 let flat = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
                                        fromDistance: camera.centerCoordinateDistance, pitch: 0, heading: 0)
                 map.setCamera(flat, animated: animate)
+            #if DEBUG
+            case .demoMove(let dx, let dy, let zoom):
+                var rect = map.visibleMapRect
+                rect.origin.x += rect.width * dx
+                rect.origin.y += rect.height * dy
+                let width = rect.width / zoom, height = rect.height / zoom
+                rect = MKMapRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height)
+                map.setVisibleMapRect(rect, animated: true)
+            #endif
             }
         }
 
