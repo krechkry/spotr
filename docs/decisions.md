@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-04 (hledání na mapě)
+- **Proč.** Krystof: lupa nahoře na mapě na prázdném místě vlevo od zvonku, hledat jen základní věci (adresy, ulice, města, městské části), žádné firmy a podniky.
+- **Jedno hledání pro celou appku.** Lupa používá stejnou třídu jako hledání při přidání spotu (`AddressSearch` v `Spotr/Add/PlacerHelpers.swift`), jen s jiným rozsahem: přidání spotu dál hledá i podniky (`.places`, spot bývá u obchodního centra), lupa jen adresy (`.addresses`). Seznamy návrhů a výsledků jsou společné (`PlaceSuggestionList`, `PlaceResultList`).
+- **Jen adresy.** Apple `MKLocalSearchCompleter` i `MKLocalSearch` s `resultTypes = .address`. Apple ale i tak občas pošle podnik jako adresu ("Starbucks, Thinford Lane", "Obchodní Centrum Letňany", "Vinohradská Nemocnice"), proto navíc čistý filtr `PlaceSearchRules.looksLikeBusiness`: název, čárka a ulice, nebo celé slovo jako hotel, restaurace, nemocnice, obchodní centrum, drive thru. Města se zkratkou státu ("Springfield, IL") a ulice jako Hotelová zůstávají. Dohledané místo s kategorií POI se zahodí.
+- **Okolí výřezu.** Návrhy dostanou výřez mapy, ale aspoň 20 km a nejvýš 40 stupňů (`biasRegion`), aby z detailu ulice našly i sousední čtvrť.
+- **Zoom podle druhu místa.** Druh podle nejpodrobnějšího údaje v adrese (`PlaceKind`: číslo domu = adresa, ulice, čtvrť, město, kraj, země), výřez z velikosti místa od Applu (poloměr), ale v mezích podle druhu: adresa 250 až 700 m, ulice 300 až 2500 m, čtvrť 1 až 8 km, město 3 až 30 km. Ověřeno v simulátoru: Brno celé, Letňany čtvrť, Vinohradská ulice, Vinohradská 12 dům.
+- **Žádný pin.** Po výběru jen krátké zvýraznění uprostřed mapy (pulzující kroužek s názvem na 3 s). Hledaný text ani poloha se nikam neukládají.
+
 ## 2026-12-04 (3D jen gestem, CHANGE z buildu 24)
 - **3D pryč z nabídky mapy (Krystof).** Nabídka mapy má jen Mapa, Satelit a Výšky (u Výšek dál řádek Modrá je nízko, červená vysoko). Položka 3D pohled i nápověda Nebo táhni dvěma prsty nahoru jsou pryč, texty smazané i z překladů. 3D jen systémovým gestem, zpět gestem nebo kompasem. Ladicí `-map3D` zůstává.
 - **Dosnapování na plochou.** Když se mapa po pohybu zastaví se sklonem pod 12 stupňů (a nad 0,5), sama se plynule sklopí na 0 (`MapCameraState.snapsToFlat`, `snapFlatBelow`, v `regionDidChange`). Otočení (sever) zůstává, to je záměr jezdce. 12 stupňů je na oko skoro rovně, opravdové 3D začíná výš (volba 3D měla 60). Ověřeno v simulátoru `-mapPitch 8` (dosklopí se) a `-mapPitch 25` a `-map3D` (zůstane 3D).

@@ -4,6 +4,7 @@ import CoreLocation
 
 /// Hledani adresy nebo mista pres Apple (MKLocalSearch). Hleda se kolem toho, co je zrovna videt na mape.
 /// Uz pri psani nabizi navrhy (`MKLocalSearchCompleter`), Enter hleda cely text.
+/// Pri pridani spotu i podniky (`.places`), lupa na mape jen adresy, ulice, mesta a ctvrti (`.addresses`).
 @MainActor
 final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDelegate {
     @Published var results: [MKMapItem] = []
@@ -11,15 +12,14 @@ final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDel
     @Published var suggestions: [MKLocalSearchCompletion] = []
     @Published var isSearching = false
     @Published var didFindNothing = false
+    let scope: PlaceSearchScope
     private var search: MKLocalSearch?
-    private let completer: MKLocalSearchCompleter = {
-        let completer = MKLocalSearchCompleter()
-        completer.resultTypes = [.address, .pointOfInterest]
-        return completer
-    }()
+    private let completer = MKLocalSearchCompleter()
 
-    override init() {
+    init(scope: PlaceSearchScope = .places) {
+        self.scope = scope
         super.init()
+        completer.resultTypes = scope.completerTypes
         completer.delegate = self
     }
 
@@ -33,7 +33,7 @@ final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDel
             completer.cancel()
             return
         }
-        completer.region = region
+        completer.region = scope == .addresses ? PlaceSearchRules.biasRegion(region) : region
         completer.queryFragment = query
     }
 
@@ -41,12 +41,23 @@ final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDel
     func place(for suggestion: MKLocalSearchCompletion) async -> MKMapItem? {
         isSearching = true
         defer { isSearching = false }
-        let response = try? await MKLocalSearch(request: MKLocalSearch.Request(completion: suggestion)).start()
-        return response?.mapItems.first
+        let request = MKLocalSearch.Request(completion: suggestion)
+        request.resultTypes = scope.searchTypes
+        let response = try? await MKLocalSearch(request: request).start()
+        return response.flatMap { keep($0.mapItems).first }
+    }
+
+    /// Lupa na mape: podniky a jine POI pryc (kdyby je Apple presto poslal).
+    private func keep(_ items: [MKMapItem]) -> [MKMapItem] {
+        items.filter { PlaceSearchRules.keeps(scope, isPointOfInterest: $0.pointOfInterestCategory != nil) }
     }
 
     nonisolated func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
-        let results = Array(completer.results.prefix(6))
+        let scope = self.scope
+        let shown = completer.results.filter {
+            scope == .places || !PlaceSearchRules.looksLikeBusiness(title: $0.title)
+        }
+        let results = PlaceSearchRules.unique(shown) { $0.title + "|" + $0.subtitle }
         Task { @MainActor in self.suggestions = results }
     }
 
@@ -61,7 +72,7 @@ final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDel
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = query
         request.region = region
-        request.resultTypes = [.address, .pointOfInterest]
+        request.resultTypes = scope.searchTypes
         let search = MKLocalSearch(request: request)
         self.search = search
         isSearching = true
@@ -71,7 +82,7 @@ final class AddressSearch: NSObject, ObservableObject, MKLocalSearchCompleterDel
             Task { @MainActor in
                 guard let self, self.search === search else { return }
                 self.isSearching = false
-                self.results = Array((response?.mapItems ?? []).prefix(6))
+                self.results = Array(self.keep(response?.mapItems ?? []).prefix(6))
                 self.didFindNothing = self.results.isEmpty
             }
         }
@@ -94,6 +105,83 @@ extension MKMapItem {
         let p = placemark
         let street = [p.thoroughfare, p.subThoroughfare].compactMap { $0 }.joined(separator: " ")
         return [street.isEmpty ? nil : street, p.locality].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// Druh mista (adresa, ulice, ctvrt, mesto...) podle podrobnosti adresy.
+    var placeKind: PlaceKind {
+        let p = placemark
+        return PlaceSearchRules.kind(of: .init(
+            houseNumber: p.subThoroughfare, street: p.thoroughfare, district: p.subLocality,
+            city: p.locality, region: p.administrativeArea, country: p.country
+        ))
+    }
+
+    /// Vyrez mapy na misto: mesto oddalene, ulice a adresa zblizka.
+    var searchRegion: MKCoordinateRegion {
+        let radius = (placemark.region as? CLCircularRegion)?.radius
+        return PlaceSearchRules.region(center: placemark.coordinate, kind: placeKind, radius: radius)
+    }
+}
+
+/// Navrhy pri psani (misto nebo adresa) v karte pod polem hledani. Po vyberu se dohleda poloha.
+struct PlaceSuggestionList: View {
+    @ObservedObject var search: AddressSearch
+    var onPick: (MKMapItem) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(search.suggestions.enumerated()), id: \.offset) { index, suggestion in
+                Button {
+                    Task {
+                        if let item = await search.place(for: suggestion) { onPick(item) }
+                    }
+                } label: {
+                    PlaceRow(title: suggestion.title, subtitle: suggestion.subtitle)
+                }
+                .buttonStyle(.plain)
+                if index < search.suggestions.count - 1 { Divider().padding(.leading, 16) }
+            }
+        }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+/// Vysledky hledani po Enter.
+struct PlaceResultList: View {
+    @ObservedObject var search: AddressSearch
+    var onPick: (MKMapItem) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(search.results.enumerated()), id: \.offset) { index, item in
+                Button {
+                    onPick(item)
+                } label: {
+                    PlaceRow(title: item.name ?? String(localized: "Place"), subtitle: item.addressLine)
+                }
+                .buttonStyle(.plain)
+                if index < search.results.count - 1 { Divider().padding(.leading, 16) }
+            }
+        }
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+private struct PlaceRow: View {
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.body.weight(.semibold))
+            if !subtitle.isEmpty {
+                Text(subtitle).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 }
 

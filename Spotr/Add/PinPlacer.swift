@@ -365,54 +365,12 @@ struct PinPlacer: View {
     }
 
     private var searchResults: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(search.results.enumerated()), id: \.offset) { index, item in
-                Button {
-                    go(to: item)
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(item.name ?? String(localized: "Place")).font(.body.weight(.semibold))
-                        if !item.addressLine.isEmpty {
-                            Text(item.addressLine).font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                if index < search.results.count - 1 { Divider().padding(.leading, 16) }
-            }
-        }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        PlaceResultList(search: search) { go(to: $0) }
     }
 
     /// Navrhy pri psani (misto nebo adresa). Po vyberu se mapa priblizi na misto.
     private var suggestionList: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(search.suggestions.enumerated()), id: \.offset) { index, suggestion in
-                Button {
-                    Task {
-                        if let item = await search.place(for: suggestion) { go(to: item) }
-                    }
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(suggestion.title).font(.body.weight(.semibold))
-                        if !suggestion.subtitle.isEmpty {
-                            Text(suggestion.subtitle).font(.footnote).foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                if index < search.suggestions.count - 1 { Divider().padding(.leading, 16) }
-            }
-        }
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        PlaceSuggestionList(search: search) { go(to: $0) }
     }
 
     private var hintText: LocalizedStringKey {
@@ -1066,7 +1024,7 @@ private struct RoundButton: View {
     }
 }
 
-private struct HintChip: View {
+struct HintChip: View {
     let text: LocalizedStringKey
     let systemImage: String
 

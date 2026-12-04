@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Hledání na mapě (2026-12-04)
+- Nahoře na mapě je nová lupa, vlevo od zvonku. Ťukni a piš: už při psaní nabízí místa.
+- Hledá jen adresy, ulice, města, obce a městské části. Žádné firmy, obchody ani restaurace, ať se v návrzích neztratíš.
+- Návrhy dávají přednost okolí toho, co máš zrovna na mapě. Napíšeš Vinohradská a nahoře jsou pražské Vinohradské, ne ta v jiném městě.
+- Výběr posune mapu na místo: město uvidíš celé, čtvrť zblízka, ulici a adresu úplně zblízka. Místo na chvilku zabliká modrým kroužkem s názvem, žádný pin nezůstane.
+- Hledání nikam neukládá tvoji polohu ani to, co hledáš.
+
 ## 3D jen gestem (do dalšího buildu, 2026-12-04)
 - Nabídka mapy je jednodušší: jen Mapa, Satelit a Výšky. 3D pohled a nápověda z ní zmizely.
 - Do 3D se jde dál dvěma prsty nahoru, zpět dvěma prsty dolů nebo ťukem na kompas.

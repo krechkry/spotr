@@ -2133,6 +2133,16 @@
         }
       }
     },
+    "Close search" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zavřít hledání"
+          }
+        }
+      }
+    },
     "Colors on the map" : {
       "localizations" : {
         "cs" : {
@@ -3755,6 +3765,16 @@
         }
       }
     },
+    "Search the map" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledat na mapě"
+          }
+        }
+      }
+    },
     "Share it with the community in Edit" : {
       "localizations" : {
         "cs" : {
@@ -3801,6 +3821,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zveřejněné spoty zůstanou na mapě, jen už nebudou patřit k importu: %lld."
+          }
+        }
+      }
+    },
+    "Street, address or town" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulice, adresa nebo město"
           }
         }
       }

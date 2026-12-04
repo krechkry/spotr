@@ -74,6 +74,9 @@ struct ContentView: View {
     @State private var isAlertsOpen = false
     /// Obrazovka moderace jako Tinder (z upozorneni moderatora).
     @State private var isReviewOpen = false
+    /// Hledani na mape (lupa nahore) a kratke zvyrazneni nalezeneho mista.
+    @State private var isSearchOpen = false
+    @State private var searchHit: SearchHit?
 
     /// Podklad mapy (obycejna, letecka, vyskova), appka si volbu pamatuje.
     @AppStorage("map.style") private var mapStyleRaw = MapStyle.restore(
@@ -136,6 +139,14 @@ struct ContentView: View {
             .padding(.trailing, 18)
             .padding(.bottom, 12)
         }
+        .overlay {
+            if let searchHit {
+                SearchHighlight(hit: searchHit)
+                    .id(searchHit.id)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.3), value: searchHit)
         .overlay(alignment: .top) { topBar }
         .modifier(CrewEvents(lists: lists, crews: crews, filter: $filter, showToast: showToast, showList: showList, showCrew: showCrew))
         .onChange(of: filter) { _, newValue in newValue.save() }
@@ -506,6 +517,9 @@ struct ContentView: View {
             // S `-cardLarge` cely filtr na vysku (kvuli screenshotum spodnich sekci).
             if args.contains("-cardLarge") { filterDetent = .large }
             isFilterOpen = true
+        } else if args.contains("-openSearch") {
+            // `-openSearch [-searchText <text> [-searchPick]]`: hledani na mape (lupa), s textem a vyberem prvniho navrhu.
+            isSearchOpen = true
         } else if args.contains("-openMenu") {
             setMenu(open: true)
         } else if args.contains("-addSpot") {
@@ -551,15 +565,27 @@ struct ContentView: View {
     /// Lista nahore: menu, letecka mapa, filtr, vybrany seznam, souhrn filtru a hlasky.
     private var topBar: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 10) {
-                MenuButton { openSheet { setMenu(open: true) } }
-                Spacer()
-                BellButton { openSheet { isAlertsOpen = true } }
-                MapStyleMenu(style: Binding(get: { mapStyle }, set: { mapStyleRaw = $0.rawValue }))
-                FilterButton(filter: filter) { openFilter() }
+            if isSearchOpen {
+                MapSearchPanel(region: { regionKeeper.region }, onPick: showSearchResult) {
+                    withAnimation(.snappy(duration: 0.2)) { isSearchOpen = false }
+                }
+                .padding(.horizontal, 14)
+                .transition(.move(edge: .top).combined(with: .opacity))
+            } else {
+                HStack(spacing: 10) {
+                    MenuButton { openSheet { setMenu(open: true) } }
+                    Spacer()
+                    SearchButton { openSheet { withAnimation(.snappy(duration: 0.2)) { isSearchOpen = true } } }
+                    BellButton { openSheet { isAlertsOpen = true } }
+                    MapStyleMenu(style: Binding(get: { mapStyle }, set: { mapStyleRaw = $0.rawValue }))
+                    FilterButton(filter: filter) { openFilter() }
+                }
+                .padding(.horizontal, 14)
+                .transition(.opacity)
             }
-            .padding(.horizontal, 14)
-            if let list = activeList {
+            if isSearchOpen {
+                // Pri hledani jen pole a navrhy, stitky filtru a seznamu se vrati po zavreni.
+            } else if let list = activeList {
                 ListFilterChip(name: list.name, listColor: ListColor.of(list.id)) {
                     withAnimation(.snappy(duration: 0.2)) { filter.listID = nil }
                 }
@@ -570,7 +596,7 @@ struct ContentView: View {
                 }
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
-            if filter.isActive {
+            if filter.isActive && !isSearchOpen {
                 FilterSummary(shown: visibleSpots.count, total: spots.count) {
                     withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
                 } toList: {
@@ -714,6 +740,17 @@ struct ContentView: View {
                     showToast(String(localized: "This spot isn't on your map right now."))
                 }
             }
+        }
+    }
+
+    /// Vybrane misto z hledani: mapa na nem (mesto oddalene, ulice a adresa blizko) a kratke zvyrazneni.
+    private func showSearchResult(_ item: MKMapItem) {
+        withAnimation(.snappy(duration: 0.2)) { isSearchOpen = false }
+        mapFocus = MapFocus(region: item.searchRegion)
+        let hit = SearchHit(name: item.name ?? item.addressLine)
+        searchHit = hit
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            if searchHit == hit { searchHit = nil }
         }
     }
 
