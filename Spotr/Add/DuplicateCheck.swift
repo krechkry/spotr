@@ -10,6 +10,14 @@ enum DuplicateCheck {
     /// Okruh kolem pinu. GPS fotky byva mimo i 15 m, pin se doladuje rucne a dve fotky jedne prekazky
     /// jsou az 30 m od sebe (`PhotoGrouper`). 40 m chyti stejny spot a jen obcas souseda vedle.
     static let radius: Double = 40
+    /// Skatepark a pumptrack (od 2026-12-05): park je velky a pin muze byt kdekoli v nem, okruh 150 m.
+    /// Plati jen kdyz je park novy spot i ten existujici, at street spot vedle parku nedostane otazku.
+    static let parkRadius: Double = 150
+
+    /// Okruh pro dvojici spotu.
+    static func radius(newIsPark: Bool, existingIsPark: Bool) -> Double {
+        newIsPark && existingIsPark ? parkRadius : radius
+    }
     /// Do takove vzdalenosti se dva spoty povazuji za "skoro jiste totez" i bez stejne fotky
     /// (stejne jako duplicity pri importu, `DuplicateFinder`).
     static let likelyRadius: Double = DuplicateFinder.radius
@@ -27,6 +35,8 @@ enum DuplicateCheck {
         let longitude: Double
         /// Otisky fotek spotu (jen ty, ktere jdou spocitat).
         var hashes: [UInt64] = []
+        /// Skatepark nebo pumptrack (vetsi okruh, `parkRadius`).
+        var isPark = false
     }
 
     struct Candidate: Equatable {
@@ -41,9 +51,10 @@ enum DuplicateCheck {
 
     /// Kandidati na duplicitu pro novy spot na `lat`, `lon` s otisky novych fotek `hashes`.
     /// Napred stejna fotka, pak podle vzdalenosti. `ignoring` = spoty, ktere uz uzivatel odmitl.
+    /// `newIsPark` = novy spot je skatepark nebo pumptrack (u parku okruh 150 m, `parkRadius`).
     static func candidates(
         latitude lat: Double, longitude lon: Double, hashes: [UInt64], among existing: [Existing],
-        ignoring: Set<UUID> = [], limit: Int = maxCandidates
+        ignoring: Set<UUID> = [], limit: Int = maxCandidates, newIsPark: Bool = false
     ) -> [Candidate] {
         let mine = hashes.filter(isUsable)
         var found: [Candidate] = []
@@ -52,7 +63,7 @@ enum DuplicateCheck {
             let same = d <= samePhotoArea && e.hashes.contains { theirs in
                 isUsable(theirs) && mine.contains { distance($0, theirs) <= samePhotoBits }
             }
-            if d <= radius || same { found.append(Candidate(id: e.id, meters: d, samePhoto: same)) }
+            if d <= radius(newIsPark: newIsPark, existingIsPark: e.isPark) || same { found.append(Candidate(id: e.id, meters: d, samePhoto: same)) }
         }
         found.sort { a, b in a.samePhoto != b.samePhoto ? a.samePhoto : a.meters < b.meters }
         return Array(found.prefix(limit))

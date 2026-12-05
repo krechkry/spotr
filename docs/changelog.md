@@ -2,6 +2,18 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Skateparky a pumptracky (2026-12-05)
+- Spoty mají tři hlavní kategorie: Skateparky, Pumptracky a Street spoty. Najdeš tak skatepark nebo pumptrack na rozjetí kousek od street spotů.
+- Pumptracky jsou asfaltové, hliněné (dirt) a bikeparky. Každý typ má vlastní ikonku: skatepark šedý jako beton, pumptracky hnědé jako hlína. V legendě mapy jsou obě nové barvy.
+- Filtr: nahoře Skateparky, Pumptracky a Street spoty, pod každou kategorií její typy. Ťuk na kategorii vybere nebo zruší celou skupinu, ťuk na typ jen ten typ. Šedé fajfky dál znamenají, že vidíš všechno.
+- Přidání a úprava spotu: typ vybereš po skupinách. U skateparku a pumptracku není vyhazování ani ABD a video party. Místo toho jde vyplnit krytý nebo venku, zdarma nebo placený, otevírací dobu, web a adresu (všechno nepovinné).
+- Je to …?: když dáš pin ke skateparku, pumptracku nebo bikeparku, appka ho najde v Apple Mapách a v OpenStreetMap a zeptá se Je to Skatepark …? Po ťuknutí na Ano doplní název, typ, adresu, web a co ví (krytý, zdarma, otevírací doba). Odesílá se jen poloha pinu.
+- Karta spotu ukáže kategorii a údaje o parku. Web jde otevřít ťuknutím.
+- Import: skateparky, haly, pumptracky a bikeparky se poznají podle názvu a naimportují se jako vlastní typ (dřív se přeskakovaly). Kdo je nechce, vypne je jedním přepínačem.
+- Duplicity: u dvou parků se hlídá okruh 150 m (park je velký), u street spotů dál 40 m.
+- Body: skatepark nebo pumptrack s vlastní fotkou 3 body, bez fotky 1, zveřejněný 2 (street spot 10, 3 a 5). Do street odznaků (první fotka, Cestovatel, 5 z 5, Na mapě, Top) se parky nepočítají.
+- Pravidla komunity: sdílet jde street, skateparky i pumptracky.
+
 ## Posunout pin v úpravě spotu (2026-12-05)
 - V Upravit je nová sekce Poloha: malá satelitní mapka se spotem a tlačítko Posunout pin. Funguje u každého tvého spotu, i u spotu z importované mapy.
 - Posunout pin otevře satelit přes celou obrazovku s pinem uprostřed, stejně jako při přidání spotu. Posuň mapu, ať pin sedí přesně na překážce, a ťukni na Použít tohle místo. Šipka zpět vrátí mapu na původní místo, Moje poloha ji posune k tobě.

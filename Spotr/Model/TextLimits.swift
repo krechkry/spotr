@@ -24,6 +24,10 @@ enum TextKind: CaseIterable {
     case importLink
     /// Jmeno importu (zdroj spotu), prejmenovani v Moje importy.
     case importName
+    /// Skatepark a pumptrack (od 2026-12-05): oteviraci doba, web a adresa (`ParkInfo`).
+    case openingHours
+    case website
+    case address
 
     var limit: Int {
         switch self {
@@ -41,6 +45,9 @@ enum TextKind: CaseIterable {
         case .placeSearch: 100
         case .importLink: 2000
         case .importName: 100
+        case .openingHours: 120
+        case .website: 200
+        case .address: 120
         }
     }
 

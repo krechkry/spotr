@@ -123,6 +123,8 @@ struct SpotFields: Codable, Equatable {
     var rejectedPhotoIDs: [String]?
     /// Nejlepsi doba jako bublinky (`BestTimeTag`). Nil = zadne, at se otisk starych spotu nezmeni.
     var bestTimeTags: [String]?
+    /// Udaje o skateparku a pumptracku (`ParkInfo.raw`, od 2026-12-05). Nil = zadne, at se otisk starych spotu nezmeni.
+    var parkInfo: String?
 
     /// Otisk hodnot: kdyz se zmeni, spot se znovu nahraje.
     var fingerprint: String {
@@ -146,6 +148,7 @@ struct SpotFields: Codable, Equatable {
         static let publishedAnonymously = "publishedAnonymously", publishedPhotoIDs = "publishedPhotoIDs"
         static let privatePhotoIDs = "privatePhotoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
         static let bestTimeTags = "bestTimeTags"
+        static let parkInfo = "parkInfo"
     }
 
     /// Zapise hodnoty do zaznamu. `isPrivate` = moje soukroma zona (jen tam jde odkaz na zdroj importu).
@@ -174,6 +177,8 @@ struct SpotFields: Codable, Equatable {
         record[Key.privatePhotoIDs] = privatePhotoIDs
         record[Key.rejectedPhotoIDs] = rejectedPhotoIDs
         record[Key.bestTimeTags] = bestTimeTags
+        // Jen kdyz neco obsahuje: spoty bez udaju o parku jdou ulozit i bez pole ve schematu.
+        if let parkInfo { record[Key.parkInfo] = parkInfo } else if record[Key.parkInfo] != nil { record[Key.parkInfo] = nil }
     }
 
     init() {}
@@ -206,6 +211,7 @@ struct SpotFields: Codable, Equatable {
         privatePhotoIDs = record[Key.privatePhotoIDs] as? [String]
         rejectedPhotoIDs = record[Key.rejectedPhotoIDs] as? [String]
         bestTimeTags = record[Key.bestTimeTags] as? [String]
+        parkInfo = (record[Key.parkInfo] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Fotky po konfliktu: poradi ze serveru, za nim fotky, ktere mam jen ja (pridal je nekdo z crew

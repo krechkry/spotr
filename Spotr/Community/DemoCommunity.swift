@@ -209,6 +209,28 @@ enum DemoCommunity {
         try? context.save()
     }
 
+    /// Ukazkove skateparky a pumptracky v Praze (`-demoParks`, od 2026-12-05). Vymyslena jmena a udaje.
+    static func parks(in context: ModelContext) {
+        let existing = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        guard !existing.contains(where: { $0.name == "Demo skatepark Štvanice" }) else { return }
+        let parks: [(String, SpotType, Double, Double, ParkInfo)] = [
+            ("Demo skatepark Štvanice", .skatepark, 50.0967, 14.4368,
+             ParkInfo(cover: .outdoor, fee: .free, hours: "Mo-Su 08:00-22:00", website: "skatepark.example", address: "Štvanice, Praha 7", source: .osm)),
+            ("Demo skatehala", .skatepark, 50.1035, 14.4480, ParkInfo(cover: .indoor, fee: .paid, hours: "Po-Pá 14:00-21:00")),
+            ("Demo pumptrack Hostivař", .pumptrackAsphalt, 50.0590, 14.5330, ParkInfo(cover: .outdoor, fee: .free)),
+            ("Demo dirt pumptrack", .pumptrackDirt, 50.0330, 14.4110, ParkInfo()),
+            ("Demo bikepark", .bikepark, 50.0750, 14.3600, ParkInfo(fee: .paid)),
+        ]
+        for (index, park) in parks.enumerated() {
+            let spot = Spot(name: park.0, type: park.1, latitude: park.2, longitude: park.3)
+            spot.park = park.4
+            spot.note = index == 0 ? "Bowl, street sekce a ledge. Večer svítí světla." : ""
+            if index < 3, let photo = makePhoto(hue: 0.05 + CGFloat(index) * 0.15) { spot.photoIDs = [photo] }
+            context.insert(spot)
+        }
+        try? context.save()
+    }
+
     /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.
     private static func makePhoto(hue: CGFloat) -> String? {
         let size = CGSize(width: 1200, height: 900)

@@ -44,6 +44,8 @@ enum TypeGuess {
     ]
 
     static func types(for text: String) -> [SpotType] {
+        // Skatepark, pumptrack, bikepark (od 2026-12-05): park je jen park, street typy se k nemu nepridavaji.
+        if let park = SkateparkGuess.parkType(text: text) { return [park] }
         let normalized = ImportText.words(text)
         let tokens = normalized.split(separator: " ").map(String.init)
         guard !tokens.isEmpty else { return [] }

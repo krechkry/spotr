@@ -440,6 +440,8 @@ struct ContentView: View {
         }
         // `-demoTravel`: moje spoty s fotkou v Praze, Brne, Barcelone a New Yorku (mesto a zeme uz vyplnene).
         if args.contains("-demoTravel") { DemoCommunity.travel(in: context) }
+        // `-demoParks`: ukazkove skateparky, pumptracky a bikepark v Praze (od 2026-12-05).
+        if args.contains("-demoParks") { DemoCommunity.parks(in: context) }
         // `-badgeIntro` uvod jako po onboardingu, `-celebrate <id> [uroven]` oznameni odznaku (napr. `dialed 2`),
         // `-celebrate level <n>` oznameni noveho levelu.
         if args.contains("-badgeIntro") { BadgeTracker.shared.showIntro = true }

@@ -12,11 +12,25 @@ struct SpotDetails: Equatable {
     var bestTime = ""
     var bestTimeTags: [BestTimeTag] = BestTimeTag.newSpotDefault
 
+    /// Udaje o skateparku a pumptracku (od 2026-12-05), jen u parku.
+    var park = ParkInfo()
+
+    /// Vybere hlavni typ. Dalsi typy zustanou jen ze stejne hlavni kategorie (skatepark s railem ne).
+    mutating func setType(_ newType: SpotType) {
+        type = newType
+        let allowed = SpotGroup.extraChoices(for: newType)
+        extraTypes.removeAll { !allowed.contains($0) }
+    }
+
+    var isPark: Bool { type?.isPark ?? false }
+
     /// Zapise podrobnosti do noveho spotu (hlavni typ a nazev uz spot ma).
     func apply(to spot: Spot) {
         spot.extraTypes = extraTypes.filter { $0 != spot.type }
+        // U parku se vyhazovani nepise a udaje o parku ano, u street spotu naopak.
+        spot.park = spot.type.isPark ? park : ParkInfo()
         spot.note = TextLimits.clean(note.trimmingCharacters(in: .whitespacesAndNewlines), .spotNote)
-        spot.bust = bust
+        spot.bust = spot.type.isPark ? .unknown : bust
         spot.bestTime = TextLimits.clean(bestTime.trimmingCharacters(in: .whitespacesAndNewlines), .bestTime)
         spot.bestTimeTags = bestTimeTags
     }
@@ -37,13 +51,15 @@ struct SpotDetailsFields: View {
     @Binding var isTyping: Bool
 
     @FocusState private var focus: Field?
-    private enum Field: Hashable { case note, bestTime }
+    enum Field: Hashable { case note, bestTime, hours, website, address }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 8) {
-                FieldTitle(title: "More types", systemImage: "square.grid.2x2.fill")
-                ExtraTypesChips(mainType: details.type, selection: $details.extraTypes)
+            if !SpotGroup.extraChoices(for: details.type).isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    FieldTitle(title: "More types", systemImage: "square.grid.2x2.fill")
+                    ExtraTypesChips(mainType: details.type, selection: $details.extraTypes)
+                }
             }
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Description", systemImage: "text.alignleft", isOptional: true)
@@ -54,15 +70,20 @@ struct SpotDetailsFields: View {
                     .modifier(FieldBox())
                     .id(Field.note)
             }
-            VStack(alignment: .leading, spacing: 8) {
-                FieldTitle(title: "Bust", systemImage: "exclamationmark.shield.fill")
-                Picker("Bust", selection: $details.bust) {
-                    ForEach(BustLevel.allCases) { level in
-                        Text(level.shortName).tag(level)
+            if details.isPark {
+                // Skatepark a pumptrack: misto vyhazovani udaje o parku (vse nepovinne).
+                ParkFields(park: $details.park, focus: $focus, hoursField: .hours, websiteField: .website, addressField: .address)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    FieldTitle(title: "Bust", systemImage: "exclamationmark.shield.fill")
+                    Picker("Bust", selection: $details.bust) {
+                        ForEach(BustLevel.allCases) { level in
+                            Text(level.shortName).tag(level)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
             }
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Best time", systemImage: "clock.fill", isOptional: true)
@@ -72,6 +93,34 @@ struct SpotDetailsFields: View {
             }
         }
         .onChange(of: focus) { _, value in isTyping = value != nil }
+    }
+}
+
+/// Maly sedy nadpis skupiny typu ve vyberu typu (Skatepark a pumptrack).
+struct TypeGroupCaption: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.caption.weight(.heavy))
+            .foregroundStyle(.secondary)
+            .padding(.top, 4)
+    }
+}
+
+/// Cast vyberu typu: nadpis (nebo zadny) a typy pod nim.
+struct TypePickerSection: Identifiable {
+    let id: Int
+    let title: String?
+    let types: [SpotType]
+}
+
+extension SpotGroup {
+    /// Vyber typu pri pridani: napred street spoty (bez nadpisu), pod nimi parky s nadpisem.
+    static var pickerSections: [TypePickerSection] {
+        [TypePickerSection(id: 0, title: nil, types: SpotGroup.street.types),
+         TypePickerSection(id: 1, title: String(localized: "Skatepark and pumptrack"),
+                           types: SpotGroup.skatepark.types + SpotGroup.pumptrack.types)]
     }
 }
 
@@ -186,7 +235,7 @@ struct ExtraTypesChips: View {
 
     var body: some View {
         FlowLayout(spacing: 6) {
-            ForEach(SpotType.allCases.filter { $0 != mainType }) { type in
+            ForEach(SpotGroup.extraChoices(for: mainType)) { type in
                 let isOn = selection.contains(type)
                 Button {
                     toggle(type)

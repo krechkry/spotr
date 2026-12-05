@@ -71,7 +71,8 @@ struct BatchSpot: Identifiable {
         let c = center
         let previous = candidates
         candidates = DuplicateCheck.candidates(
-            latitude: c.latitude, longitude: c.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool
+            latitude: c.latitude, longitude: c.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool,
+            newIsPark: details.isPark
         )
         guard keepsChoice else {
             matchID = candidates.first?.id
@@ -131,7 +132,7 @@ struct BatchAddView: View {
             PhotoGrouper.Item(latitude: $0.coordinate?.latitude, longitude: $0.coordinate?.longitude, date: $0.date)
         })
         // Kandidati na duplicitu: hned podle polohy, stejna fotka az po spocitani otisku (`findDuplicates`).
-        let nearPool = request.known.map { DuplicateCheck.Existing(id: $0.id, latitude: $0.latitude, longitude: $0.longitude) }
+        let nearPool = request.known.map { DuplicateCheck.Existing(id: $0.id, latitude: $0.latitude, longitude: $0.longitude, isPark: $0.type.isPark) }
         _spots = State(initialValue: result.groups.map { indexes in
             var spot = BatchSpot(photos: indexes.map { photos[$0] })
             spot.findCandidates(in: nearPool, hashes: [:])
@@ -675,12 +676,16 @@ private struct BatchSpotRow: View {
 
     private var typeMenu: some View {
         Menu {
-            ForEach(SpotType.allCases) { t in
-                Button {
-                    spot.type = t
-                    spot.details.extraTypes.removeAll { $0 == t }
-                } label: {
-                    Label { Text(t.name) } icon: { Image(t.iconName) }
+            // Po skupinach (od 2026-12-05): street spoty, pod nimi skatepark a pumptracky.
+            ForEach(SpotGroup.pickerSections) { section in
+                Section(section.title ?? "") {
+                    ForEach(section.types) { t in
+                        Button {
+                            spot.details.setType(t)
+                        } label: {
+                            Label { Text(t.name) } icon: { Image(t.iconName) }
+                        }
+                    }
                 }
             }
         } label: {

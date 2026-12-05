@@ -318,6 +318,15 @@ Schéma se od buildu 24 nezměnilo, Development a Production jsou shodné (ově�
 - **3D jen gestem:** nabídka mapy má jen Mapa / Satelit / Výšky. Dva prsty nahoru do 3D, dolů zpět. Když mapu pustíš skoro rovně, sama se dosklopí na plochou. Nepřekáží to?
 - **Hledání:** lupa nahoře vlevo od zvonku. Napiš ulici, čtvrť nebo město: návrhy z okolí nahoře, žádné obchody ani restaurace. Po výběru se mapa posune a přiblíží podle druhu místa (město celé, ulice zblízka), místo krátce zabliká.
 
+## Build 26: schéma (skateparky a pumptracky)
+Build 26 posílá u typů **Spot** a **PublicSpot** nové pole **parkInfo** (údaje o skateparku a pumptracku: krytý, zdarma, otevírací doba, web, adresa). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-05). Do produkce ho před buildem 26 nasadí Krystof stejně jako dřív: CloudKit Console > CloudKit Database > kontejner iCloud.cz.krechler.spotr > Development > Deploy Schema Changes > má tam být jen nové pole parkInfo u Spot a PublicSpot > Deploy. Bez nasazení appka funguje, jen se park s vyplněnými údaji neuloží do iCloudu (zveřejní se bez údajů).
+
+**Co testovat (skateparky a pumptracky):**
+- Filtr: nahoře Skateparky, Pumptracky, Street spoty. Ťuk na kategorii vybere celou skupinu (modře), ťuk na jeden typ jen ten (u kategorie pak modrá pomlčka).
+- Přidej spot u skutečného skateparku nebo pumptracku: nahoře ve formuláři má být Je to …? Ano doplní název, typ a co ví (adresa, web, otevírací doba). Sedí to?
+- U skateparku není vyhazování ani ABD, místo toho krytý / venku, zdarma / placený, otevírací doba, web, adresa.
+- Ikonky parků na mapě (šedý skatepark, hnědé pumptracky) a legenda.
+
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.

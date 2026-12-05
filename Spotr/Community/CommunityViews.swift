@@ -634,7 +634,7 @@ struct CommunityRulesPage: View {
 private struct RulesList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("1. Share real street spots. No skateparks, no fake spots, no spam.")
+            Text("1. Share real spots: street, skateparks and pumptracks. No fake spots, no spam.")
             Text("2. Only your own photos. No faces of people who didn't agree, no license plates.")
             Text("3. No hate, harassment, violence or sexual content. Zero tolerance: content is removed and the account is blocked.")
             Text("4. Respect locals and property. Don't share spots inside private homes or places that put people in danger.")

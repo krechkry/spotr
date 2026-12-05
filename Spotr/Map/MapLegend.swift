@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Tri podoby legendy, tuk je prepina dokola: zakladni > vsechny typy > male tlacitko > zakladni.
 enum LegendMode: String, CaseIterable {
-    /// Barvy nadkategorii (rail, bedna, schody a gapy, transition, random jib) a stitky Nove a Top.
+    /// Barvy nadkategorii (rail, bedna, schody a gapy, transition, random jib, skatepark, pumptrack) a stitky Nove a Top.
     case basic
     /// Vsechny jednotlive typy s ikonkou, ve dvou sloupcich.
     case detail
@@ -75,7 +75,8 @@ struct MapLegend: View {
 
     // MARK: - Tri podoby
 
-    /// Zakladni: barvy nadkategorii a pod nimi stitky Nove a Top.
+    /// Zakladni: barvy nadkategorii a pod nimi stitky Nove a Top. Skatepark a pumptrack (od 2026-12-05)
+    /// s malou mezerou za street barvami.
     private var basic: some View {
         VStack(alignment: .leading, spacing: 5) {
             ForEach(SpotCategory.allCases) { category in
@@ -83,6 +84,7 @@ struct MapLegend: View {
                     dot(category.color, size: 11)
                     label(Text(category.name))
                 }
+                .padding(.top, category == .skatepark ? 3 : 0)
             }
             badgeRow(.new, Text("New")).padding(.top, 3)
             badgeRow(.top, Text("Top"))
@@ -139,7 +141,7 @@ struct MapLegend: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 15, height: 15 * 84 / 72)
-            label(Text(type.shortName))
+            label(Text(type.legendName))
         }
     }
 

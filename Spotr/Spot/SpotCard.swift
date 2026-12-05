@@ -68,6 +68,10 @@ struct SpotCard: View {
                         .lineLimit(3)
                     TranslationBar(translation: translation) { isPresentingTranslation = true }
                     FlowLayout(spacing: 6) {
+                        // Hlavni kategorie (od 2026-12-05), u skateparku by se opakovala, tam ne.
+                        if spot.type.group.types.count > 1 {
+                            GroupChip(group: spot.type.group)
+                        }
                         ForEach(Array(spot.allTypes.enumerated()), id: \.element) { index, type in
                             TypeChip(type: type, isMain: index == 0)
                         }
@@ -80,9 +84,12 @@ struct SpotCard: View {
                 }
                 // Popis, vyhazovani, nejlepsi doba a street knowledge ve stejnem poradi jako ve formulari.
                 details
-                KnowledgeSection(spot: spot)
-                    .environment(translation)
-                    .id("knowledge")
+                // Skatepark a pumptrack: ABD a video party tam nedavaji smysl (od 2026-12-05).
+                if !spot.type.isPark {
+                    KnowledgeSection(spot: spot)
+                        .environment(translation)
+                        .id("knowledge")
+                }
                 RatingSection(spot: spot)
                 CommunityCardSection(spot: spot, currentPhotoID: photos.indices.contains(photoIndex) ? photos[photoIndex] : nil)
                 StreetLookSection(latitude: spot.latitude, longitude: spot.longitude)
@@ -286,9 +293,13 @@ struct SpotCard: View {
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            InfoRow(systemImage: "hand.raised.fill", title: "Bust", tint: spot.bust.color) {
-                Text(spot.bust.name)
-                    .foregroundStyle(spot.bust == .unknown ? .secondary : .primary)
+            if spot.type.isPark {
+                parkRows
+            } else {
+                InfoRow(systemImage: "hand.raised.fill", title: "Bust", tint: spot.bust.color) {
+                    Text(spot.bust.name)
+                        .foregroundStyle(spot.bust == .unknown ? .secondary : .primary)
+                }
             }
             InfoRow(systemImage: "clock.fill", title: "Best time", tint: .secondary) {
                 if spot.hasBestTime {
@@ -318,6 +329,45 @@ struct SpotCard: View {
                         .foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+}
+
+// MARK: - Skatepark a pumptrack (od 2026-12-05)
+
+extension SpotCard {
+    /// Udaje o parku: kryty / venku, zdarma / placene, oteviraci doba, web, adresa. Co neni vyplnene, neni videt
+    /// (krome krytu a vstupu, tam "Nevime", at je jasne, ze to jde doplnit).
+    @ViewBuilder
+    var parkRows: some View {
+        let park = spot.park
+        InfoRow(systemImage: "house.fill", title: "Indoor or outdoor", tint: .secondary) {
+            Text(park.cover?.name ?? String(localized: "Unknown"))
+                .foregroundStyle(park.cover == nil ? .secondary : .primary)
+        }
+        InfoRow(systemImage: "creditcard.fill", title: "Free or paid", tint: .secondary) {
+            Text(park.fee?.name ?? String(localized: "Unknown"))
+                .foregroundStyle(park.fee == nil ? .secondary : .primary)
+        }
+        if !park.hours.isEmpty {
+            InfoRow(systemImage: "clock.badge.checkmark.fill", title: "Opening hours", tint: .secondary) {
+                Text(park.hours)
+            }
+        }
+        if let url = park.websiteURL {
+            InfoRow(systemImage: "globe", title: "Website", tint: .secondary) {
+                Link(park.website, destination: url)
+                    .lineLimit(1)
+            }
+        }
+        if !park.address.isEmpty {
+            InfoRow(systemImage: "signpost.right.fill", title: "Address", tint: .secondary) {
+                Text(park.address)
+                    .textSelection(.enabled)
+            }
+        }
+        if park.source == .osm {
+            OSMCredit()
         }
     }
 }
@@ -405,6 +455,20 @@ private struct InfoRow<Value: View>: View {
                     .font(.body.weight(.medium))
             }
         }
+    }
+}
+
+/// Stitek hlavni kategorie (Pumptrack, Street spot) pred typem: sedy, at se neplete s barvou typu.
+struct GroupChip: View {
+    let group: SpotGroup
+
+    var body: some View {
+        Text(group.singularName)
+            .font(.subheadline.weight(.bold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Color(uiColor: .tertiarySystemFill), in: Capsule())
     }
 }
 

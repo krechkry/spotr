@@ -315,6 +315,7 @@ final class Community {
         spot.bustRaw = fields.bustRaw
         spot.bestTime = fields.bestTime
         spot.bestTimeTagsRaw = fields.bestTimeTags ?? []
+        spot.parkInfoRaw = fields.parkInfo ?? ""
         let removed = spot.photoIDs.filter { !fields.photoIDs.contains($0) }
         if !removed.isEmpty { PhotoStore.delete(removed) }
         spot.photoIDs = fields.photoIDs
@@ -1132,7 +1133,7 @@ final class Community {
         guard let database, !myID.isEmpty else { return }
         let me = myID
         do {
-            let spots = try await query(PublicRecord.spot, NSPredicate(format: "authorID == %@", me), desiredKeys: ["note", "photoIDs", "publishedAt"])
+            let spots = try await query(PublicRecord.spot, NSPredicate(format: "authorID == %@", me), desiredKeys: ["note", "photoIDs", "publishedAt", "type"])
             let photos = try await query(PublicRecord.photo, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
             let updates = try await query(PublicRecord.update, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
             // Fotka se pocita, kdyz je u spotu (moje spoty, nebo schvalena u ciziho).
@@ -1159,7 +1160,8 @@ final class Community {
                 return spotPhotos[record["spotID"] as? String ?? ""]?.contains(id) ?? false
             }
             var counts = Contributions()
-            counts.spots = spots.count
+            // Skateparky a pumptracky se do spotu nepocitaji (maji vlastni mensi body z telefonu, od 2026-12-05).
+            counts.spots = spots.filter { !(SpotType(rawValue: $0["type"] as? String ?? "")?.isPark ?? false) }.count
             counts.notes = spots.filter { Contributions.countsAsNote($0["note"] as? String ?? "") }.count
             counts.photos = approved.count
             counts.updates = updates.count

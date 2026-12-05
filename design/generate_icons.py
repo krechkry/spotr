@@ -16,6 +16,9 @@ CATS = [
     {"id": "drop", "name": "Schody a gap", "color": "#F5C518"},
     {"id": "trans", "name": "Transition", "color": "#9B4DDB"},
     {"id": "other", "name": "Random jib", "color": "#4ADE80"},
+    # Skateparky a pumptracky (2026-12-05): tlumene barvy (beton, hlina), at street spoty zustanou nejvic videt.
+    {"id": "skatepark", "name": "Skatepark", "color": "#5E6B7A"},
+    {"id": "pumptrack", "name": "Pumptrack", "color": "#A0622D"},
 ]
 
 DARK_GLYPH = "#2A2100"  # na zlute je bila necitelna
@@ -69,6 +72,21 @@ TYPES = [
     # Random jib: cokoli divneho na jizdu (socha, kameny, pneumatiky). Id zustava "other" kvuli ulozenym spotum.
     {"id": "other", "name": "Random jib", "cat": "other", "color": "#4ADE80", "glyph": f"""
 {GROUND}<circle cx="16" cy="27" r="8"/><path d="M27 36 L26 29 L30 20 L35.5 22 L40 30 V36 Z" {SOLID}/>"""},
+    # Skatepark (2026-12-05): halfpipe z boku, dve rampy s plochou mezi nimi a coping nahore.
+    {"id": "skatepark", "name": "Skatepark", "cat": "skatepark", "color": "#5E6B7A", "glyph": f"""
+{GROUND}<path d="M6 36 V13 Q6 31 18 31 H30 Q42 31 42 13 V36 Z" {SOLID}/><path d="M4 12 H9 M39 12 H44"/>"""},
+    # Pumptrack asfalt: plne vlny (boule za sebou) na zemi.
+    {"id": "pumptrack-asphalt", "name": "Pumptrack asfalt", "cat": "pumptrack", "color": "#8A5226", "glyph": f"""
+{GROUND}<path d="M5 36 C9 36 10 22 16 22 C22 22 21 31 24 31 C27 31 26 22 32 22 C38 22 39 36 43 36 Z" {SOLID}/>"""},
+    # Pumptrack dirt: stejne plne vlny, v nich hlina (svetle tecky v barve pinu).
+    {"id": "pumptrack-dirt", "name": "Pumptrack dirt", "cat": "pumptrack", "color": "#B0703A", "glyph": f"""
+{GROUND}<path d="M5 36 C9 36 10 22 16 22 C22 22 21 31 24 31 C27 31 26 22 32 22 C38 22 39 36 43 36 Z" {SOLID}/>
+<g fill="{{c}}" stroke="none"><circle cx="12" cy="32.5" r="1.7"/><circle cx="17.5" cy="27" r="1.7"/>
+<circle cx="31" cy="28" r="1.7"/><circle cx="36" cy="33" r="1.7"/><circle cx="24" cy="34.5" r="1.4"/></g>"""},
+    # Bikepark: dirt jump, odraz a dopad s carkovanym skokem (zatim pod pumptracky).
+    {"id": "bikepark", "name": "Bikepark", "cat": "pumptrack", "color": "#7A4A1F", "glyph": f"""
+{GROUND}<path d="M5 36 Q13 36 18 24 V36 Z" {SOLID}/><path d="M29 36 L31 27 Q37 29 43 36 Z" {SOLID}/>
+<path d="M15 18 Q24 4 34 21" {MOVE}/><path d="M28.4 18.8 L34 21 L34.2 14.9" {HEAD}/>"""},
 ]
 
 

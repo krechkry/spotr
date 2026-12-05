@@ -831,7 +831,18 @@
         }
       }
     },
+    "1. Share real spots: street, skateparks and pumptracks. No fake spots, no spam." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Sdílej skutečné spoty: street, skateparky a pumptracky. Žádné vymyšlené spoty ani spam."
+          }
+        }
+      }
+    },
     "1. Share real street spots. No skateparks, no fake spots, no spam." : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -1543,6 +1554,16 @@
         }
       }
     },
+    "Address" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresa"
+          }
+        }
+      }
+    },
     "After closing" : {
       "localizations" : {
         "cs" : {
@@ -1723,6 +1744,27 @@
         }
       }
     },
+    "Asphalt" : {
+      "comment" : "Short name of the asphalt pumptrack under the icon",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asfalt"
+          }
+        }
+      }
+    },
+    "Asphalt pumptrack" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asfaltový pumptrack"
+          }
+        }
+      }
+    },
     "Back to flat map facing north" : {
       "localizations" : {
         "cs" : {
@@ -1839,6 +1881,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejlepší doba"
+          }
+        }
+      }
+    },
+    "Bikepark" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bikepark"
           }
         }
       }
@@ -2774,6 +2826,27 @@
         }
       }
     },
+    "Dirt" : {
+      "comment" : "Short name of the dirt pumptrack under the icon",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlína"
+          }
+        }
+      }
+    },
+    "Dirt pumptrack" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hliněný pumptrack"
+          }
+        }
+      }
+    },
     "Don't import" : {
       "localizations" : {
         "cs" : {
@@ -2785,11 +2858,32 @@
       }
     },
     "Don't import skateparks (%lld)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skateparky neimportovat (%lld)"
+          }
+        }
+      }
+    },
+    "Don't import skateparks and pumptracks (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skateparky a pumptracky neimportovat (%lld)"
+          }
+        }
+      }
+    },
+    "Don't know" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevím"
           }
         }
       }
@@ -3304,6 +3398,26 @@
         }
       }
     },
+    "Free" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdarma"
+          }
+        }
+      }
+    },
+    "Free or paid" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdarma, nebo placený"
+          }
+        }
+      }
+    },
     "Fresh shot" : {
       "localizations" : {
         "cs" : {
@@ -3465,11 +3579,22 @@
       }
     },
     "Grey ticks = all types are shown. Tap a type to show only the ones you pick (blue). A spot shows up when it has any of them." : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Šedé fajfky = vidíš všechny typy. Ťukni na typ a uvidíš jen ty vybrané (modře). Spot se ukáže, když má aspoň jeden z nich."
+          }
+        }
+      }
+    },
+    "Grey ticks = everything is shown. Tap a category or a type to show only the ones you pick (blue). A spot shows up when it has any of them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Šedé fajfky = vidíš všechno. Ťukni na kategorii nebo typ a uvidíš jen to, co vybereš (modře). Spot se ukáže, když má aspoň jedno z toho."
           }
         }
       }
@@ -3615,6 +3740,36 @@
         }
       }
     },
+    "Indoor" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krytý"
+          }
+        }
+      }
+    },
+    "Indoor or outdoor" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krytý, nebo venku"
+          }
+        }
+      }
+    },
+    "Is it %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je to %@?"
+          }
+        }
+      }
+    },
     "Map" : {
       "localizations" : {
         "cs" : {
@@ -3645,6 +3800,16 @@
         }
       }
     },
+    "No" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne"
+          }
+        }
+      }
+    },
     "No elevation data offline" : {
       "localizations" : {
         "cs" : {
@@ -3661,6 +3826,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nezobrazené"
+          }
+        }
+      }
+    },
+    "Opening hours" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevírací doba"
           }
         }
       }
@@ -3701,6 +3876,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Originál"
+          }
+        }
+      }
+    },
+    "Outdoor" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venku"
+          }
+        }
+      }
+    },
+    "Paid" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placený"
+          }
+        }
+      }
+    },
+    "Park" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Park"
+          }
+        }
+      }
+    },
+    "Pumptrack" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pumptrack"
+          }
+        }
+      }
+    },
+    "Pumptracks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pumptracky"
           }
         }
       }
@@ -3805,6 +4030,76 @@
         }
       }
     },
+    "Skatepark" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skatepark"
+          }
+        }
+      }
+    },
+    "Skatepark and pumptrack" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skatepark a pumptrack"
+          }
+        }
+      }
+    },
+    "Skatepark or pumptrack shared with the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skatepark nebo pumptrack zveřejněný pro komunitu"
+          }
+        }
+      }
+    },
+    "Skatepark or pumptrack with your own photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skatepark nebo pumptrack s vlastní fotkou"
+          }
+        }
+      }
+    },
+    "Skatepark or pumptrack without a photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skatepark nebo pumptrack bez fotky"
+          }
+        }
+      }
+    },
+    "Skateparks and pumptracks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skateparky a pumptracky"
+          }
+        }
+      }
+    },
+    "Some selected" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Část vybraná"
+          }
+        }
+      }
+    },
     "Spots in a crew disappear for the other members too: %lld." : {
       "localizations" : {
         "cs" : {
@@ -3825,12 +4120,42 @@
         }
       }
     },
+    "Street spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street spot"
+          }
+        }
+      }
+    },
+    "Street spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street spoty"
+          }
+        }
+      }
+    },
     "Street, address or town" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ulice, adresa nebo město"
+          }
+        }
+      }
+    },
+    "Street, city" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulice, město"
           }
         }
       }
@@ -3851,6 +4176,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terrain Tiles"
+          }
+        }
+      }
+    },
+    "The app spots skateparks, indoor parks, pumptracks and bikeparks by name, description or layer. They come in as their own type, in the filter under Skateparks and Pumptracks." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appka pozná skateparky, haly, pumptracky a bikeparky podle názvu, popisu nebo vrstvy. Naimportují se jako vlastní typ, ve filtru pod Skateparky a Pumptracky."
           }
         }
       }
@@ -3881,6 +4216,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejde to vrátit. Spoty i s fotkami zmizí z tohoto iPhonu, z tvého iCloudu a ze seznamů."
+          }
+        }
+      }
+    },
+    "Website" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web"
+          }
+        }
+      }
+    },
+    "Yes, fill it in" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ano, doplnit"
+          }
+        }
+      }
+    },
+    "e.g. daily 9:00 to 21:00" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "třeba denně 9:00 až 21:00"
           }
         }
       }
@@ -6600,16 +6965,16 @@
     "push.newKnowledge" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A rider added an ABD or video part to your spot."
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jezdec přidal ABD nebo video part k tvému spotu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rider added an ABD or video part to your spot."
           }
         }
       }
@@ -6617,16 +6982,16 @@
     "push.spotRemoved" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A moderator removed your spot from the community. It stays on your map."
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moderátor odstranil tvůj spot z komunity. Na tvojí mapě zůstává."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moderator removed your spot from the community. It stays on your map."
           }
         }
       }
@@ -7804,6 +8169,7 @@
       }
     },
     "Spot types" : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -7844,6 +8210,7 @@
       }
     },
     "Spotr is street only. The app spots skateparks and indoor parks by name, description or layer (skatepark, indoor, DIY park)." : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -8464,6 +8831,7 @@
       }
     },
     "The group %@ is almost all skateparks, so it's set to Don't import. You can change that above." : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -8474,6 +8842,7 @@
       }
     },
     "The groups %@ are almost all skateparks, so they're set to Don't import. You can change that above." : {
+      "extractionState" : "stale",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -10261,16 +10630,16 @@
     "push.newReport" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Something got 3 reports and is waiting for a moderator. Open Moderation in Spotr."
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Něco má 3 nahlášení a čeká na moderátora. Otevři Moderaci ve Spotru."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something got 3 reports and is waiting for a moderator. Open Moderation in Spotr."
           }
         }
       }
@@ -10301,6 +10670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sdílený s tebou"
+          }
+        }
+      }
+    },
+    "skatepark.com" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skatepark.cz"
           }
         }
       }
@@ -10985,16 +11364,16 @@
     "push.newSpotToReview" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new spot is waiting for approval."
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nový spot čeká na schválení."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new spot is waiting for approval."
           }
         }
       }
@@ -11002,16 +11381,16 @@
     "push.spotRejected" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A moderator didn't approve your spot. It stays on your map."
-          }
-        },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moderátor tvůj spot neschválil. Na tvojí mapě zůstává."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moderator didn't approve your spot. It stays on your map."
           }
         }
       }

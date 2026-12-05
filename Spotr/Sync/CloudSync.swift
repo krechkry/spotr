@@ -1344,6 +1344,7 @@ extension Spot {
         fields.privatePhotoIDs = privatePhotoIDs.isEmpty ? nil : privatePhotoIDs
         fields.rejectedPhotoIDs = rejectedPhotoIDs.isEmpty ? nil : rejectedPhotoIDs
         fields.bestTimeTags = bestTimeTagsRaw.isEmpty ? nil : bestTimeTagsRaw
+        fields.parkInfo = parkInfoRaw.isEmpty ? nil : parkInfoRaw
         return fields
     }
 
@@ -1373,5 +1374,6 @@ extension Spot {
         privatePhotoIDs = fields.privatePhotoIDs ?? []
         rejectedPhotoIDs = fields.rejectedPhotoIDs ?? []
         bestTimeTagsRaw = fields.bestTimeTags ?? []
+        parkInfoRaw = ParkInfo(raw: fields.parkInfo ?? "").raw
     }
 }

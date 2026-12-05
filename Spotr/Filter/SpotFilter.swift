@@ -21,10 +21,10 @@ struct SpotFilter: Equatable, Codable {
 
     var isActive: Bool { !types.isEmpty || !sources.isEmpty || listID != nil || crewID != nil || !showPublic || !showPrivate }
 
-    /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Kazdy typ se pocita zvlast, vsechny typy jsou si rovny.
-    /// Vypnute Verejne nebo Soukrome se pocita jako jedna volba.
+    /// Kolik voleb je zapnutych (cislo na tlacitku filtru). Kazdy typ se pocita zvlast, cela vybrana hlavni
+    /// kategorie (treba vsechny Street spoty) jako jedna volba. Vypnute Verejne nebo Soukrome se pocita jako jedna volba.
     var activeCount: Int {
-        types.count + sources.count + (listID != nil ? 1 : 0) + (crewID != nil ? 1 : 0) + (showPublic && showPrivate ? 0 : 1)
+        typeChoiceCount + sources.count + (listID != nil ? 1 : 0) + (crewID != nil ? 1 : 0) + (showPublic && showPrivate ? 0 : 1)
     }
 
     init() {}
@@ -85,6 +85,31 @@ struct SpotFilter: Equatable, Codable {
     /// Tuknuti na typ v celem filtru: prida ho, nebo odebere.
     mutating func toggle(_ type: SpotType) {
         if types.contains(type) { types.remove(type) } else { types.insert(type) }
+    }
+
+    // MARK: Hlavni kategorie (od 2026-12-05)
+
+    /// Tuknuti na hlavni kategorii (Skateparky, Pumptracky, Street spoty): kdyz je cela vybrana, zrusi ji,
+    /// jinak vybere vsechny jeji typy.
+    mutating func toggle(_ group: SpotGroup) {
+        let all = Set(group.types)
+        if all.isSubset(of: types) { types.subtract(all) } else { types.formUnion(all) }
+    }
+
+    /// Fajfka u hlavni kategorie: cela vybrana modre, cast vybrana pomlckou, nic vybrane nikde matne sede.
+    func state(of group: SpotGroup) -> CheckState {
+        let picked = group.types.filter(types.contains).count
+        if picked == group.types.count { return .selected }
+        if picked > 0 { return .partial }
+        return types.isEmpty ? .allByDefault : .off
+    }
+
+    /// Typy pro cislo na tlacitku: cela vybrana kategorie je jedna volba.
+    private var typeChoiceCount: Int {
+        SpotGroup.allCases.reduce(0) { sum, group in
+            let picked = group.types.filter(types.contains).count
+            return sum + (picked == group.types.count && picked > 1 ? 1 : picked)
+        }
     }
 
     /// Verejne zapnout nebo vypnout. Posledni zapnutou z dvojice Verejne / Soukrome vypnout nejde

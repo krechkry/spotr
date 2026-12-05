@@ -97,6 +97,11 @@ struct PinPlacer: View {
     @State private var isShowingLocationGuide = false
     @State private var isLocationTipDismissed = PhotoLocationGuide.isTipDismissed
 
+    /// "Je to <nazev>?" (od 2026-12-05): skatepark, pumptrack nebo bikepark u pinu z Apple Map a OSM.
+    @State private var parkCandidates: [ParkCandidate] = []
+    /// Nabidky, na ktere jezdec rekl Ne, nebo ta, kterou prijal (uz se neukazuji).
+    @State private var answeredParks: Set<String> = []
+
     @State private var searchText = ""
     @StateObject private var search = AddressSearch()
     @StateObject private var locator = LocateMe()
@@ -131,6 +136,10 @@ struct PinPlacer: View {
         _visibleRegion = State(initialValue: region)
         // Bez polohy je napred potreba najit misto: velka mapa a hledani, panel jen jako radek.
         _isCollapsed = State(initialValue: request.photo?.coordinate == nil)
+        #if DEBUG
+        // `-addExpanded`: panel rozbaleny i bez polohy (screenshoty nabidky "Je to <nazev>?").
+        if ProcessInfo.processInfo.arguments.contains("-addExpanded") { _isCollapsed = State(initialValue: false) }
+        #endif
         _photos = State(initialValue: request.allPhotos)
         _duplicatesDeclined = State(initialValue: request.duplicatesDeclined)
         _duplicatePool = State(initialValue: request.duplicatePool)
@@ -188,6 +197,7 @@ struct PinPlacer: View {
         }
         .task { await loadPreviews() }
         .task { await prepareDuplicateCheck() }
+        .task(id: parkLookupKey) { await lookUpParks() }
         .task(id: photos.map(\.file)) { await checkPhotos() }
         .photosPicker(isPresented: $isPickingPhotos, selection: $pickerItems, maxSelectionCount: 10, matching: .images, preferredItemEncoding: .current)
         #if DEBUG
@@ -528,6 +538,16 @@ struct PinPlacer: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 18) {
+            // "Je to <nazev>?": park z mapovych dat u pinu, po Ano doplni nazev, typ a udaje o parku.
+            // Nahore, at je hned videt (od 2026-12-05).
+            if let candidate = parkSuggestion {
+                ParkSuggestionRow(candidate: candidate) {
+                    withAnimation(.snappy(duration: 0.25)) { acceptPark(candidate) }
+                } onNo: {
+                    withAnimation(.snappy(duration: 0.25)) { _ = answeredParks.insert(candidate.id) }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
             // 1. Fotka. Pri psani (klavesnice zabere pul obrazovky) se velka fotka schova, at zbyde misto.
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Photos", systemImage: "photo.on.rectangle.angled")
@@ -566,12 +586,15 @@ struct PinPlacer: View {
             // 3. Typ (a pod nim dalsi typy v `SpotDetailsFields`).
             VStack(alignment: .leading, spacing: 8) {
                 FieldTitle(title: "Type", systemImage: "mappin.circle.fill")
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
-                    ForEach(SpotType.allCases) { t in
-                        TypeButton(type: t, isSelected: type == t) {
-                            withAnimation(.spring(duration: 0.25)) {
-                                details.type = t
-                                details.extraTypes.removeAll { $0 == t }
+                // Po skupinach (od 2026-12-05): napred street spoty (nejcastejsi), pod nimi skatepark a pumptracky.
+                ForEach(SpotGroup.pickerSections) { section in
+                    if let title = section.title {
+                        TypeGroupCaption(title: title)
+                    }
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
+                        ForEach(section.types) { t in
+                            TypeButton(type: t, isSelected: type == t) {
+                                withAnimation(.spring(duration: 0.25)) { details.setType(t) }
                             }
                         }
                     }
@@ -579,9 +602,11 @@ struct PinPlacer: View {
             }
             // 4. az 6. Dalsi typy, popis, vyhazovani, nejlepsi doba.
             SpotDetailsFields(details: $details, isTyping: $isTypingDetails)
-            // 7. Street knowledge (nepovinne, ulozi se se spotem).
-            NewSpotKnowledgeFields(drafts: $knowledge)
-                .id(FormRow.knowledge)
+            // 7. Street knowledge (nepovinne, ulozi se se spotem). U skateparku a pumptracku ne.
+            if !details.isPark {
+                NewSpotKnowledgeFields(drafts: $knowledge)
+                    .id(FormRow.knowledge)
+            }
             // 8. Nesdilet verejne: uplne na konci, ne v pripnutem panelu (od 2026-12-02).
             ShareChoiceSection(choice: $shareChoice)
                 .id(FormRow.share)
@@ -810,7 +835,7 @@ struct PinPlacer: View {
             // Verejne (zverejni se po ulozeni, viz `Community.publishReadySpots`), jen ja, nebo crew.
             shareChoice.apply(to: [spot], in: context)
             // Street knowledge az po volbe crew, at je ve stejne zone jako spot.
-            if !knowledge.isEmpty {
+            if !knowledge.isEmpty && !spot.type.isPark {
                 for draft in knowledge { draft.insert(for: spot, in: context) }
                 try? context.save()
             }
@@ -896,6 +921,57 @@ struct PinPlacer: View {
         isPickingPhotos = true
     }
 
+    // MARK: Je to <nazev>? (od 2026-12-05)
+
+    /// Prvni nabidka, na kterou jezdec jeste neodpovedel. Jen kdyz typ neni vybrany, nebo je to park.
+    private var parkSuggestion: ParkCandidate? {
+        guard type == nil || type?.isPark == true, duplicateQuestion == nil else { return nil }
+        return parkCandidates.first { !answeredParks.contains($0.id) }
+    }
+
+    /// Kdy hledat znovu: posunuty pin (asi po 10 m) nebo zmena mezi street a parkem.
+    private var parkLookupKey: String {
+        let looks = type == nil || type?.isPark == true
+        return looks ? String(format: "%.4f,%.4f,%@", center.latitude, center.longitude, type?.isPark == true ? "park" : "any") : "off"
+    }
+
+    /// Hleda park u pinu, kdyz se pin chvili nehybe. Apple Mapy vzdy, OpenStreetMap jen kdyz je vybrany
+    /// park (at se poloha pinu u kazdeho street spotu neposila dalsi sluzbe).
+    private func lookUpParks() async {
+        guard parkLookupKey != "off" else { return }
+        #if DEBUG
+        // `-demoParkSuggestion`: vymyslena nabidka bez site (screenshoty v simulatoru).
+        if ProcessInfo.processInfo.arguments.contains("-demoParkSuggestion") {
+            parkCandidates = [ParkCandidate(
+                id: "demo", name: "Skatepark Štvanice", type: .skatepark,
+                latitude: center.latitude, longitude: center.longitude,
+                info: ParkInfo(cover: .outdoor, fee: .free, hours: "Mo-Su 08:00-22:00", website: "stvanice.cz",
+                               address: "Ostrov Štvanice, Praha", source: .osm))]
+            if ProcessInfo.processInfo.arguments.contains("-parkSuggestionYes") {
+                try? await Task.sleep(for: .seconds(2))
+                acceptPark(parkCandidates[0])
+            }
+            return
+        }
+        #endif
+        try? await Task.sleep(for: .milliseconds(900))
+        guard !Task.isCancelled else { return }
+        let found = type?.isPark == true
+            ? await ParkLookup.candidates(near: center)
+            : await ParkLookup.appleCandidates(near: center)
+        guard !Task.isCancelled else { return }
+        withAnimation(.snappy(duration: 0.25)) { parkCandidates = found }
+    }
+
+    /// "Ano, je to on": nazev (kdyz neni napsany), typ a prazdne udaje o parku z mapovych dat.
+    private func acceptPark(_ candidate: ParkCandidate) {
+        let result = ParkLookupRules.apply(candidate, name: name, type: type, park: details.park)
+        name = result.name
+        details.setType(result.type)
+        details.park = result.park
+        answeredParks.insert(candidate.id)
+    }
+
     // MARK: Duplicity
 
     /// Spoty k porovnani, kdyz kontrola neprobehla uz pred otevrenim (pridani bez fotky). Bez fotky
@@ -914,11 +990,11 @@ struct PinPlacer: View {
     private func askAboutDuplicates() -> Bool {
         guard !duplicatesDeclined, duplicateQuestion == nil, !isSaving else { return false }
         let pool = duplicatePool ?? request.known.map {
-            DuplicateCheck.Existing(id: $0.id, latitude: $0.latitude, longitude: $0.longitude)
+            DuplicateCheck.Existing(id: $0.id, latitude: $0.latitude, longitude: $0.longitude, isPark: $0.type.isPark)
         }
         let found = DuplicateCheck.candidates(
             latitude: center.latitude, longitude: center.longitude,
-            hashes: photos.compactMap { photoHashes[$0.file] }, among: pool
+            hashes: photos.compactMap { photoHashes[$0.file] }, among: pool, newIsPark: details.isPark
         )
         guard !found.isEmpty else { return false }
         let ids = Set(found.map(\.id))

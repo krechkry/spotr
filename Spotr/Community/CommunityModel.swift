@@ -168,6 +168,8 @@ struct PublicSpotFields: Equatable, Codable {
     /// Schvalovani (`ReviewState.rawValue`, od 2026-12-02): "pending" = ceka na moderatora, ostatni ho nevidi.
     /// Nil = pole se nezapisuje (schvaleny nebo starsi spot), at moderatorovo "approved" zustane.
     var review: String?
+    /// Udaje o skateparku a pumptracku (`ParkInfo.raw`, od 2026-12-05). Nil = zadne, at se otisk nezmeni.
+    var parkInfo: String?
 
     var geohash: String { Geohash.encode(latitude: latitude, longitude: longitude) }
     var isAnonymous: Bool { authorID.isEmpty }
@@ -187,7 +189,7 @@ struct PublicSpotFields: Equatable, Codable {
         static let bestTime = "bestTime", photoIDs = "photoIDs", rejectedPhotoIDs = "rejectedPhotoIDs"
         static let location = "location", geohash = "geohash", createdAt = "createdAt", publishedAt = "publishedAt"
         static let authorID = "authorID", authorName = "authorName", bestTimeTags = "bestTimeTags"
-        static let verified = "verifiedOnSite", review = "review"
+        static let verified = "verifiedOnSite", review = "review", parkInfo = "parkInfo"
     }
 
     func write(to record: CKRecord) {
@@ -208,6 +210,7 @@ struct PublicSpotFields: Equatable, Codable {
         record[Key.bestTimeTags] = bestTimeTags
         if verified == true { record[Key.verified] = Int64(1) }
         if let review { record[Key.review] = review }
+        if let parkInfo { record[Key.parkInfo] = parkInfo } else if record[Key.parkInfo] != nil { record[Key.parkInfo] = nil }
     }
 
     /// Stejne hodnoty bez novejsich poli (overeno, schvalovani): pojistka, dokud nejsou v produkcnim schematu.
@@ -215,6 +218,7 @@ struct PublicSpotFields: Equatable, Codable {
         var copy = self
         copy.verified = nil
         copy.review = nil
+        copy.parkInfo = nil
         return copy
     }
 
@@ -243,6 +247,8 @@ struct PublicSpotFields: Equatable, Codable {
         bestTimeTags = record[Key.bestTimeTags] as? [String]
         verified = (record[Key.verified] as? Int64).map { $0 != 0 } == true ? true : nil
         review = record[Key.review] as? String
+        // Cizi udaje projdou pres `ParkInfo` (limity textu, nezname hodnoty pryc).
+        parkInfo = (record[Key.parkInfo] as? String).map { ParkInfo(raw: $0).raw }.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Verejna podoba mojeho spotu: jen zverejnene fotky (v poradi spotu), bez zdroje importu.
@@ -266,6 +272,7 @@ struct PublicSpotFields: Equatable, Codable {
         fields.authorName = spot.publishedAnonymously ? "" : TextLimits.clean(authorName, .nickname)
         fields.verified = spot.verifiedOnSite ? true : nil
         fields.review = spot.reviewRaw == ReviewState.pending.rawValue ? ReviewState.pending.rawValue : nil
+        fields.parkInfo = spot.parkInfoRaw.isEmpty ? nil : spot.parkInfoRaw
         return fields
     }
 }

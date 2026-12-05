@@ -72,17 +72,29 @@ struct SpotEditor: View {
                         .limitedText($draft.name, .spotName)
                 }
                 Section("Type") {
+                    // Po hlavnich kategoriich (od 2026-12-05): Skateparky, Pumptracky, Street spoty.
                     Picker("Main type", selection: $draft.type) {
-                        ForEach(SpotType.allCases) { type in
-                            TypeRow(type: type).tag(type)
+                        ForEach(SpotGroup.allCases) { group in
+                            Section(group.name) {
+                                ForEach(group.types) { type in
+                                    TypeRow(type: type).tag(type)
+                                }
+                            }
                         }
                     }
                     .pickerStyle(.navigationLink)
-                    NavigationLink {
-                        ExtraTypesPicker(mainType: draft.type, selection: $draft.extraTypes)
-                    } label: {
-                        LabeledContent("More types", value: extraTypesSummary)
+                    if !SpotGroup.extraChoices(for: draft.type).isEmpty {
+                        NavigationLink {
+                            ExtraTypesPicker(mainType: draft.type, selection: $draft.extraTypes)
+                        } label: {
+                            LabeledContent("More types", value: extraTypesSummary)
+                        }
                     }
+                }
+                .onChange(of: draft.type) { _, type in
+                    // Dalsi typy jen ze stejne hlavni kategorie.
+                    let allowed = SpotGroup.extraChoices(for: type)
+                    draft.extraTypes.removeAll { !allowed.contains($0) }
                 }
                 if PinMoveRule.canMove(isCommunity: spot.isCommunity) {
                     SpotLocationSection(type: draft.type, original: spot.coordinate, movedTo: $movedTo, isMoving: $isMovingPin, isPublic: spot.isPublic)
@@ -94,14 +106,19 @@ struct SpotEditor: View {
                 } header: {
                     OptionalHeader(title: "Description")
                 }
-                Section("Bust") {
-                    Picker("Bust", selection: $draft.bust) {
-                        ForEach(BustLevel.allCases) { level in
-                            Text(level.shortName).tag(level)
+                if draft.type.isPark {
+                    // Skatepark a pumptrack: misto vyhazovani udaje o parku.
+                    ParkEditorSection(park: $draft.park)
+                } else {
+                    Section("Bust") {
+                        Picker("Bust", selection: $draft.bust) {
+                            ForEach(BustLevel.allCases) { level in
+                                Text(level.shortName).tag(level)
+                            }
                         }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
                 }
                 Section {
                     BestTimePicker(tags: $draft.bestTimeTags, text: $draft.bestTime)
@@ -109,12 +126,14 @@ struct SpotEditor: View {
                 } header: {
                     OptionalHeader(title: "Best time")
                 }
-                Section {
-                    KnowledgeEditorRows(spot: spot)
-                } header: {
-                    OptionalHeader(title: "Street knowledge")
-                } footer: {
-                    Text("Tricks already done here (ABD) and video parts filmed at this spot, sorted by sport. Saved right away.")
+                if !draft.type.isPark {
+                    Section {
+                        KnowledgeEditorRows(spot: spot)
+                    } header: {
+                        OptionalHeader(title: "Street knowledge")
+                    } footer: {
+                        Text("Tricks already done here (ABD) and video parts filmed at this spot, sorted by sport. Saved right away.")
+                    }
                 }
                 if canShare {
                     shareSection
@@ -260,7 +279,8 @@ struct SpotEditor: View {
         spot.type = draft.type
         spot.extraTypes = draft.extraTypes
         spot.note = TextLimits.clean(draft.note.trimmingCharacters(in: .whitespacesAndNewlines), .spotNote)
-        spot.bust = draft.bust
+        spot.bust = draft.type.isPark ? .unknown : draft.bust
+        spot.park = draft.type.isPark ? draft.park : ParkInfo()
         spot.bestTime = TextLimits.clean(draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines), .bestTime)
         spot.bestTimeTags = draft.bestTimeTags
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
@@ -365,6 +385,8 @@ struct SpotEditor: View {
         var bestTime: String
         var bestTimeTags: [BestTimeTag]
         var photoIDs: [String]
+        /// Udaje o skateparku a pumptracku (od 2026-12-05).
+        var park: ParkInfo
 
         init(_ spot: Spot) {
             name = spot.name
@@ -382,6 +404,7 @@ struct SpotEditor: View {
                 bestTime = spot.bestTime
             }
             photoIDs = spot.photoIDs
+            park = spot.park
         }
     }
 }
@@ -410,7 +433,7 @@ private struct ExtraTypesPicker: View {
     var body: some View {
         List {
             Section {
-                ForEach(SpotType.allCases.filter { $0 != mainType }) { type in
+                ForEach(SpotGroup.extraChoices(for: mainType)) { type in
                     Button {
                         toggle(type)
                     } label: {

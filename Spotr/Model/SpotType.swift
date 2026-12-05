@@ -6,6 +6,8 @@ import UIKit
 /// Barvy odpovidaji `design/generate_icons.py` (CATS).
 enum SpotCategory: String, CaseIterable, Identifiable {
     case rail, box, drop, trans, other
+    /// Skateparky a pumptracky (od 2026-12-05): vlastni barvy, at jdou na mape poznat od street spotu.
+    case skatepark, pumptrack
 
     var id: String { rawValue }
 
@@ -17,6 +19,8 @@ enum SpotCategory: String, CaseIterable, Identifiable {
         case .drop: String(localized: "Stairs & gaps")
         case .trans: String(localized: "Transition")
         case .other: String(localized: "Random jib")
+        case .skatepark: String(localized: "Skatepark")
+        case .pumptrack: String(localized: "Pumptrack")
         }
     }
 
@@ -27,6 +31,8 @@ enum SpotCategory: String, CaseIterable, Identifiable {
         case .drop: UIColor(hex: 0xF5C518)
         case .trans: UIColor(hex: 0x9B4DDB)
         case .other: UIColor(hex: 0x4ADE80)
+        case .skatepark: UIColor(hex: 0x5E6B7A)
+        case .pumptrack: UIColor(hex: 0xA0622D)
         }
     }
 
@@ -62,6 +68,12 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     /// Random jib: cokoli divneho na jizdu (socha, kameny, pneumatika). Driv "Ostatni",
     /// id zustava "other", aby ulozene spoty a importy dal fungovaly. Nepoznany typ z importu je taky tady.
     case other
+    // Skateparky a pumptracky (od 2026-12-05, `SpotGroup`). Jezdci si pred streetem hledaji park na warm up.
+    case skatepark
+    case pumptrackAsphalt = "pumptrack-asphalt"
+    case pumptrackDirt = "pumptrack-dirt"
+    /// Bikepark (dirt jumps, MTB) zatim pod pumptracky (rozhodnuti 2026-12-05, Krystof potvrdi).
+    case bikepark
 
     var id: String { rawValue }
 
@@ -80,6 +92,10 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .wallride: String(localized: "Wallride")
         case .curvedWallride: String(localized: "Curved wallride")
         case .other: String(localized: "Random jib")
+        case .skatepark: String(localized: "Skatepark")
+        case .pumptrackAsphalt: String(localized: "Asphalt pumptrack")
+        case .pumptrackDirt: String(localized: "Dirt pumptrack")
+        case .bikepark: String(localized: "Bikepark")
         }
     }
 
@@ -90,6 +106,8 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .boxDown: String(localized: "Hubba", comment: "Short spot type name under the icon")
         case .manualPad: String(localized: "Manual", comment: "Short spot type name under the icon")
         case .curvedWallride: String(localized: "Curved wall", comment: "Short spot type name under the icon")
+        case .pumptrackAsphalt: String(localized: "Asphalt", comment: "Short name of the asphalt pumptrack under the icon")
+        case .pumptrackDirt: String(localized: "Dirt", comment: "Short name of the dirt pumptrack under the icon")
         default: name
         }
     }
@@ -101,8 +119,25 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .stairs, .gap, .drop: .drop
         case .quarter, .bank, .wallride, .curvedWallride: .trans
         case .other: .other
+        case .skatepark: .skatepark
+        case .pumptrackAsphalt, .pumptrackDirt, .bikepark: .pumptrack
         }
     }
+
+    /// Hlavni kategorie (Skateparky, Pumptracky, Street spoty), od 2026-12-05.
+    var group: SpotGroup {
+        switch self {
+        case .skatepark: .skatepark
+        case .pumptrackAsphalt, .pumptrackDirt, .bikepark: .pumptrack
+        default: .street
+        }
+    }
+
+    /// Skatepark, pumptrack nebo bikepark: bez vyhazovani a street knowledge, mene bodu, vetsi okruh duplicit.
+    var isPark: Bool { group != .street }
+
+    /// Nazev v legende: u pumptracku cely ("Asfaltovy pumptrack"), samotne "Asfalt" by nedavalo smysl.
+    var legendName: String { isPark ? name : shortName }
 
     /// Odstin barvy kategorie, ve kterem je ikonka.
     var uiColor: UIColor {
@@ -120,12 +155,61 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .wallride: UIColor(hex: 0x6E2FB0)
         case .curvedWallride: UIColor(hex: 0xC45BD9)
         case .other: UIColor(hex: 0x4ADE80)
+        case .skatepark: UIColor(hex: 0x5E6B7A)
+        case .pumptrackAsphalt: UIColor(hex: 0x8A5226)
+        case .pumptrackDirt: UIColor(hex: 0xB0703A)
+        case .bikepark: UIColor(hex: 0x7A4A1F)
         }
     }
 
     var color: Color { Color(uiColor: uiColor) }
 
     var iconName: String { "pin-\(rawValue)" }
+}
+
+/// Hlavni kategorie spotu (od 2026-12-05, Krystof): Skateparky, Pumptracky (asfalt, dirt, bikepark)
+/// a Street spoty (vsechny puvodni typy). Neni to barva na mape (`SpotCategory`), ale skupina ve filtru
+/// a ve vyberu typu. V iCloudu se nic noveho neuklada, skupina plyne z typu.
+enum SpotGroup: String, CaseIterable, Identifiable {
+    case skatepark, pumptrack, street
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .skatepark: String(localized: "Skateparks")
+        case .pumptrack: String(localized: "Pumptracks")
+        case .street: String(localized: "Street spots")
+        }
+    }
+
+    /// Jednotne cislo na karte spotu ("Pumptrack" nad "Asfaltovy pumptrack").
+    var singularName: String {
+        switch self {
+        case .skatepark: String(localized: "Skatepark")
+        case .pumptrack: String(localized: "Pumptrack")
+        case .street: String(localized: "Street spot")
+        }
+    }
+
+    /// Typy ve skupine v poradi vyberu.
+    var types: [SpotType] { SpotType.allCases.filter { $0.group == self } }
+
+    /// Ikonka skupiny (ve filtru u nadpisu).
+    var iconType: SpotType {
+        switch self {
+        case .skatepark: .skatepark
+        case .pumptrack: .pumptrackAsphalt
+        case .street: .railDown
+        }
+    }
+
+    /// Typy, ktere jde k hlavnimu typu pridat jako "dalsi typy": jen ze stejne skupiny
+    /// (skatepark s railem by na mape nedaval smysl).
+    static func extraChoices(for mainType: SpotType?) -> [SpotType] {
+        guard let mainType else { return SpotGroup.street.types }
+        return mainType.group.types.filter { $0 != mainType }
+    }
 }
 
 extension UIColor {

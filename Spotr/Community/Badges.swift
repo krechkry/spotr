@@ -299,6 +299,12 @@ struct BadgeStats: Equatable {
     var importedSpots = 0
     /// Moje spoty "Overeno na miste" (fotka s polohou u pinu).
     var verifiedSpots = 0
+    /// Moje skateparky a pumptracky pridane v appce (od 2026-12-05): s vlastni fotkou a bez ni.
+    /// Davaji min bodu a nepocitaji se do street odznaku (Prvni fotka, Cestovatel, 5 z 5, Na mape, Top).
+    var parkSpots = 0
+    var plainParks = 0
+    /// Moje zverejnene skateparky a pumptracky.
+    var publishedParks = 0
     var cities = 0
     var abroadSpots = 0
     /// Kontinenty, kde mam spot (jde videt v Uspesich).
@@ -351,12 +357,18 @@ struct BadgeStats: Equatable {
 
         // Moje spoty: s vlastni fotkou (pridane v appce), bez fotky, z importu.
         let all = (try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { !$0.isSample }))) ?? []
-        let mine = all.filter { !$0.isCommunity && !$0.isAddedByOther(myID: myID) }
+        let mineAll = all.filter { !$0.isCommunity && !$0.isAddedByOther(myID: myID) }
+        // Skateparky a pumptracky zvlast (min bodu, ne do street odznaku). Import se pocita stejne.
+        let mine = mineAll.filter { !$0.type.isPark }
+        let parks = mineAll.filter { $0.type.isPark && $0.importSource.isEmpty }
+        s.parkSpots = parks.filter { !$0.photoIDs.isEmpty }.count
+        s.plainParks = parks.count - s.parkSpots
+        s.publishedParks = parks.filter { $0.publishedAt != nil }.count
         let own = mine.filter { $0.importSource.isEmpty }
         let withPhoto = own.filter { !$0.photoIDs.isEmpty }.sorted { $0.createdAt < $1.createdAt }
         s.photoSpots = withPhoto.count
         s.plainSpots = own.count - withPhoto.count
-        s.importedSpots = mine.count - own.count
+        s.importedSpots = mineAll.filter { !$0.importSource.isEmpty }.count
         s.verifiedSpots = own.filter(\.verifiedOnSite).count
 
         // Cestovatel: mesto, zeme a kontinent z polohy spotu (`PlaceResolver`, ulozene u spotu).
@@ -409,6 +421,9 @@ enum RiderPoints {
     static let share = 2, published = 5, guestShot = 2, topSpot = 10
     /// Spot overeny na miste (fotka s polohou u pinu), navic k bodum za spot s fotkou.
     static let verifiedSpot = 2
+    /// Skatepark a pumptrack (od 2026-12-05): park najde kazdy na mape, street spot je objev.
+    /// S vlastni fotkou 3 (street 10), bez fotky 1 (street 3), zverejneny 2 (street 5).
+    static let parkSpot = 3, plainPark = 1, publishedPark = 2
 
     static func total(_ s: BadgeStats) -> Int {
         var p = s.photoSpots * photoSpot + s.plainSpots * plainSpot
@@ -418,6 +433,7 @@ enum RiderPoints {
         p += s.realCrews * crew + s.joinedPeople * joinedPerson
         p += s.shares * share + s.published * published + s.guestShots * guestShot + s.topSpots * topSpot
         p += s.verifiedSpots * verifiedSpot
+        p += s.parkSpots * parkSpot + s.plainParks * plainPark + s.publishedParks * publishedPark
         return p
     }
 
@@ -438,6 +454,9 @@ enum RiderPoints {
             Rule(id: "share", points: share, text: String(localized: "Spot or invite sent with Share")),
             Rule(id: "guest", points: guestShot, text: String(localized: "Approved photo from someone else")),
             Rule(id: "top", points: topSpot, text: String(localized: "Your shared spot gets Top")),
+            Rule(id: "park", points: parkSpot, text: String(localized: "Skatepark or pumptrack with your own photo")),
+            Rule(id: "plainPark", points: plainPark, text: String(localized: "Skatepark or pumptrack without a photo")),
+            Rule(id: "publishedPark", points: publishedPark, text: String(localized: "Skatepark or pumptrack shared with the community")),
             Rule(id: "import", points: importedSpot, text: String(localized: "Imported spot, \(importCap) points max in total")),
         ]
     }

@@ -82,7 +82,7 @@ enum PhotoFingerprint {
     static func existing(_ known: [KnownSpot], latitude: Double?, longitude: Double?) async -> [DuplicateCheck.Existing] {
         await Task.detached(priority: .utility) {
             known.map { spot in
-                var e = DuplicateCheck.Existing(id: spot.id, latitude: spot.latitude, longitude: spot.longitude)
+                var e = DuplicateCheck.Existing(id: spot.id, latitude: spot.latitude, longitude: spot.longitude, isPark: spot.type.isPark)
                 let near = latitude.map { DuplicateCheck.inSamePhotoArea(e, latitude: $0, longitude: longitude ?? 0) } ?? true
                 if near { e.hashes = spot.photoIDs.prefix(6).compactMap { hash(photoID: $0) } }
                 return e

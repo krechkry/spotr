@@ -94,6 +94,9 @@ final class Spot {
     /// (sporna fotka nebo rezim Vsechny), "pending" = ceka na moderatora, prazdne = nic neceka.
     /// Jen v telefonu, kde se spot zverejnil (nesynchronizuje se).
     var reviewRaw: String = ""
+    /// Udaje o skateparku a pumptracku (`ParkInfo` jako kratky JSON, od 2026-12-05): kryty, zdarma,
+    /// oteviraci doba, web, adresa. Prazdne = nic. V iCloudu pole `parkInfo` (soukrome i verejne).
+    var parkInfoRaw: String = ""
 
     init(name: String, type: SpotType, note: String = "", latitude: Double, longitude: Double, isSample: Bool = false) {
         self.id = UUID()
@@ -106,15 +109,18 @@ final class Spot {
         self.isSample = isSample
     }
 
+    /// Neznamy typ (z novejsi verze appky) se ukaze jako Random jib. Zapisuje se jen pri skutecne zmene,
+    /// at uprava jineho pole neprepise neznamy typ.
     var type: SpotType {
         get { SpotType(rawValue: typeRaw) ?? .other }
-        set { typeRaw = newValue.rawValue }
+        set { if newValue != type || SpotType(rawValue: typeRaw) != nil { typeRaw = newValue.rawValue } }
     }
 
     /// Dalsi typy bez hlavniho a bez neznamych id.
     var extraTypes: [SpotType] {
         get { extraTypesRaw.compactMap(SpotType.init(rawValue:)).filter { $0 != type } }
-        set { extraTypesRaw = newValue.filter { $0 != type }.map(\.rawValue) }
+        // Nezname typy z novejsi verze appky zustanou (tahle verze je jen neukazuje).
+        set { extraTypesRaw = newValue.filter { $0 != type }.map(\.rawValue) + extraTypesRaw.filter { SpotType(rawValue: $0) == nil } }
     }
 
     /// Hlavni typ a za nim dalsi.

@@ -101,7 +101,7 @@ enum ImportCommitter {
                     longitude: p.longitude
                 )
                 spot.extraTypes = Array(item.types.dropFirst())
-                if let bust = BustGuess.level(for: p.note) { spot.bust = bust }
+                if !spot.type.isPark, let bust = BustGuess.level(for: p.note) { spot.bust = bust }
                 spot.photoIDs = photos
                 spot.pendingPhotoURLs = pending
                 spot.importSource = source
@@ -151,7 +151,7 @@ enum ImportCommitter {
         if !note.isEmpty, !spot.note.contains(note) {
             spot.note = TextLimits.clean(spot.note.isEmpty ? note : spot.note + "\n\n" + note, .spotNote)
         }
-        if spot.bust == .unknown, let bust = BustGuess.level(for: note) { spot.bust = bust }
+        if spot.bust == .unknown, !spot.type.isPark, let bust = BustGuess.level(for: note) { spot.bust = bust }
         if spot.type == .other, let first = types.first, first != .other {
             spot.type = first
         }

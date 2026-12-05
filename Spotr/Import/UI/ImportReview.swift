@@ -29,13 +29,13 @@ struct ImportReview: View {
 
     @State private var groups: [Group] = []
     @State private var groupTypes: [String: SpotType] = [:]
-    /// Skupiny, ktere se nemaji importovat (treba skateparky, Spotr je jen street).
+    /// Skupiny, ktere se nemaji importovat.
     @State private var skippedGroups: Set<String> = []
-    /// Skupiny, ktere appka sama nastavila na "Neimportovat", protoze jsou skoro cele ze skateparku.
-    @State private var autoSkippedGroups: Set<String> = []
-    /// Spoty, ktere vypadaji jako skatepark nebo hala.
+    /// Spoty, ktere vypadaji jako skatepark, hala, pumptrack nebo bikepark: importuji se jako park
+    /// (od 2026-12-05 maji vlastni typy, do te doby se ve vychozim stavu neimportovaly).
     @State private var skateparkIDs: Set<UUID> = []
-    @State private var skipSkateparks = true
+    @State private var parkTypes: [UUID: SpotType] = [:]
+    @State private var skipSkateparks = false
     /// Skateparky, ktere chce uzivatel presto importovat.
     @State private var keptSkateparks: Set<UUID> = []
     @State private var guesses: [UUID: [SpotType]] = [:]
@@ -63,7 +63,7 @@ struct ImportReview: View {
             summarySection
             if isPrepared {
                 typesSection
-                if !skateparkPlaces.isEmpty || !autoSkippedGroups.isEmpty { skateparksSection }
+                if !skateparkPlaces.isEmpty { skateparksSection }
                 if !duplicatePlaces.isEmpty { duplicatesSection }
                 if !sampleIDs.isEmpty { samplesSection }
                 if remotePhotoCount > 0 { photosSection }
@@ -164,7 +164,7 @@ struct ImportReview: View {
     private var skateparksSection: some View {
         Section {
             if !skateparkPlaces.isEmpty {
-                Toggle("Don't import skateparks (\(skateparkPlaces.count))", isOn: $skipSkateparks)
+                Toggle("Don't import skateparks and pumptracks (\(skateparkPlaces.count))", isOn: $skipSkateparks)
                 if skipSkateparks {
                     DisclosureGroup("Show \(CountText.spots(skateparkPlaces.count))") {
                         ForEach(skateparkPlaces) { place in
@@ -186,25 +186,10 @@ struct ImportReview: View {
                 }
             }
         } header: {
-            Text("Skateparks")
+            Text("Skateparks and pumptracks")
         } footer: {
-            Text(skateparksFooter)
+            Text("The app spots skateparks, indoor parks, pumptracks and bikeparks by name, description or layer. They come in as their own type, in the filter under Skateparks and Pumptracks.")
         }
-    }
-
-    private var skateparksFooter: String {
-        var text = String(localized: "Spotr is street only. The app spots skateparks and indoor parks by name, description or layer (skatepark, indoor, DIY park).")
-        let still = groups.filter { autoSkippedGroups.contains($0.id) && skippedGroups.contains($0.id) }
-        if !still.isEmpty {
-            let names = still.map { group in
-                let name = group.layer.isEmpty ? ColorName.name(group.colorHex) : "\(group.layer), \(ColorName.name(group.colorHex))"
-                return String(localized: "“\(name)”", comment: "Quotation marks around a name")
-            }
-            text += " " + (still.count == 1
-                ? String(localized: "The group \(names[0]) is almost all skateparks, so it's set to Don't import. You can change that above.")
-                : String(localized: "The groups \(names.joined(separator: ", ")) are almost all skateparks, so they're set to Don't import. You can change that above."))
-        }
-        return text
     }
 
     private var duplicatesSection: some View {
@@ -324,10 +309,11 @@ struct ImportReview: View {
             g[p.id] = TypeGuess.types(for: [p.name, p.typeHint, p.layer].joined(separator: " "))
         }
         guesses = g
-        // Skateparky (Spotr je jen street)
-        skateparkIDs = Set(batch.places.filter(SkateparkGuess.isSkatepark).map(\.id))
-        autoSkippedGroups = SkateparkGuess.groupsToSkip(batch.places, skateparks: skateparkIDs)
-        skippedGroups.formUnion(autoSkippedGroups)
+        // Skateparky, pumptracky a bikeparky: importuji se jako park (od 2026-12-05).
+        for p in batch.places {
+            if let park = SkateparkGuess.parkType(p) { parkTypes[p.id] = park }
+        }
+        skateparkIDs = Set(parkTypes.keys)
         // Spoty v telefonu
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         existing = all.map { DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude) }
@@ -362,6 +348,8 @@ struct ImportReview: View {
     }
 
     private func types(for p: ImportedPlace) -> [SpotType] {
+        // Park je jen park (i ve skupine "cervena = rail"), street typy se k nemu nepridavaji.
+        if let park = parkTypes[p.id] { return [park] }
         let group = groupTypes[p.groupKey] ?? .other
         let guessed = guessFromNames ? (guesses[p.id] ?? []) : []
         if group != .other { return [group] + guessed.filter { $0 != group } }
@@ -373,7 +361,7 @@ struct ImportReview: View {
         batch.places.filter { skateparkIDs.contains($0.id) && !skippedGroups.contains($0.groupKey) }
     }
 
-    /// Spot se neimportuje: jeho skupina je vypnuta, nebo je to skatepark.
+    /// Spot se neimportuje: jeho skupina je vypnuta, nebo je to park a parky se neimportuji.
     private func isExcluded(_ p: ImportedPlace) -> Bool {
         if skippedGroups.contains(p.groupKey) { return true }
         return skipSkateparks && skateparkIDs.contains(p.id) && !keptSkateparks.contains(p.id)
@@ -478,15 +466,19 @@ private struct TypeMenu: View {
 
     var body: some View {
         Menu {
-            ForEach(SpotType.allCases) { type in
-                Button {
-                    selection = type
-                    isSkipped = false
-                } label: {
-                    if type == selection && !isSkipped {
-                        Label(type.name, systemImage: "checkmark")
-                    } else {
-                        Text(type.name)
+            ForEach(SpotGroup.pickerSections) { section in
+                Section(section.title ?? "") {
+                    ForEach(section.types) { type in
+                        Button {
+                            selection = type
+                            isSkipped = false
+                        } label: {
+                            if type == selection && !isSkipped {
+                                Label(type.name, systemImage: "checkmark")
+                            } else {
+                                Text(type.name)
+                            }
+                        }
                     }
                 }
             }
