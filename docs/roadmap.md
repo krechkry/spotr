@@ -105,7 +105,7 @@ Poznámky z kroků 3.1 až 3.6:
 ## Skateparky a pumptracky (2026-12-05, z inboxu, do buildu 26)
 - [x] Hlavní kategorie Skateparky, Pumptracky (asfalt, dirt, bikepark), Street spoty: model `SpotGroup`, ikonky, barvy a legenda, filtr po kategoriích, výběr typu po skupinách, karta s údaji o parku (krytý, zdarma, otevírací doba, web, adresa), bez vyhazování a ABD u parků.
 - [x] Je to …? z Apple Map a OpenStreetMap (`ParkLookup`), import parků podle názvu, duplicity 150 m, menší body. Pravidla v [decisions.md](decisions.md).
-- Ověřeno: 320 unit testů zeleně (18 nových `ParkTests`), v simulátoru česky filtr, mapa, karta skateparku a nabídka Je to …? (s `-demoParks -demoParkSuggestion`).
+- Ověřeno: 325 unit testů zeleně po sloučení s opravou pinu (18 nových `ParkTests`), v simulátoru česky filtr, mapa, karta skateparku a nabídka Je to …? (s `-demoParks -demoParkSuggestion`).
 - [ ] **Krystof potvrdí:** bikepark pod Pumptracky? Body za parky 3 / 1 / 2?
 - [ ] **Před buildem 26: Deploy Schema Changes** (nové pole `parkInfo` u Spot a PublicSpot, v Development od 2026-12-05).
 - [ ] **Na telefonu vyzkoušet:** pin u skutečného skateparku a pumptracku. Najde ho Apple nebo OSM? Sedí název, adresa, otevírací doba? Ikonky parků na mapě a v legendě: jsou čitelné?
