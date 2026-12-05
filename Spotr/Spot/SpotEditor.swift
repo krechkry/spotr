@@ -16,9 +16,11 @@ struct SpotEditor: View {
     @State private var original: Draft
     /// Fotky pridane v teto uprave. Kdyz se uprava zrusi, jejich soubory se smazou.
     @State private var addedPhotoIDs: [String] = []
-    /// Fotka odjinud: spot se po ulozeni posune na jeji misto (jen kdyz to clovek potvrdi).
+    /// Nova poloha spotu: posunuty pin (sekce Poloha, od 2026-12-05) nebo misto fotky odjinud (kdyz to clovek potvrdi).
     @State private var movedTo: CLLocationCoordinate2D?
     @State private var farQuestion: FarPhotoQuestion?
+    /// Otevreny posun pinu (sekce Poloha).
+    @State private var isMovingPin = false
     /// Pridana fotka s polohou u spotu: po ulozeni "Overeno na miste".
     @State private var becameVerified = false
     /// Spot se po ulozeni sam zverejni a pravidla jeste nebyla odsouhlasena.
@@ -81,6 +83,9 @@ struct SpotEditor: View {
                     } label: {
                         LabeledContent("More types", value: extraTypesSummary)
                     }
+                }
+                if PinMoveRule.canMove(isCommunity: spot.isCommunity) {
+                    SpotLocationSection(type: draft.type, original: spot.coordinate, movedTo: $movedTo, isMoving: $isMovingPin, isPublic: spot.isPublic)
                 }
                 Section {
                     TextField("What's there, what to watch out for", text: $draft.note, axis: .vertical)
@@ -158,7 +163,7 @@ struct SpotEditor: View {
             }
         }
         .fontDesign(.rounded)
-        .interactiveDismissDisabled(draft != original)
+        .interactiveDismissDisabled(draft != original || movedTo != nil)
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
             pickerItems = []
@@ -207,10 +212,18 @@ struct SpotEditor: View {
             PublishSheet(spot: spot)
                 .presentationDetents([.large])
         }
+        .pinMover(isPresented: $isMovingPin, type: draft.type, original: spot.coordinate, movedTo: $movedTo)
         .farPhotoAlert($farQuestion, moveTitle: "Move the spot to the photo") { coordinate in
             movedTo = coordinate
             becameVerified = true
         }
+        #if DEBUG
+        // `-editAutoSave` (s `-editMovePin -movePinMeters <m> -movePinDone`): po posunu pinu samo Ulozit.
+        .onChange(of: movedTo == nil) { _, isNil in
+            guard !isNil, ProcessInfo.processInfo.arguments.contains("-editAutoSave") else { return }
+            Task { try? await Task.sleep(for: .seconds(1.5)); save() }
+        }
+        #endif
         .onDisappear {
             // Zruseno: pridane fotky nikdo nepouzije, smazat jejich soubory.
             if !didFinish { PhotoStore.delete(addedPhotoIDs) }
@@ -253,6 +266,8 @@ struct SpotEditor: View {
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
         spot.photoIDs = draft.photoIDs
         if let movedTo {
+            // Velky posun rusi "Overeno na miste" (fotka uz nemusi byt od noveho mista), nova fotka u spotu ho vrati.
+            spot.verifiedOnSite = PinMoveRule.keepsVerified(wasVerified: spot.verifiedOnSite, from: spot.coordinate, to: movedTo)
             spot.latitude = movedTo.latitude
             spot.longitude = movedTo.longitude
         }

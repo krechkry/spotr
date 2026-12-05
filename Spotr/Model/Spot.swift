@@ -84,7 +84,7 @@ final class Spot {
     var placeKey: String = ""
     /// "Overeno na miste": aspon jedna fotka s polohou byla do 250 m od pinu (`OnSiteCheck`).
     /// Poloha fotky se nikde neuklada, jen tohle ano / ne. U zverejneneho spotu jde do verejne databaze,
-    /// do mého soukromeho iCloudu ne (u spotu se po ulozeni poloha nemeni, plati v telefonu, kde vznikl).
+    /// do mého soukromeho iCloudu ne (plati v telefonu, kde vznikl). Velky posun pinu v uprave ho zrusi (`PinMoveRule`).
     var verifiedOnSite: Bool = false
     /// Sam se zverejni, az bude hotovy (typ, nazev, vlastni fotka, popis). Novy spot bez "Nesdilet verejne"
     /// a import. Jen v telefonu, kde spot vznikl (nesynchronizuje se, at ho druhe zarizeni nezverejni).

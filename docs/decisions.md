@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-05 (poloha v úpravě spotu, FIX z buildu 25)
+- **Chyba (Krystof).** U spotu z importované mapy (My Maps "prg spots") nešla v Upravit změnit poloha. Ve skutečnosti úprava polohu neměla vůbec, u žádného spotu: pin šel nastavit jen při přidání (`PinPlacer`), potom už nikdy. U importu to bolí nejvíc, protože tam se pin nikdy ručně nedolaďoval.
+- **Oprava.** V `SpotEditor` nová sekce Poloha (`SpotLocationSection` v `Spotr/Spot/SpotLocationEditor.swift`): mapka a Posunout pin, které otevře satelit přes celou obrazovku s pinem uprostřed (`PinMover`, stejný princip jako při přidání). Nová poloha jde do stejného `movedTo` jako dřív přesun na místo fotky odjinud, zapíše se až při Uložit. Sekce je hned pod Typem.
+- **Komu.** Čisté pravidlo `PinMoveRule.canMove`: každý můj spot (import, zveřejněný, v crew), cizí veřejný nikdy (stejně jako `Spot.canEdit`). Posun pod 0,5 m se nepočítá (`PinMoveRule.moved`).
+- **Komunita.** Nic nového nebylo potřeba: otisk zveřejněného spotu (`PublicSpotFields.fingerprint`) obsahuje polohu, uložení spustí `syncPublished`, ten nahraje nový záznam s polohou i dlaždicí (geohash). Street knowledge u spotu má dlaždici v otisku taky, nahraje se znovu. Město a země pro Cestovatele se přepočítají samy (`placeKey`).
+- **Ověřeno na místě.** Poloha fotky se neukládá, po posunu nejde přepočítat. Posun do 100 m (doladění) značku nechá, větší ji zruší (`PinMoveRule.keepsVerified`). Nová fotka s polohou u spotu ji vrátí.
+
 ## 2026-12-05 (jméno v App Storu)
 - **Jméno "Spotr: Where to Ride"** místo "Spotr: Street Spots" (Krystof). Podtitul anglicky "BMX, Scoot and Skate spots", česky "Spoty pro BMX, scoot a skate", oba do 30 znaků (Krystof chtěl pořadí BMX, Scoot, Skate). Nastavené v App Store Connect > App Info pro en-GB i cs, Apple jméno přijal. Na ploše telefonu zůstává "Spotr".
 

@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Posunout pin v úpravě spotu (2026-12-05)
+- V Upravit je nová sekce Poloha: malá satelitní mapka se spotem a tlačítko Posunout pin. Funguje u každého tvého spotu, i u spotu z importované mapy.
+- Posunout pin otevře satelit přes celou obrazovku s pinem uprostřed, stejně jako při přidání spotu. Posuň mapu, ať pin sedí přesně na překážce, a ťukni na Použít tohle místo. Šipka zpět vrátí mapu na původní místo, Moje poloha ji posune k tobě.
+- Nová poloha se uloží až s Uložit. Do té doby jde vrátit přes Zpět na původní místo nebo Zrušit.
+- Když je spot veřejný, nová poloha se propíše i na mapu komunity. Cizí veřejné spoty dál měnit nejdou.
+- Velký posun (přes 100 m) zruší značku Ověřeno na místě, protože fotka už nemusí být z nového místa. Nová fotka s polohou ji vrátí.
+
 ## Ikona appky (2026-12-04)
 - Ikona appky je čistší: nohy zábradlí mají rovný konec a stojí přesně na schodech. Stejně opravená je ikonka spotu Uprail / downrail na mapě.
 

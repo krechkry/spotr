@@ -11185,6 +11185,66 @@
           }
         }
       }
+    },
+    "Location" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha"
+          }
+        }
+      }
+    },
+    "Move pin" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout pin"
+          }
+        }
+      }
+    },
+    "Back to the original location" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět na původní místo"
+          }
+        }
+      }
+    },
+    "Moved. The new location saves with the spot, on the community map too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunuto. Nová poloha se uloží se spotem, i na mapě komunity."
+          }
+        }
+      }
+    },
+    "Moved. The new location saves with the spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunuto. Nová poloha se uloží se spotem."
+          }
+        }
+      }
+    },
+    "Use this location" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít tohle místo"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
