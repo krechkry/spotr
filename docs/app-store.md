@@ -40,7 +40,7 @@ Stav 2026-11-30. Beta = Spotr 0.1 v TestFlightu: nejdřív interně (jen Krystof
 - [x] Screenshoty aktuální verze v `SPOTR/assets/screens/2026-11-30/` (mimo git).
 
 ### Krystof (jde z prohlížeče, i z telefonu, Xcode není potřeba)
-- [x] **1. Jméno do App Storu: "Spotr: Street Spots"** (2026-11-30). Přesně "Spotr" už v App Storu je (jiná appka), na ploše telefonu zůstává "Spotr".
+- [x] **1. Jméno do App Storu: "Spotr: Street Spots"** (2026-11-30), od 2026-12-05 **"Spotr: Where to Ride"** s podtitulem (viz Texty v angličtině). Přesně "Spotr" už v App Storu je (jiná appka), na ploše telefonu zůstává "Spotr".
 - [x] **2. Appka založená** (2026-11-30) na [appstoreconnect.apple.com](https://appstoreconnect.apple.com): platforma iOS, jméno "Spotr: Street Spots", hlavní jazyk English (UK), Bundle ID `cz.krechler.spotr` (v nabídce už je, Xcode ho zaregistroval), SKU třeba `spotr`, uživatelský přístup plný.
 - [x] **3. Napsat Claudovi "appka založená".**
 
@@ -91,7 +91,7 @@ Popis appky (návrh, do App Storu až ve fázi 3):
 Export compliance: appka nepoužívá vlastní šifrování (`ITSAppUsesNonExemptEncryption = NO` v `project.yml`).
 
 ### Texty v angličtině (App Store Connect, hlavní jazyk English UK)
-Jméno v obchodě: **Spotr: Street Spots**. Na ploše telefonu zůstává "Spotr". Appka sama je od 2026-11-30 anglicky i česky (podle jazyka telefonu).
+Jméno v obchodě: **Spotr: Where to Ride** (od 2026-12-05, dřív "Spotr: Street Spots", nastavené v App Store Connect > App Info přes API pro en-GB i cs). Podtitul anglicky **Skate, BMX & scoot spots**, česky **Spoty pro skate, BMX, scoot** (nastavené tamtéž). Na ploše telefonu zůstává "Spotr". Appka sama je od 2026-11-30 anglicky i česky (podle jazyka telefonu).
 
 Beta App Description (TestFlight > Test Information):
 
@@ -111,9 +111,13 @@ What to Test (0.1, původní):
 
 > Spotr 0.1, the first test version. For now your spots live only on your phone and disappear if you delete the app. Try importing your own map from Google My Maps (+ > Import a map), adding a spot from a photo (+ > From photos, or Share > Spotr in Photos, a whole album works too), the spot card with photos, directions and street view, the satellite map (button above +) and the category filter at the top. If something breaks or feels off, send a screenshot and a few words.
 
-Subtitle (návrh, nejvíc 30 znaků):
+Subtitle (nejvíc 30 znaků, nastavené v App Store Connect 2026-12-05):
 
-> Street spots for BMX & skate
+> Skate, BMX & scoot spots
+
+Podtitul česky (lokalizace cs):
+
+> Spoty pro skate, BMX, scoot
 
 Promotional Text (návrh, nejvíc 170 znaků):
 
