@@ -56,7 +56,10 @@ Stav 2026-11-30. Beta = Spotr 0.1 v TestFlightu: nejdřív interně (jen Krystof
 - [ ] 8. Vyzkoušet na telefonu (seznam níž). Co nesedí, do inboxu, opravím a nahraju další build.
 - [ ] 9. **Externí testování** (kamarádi, jezdci): + u Externí testování > nová skupina > přidat build > Co testovat (text níž) > kontakt pro review (jméno, e-mail, telefon, vyplníš ty, do gitu nepatří) > Odeslat ke kontrole. Po schválení zapnout veřejný odkaz a poslat ho lidem (až 10 000 testerů).
   - Stav 2026-12-04: build 24 je zpracovaný (VALID) a má vyplněné What to Test (en-GB, text v sekci Texty v angličtině). Skupina **Jezdci** s veřejným odkazem zatím **není založená** a build 24 **není odeslaný** ke kontrole: Claude to přes API neudělal, protože souhlas s veřejnou betou přišel jen přes jinou session, ne od Krystofa přímo. V App Store Connect už je externí skupina "Spotr Beta" (bez veřejného odkazu).
-  - Krystof (App Store Connect > Spotr > TestFlight): Externí testování > **+** > skupina **Jezdci** > přidat build **24** > **Odeslat ke kontrole** (Submit for Review). Po odeslání ve skupině zapnout **Veřejný odkaz** (Public Link), limit testerů podle chuti. Odkaz začne fungovat po schválení Applem (obvykle do 1 až 2 dnů). Nebo napiš Claudovi přímo v jeho session "založ skupinu Jezdci a odešli build 24", udělá to přes API (klíč umí upravovat TestFlight, popis bety a What to Test přes něj prošly).
+  - Stav 2026-12-05 (ověřeno přes API): externí skupina **Spotr Beta** má zapnutý veřejný odkaz a build 25 v ní Apple schválil (Krystof ho tam přidal sám). Skupina Jezdci se nezakládala, beta běží přes Spotr Beta.
+  - Skupiny: **OG Spotrz** je interní a má přístup ke všem buildům, každý nový build v ní je sám, nic se nepřidává. **Spotr Beta** je externí: přidat do ní nový build znamená poslat ho Applu na beta review (další buildy stejné verze bývají schválené rychle, ale review to je). Proto to `scripts/testflight.sh` nedělá samo.
+  - **Krystof 2026-12-05 schválil natrvalo** (přes inbox session, jeho slova "ano, posílej vždycky"): každý nový build přidat do externí skupiny Spotr Beta a poslat Applu na **beta review**. Platí jen pro beta review v TestFlightu, ne pro vydání v App Storu. Postup přes API: po zpracování buildu (VALID) `POST /v1/betaGroups/{id skupiny Spotr Beta}/relationships/builds` a `POST /v1/betaAppReviewSubmissions` s buildem.
+  - Stav u buildu 26 (2026-12-05): kontrola oprávnění v Claude Code přidání a odeslání zastavila (souhlas přišel přes jinou session). Build 26 je VALID s What to Test, ale **ve skupině Spotr Beta není a k review odeslaný není**. Krystof: App Store Connect > Spotr > TestFlight > skupina **Spotr Beta** > Builds > **+** > build **26** > Add / Submit for Review. Nebo napiš přímo v session, která nahrává buildy, "posílej buildy do Spotr Beta k review" (pak to jde přes API), případně povol tuhle akci v nastavení oprávnění Claude Code.
 
 ### Na telefonu vyzkoušet před externí betou
 - Sdílet > Spotr z Galerie (dostane appka GPS z fotky? přepne se do appky sama?), i víc fotek najednou.
@@ -102,6 +105,10 @@ Beta App Description (TestFlight > Test Information):
 What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12-04):
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 26, nastavené u buildu 26 přes API 2026-12-05):
+
+> New in this build: skateparks and pumptracks. The filter now has Skateparks, Pumptracks and Street spots. Add a spot at a real skatepark or pumptrack: does the app ask "Is it ...?" and fill in the name, address and opening hours? Move a pin: open a spot from an imported map > Edit > Location > Move pin, then Save. New app icon. Still in: elevation map without flicker, 3D with two fingers, search with the magnifier. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
 What to Test (build 25, nastavené u buildu 25 přes API 2026-12-04):
 
@@ -319,6 +326,7 @@ Schéma se od buildu 24 nezměnilo, Development a Production jsou shodné (ově�
 - **Hledání:** lupa nahoře vlevo od zvonku. Napiš ulici, čtvrť nebo město: návrhy z okolí nahoře, žádné obchody ani restaurace. Po výběru se mapa posune a přiblíží podle druhu místa (město celé, ulice zblízka), místo krátce zabliká.
 
 ## Build 26: schéma (skateparky a pumptracky)
+Stav: hotovo, Krystof nasadil do Production 2026-12-05, Development a Production shodné.
 Build 26 posílá u typů **Spot** a **PublicSpot** nové pole **parkInfo** (údaje o skateparku a pumptracku: krytý, zdarma, otevírací doba, web, adresa). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-05). Do produkce ho před buildem 26 nasadí Krystof stejně jako dřív: CloudKit Console > CloudKit Database > kontejner iCloud.cz.krechler.spotr > Development > Deploy Schema Changes > má tam být jen nové pole parkInfo u Spot a PublicSpot > Deploy. Bez nasazení appka funguje, jen se park s vyplněnými údaji neuloží do iCloudu (zveřejní se bez údajů).
 
 **Co testovat (skateparky a pumptracky):**
@@ -326,6 +334,14 @@ Build 26 posílá u typů **Spot** a **PublicSpot** nové pole **parkInfo** (úd
 - Přidej spot u skutečného skateparku nebo pumptracku: nahoře ve formuláři má být Je to …? Ano doplní název, typ a co ví (adresa, web, otevírací doba). Sedí to?
 - U skateparku není vyhazování ani ABD, místo toho krytý / venku, zdarma / placený, otevírací doba, web, adresa.
 - Ikonky parků na mapě (šedý skatepark, hnědé pumptracky) a legenda.
+
+### Co testovat (build 26)
+Schéma: nové pole **parkInfo** u Spot a PublicSpot, Krystof ho nasadil do Production 2026-12-05. Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-05). Info.plist a entitlements beze změny. Nová ikona appky.
+
+- **Skateparky a pumptracky:** ve filtru nahoře kategorie Skateparky, Pumptracky a Street spoty, ťuk na kategorii vybere celou skupinu. Přidej spot u skutečného skateparku nebo pumptracku: zeptá se appka Je to …? a doplní název, adresu a otevírací dobu? Karta parku ukáže krytý, zdarma, web. Ikonky parků na mapě a v legendě čitelné?
+- **Posunout pin:** spot z importované mapy > Upravit > Poloha > Posunout pin, posuň, Použít tohle místo, Uložit. Je pin na novém místě? U zveřejněného spotu ho kamarád vidí taky na novém místě?
+- **Nová ikona:** nohy zábradlí stojí přesně na schodech, na ploše telefonu i v App Storu.
+- Dál z buildu 25: výšková mapa bez blikání, 3D gestem, hledání lupou.
 
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).

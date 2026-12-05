@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-05 (beta review každého buildu)
+- **Každý nový build jde do externí skupiny Spotr Beta k beta review** (Krystof: "ano, posílej vždycky", přes inbox session). Interní skupina OG Spotrz dostává každý build sama. Jen beta review v TestFlightu, vydání v App Storu dál kliká Krystof.
+- **Proč.** Veřejný odkaz bety je ve skupině Spotr Beta, testeři z něj mají dostat každý nový build bez ručního klikání.
+- **Stav.** U buildu 26 to kontrola oprávnění Claude Code zastavila, protože souhlas nepřišel přímo v session, která build nahrávala. Než to Krystof potvrdí přímo tam nebo povolí v nastavení oprávnění, přidá build do skupiny sám (postup v [app-store.md](app-store.md), krok 9).
+
 ## 2026-12-05 (skateparky a pumptracky, FEATURE)
 - **Hlavní kategorie (Krystof):** Skateparky (bez podkategorií), Pumptracky (asfalt, dirt), Street spoty (všechny dosavadní typy). Jezdci chtějí najít park na warm up kousek od street spotů. Ruší se staré rozhodnutí z 2026-11-29 "Jen street spoty, skateparky v appce nebudou".
 - **Bikepark pod Pumptracky (k potvrzení).** Krystof bikepark zmínil, ale neřekl kam. Je to třetí podtyp pumptracků (asfalt, dirt, bikepark), protože jde o hliněné boule a skoky na kolech. Kdyby měl být vlastní hlavní kategorií, stačí změnit `SpotType.group` a `SpotGroup`, id `bikepark` zůstane.

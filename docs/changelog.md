@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Skateparky a pumptracky (2026-12-05)
+## Skateparky a pumptracky (build 26, 2026-12-05)
 - Spoty mají tři hlavní kategorie: Skateparky, Pumptracky a Street spoty. Najdeš tak skatepark nebo pumptrack na rozjetí kousek od street spotů.
 - Pumptracky jsou asfaltové, hliněné (dirt) a bikeparky. Každý typ má vlastní ikonku: skatepark šedý jako beton, pumptracky hnědé jako hlína. V legendě mapy jsou obě nové barvy.
 - Filtr: nahoře Skateparky, Pumptracky a Street spoty, pod každou kategorií její typy. Ťuk na kategorii vybere nebo zruší celou skupinu, ťuk na typ jen ten typ. Šedé fajfky dál znamenají, že vidíš všechno.
@@ -14,14 +14,14 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Body: skatepark nebo pumptrack s vlastní fotkou 3 body, bez fotky 1, zveřejněný 2 (street spot 10, 3 a 5). Do street odznaků (první fotka, Cestovatel, 5 z 5, Na mapě, Top) se parky nepočítají.
 - Pravidla komunity: sdílet jde street, skateparky i pumptracky.
 
-## Posunout pin v úpravě spotu (2026-12-05)
+## Posunout pin v úpravě spotu (build 26, 2026-12-05)
 - V Upravit je nová sekce Poloha: malá satelitní mapka se spotem a tlačítko Posunout pin. Funguje u každého tvého spotu, i u spotu z importované mapy.
 - Posunout pin otevře satelit přes celou obrazovku s pinem uprostřed, stejně jako při přidání spotu. Posuň mapu, ať pin sedí přesně na překážce, a ťukni na Použít tohle místo. Šipka zpět vrátí mapu na původní místo, Moje poloha ji posune k tobě.
 - Nová poloha se uloží až s Uložit. Do té doby jde vrátit přes Zpět na původní místo nebo Zrušit.
 - Když je spot veřejný, nová poloha se propíše i na mapu komunity. Cizí veřejné spoty dál měnit nejdou.
 - Velký posun (přes 100 m) zruší značku Ověřeno na místě, protože fotka už nemusí být z nového místa. Nová fotka s polohou ji vrátí.
 
-## Ikona appky (2026-12-04)
+## Ikona appky (build 26, 2026-12-04)
 - Ikona appky je čistší: nohy zábradlí mají rovný konec a stojí přesně na schodech. Stejně opravená je ikonka spotu Uprail / downrail na mapě.
 
 ## Hledání na mapě (build 25, 2026-12-04)
