@@ -94,7 +94,7 @@ Popis appky (návrh, do App Storu až ve fázi 3):
 Export compliance: appka nepoužívá vlastní šifrování (`ITSAppUsesNonExemptEncryption = NO` v `project.yml`).
 
 ### Texty v angličtině (App Store Connect, hlavní jazyk English UK)
-Jméno v obchodě: **Spotr: Where to Ride** (od 2026-12-05, dřív "Spotr: Street Spots", nastavené v App Store Connect > App Info přes API pro en-GB i cs). Podtitul anglicky **BMX, Scoot and Skate spots**, česky **Spoty pro BMX, scoot a skate** (nastavené tamtéž, pořadí změněné 2026-12-05). Na ploše telefonu zůstává "Spotr". Appka sama je od 2026-11-30 anglicky i česky (podle jazyka telefonu).
+Jméno v obchodě: **Spotr: Where to Ride** anglicky, **Spotr: Kde se jezdí** česky (od 2026-12-05, dřív "Spotr: Street Spots", nastavené v App Store Connect > App Info přes API, lokalizace en-GB a cs). Podtitul anglicky **BMX, Scoot and Skate spots**, česky **Spoty pro BMX, scoot a skate** (nastavené tamtéž, pořadí změněné 2026-12-05). Na ploše telefonu zůstává "Spotr". Appka sama je od 2026-11-30 anglicky i česky (podle jazyka telefonu).
 
 Beta App Description (TestFlight > Test Information):
 

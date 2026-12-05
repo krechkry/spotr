@@ -30,6 +30,7 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-12-05 (jméno v App Storu)
 - **Jméno "Spotr: Where to Ride"** místo "Spotr: Street Spots" (Krystof). Podtitul anglicky "BMX, Scoot and Skate spots", česky "Spoty pro BMX, scoot a skate", oba do 30 znaků (Krystof chtěl pořadí BMX, Scoot, Skate). Nastavené v App Store Connect > App Info pro en-GB i cs, Apple jméno přijal. Na ploše telefonu zůstává "Spotr".
+- **Český název "Spotr: Kde se jezdí"** (Krystof, 2026-12-05). V české lokalizaci App Storu místo anglického názvu, anglicky dál "Spotr: Where to Ride". Podtitul beze změny.
 
 ## 2026-12-04 (ikona appky: nohy zábradlí, FIX)
 - **Chyba (Krystof).** Nohy zábradlí v ikoně appky měly kulaté konce: levá přečuhovala pod spodní schod, pravá končila uvnitř horního schodu. Ikona je potřeba čistá pro verzi 1.0 v App Store Connect.
