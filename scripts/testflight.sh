@@ -56,7 +56,7 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" \
 rm -rf build/export
 echo "Nahrano: Spotr $VERSION ($BUILD). Za 10 az 30 minut se objevi v App Store Connect > TestFlight."
 # Beta review: Krystof 2026-12-05 schvalil natrvalo, ze kazdy novy build jde do externi skupiny
-# "Spotr Beta" a k Apple beta review (jen TestFlight, ne vydani v App Storu). Po zpracovani (VALID)
-# pres API: POST /v1/betaGroups/<id Spotr Beta>/relationships/builds a POST /v1/betaAppReviewSubmissions.
-# Postup a stav v docs/app-store.md (Checklist: Beta, krok 9).
-echo "Dal: az bude build VALID, pridat ho do skupiny Spotr Beta a poslat k beta review (docs/app-store.md, krok 9)."
+# "Spotr Beta" a k Apple beta review (jen TestFlight, ne vydani v App Storu). SPOTR_BETA=0 to vypne.
+if [[ "${SPOTR_BETA:-1}" == "1" ]]; then
+  scripts/beta-review.sh "$BUILD" || echo "Beta review se nepovedlo, zkus pozdeji: scripts/beta-review.sh $BUILD"
+fi
