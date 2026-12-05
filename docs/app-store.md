@@ -107,6 +107,10 @@ What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
+What to Test (build 27, nastavené u buildu 27 přes API 2026-12-05):
+
+> Fix: a spot from an imported map that has photos from the map now counts as complete. Open such a spot > Edit: the progress bar is full and Publish to community is green. Publishing works only with that button, spots from an import never publish on their own. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (build 26, nastavené u buildu 26 přes API 2026-12-05):
 
 > New in this build: skateparks and pumptracks. The filter now has Skateparks, Pumptracks and Street spots. Add a spot at a real skatepark or pumptrack: does the app ask "Is it ...?" and fill in the name, address and opening hours? Move a pin: open a spot from an imported map > Edit > Location > Move pin, then Save. New app icon. Still in: elevation map without flicker, 3D with two fingers, search with the magnifier. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -343,6 +347,12 @@ Schéma: nové pole **parkInfo** u Spot a PublicSpot, Krystof ho nasadil do Prod
 - **Posunout pin:** spot z importované mapy > Upravit > Poloha > Posunout pin, posuň, Použít tohle místo, Uložit. Je pin na novém místě? U zveřejněného spotu ho kamarád vidí taky na novém místě?
 - **Nová ikona:** nohy zábradlí stojí přesně na schodech, na ploše telefonu i v App Storu.
 - Dál z buildu 25: výšková mapa bez blikání, 3D gestem, hledání lupou.
+
+### Co testovat (build 27)
+Schéma se od buildu 26 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-05). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
+
+- **Fotky z importu:** spot z importované mapy s fotkami z mapy (třeba "ledge + 5 stairs") > Upravit. Ukazatel vyplnění je plný, nepíše Chybí: fotka, a Zveřejnit pro komunitu je zelené.
+- **Zveřejnění tlačítkem:** ťukni na Zveřejnit. Fotky z mapy jsou v komunitě, obličeje rozmazané. Ostatní spoty z importu se samy nezveřejnily (Moje importy, filtr Veřejné).
 
 ## Inbox z buildu 10: schéma
 Build 11 posílá nové pole **avatar** (profilovka) u typu **Profile**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-01). Do produkce ho nasadí Krystof, jinak se vlastní profilovka v TestFlightu neuloží do iCloudu (profil bez fotky a všechno ostatní funguje i bez toho).
