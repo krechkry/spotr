@@ -1022,16 +1022,6 @@
         }
       }
     },
-    "A spot with your own photo goes public on its own, unless it is set to Don't share publicly." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spot s vlastní fotkou se sám zveřejní, když u něj není Nesdílet veřejně."
-          }
-        }
-      }
-    },
     "A spot within 25 m of one you already have. Merging keeps the original spot where it is and adds the description, photos and any missing type." : {
       "localizations" : {
         "cs" : {
@@ -4096,6 +4086,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Část vybraná"
+          }
+        }
+      }
+    },
+    "Spots from an import don't go public on their own. Share one with the community in Edit." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty z importu se samy nezveřejní. Do komunity spot pošleš v Upravit tlačítkem Zveřejnit pro komunitu."
           }
         }
       }

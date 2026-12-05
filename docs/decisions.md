@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-05 (fotky z importu jako fotka spotu, FIX z buildu 26)
+- **Chyba (Krystof).** Spot "ledge + 5 stairs" z importované mapy měl 2 fotky, ale Upravit psalo Chybí: fotka a Zveřejnit bylo šedé (u jiného spotu 4 fotky). Příčina potvrzená: fotky stažené z mapy (`PhotoStore.save(imported: true)`) se od buildu 15 nepočítaly jako vlastní (`PhotoOwnership`), takže spot nebyl hotový (`SpotCompleteness`) a nešel zveřejnit.
+- **Rozhodnutí (Krystof):** "pokud má u spotu člověk fotky z map, počítej je jako legit foto spotu, tohle by hrozně zabilo přidávání." Že můžou být od jiných lidí: "Nevadí". Mění rozhodnutí z buildu 15, že fotky z importu do komunity nikdy nejdou.
+- **Co se mění.** Pro vyplnění a zveřejnění se počítá každá fotka u spotu (`Spot.hasSpotPhoto`). Zveřejnění (`Community.publish`, `syncPublished`, `publishReadySpots`, okno Zveřejnit) nahraje všechny fotky. Každá dál projde filtrem fotek (`PhotoGate`) a rozmazáním obličejů (`FaceBlur`, veřejná kopie `PublicCopy`).
+- **Spoty z importu se samy nezveřejní nikdy** (`AutoPublishRule` s `isImport`, `Spot.sharesWhenReady`). Dřív měl každý import `autoPublish`, aby šel ven po přidání vlastní fotky. Teď by s fotkami z mapy byly hotové stovky spotů naráz a zveřejnily by se potichu bez akce jezdce. Proto nový import `autoPublish` nedostane a staré importy s `autoPublish` z dřívějších buildů pravidlo vynechá. Do komunity jdou jen tlačítkem Zveřejnit v Upravit. Platí i pro můj spot sloučený s importem (dostane zdroj importu).
+- **Vlastní fotka (`PhotoOwnership`, `ownPhotoIDs`) zůstává jen pro párování s galerií.** Spot jen s fotkou z mapy je hotový, ale párování mu dál nabídne skutečnou fotku z galerie (`GalleryPairing.needsPhoto`). Duplicity podle otisku fotky se nemění (otisk se počítá ze všech fotek jako dřív).
+- **Už zveřejněné spoty** mají fotky z mapy v `privatePhotoIDs` a samy se nedonahrají. Kdo je chce ven, zruší zveřejnění a zveřejní znovu.
+- **Nápad na později (nestavět):** v Moje importy "Zveřejnit hotové spoty z importu" jedním tlačítkem s potvrzením, kolik spotů to je.
+
 ## 2026-12-05 (beta review každého buildu)
 - **Každý nový build jde do externí skupiny Spotr Beta k beta review** (Krystof: "ano, posílej vždycky", přes inbox session). Interní skupina OG Spotrz dostává každý build sama. Jen beta review v TestFlightu, vydání v App Storu dál kliká Krystof.
 - **Proč.** Veřejný odkaz bety je ve skupině Spotr Beta, testeři z něj mají dostat každý nový build bez ručního klikání.

@@ -52,7 +52,7 @@ struct SpotEditor: View {
                         CompletenessMeter(state: SpotCompleteness(
                             hasType: true,
                             name: draft.name,
-                            hasPhoto: hasOwnPhotoInDraft,
+                            hasPhoto: hasPhotoInDraft,
                             note: draft.note,
                             hasBestTime: !draft.bestTimeTags.isEmpty || !draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         ), compact: true)
@@ -258,8 +258,8 @@ struct SpotEditor: View {
 
     private func save() {
         // Spot, ktery se po doplneni sam zverejni: pravidla komunity jednou predem.
-        if !skipRules && spot.autoPublish && spot.publishedAt == nil && spot.zoneName.isEmpty && !Community.shared.rulesAccepted
-            && SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasOwnPhotoInDraft, note: draft.note, hasBestTime: true).isReady {
+        if !skipRules && spot.sharesWhenReady && spot.publishedAt == nil && !Community.shared.rulesAccepted
+            && SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasPhotoInDraft, note: draft.note, hasBestTime: true).isReady {
             isAskingRules = true
             return
         }
@@ -314,7 +314,7 @@ struct SpotEditor: View {
     }
 
     private var draftCompleteness: SpotCompleteness {
-        SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasOwnPhotoInDraft, note: draft.note, hasBestTime: true)
+        SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasPhotoInDraft, note: draft.note, hasBestTime: true)
     }
 
     /// Velke tlacitko dole: sede, dokud chybi neco povinneho (pod nim co chybi), pak zelene.
@@ -340,7 +340,7 @@ struct SpotEditor: View {
             Group {
                 if !state.isReady {
                     Text("Missing: \(state.missingRequired.joined(separator: ", "))")
-                } else if spot.autoPublish && spot.zoneName.isEmpty {
+                } else if spot.sharesWhenReady {
                     Text("Save shares it too.")
                 } else {
                     Text("Save keeps it only for you.")
@@ -360,14 +360,8 @@ struct SpotEditor: View {
         }
     }
 
-    /// Vlastni fotka v rozpracovane uprave (u spotu z importu se fotky z mapy nepocitaji).
-    private var hasOwnPhotoInDraft: Bool {
-        let isImport = !spot.importSource.isEmpty
-        return draft.photoIDs.contains {
-            let fact = PhotoFacts.fact($0)
-            return PhotoOwnership.isOwn(imported: fact?.imported == true, markedOwn: fact?.own == true, spotIsImport: isImport)
-        }
-    }
+    /// Fotka v rozpracovane uprave. Od 2026-12-05 se pocita i fotka z importovane mapy.
+    private var hasPhotoInDraft: Bool { !draft.photoIDs.isEmpty }
 
     private func delete() {
         PhotoStore.delete(addedPhotoIDs)

@@ -86,8 +86,8 @@ final class Spot {
     /// Poloha fotky se nikde neuklada, jen tohle ano / ne. U zverejneneho spotu jde do verejne databaze,
     /// do mého soukromeho iCloudu ne (plati v telefonu, kde vznikl). Velky posun pinu v uprave ho zrusi (`PinMoveRule`).
     var verifiedOnSite: Bool = false
-    /// Sam se zverejni, az bude hotovy (typ, nazev, vlastni fotka, popis). Novy spot bez "Nesdilet verejne"
-    /// a import. Jen v telefonu, kde spot vznikl (nesynchronizuje se, at ho druhe zarizeni nezverejni).
+    /// Sam se zverejni, az bude hotovy (typ, nazev, fotka). Novy spot bez "Nesdilet verejne".
+    /// Import od 2026-12-05 ne (`AutoPublishRule`, `sharesWhenReady`). Jen v telefonu, kde spot vznikl (nesynchronizuje se, at ho druhe zarizeni nezverejni).
     /// Po zverejneni se vypne, takze zrusene zverejneni se samo nevrati.
     var autoPublish: Bool = false
     /// Schvalovani mojeho zverejneneho spotu (`ReviewState`, od 2026-12-02): "check" = rozhodne se pri nahrani
@@ -164,11 +164,12 @@ final class Spot {
     }
 }
 
-// MARK: - Vlastni fotky a rozpracovany spot (od buildu 15)
+// MARK: - Fotky spotu, vlastni fotky a rozpracovany spot (od buildu 15, fotky z importu od 2026-12-05)
 
 extension Spot {
-    /// Fotky, ktere jsou opravdu moje (skutecna fotka spotu). Fotky stazene z importovane mapy ne:
-    /// do komunity nikdy nejdou a pro hotovy spot se nepocitaji.
+    /// Fotky, ktere jezdec opravdu pridal sam (ne stazene z importovane mapy). Od 2026-12-05 uz jen
+    /// pro parovani s galerii (`GalleryPairing.needsPhoto`): ke spotu jen s fotkou z mapy se dal nabizi
+    /// skutecna fotka z galerie. Pro hotovy spot a zverejneni se pocitaji vsechny fotky (`hasSpotPhoto`).
     var ownPhotoIDs: [String] {
         let isImport = !importSource.isEmpty
         return photoIDs.filter {
@@ -179,14 +180,22 @@ extension Spot {
 
     var hasOwnPhoto: Bool { !ownPhotoIDs.isEmpty }
 
-    /// Rozpracovany: muj spot, kteremu chybi neco povinneho (vlastni fotka, nazev, typ).
+    /// Spot ma fotku. Krystof 2026-12-05: fotky z importovane mapy se pocitaji jako legit fotka spotu
+    /// (do vyplneni i do zverejneni, pres filtr fotek a rozmazani obliceju).
+    var hasSpotPhoto: Bool { !photoIDs.isEmpty }
+
+    /// Sam se zverejni, az bude hotovy (`AutoPublishRule`): ne v crew a ne z importu.
+    var sharesWhenReady: Bool { autoPublish && zoneName.isEmpty && importSource.isEmpty }
+
+    /// Rozpracovany: muj spot, kteremu chybi neco povinneho (fotka, nazev, typ).
     var isDraft: Bool {
         !isCommunity && !isSample && !SpotCompleteness(spot: self).isReady
     }
 }
 
-/// Ktera fotka je vlastni. Stazena z importu nikdy. U spotu z importu jen fotka pridana v appce
-/// (oznacena v `PhotoFacts`), u ostatnich spotu vsechny (pridane v appce nebo od crew).
+/// Ktera fotka je vlastni (pridana jezdcem). Stazena z importu nikdy. U spotu z importu jen fotka pridana
+/// v appce (oznacena v `PhotoFacts`), u ostatnich spotu vsechny (pridane v appce nebo od crew).
+/// Od 2026-12-05 rozhoduje jen o parovani s galerii, ne o vyplneni a zverejneni.
 enum PhotoOwnership {
     static func isOwn(imported: Bool, markedOwn: Bool, spotIsImport: Bool) -> Bool {
         if imported { return false }

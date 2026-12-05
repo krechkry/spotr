@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Fotky z importu se počítají (build 27, 2026-12-05)
+- Spot z importované mapy (My Maps a další) s fotkami z mapy je hotový: ukazatel vyplnění už nepíše Chybí: fotka a Zveřejnit pro komunitu v Upravit je zelené.
+- Zveřejnění vezme i fotky z mapy. Projdou stejným filtrem fotek jako tvoje fotky a obličeje se ve veřejné verzi rozmažou.
+- Spoty z importu se samy nezveřejní, ani když jsou hotové. Do komunity jdou jen tlačítkem Zveřejnit v Upravit, takže se celá mapa nezveřejní naráz.
+- Párování s fotkami z galerie dál nabízí skutečnou fotku i ke spotům, které mají jen fotku z mapy. Okno párování říká, že spoty z importu se samy nezveřejní.
+
 ## Skateparky a pumptracky (build 26, 2026-12-05)
 - Spoty mají tři hlavní kategorie: Skateparky, Pumptracky a Street spoty. Najdeš tak skatepark nebo pumptrack na rozjetí kousek od street spotů.
 - Pumptracky jsou asfaltové, hliněné (dirt) a bikeparky. Každý typ má vlastní ikonku: skatepark šedý jako beton, pumptracky hnědé jako hlína. V legendě mapy jsou obě nové barvy.

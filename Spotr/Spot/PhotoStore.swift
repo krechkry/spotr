@@ -42,7 +42,7 @@ enum PhotoStore {
     }
 
     /// Ulozi fotku z libovolnych dat obrazku (JPEG, HEIC, PNG...). Vraci id fotky, nebo nil, kdyz to neni obrazek.
-    /// - Parameter imported: fotka z importovane mapy (cizi, do komunity nikdy nejde).
+    /// - Parameter imported: fotka z importovane mapy (od 2026-12-05 se pocita jako fotka spotu, jen ne pro parovani s galerii).
     static func save(imageData: Data, imported: Bool = false) -> String? {
         guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else { return nil }
         return save(source, imported: imported)

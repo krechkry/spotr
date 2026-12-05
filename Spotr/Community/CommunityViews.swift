@@ -169,7 +169,7 @@ struct CommunityCardSection: View {
                 } else {
                     Text("Only you can see this spot")
                         .font(.body.weight(.medium))
-                    if spot.isDraft && spot.autoPublish && spot.zoneName.isEmpty {
+                    if spot.isDraft && spot.sharesWhenReady {
                         Text("Goes public once it's filled in")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
@@ -313,8 +313,8 @@ struct PublishSheet: View {
     /// Fotky, ktere filtr do komunity nepusti (screenshot, jidlo, selfie...). Zustanou jen u me.
     @State private var blocked: [PhotoBlockReason] = []
     @State private var isChecking = false
-    /// Jen vlastni fotky (stazene z importovane mapy nejdou ven nikdy).
-    private var ownPhotos: [String] { spot.ownPhotoIDs }
+    /// Fotky spotu, ktere jdou ven. Od 2026-12-05 i fotky z importovane mapy.
+    private var photos: [String] { spot.photoIDs }
 
     private var community: Community { Community.shared }
 
@@ -349,10 +349,10 @@ struct PublishSheet: View {
                          : "Your nickname is shown on the spot and in the leaderboard.")
                 }
 
-                if !ownPhotos.isEmpty {
+                if !photos.isEmpty {
                     Section {
                         Toggle(isOn: $includePhotos) {
-                            Text("Photos (\(ownPhotos.count))")
+                            Text("Photos (\(photos.count))")
                         }
                         if includePhotos && isChecking {
                             HStack(spacing: 8) {
@@ -361,12 +361,10 @@ struct PublishSheet: View {
                                     .foregroundStyle(.secondary)
                             }
                         } else if includePhotos, let reason = blocked.first {
-                            NotASpotRow(count: blocked.count, total: ownPhotos.count, reason: reason)
+                            NotASpotRow(count: blocked.count, total: photos.count, reason: reason)
                         }
                     } footer: {
-                        Text(ownPhotos.count == spot.photoIDs.count
-                             ? "Photos are shared smaller and without location data. Faces get blurred in the public version."
-                             : "Photos from the imported map stay only with you. Only your own photos are shared, smaller and without location data. Faces get blurred in the public version.")
+                        Text("Photos are shared smaller and without location data. Faces get blurred in the public version.")
                     }
                 }
 
@@ -401,7 +399,7 @@ struct PublishSheet: View {
             }
             .task {
                 // Filtr fotek predem, at je hned videt, co do komunity nepujde (stejne se rozhodne pri nahravani).
-                let ids = ownPhotos.filter { !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0) }
+                let ids = photos.filter { !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0) }
                 guard !ids.isEmpty else { return }
                 isChecking = true
                 blocked = await PhotoGate.split(ids).blocked.map(\.reason)

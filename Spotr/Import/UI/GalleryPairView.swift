@@ -114,7 +114,7 @@ struct GalleryPairView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("Only photos that show a spot. No selfies, people, screenshots or saved pictures.", systemImage: "checkmark.seal")
                         Label("Your photos and their location stay on this iPhone. Only the photos you add go to the spots.", systemImage: "lock")
-                        Label("A spot with your own photo goes public on its own, unless it is set to Don't share publicly.", systemImage: "globe")
+                        Label("Spots from an import don't go public on their own. Share one with the community in Edit.", systemImage: "globe")
                     }
                     .font(.subheadline)
                     .frame(maxWidth: .infinity, alignment: .leading)

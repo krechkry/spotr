@@ -107,9 +107,9 @@ enum ImportCommitter {
                 spot.importSource = source
                 spot.importSourceURL = sourceURL
                 spot.importedAt = now
-                // Import je rozpracovany spot (chybi vlastni fotka): zverejni se sam, az ji clovek prida
-                // (a popis, kdyz v mape nebyl). Fotky z mapy se nepocitaji, takze se naraz nic nezverejni.
-                spot.autoPublish = true
+                // Import se sam nezverejni nikdy (od 2026-12-05): fotky z mapy se pocitaji jako fotka spotu,
+                // takze by byla hotova cela mapa naraz. Ven jde jen tlacitkem Zverejnit v Upravit.
+                spot.autoPublish = false
                 context.insert(spot)
                 summary.spotIDs.append(spot.id)
                 summary.added += 1

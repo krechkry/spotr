@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Kolik je u spotu vyplneno. Krystof (build 15): "Neuplny spot prostě nepridas."
-/// Od 2026-12-02 je povinne jen fotka (vlastni), nazev a typ. Bonus: popis a nejlepsi doba.
+/// Od 2026-12-02 je povinne jen fotka, nazev a typ (od 2026-12-05 se pocita i fotka z importu). Bonus: popis a nejlepsi doba.
 /// Vyhazovani se nepocita: vychozi "Nevim" staci jako vyplneno (Krystof), takze nikdy nechybi.
 /// Spot bez povinnych je rozpracovany: jen muj, neverejny, po doplneni se sam zverejni (`autoPublish`).
 /// Body +5 za "uplne vyplneny" spot plati za vsech 5 (povinne + oba bonusy).
@@ -18,12 +18,12 @@ struct SpotCompleteness {
 
     let items: [Item]
 
-    /// Fotka = vlastni fotka (fotky stazene z importovane mapy se nepocitaji).
+    /// Fotka = jakakoli fotka u spotu, od 2026-12-05 i fotka z importovane mapy (Krystof).
     init(spot: Spot) {
         self.init(
             hasType: true,
             name: spot.name,
-            hasPhoto: spot.hasOwnPhoto,
+            hasPhoto: spot.hasSpotPhoto,
             note: spot.note,
             hasBestTime: spot.hasBestTime
         )
@@ -71,7 +71,7 @@ struct CompletenessPrompt: View {
                     Label("Work in progress", systemImage: "pencil.circle.fill")
                         .font(.subheadline.weight(.heavy))
                         .foregroundStyle(.secondary)
-                    Text(spot.autoPublish && spot.zoneName.isEmpty
+                    Text(spot.sharesWhenReady
                          ? "Only you see it. Once it's filled in, it goes public on its own."
                          : "Only you see it until it's filled in.")
                         .font(.footnote)

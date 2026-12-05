@@ -258,7 +258,8 @@ final class GalleryPairer {
             }
             try? context.save()
             phase = .finished(photos: savedPhotos, spots: savedSpots)
-            // Spot s vlastni fotkou, nazvem a typem je hotovy: zverejni se sam (kdyz nema Nesdilet verejne).
+            // Spoty z importu se samy nezverejni (od 2026-12-05, `AutoPublishRule`). Muj spot slouceny s importem
+            // ma taky zdroj importu, takze tady se nezverejni nic. Volani zustava pro jistotu, nic nestoji.
             await Community.shared.publishReadySpots()
         }
     }

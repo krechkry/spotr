@@ -12,7 +12,7 @@ enum PhotoFacts {
         var noCamera: Bool?
         /// Fotka pridana v appce (z galerie, fotaku, Sdilet > Spotr).
         var own: Bool?
-        /// Fotka z importovane mapy (cizi, do komunity nikdy).
+        /// Fotka z importovane mapy (od 2026-12-05 jde do komunity jako ostatni, `PhotoOwnership` jen pro parovani).
         var imported: Bool?
         /// `PhotoVerdict.code` s verzi pravidel ("2:food", "2:ok", sporne "2:?home").
         var verdict: String?

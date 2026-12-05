@@ -341,7 +341,8 @@ final class Community {
 
     // MARK: - Moje zverejnene spoty
 
-    /// Zverejni muj spot. Fotky stazene z importovane mapy (cizi) se nezverejni nikdy, jen vlastni.
+    /// Zverejni muj spot i s fotkami. Od 2026-12-05 i fotky z importovane mapy (Krystof: pocitaji se
+    /// jako fotka spotu). Vsechny projdou filtrem fotek a rozmazanim obliceju pri nahrani.
     func publish(_ spot: Spot, anonymous: Bool, includePhotos: Bool) {
         guard let context, !spot.isCommunity else { return }
         // Spot odstraneny moderatorem uz verejny byt nemuze (zustava jen u autora).
@@ -354,8 +355,7 @@ final class Community {
         spot.autoPublish = false
         // Jestli pujde k moderatorovi, se rozhodne pri nahrani (filtr fotek, rezim moderace).
         spot.reviewRaw = ReviewState.check.rawValue
-        let own = Set(spot.ownPhotoIDs)
-        spot.privatePhotoIDs = includePhotos ? spot.photoIDs.filter { !own.contains($0) } : spot.photoIDs
+        spot.privatePhotoIDs = includePhotos ? [] : spot.photoIDs
         spot.publishedPhotoIDs = []
         spot.publicFingerprint = ""
         spot.geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
@@ -371,20 +371,22 @@ final class Community {
     }
 
     /// Samo zverejneni (od buildu 15, spoty verejne jako vychozi): moje hotove spoty s `autoPublish`
-    /// se zverejni. Jen v mojí hlavni zone (crew spoty nikdy), po souhlasu s pravidly, s iCloudem
-    /// a s aspon jednou vlastni fotkou, ktera projde filtrem fotek. `explain` = rict proc ne (po akci cloveka).
+    /// se zverejni. Jen v mojí hlavni zone (crew spoty nikdy), spoty z importu nikdy (`AutoPublishRule`),
+    /// po souhlasu s pravidly, s iCloudem a s aspon jednou fotkou, ktera projde filtrem fotek.
+    /// `explain` = rict proc ne (po akci cloveka).
     func publishReadySpots(explain: Bool = false) async {
         guard let context else { return }
         let candidates = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.autoPublish }))) ?? [])
             .filter { AutoPublishRule.isCandidate(autoPublish: $0.autoPublish, isPublished: $0.publishedAt != nil, isCommunity: $0.isCommunity,
-                                                   inCrew: !$0.zoneName.isEmpty, isReady: SpotCompleteness(spot: $0).isReady) }
+                                                   inCrew: !$0.zoneName.isEmpty, isImport: !$0.importSource.isEmpty,
+                                                   isReady: SpotCompleteness(spot: $0).isReady) }
         guard !candidates.isEmpty else { return }
         guard rulesAccepted, canContribute else { return }
         let nickname = self.nickname.trimmingCharacters(in: .whitespaces)
         var published = 0
         var blocked: [PhotoBlockReason] = []
         for spot in candidates where !isRemoved(spot) {
-            let split = await PhotoGate.split(spot.ownPhotoIDs.filter(PhotoStore.exists))
+            let split = await PhotoGate.split(spot.photoIDs.filter(PhotoStore.exists))
             guard !split.ok.isEmpty else {
                 blocked += split.blocked.map(\.reason)
                 continue
@@ -444,17 +446,9 @@ final class Community {
 
         for spot in spots {
             let key = spot.id.uuidString
-            // Nove fotky (moje) nahrat, odebrane smazat.
-            var candidates = spot.photoIDs.filter {
+            // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
+            let candidates = spot.photoIDs.filter {
                 !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0)
-            }
-            // Cizi fotky (stazene z importovane mapy) nikdy do komunity.
-            let own = Set(spot.ownPhotoIDs)
-            let foreign = candidates.filter { !own.contains($0) }
-            if !foreign.isEmpty {
-                spot.privatePhotoIDs.append(contentsOf: foreign)
-                candidates.removeAll { foreign.contains($0) }
-                changed = true
             }
             // Filtr fotek: co nevypada jako spot (screenshot, jidlo, selfie...), zustane jen u me.
             let (toUpload, blocked) = await PhotoGate.split(candidates)
