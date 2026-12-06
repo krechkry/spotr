@@ -594,3 +594,54 @@ enum PublishSchedule {
         isRunning ? .runAgainAfter : .schedule
     }
 }
+
+// MARK: - Stahovani dlazdic (od 2026-12-06, Viden)
+
+/// Ktere dlazdice mapy jsou stazene a ktere se prave stahuji. Driv se dlazdice oznacila jako stazena
+/// uz pred stazenim a posun mapy stahovani zrusil. Zrusene stahovani ji pak sice odznacilo, ale novy
+/// vyrez ji mezitim preskocil (byla "stazena"), takze se nestahla, dokud se mapa znovu nepohnula.
+/// Ted: stazena az po uspechu, behem stahovani se jen preskakuje a stahovani se posunem nerusi.
+struct TileTracker {
+    private(set) var fetched: [String: Date] = [:]
+    private(set) var inFlight: Set<String> = []
+
+    /// Dlazdice z vyrezu, ktere je potreba stahnout (nejsou cerstve a nestahuji se).
+    func stale(_ tiles: [String], now: Date, maxAge: TimeInterval, force: Bool) -> [String] {
+        tiles.filter { tile in
+            guard !inFlight.contains(tile) else { return false }
+            return force || now.timeIntervalSince(fetched[tile] ?? .distantPast) > maxAge
+        }
+    }
+
+    mutating func begin(_ tiles: [String]) {
+        inFlight.formUnion(tiles)
+    }
+
+    /// Konec stahovani: po uspechu jsou dlazdice cerstve, po chybe se pri dalsim vyrezu zkusi znovu.
+    mutating func finish(_ tiles: [String], success: Bool, now: Date) {
+        inFlight.subtract(tiles)
+        for tile in tiles { fetched[tile] = success ? now : nil }
+    }
+
+    /// Vse znovu (odblokovani jezdce).
+    mutating func reset() {
+        fetched = [:]
+    }
+}
+
+/// Co prineslo posledni stazeni komunitnich spotu (od 2026-12-06, Viden): kolik prislo a proc se
+/// nektere neukazaly. Ukazuje se v menu > Ucet, at jde chybu najit z telefonu jezdce (screenshot).
+struct FetchStats: Equatable {
+    var date = Date()
+    var tiles = 0
+    var received = 0
+    var shown = 0
+    var waiting = 0
+    var blocked = 0
+    /// Muj nebo crew spot se stejnym id (mam ho v telefonu jako svuj).
+    var mine = 0
+    /// Kolik cizich verejnych spotu je po stazeni v telefonu celkem (vsechna mista).
+    var cached = 0
+    /// Chyba stahovani (prazdne = bez chyby).
+    var error = ""
+}

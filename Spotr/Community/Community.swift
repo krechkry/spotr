@@ -55,7 +55,9 @@ final class Community {
 
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private(set) var database: CKDatabase?
-    @ObservationIgnored private var tileFetched: [String: Date] = [:]
+    @ObservationIgnored private var tiles = TileTracker()
+    /// Posledni stazeni komunitnich spotu (menu > Ucet, diagnostika).
+    private(set) var lastFetch: FetchStats?
     /// Nahlaseni podle obsahu: nahlasovatel -> kdy (po Nechat se pocitaji jen novejsi).
     @ObservationIgnored private var reporters: [String: [String: Date]] = [:]
     /// Rozhodnuti moderatoru podle obsahu.
@@ -195,7 +197,8 @@ final class Community {
         regionTask = Task {
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled else { return }
-            await refresh(region: region, force: false)
+            // Samotne stahovani v novem Tasku: dalsi posun mapy ho nezrusi (`TileTracker`).
+            Task { await self.refresh(region: region, force: false) }
         }
     }
 
@@ -211,14 +214,19 @@ final class Community {
             return
         }
         isZoomedOutTooFar = false
-        let now = Date()
-        let stale = tiles.filter { force || now.timeIntervalSince(tileFetched[$0] ?? .distantPast) > Self.tileMaxAge }
+        let stale = self.tiles.stale(tiles, now: Date(), maxAge: Self.tileMaxAge, force: force)
         guard !stale.isEmpty else { return }
-        for tile in stale { tileFetched[tile] = now }
-        await fetch(tiles: stale)
+        self.tiles.begin(stale)
+        let success = await fetch(tiles: stale)
+        self.tiles.finish(stale, success: success, now: Date())
+        // Mapa se mezitim posunula: dotahnout, co v novem vyrezu chybi (behem stahovani se preskakovalo).
+        if let lastRegion, !force, Geohash.tiles(for: lastRegion) != tiles {
+            await refresh(region: lastRegion, force: false)
+        }
     }
 
-    private func fetch(tiles: [String]) async {
+    @discardableResult
+    private func fetch(tiles: [String]) async -> Bool {
         isLoading = true
         defer { isLoading = false }
         let predicate = NSPredicate(format: "geohash IN %@", tiles)
@@ -235,10 +243,12 @@ final class Community {
             // Cekajici spoty, ktere uz po 48 h schvalily hlasy moderatoru s LVL 21+ (autor jeste neprepsal `review`).
             let approved = await approvedByVotes(result.0)
             merge(tiles: Set(tiles), spots: result.0, approvedByVotes: approved, ratings: result.1, updates: result.2, reports: result.3)
+            return true
         } catch {
             // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
-            for tile in tiles { tileFetched[tile] = nil }
             print("Community fetch failed: \(error)")
+            lastFetch = FetchStats(tiles: tiles.count, error: (error as? CKError).map { "CKError \($0.code.rawValue)" } ?? error.localizedDescription)
+            return false
         }
     }
 
@@ -249,6 +259,7 @@ final class Community {
         var local: [UUID: Spot] = [:]
         for spot in all { local[spot.id] = spot }
         var seen = Set<UUID>()
+        var stats = FetchStats(tiles: tiles.count, received: spotRecords.count)
 
         for record in spotRecords {
             guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { continue }
@@ -257,10 +268,11 @@ final class Community {
             // Ceka na moderatora: ostatni ho nevidi (ani z mezipameti, uklidi se nize jako nevideny).
             let waiting = creator != myID && !approvedByVotes.contains(id)
                 && ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString])
-            if waiting { continue }
+            if waiting { stats.waiting += 1; continue }
             seen.insert(id)
-            if let existing = local[id], !existing.isCommunity { continue } // muj nebo crew spot, mam ho
-            if blockedUsers[creator] != nil { continue }
+            if let existing = local[id], !existing.isCommunity { stats.mine += 1; continue } // muj nebo crew spot, mam ho
+            if blockedUsers[creator] != nil { stats.blocked += 1; continue }
+            stats.shown += 1
             let spot: Spot
             if let existing = local[id] {
                 spot = existing
@@ -338,7 +350,14 @@ final class Community {
             reporters[target, default: [:]][reporter] = record["createdAt"] as? Date ?? record.creationDate ?? Date()
         }
         recomputeHidden()
-        try? context.save()
+        stats.cached = local.values.filter { $0.isCommunity && !$0.isDeleted }.count
+        do {
+            try context.save()
+        } catch {
+            stats.error = "save: \(error.localizedDescription)"
+            print("Community merge save failed: \(error)")
+        }
+        lastFetch = stats
     }
 
     private func apply(_ fields: PublicSpotFields, creator: String, to spot: Spot) {
@@ -1230,7 +1249,7 @@ final class Community {
     func unblock(_ userID: String) {
         blockedUsers[userID] = nil
         UserDefaults.standard.set(blockedUsers, forKey: Keys.blocked)
-        tileFetched = [:]
+        tiles.reset()
     }
 
     // MARK: - Moderace

@@ -41,6 +41,36 @@
         }
       }
     },
+    "Last map download %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední stažení mapy %@"
+          }
+        }
+      }
+    },
+    "Areas %lld, spots %lld, shown %lld, waiting for approval %lld, blocked %lld, already yours %lld. Community spots on this iPhone: %lld." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oblasti %lld, spotů %lld, ukázáno %lld, čeká na schválení %lld, blokovaných %lld, už tvých %lld. Komunitních spotů v tomhle iPhonu: %lld."
+          }
+        }
+      }
+    },
+    "Download failed: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stažení selhalo: %@"
+          }
+        }
+      }
+    },
     "%@ are going public. Uploading takes a few minutes, keep Spotr open." : {
       "localizations" : {
         "cs" : {

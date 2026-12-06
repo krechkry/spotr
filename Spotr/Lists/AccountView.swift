@@ -41,6 +41,10 @@ struct AccountView: View {
             Section {
                 Toggle("Share new spots anonymously", isOn: $anonymous)
                     .onChange(of: anonymous) { _, value in Community.shared.publishAnonymouslyByDefault = value }
+                if let fetch = Community.shared.lastFetch {
+                    // Diagnostika stahovani komunitnich spotu (od 2026-12-06, Viden): screenshot pomuze najit chybu.
+                    CommunityFetchRow(stats: fetch)
+                }
             } header: {
                 Text("Community")
             } footer: {
@@ -361,3 +365,25 @@ struct AvatarCropper: View {
     }
 }
 
+/// Posledni stazeni komunitnich spotu na mape (menu > Ucet): kolik prislo a proc se nektere neukazaly.
+private struct CommunityFetchRow: View {
+    let stats: FetchStats
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Last map download \(stats.date.formatted(date: .omitted, time: .shortened))")
+                .font(.subheadline)
+            if stats.error.isEmpty {
+                Text("Areas \(stats.tiles), spots \(stats.received), shown \(stats.shown), waiting for approval \(stats.waiting), blocked \(stats.blocked), already yours \(stats.mine). Community spots on this iPhone: \(stats.cached).")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Download failed: \(stats.error)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 2)
+        .textSelection(.enabled)
+    }
+}

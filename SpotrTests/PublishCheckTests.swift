@@ -154,6 +154,42 @@ final class PublishCheckTests: XCTestCase {
         XCTAssertFalse(ReviewRule.releasesWaiting(mode: .unsure, unsurePhotos: 0, wasRejected: false, decision: decided), "rozhodl moderator")
     }
 
+    // MARK: Stahovani dlazdic
+
+    func testTileIsFreshOnlyAfterSuccessfulFetch() {
+        var tracker = TileTracker()
+        let now = Date()
+        let vienna = ["u2ed", "u2ee", "u2e9"]
+        XCTAssertEqual(tracker.stale(vienna, now: now, maxAge: 300, force: false), vienna)
+        tracker.begin(vienna)
+        // Behem stahovani mapa posunuta: stejne dlazdice se nestahuji podruhe, nove ano.
+        XCTAssertEqual(tracker.stale(["u2ed", "u2ef"], now: now, maxAge: 300, force: false), ["u2ef"])
+        tracker.finish(vienna, success: true, now: now)
+        XCTAssertEqual(tracker.stale(vienna, now: now.addingTimeInterval(60), maxAge: 300, force: false), [])
+        XCTAssertEqual(tracker.stale(vienna, now: now.addingTimeInterval(400), maxAge: 300, force: false), vienna, "po 5 minutach znovu")
+    }
+
+    func testFailedFetchIsRetriedOnNextView() {
+        // Driv: dlazdice oznacena jako stazena uz pred stazenim, zrusene stahovani ji nechalo preskakovat.
+        var tracker = TileTracker()
+        let now = Date()
+        tracker.begin(["u2ed"])
+        tracker.finish(["u2ed"], success: false, now: now)
+        XCTAssertEqual(tracker.stale(["u2ed"], now: now, maxAge: 300, force: false), ["u2ed"])
+        XCTAssertTrue(tracker.inFlight.isEmpty)
+    }
+
+    func testForceSkipsOnlyTilesInFlight() {
+        var tracker = TileTracker()
+        let now = Date()
+        tracker.begin(["a"])
+        tracker.finish(["a"], success: true, now: now)
+        tracker.begin(["b"])
+        XCTAssertEqual(tracker.stale(["a", "b"], now: now, maxAge: 300, force: true), ["a"])
+        tracker.reset()
+        XCTAssertEqual(tracker.stale(["a"], now: now, maxAge: 300, force: false), ["a"])
+    }
+
     // MARK: Pomocne
 
     private static func fields(lat: Double, lon: Double) -> PublicSpotFields {
