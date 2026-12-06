@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Fotky v Upravit: filtr a pořadí (2026-12-06, do dalšího buildu)
+- Fotka přidaná v Upravit prochází stejným filtrem jako při přidání spotu. Když nevypadá jako spot (screenshot, jídlo, interiér, lidi, kresba...), appka se hned zeptá: Odebrat fotku, nebo Přidat jen pro mě. Fotka jen pro mě zůstane u spotu, ale do komunity nepůjde, ani u zveřejněného spotu (u fotky je zámeček).
+- Filtr nově pozná i kresbu nebo malbu (třeba kresbu tužkou). Graffiti a malby na zdech spotů dál projdou.
+- Pořadí fotek: podrž fotku a posuň ji doleva nebo doprava, ostatní uhnou. Jde to v Upravit i při přidání spotu. První fotka je titulní (má štítek Titulní) a je první i na kartě, v crew a u zveřejněného spotu v komunitě.
+- Řada fotek jde dál normálně posouvat prstem, křížek na smazání funguje jako dřív, ťuknutí na fotku při přidání ji zvětší.
+
 ## Pozvánka do crew rovnou do appky (2026-12-06, do dalšího buildu)
 - Pozvánka do crew je teď odkaz na malou stránku Spotru s velkým tlačítkem Otevřít ve Spotru. Funguje i z Messengeru a Instagramu, kde se dřív otevřel web iCloudu a muselo se ťukat na Otevřít v prohlížeči.
 - Text zprávy je "Pozvánka do crew ve Spotru" a pod ním odkaz.
