@@ -77,6 +77,22 @@ enum PhotoImport {
         }
         return saved
     }
+
+    #if DEBUG
+    /// Fotky ze slozky na Macu jako by se vybraly (`-editAddPhotos <slozka>`, jen zkouseni v simulatoru).
+    static func save(folder: String) async -> [Saved] {
+        let url = URL(fileURLWithPath: folder)
+        let files = ((try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? [])
+            .filter { ["jpg", "jpeg", "png", "heic"].contains($0.pathExtension.lowercased()) }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        return await Task.detached(priority: .userInitiated) {
+            files.compactMap { file -> Saved? in
+                guard let id = PhotoStore.save(imageAt: file) else { return nil }
+                return Saved(id: id, coordinate: PhotoLocation.coordinate(in: file))
+            }
+        }.value
+    }
+    #endif
 }
 
 /// Otazka "Fotka je odjinud, sedi pin?" (fotka s polohou dal nez 1 km od spotu).

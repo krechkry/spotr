@@ -8,7 +8,7 @@ import CoreLocation
 
 /// Proc fotka nejde do komunity.
 enum PhotoBlockReason: String, Codable, CaseIterable {
-    case screenshot, food, animal, portrait, document, screen, home, flower, people
+    case screenshot, food, animal, portrait, document, screen, home, flower, people, drawing
 
     /// Kratke "proc" k hlasce "Tohle nevypada jako spot".
     var why: String {
@@ -22,6 +22,7 @@ enum PhotoBlockReason: String, Codable, CaseIterable {
         case .home: String(localized: "It looks like the inside of a flat or an office.")
         case .flower: String(localized: "It looks like a flower close-up.")
         case .people: String(localized: "The photo is mostly people. Take a photo of the spot itself.")
+        case .drawing: String(localized: "It looks like a drawing or a painting.")
         }
     }
 }
@@ -88,6 +89,10 @@ enum PhotoCheckRules {
         Group(reason: .screen, labels: ["screenshot", "computer_monitor", "television", "laptop", "computer_keyboard", "videogame"], threshold: 0.6),
         Group(reason: .home, labels: ["living_room", "bedroom", "kitchen_room", "bathroom_room", "dining_room", "bathroom", "kitchen"], threshold: 0.6),
         Group(reason: .flower, labels: ["flower", "flower_arrangement", "bouquet"], threshold: 0.8),
+        // Kresba a malba (od 2026-12-06). Krystof pridal v Upravit kresbu rukou tuzkou: "illustrations" 0,60.
+        // Na 485 fotkach spotu "illustrations" nejvys 0,11 a "painting" 0,22 (oboje u spotu se znakem spotu),
+        // bez znaku spotu nejvys 0,09. Obecne "art" ne: graffiti a malby na zdech spotu daji az 0,93.
+        Group(reason: .drawing, labels: ["illustrations", "painting"], threshold: 0.45),
     ]
 
     /// Stitky, ktere ukazuji na spot. Kdyz nektery z nich ma aspon `rescueThreshold`, fotka projde,

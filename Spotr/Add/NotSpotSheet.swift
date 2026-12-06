@@ -15,25 +15,68 @@ struct PendingNotSpot: Identifiable {
     var isAll: Bool { blocked.count == request.allPhotos.count }
 }
 
+/// Co ukazat v otazce "Tohle nevypada jako spot": pri pridani spotu (`PendingNotSpot`)
+/// nebo u fotky pridane v Upravit (`EditorNotSpot`, od 2026-12-06).
+struct NotSpotContent {
+    /// Nahledy fotek, ktere nevypadaji jako spot (nejvys tri se ukazou).
+    var thumbnails: [UIImage?]
+    var reason: PhotoBlockReason
+    /// Kolik fotek nevypada jako spot.
+    var count: Int
+    /// Vsechny fotky jsou spatne: "Vybrat jinou fotku" misto "Odebrat fotku".
+    var isAll: Bool
+    /// Upravit: jde jen o fotku (spot uz existuje), bez Zrusit, "Odebrat fotku" je nepridat.
+    var isEditing = false
+
+    init(_ pending: PendingNotSpot) {
+        thumbnails = pending.blocked.map(\.photo.thumbnail)
+        reason = pending.blocked.first?.reason ?? .home
+        count = pending.blocked.count
+        isAll = pending.isAll
+    }
+
+    init(editing thumbnails: [UIImage?], reason: PhotoBlockReason) {
+        self.thumbnails = thumbnails
+        self.reason = reason
+        count = thumbnails.count
+        isAll = false
+        isEditing = true
+    }
+}
+
 /// Otazka hned po vyberu fotky: proc to nevypada jako spot a co dal.
 /// Vybrat jinou fotku (vsechny fotky spatne) nebo Odebrat fotku (nektere), Pridat jen pro me, Zrusit.
+/// V Upravit: Odebrat fotku, nebo Pridat jen pro me (fotka zustane u spotu, verejna nebude).
 struct NotSpotSheet: View {
-    let pending: PendingNotSpot
+    let content: NotSpotContent
     /// Vybrat jinou fotku / odebrat ty, co nevypadaji jako spot.
     var onReplace: () -> Void
-    /// Pridat jen pro me: pridavaci okno s Nesdilet verejne.
+    /// Pridat jen pro me: pridavaci okno s Nesdilet verejne (v Upravit fotka jen pro me).
     var onKeepPrivate: () -> Void
-    var onCancel: () -> Void
+    var onCancel: () -> Void = {}
 
-    private var reason: PhotoBlockReason { pending.blocked.first?.reason ?? .home }
+    init(pending: PendingNotSpot, onReplace: @escaping () -> Void, onKeepPrivate: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        content = NotSpotContent(pending)
+        self.onReplace = onReplace
+        self.onKeepPrivate = onKeepPrivate
+        self.onCancel = onCancel
+    }
+
+    init(content: NotSpotContent, onReplace: @escaping () -> Void, onKeepPrivate: @escaping () -> Void) {
+        self.content = content
+        self.onReplace = onReplace
+        self.onKeepPrivate = onKeepPrivate
+    }
+
+    private var reason: PhotoBlockReason { content.reason }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .top, spacing: 14) {
                 thumbnails
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(pending.blocked.count > 1 && !pending.isAll
-                         ? Loc.string("\(CountText.photos(pending.blocked.count)) don't look like a spot")
+                    Text(content.count > 1 && !content.isAll
+                         ? Loc.string("\(CountText.photos(content.count)) don't look like a spot")
                          : String(localized: "This doesn't look like a spot"))
                         .font(.title3.weight(.heavy))
                         .fixedSize(horizontal: false, vertical: true)
@@ -45,8 +88,8 @@ struct NotSpotSheet: View {
             }
             VStack(spacing: 10) {
                 Button(action: onReplace) {
-                    Label(pending.isAll ? "Choose another photo" : pending.blocked.count == 1 ? "Remove the photo" : "Remove those photos",
-                          systemImage: pending.isAll ? "photo.on.rectangle.angled" : "minus.circle")
+                    Label(content.isAll ? "Choose another photo" : content.count == 1 ? "Remove the photo" : "Remove those photos",
+                          systemImage: content.isAll ? "photo.on.rectangle.angled" : "minus.circle")
                         .frame(maxWidth: .infinity)
                         .frame(height: 50)
                         .foregroundStyle(.white)
@@ -59,14 +102,24 @@ struct NotSpotSheet: View {
                         .foregroundStyle(Color.accentColor)
                         .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                Text("Just for you, won't be public")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity)
-                Button("Cancel", role: .cancel, action: onCancel)
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 36)
+                Group {
+                    if content.isEditing {
+                        Text(content.count == 1 ? "The photo stays with the spot just for you, it won't be public"
+                                                : "The photos stay with the spot just for you, they won't be public")
+                    } else {
+                        Text("Just for you, won't be public")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                if !content.isEditing {
+                    Button("Cancel", role: .cancel, action: onCancel)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                }
             }
             .font(.headline.weight(.bold))
             .buttonStyle(.plain)
@@ -92,9 +145,9 @@ struct NotSpotSheet: View {
     /// Nahled fotek, ktere nevypadaji jako spot (nejvys tri pres sebe).
     private var thumbnails: some View {
         ZStack {
-            ForEach(Array(pending.blocked.prefix(3).enumerated().reversed()), id: \.offset) { i, item in
+            ForEach(Array(content.thumbnails.prefix(3).enumerated().reversed()), id: \.offset) { i, thumbnail in
                 Group {
-                    if let image = item.photo.thumbnail {
+                    if let image = thumbnail {
                         Image(uiImage: image).resizable().scaledToFill()
                     } else {
                         Color(uiColor: .tertiarySystemFill)

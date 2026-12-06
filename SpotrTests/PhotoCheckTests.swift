@@ -217,6 +217,16 @@ final class PhotoCheckTests: XCTestCase {
         XCTAssertEqual(PhotoCheckRules.decide(labels: ["stairs": 0.76, "structure": 0.77], textArea: 0.3), .ok)
     }
 
+    func testDrawingIsBlocked() {
+        // Kresba tuzkou z Upravit (2026-12-06, Vision na Macu): art a illustrations 0,60.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["art": 0.6, "illustrations": 0.6, "document": 0.04]), .blocked(.drawing))
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["painting": 0.7]), .blocked(.drawing))
+        // Malby a graffiti na spotech: "art" az 0,93, illustrations a painting nejvys 0,22.
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["art": 0.76, "outdoor": 0.97, "painting": 0.09]), .ok)
+        XCTAssertEqual(PhotoCheckRules.decide(labels: ["art": 0.3, "painting": 0.22, "stairs": 0.7]), .ok)
+        XCTAssertEqual(PhotoVerdict(code: "drawing"), .blocked(.drawing))
+    }
+
     // MARK: Overeno na miste
 
     private let pin = CLLocationCoordinate2D(latitude: 50.08576, longitude: 14.31044)

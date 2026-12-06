@@ -3842,6 +3842,16 @@
         }
       }
     },
+    "It looks like a drawing or a painting." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypadá to jako kresba nebo malba."
+          }
+        }
+      }
+    },
     "Map" : {
       "localizations" : {
         "cs" : {
@@ -4388,6 +4398,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import je smazaný."
+          }
+        }
+      }
+    },
+    "The photo stays with the spot just for you, it won't be public" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka zůstane u spotu jen pro tebe, nebude veřejná"
+          }
+        }
+      }
+    },
+    "The photos stay with the spot just for you, they won't be public" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky zůstanou u spotu jen pro tebe, nebudou veřejné"
           }
         }
       }

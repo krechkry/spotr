@@ -34,6 +34,10 @@ struct SpotEditor: View {
     /// Zelene "Zverejnit pro komunitu" dole: okno Zverejnit (anonymne, fotky) a predtim pravidla.
     @State private var isPublishing = false
     @State private var isAskingRulesToShare = false
+    /// Nova fotka nevypada jako spot (od 2026-12-06): otazka Odebrat fotku / Pridat jen pro me.
+    @State private var notSpot: EditorNotSpot?
+    /// Fotky "jen pro me" z teto upravy: pri Ulozit k `Spot.privatePhotoIDs`.
+    @State private var keptPrivateIDs: [String] = []
 
     init(spot: Spot, onDelete: @escaping () -> Void) {
         self.spot = spot
@@ -187,22 +191,26 @@ struct SpotEditor: View {
             guard !items.isEmpty else { return }
             pickerItems = []
             isSavingPhotos = true
-            Task {
-                let saved = await PhotoImport.saveWithLocation(items)
-                let ids = saved.map(\.id)
-                addedPhotoIDs.append(contentsOf: ids)
-                draft.photoIDs.append(contentsOf: ids)
-                isSavingPhotos = false
-                // Fotka s polohou: u spotu = Overeno na miste, daleko = zeptat se, jestli sedi pin.
-                let pin = movedTo ?? spot.coordinate
-                let located = saved.map(\.coordinate)
-                if OnSiteCheck.isVerified(photos: located, pin: pin) {
-                    becameVerified = true
-                } else if let far = OnSiteCheck.farPhoto(photos: located, pin: pin) {
-                    farQuestion = FarPhotoQuestion(coordinate: far)
-                }
+            Task { await checkAdded(await PhotoImport.saveWithLocation(items)) }
+        }
+        // Nova fotka nevypada jako spot: stejna otazka jako pri pridani spotu (od 2026-12-06).
+        .sheet(item: $notSpot) { question in
+            NotSpotSheet(content: question.content) {
+                answerNotSpot(question, keepPrivate: false)
+            } onKeepPrivate: {
+                answerNotSpot(question, keepPrivate: true)
             }
         }
+        #if DEBUG
+        // `-editAddPhotos <slozka>`: fotky ze slozky na Macu jako by se vybraly (s `-editNotSpot` vsechny "nevypada jako spot").
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-editAddPhotos"), i + 1 < args.count else { return }
+            try? await Task.sleep(for: .seconds(1))
+            isSavingPhotos = true
+            await checkAdded(await PhotoImport.save(folder: args[i + 1]))
+        }
+        #endif
         .sheet(isPresented: $isAskingRules, onDismiss: {
             guard !Community.shared.rulesAccepted, !didFinish else { return }
             skipRules = true
@@ -251,6 +259,54 @@ struct SpotEditor: View {
 
     private var trimmedName: String { draft.name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    // MARK: Nove fotky: filtr a poloha (od 2026-12-06)
+
+    /// Nove ulozene fotky projdou filtrem fotek. Co nevypada jako spot, ceka na odpoved, zbytek jde rovnou do upravy.
+    private func checkAdded(_ saved: [PhotoImport.Saved]) async {
+        addedPhotoIDs.append(contentsOf: saved.map(\.id))
+        var blocked: [(id: String, reason: PhotoBlockReason)] = []
+        if EditorPhotoRule.shouldAsk(isCommunity: spot.isCommunity, inCrew: !spot.zoneName.isEmpty) {
+            for photo in saved {
+                if let reason = await PhotoGate.verdict(for: photo.id).reason { blocked.append((photo.id, reason)) }
+            }
+            #if DEBUG
+            // `-editNotSpot`: kazda nova fotka "nevypada jako spot" (Vision v simulatoru nefunguje).
+            if ProcessInfo.processInfo.arguments.contains("-editNotSpot") { blocked = saved.map { ($0.id, .drawing) } }
+            #endif
+        }
+        isSavingPhotos = false
+        if blocked.isEmpty {
+            draft.photoIDs.append(contentsOf: saved.map(\.id))
+            checkLocation(saved)
+        } else {
+            notSpot = EditorNotSpot(saved: saved, blocked: blocked)
+        }
+    }
+
+    /// Odpoved na "Tohle nevypada jako spot": Odebrat fotku (soubory pryc), nebo Pridat jen pro me.
+    private func answerNotSpot(_ question: EditorNotSpot, keepPrivate: Bool) {
+        notSpot = nil
+        let outcome = EditorPhotoRule.resolve(saved: question.saved.map(\.id), blocked: Set(question.blocked.map(\.id)), keepPrivate: keepPrivate)
+        PhotoStore.delete(outcome.discarded)
+        addedPhotoIDs.removeAll { outcome.discarded.contains($0) }
+        keptPrivateIDs.append(contentsOf: outcome.keptPrivate)
+        withAnimation { draft.photoIDs.append(contentsOf: outcome.added) }
+        // Overeno na miste jen podle fotek, ktere filtrem prosly (jako pri pridani spotu).
+        let passing = question.saved.filter { photo in !question.blocked.contains { $0.id == photo.id } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { checkLocation(passing) }
+    }
+
+    /// Fotka s polohou: u spotu = Overeno na miste, daleko = zeptat se, jestli sedi pin.
+    private func checkLocation(_ saved: [PhotoImport.Saved]) {
+        let pin = movedTo ?? spot.coordinate
+        let located = saved.map(\.coordinate)
+        if OnSiteCheck.isVerified(photos: located, pin: pin) {
+            becameVerified = true
+        } else if let far = OnSiteCheck.farPhoto(photos: located, pin: pin) {
+            farQuestion = FarPhotoQuestion(coordinate: far)
+        }
+    }
+
     private var extraTypesSummary: String {
         let names = draft.extraTypes.filter { $0 != draft.type }.map(\.name)
         return names.isEmpty ? String(localized: "None") : names.joined(separator: ", ")
@@ -292,6 +348,10 @@ struct SpotEditor: View {
         spot.bestTimeTags = draft.bestTimeTags
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
         spot.photoIDs = draft.photoIDs
+        // Fotky "jen pro me" (nevypadaji jako spot): do komunity nepujdou ani u zverejneneho spotu.
+        let privatePhotos = EditorPhotoRule.privatePhotos(existing: spot.privatePhotoIDs, keptPrivate: keptPrivateIDs, photoIDs: draft.photoIDs)
+        if privatePhotos != spot.privatePhotoIDs { spot.privatePhotoIDs = privatePhotos }
+        keptPrivateIDs = []
         if let movedTo {
             // Velky posun rusi "Overeno na miste" (fotka uz nemusi byt od noveho mista), nova fotka u spotu ho vrati.
             spot.verifiedOnSite = PinMoveRule.keepsVerified(wasVerified: spot.verifiedOnSite, from: spot.coordinate, to: movedTo)

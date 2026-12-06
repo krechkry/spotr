@@ -19,7 +19,7 @@ enum PhotoFacts {
     }
 
     /// Verze pravidel: po zmene prahu se fotky zkontroluji znovu.
-    static let rulesVersion = 4
+    static let rulesVersion = 5
 
     private static let lock = NSLock()
     private static let file = PhotoStore.folder.appendingPathComponent("photo-facts.json")
