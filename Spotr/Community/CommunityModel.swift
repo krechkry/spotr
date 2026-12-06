@@ -517,3 +517,80 @@ struct PublishRound {
         pushed[key] = old + uploaded.filter { !old.contains($0) }
     }
 }
+
+// MARK: - Kontrola mych verejnych spotu (od 2026-12-06, Viden)
+
+/// Jak vypada muj zverejneny spot ve verejne databazi a co je potreba opravit. Kamos zverejnil pres
+/// 150 spotu z importu najednou a ostatni jich videli jen par. Autor si proto pri spusteni sam
+/// zkontroluje, ze kazdy jeho verejny spot ve verejne databazi je, lezi ve spravne dlazdici a ma fotky.
+/// Co nesedi, nahraje znovu (bez akce jezdce, staci novy build).
+enum PublishCheck {
+    /// Zaznam `PublicSpot` ze serveru, jen pole pro kontrolu.
+    struct Server: Equatable {
+        var geohash: String?
+        var latitude: Double?
+        var longitude: Double?
+        var photoIDs: [String] = []
+    }
+
+    struct Repair: Equatable {
+        /// Zaznam spotu nahrat znovu (chybi, spatna dlazdice nebo poloha, bez fotek).
+        var record = false
+        /// Zverejnene fotky, ktere ve verejne databazi nejsou: nahrat znovu.
+        var photos: [String] = []
+
+        var isNeeded: Bool { record || !photos.isEmpty }
+    }
+
+    /// Poloha se bere jako stejna do zhruba 1 m (otisk zaokrouhluje na 7 desetinnych mist).
+    static let locationTolerance = 0.00001
+
+    /// Co opravit u jednoho spotu.
+    /// - Parameters:
+    ///   - published: fotky, ktere telefon povazuje za nahrane (`Spot.publishedPhotoIDs`).
+    ///   - server: zaznam spotu ze serveru, nil = neni (nikdy se nenahral nebo zmizel).
+    ///   - existingPhotos: ktere z `published` ve verejne databazi opravdu jsou.
+    static func repair(latitude: Double, longitude: Double, published: [String], server: Server?, existingPhotos: Set<String>) -> Repair {
+        var result = Repair()
+        result.photos = published.filter { !existingPhotos.contains($0) }
+        guard let server else {
+            result.record = true
+            return result
+        }
+        let tile = Geohash.encode(latitude: latitude, longitude: longitude)
+        if server.geohash != tile { result.record = true }
+        if let lat = server.latitude, let lon = server.longitude {
+            if abs(lat - latitude) > locationTolerance || abs(lon - longitude) > locationTolerance { result.record = true }
+        } else {
+            result.record = true
+        }
+        // Telefon ma fotky nahrane, ale zaznam spotu je nezna (zaznam bez fotek ostatni vidi bez obrazku).
+        if !published.isEmpty && server.photoIDs.isEmpty { result.record = true }
+        if !result.photos.isEmpty { result.record = true }
+        return result
+    }
+
+    /// Kontrola jednou za spusteni, nejvic tolik spotu na jeden dotaz.
+    static let chunk = 100
+
+    /// Rozdeli id na davky pro dotaz `records(for:)`.
+    static func chunks<T>(_ items: [T], size: Int = chunk) -> [[T]] {
+        stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
+    }
+}
+
+/// Planovani kola zverejnovani (od 2026-12-06, Viden). Kazde ulozeni v telefonu planuje nove kolo.
+/// Bezici kolo se nesmi prerusit: driv se zrusilo a vsechno nahravani v nem selhalo. U 150 spotu
+/// z importu (fotky se stahuji na pozadi a kazda se uklada) se kolo nikdy nedokoncilo.
+enum PublishSchedule {
+    enum Action: Equatable {
+        /// Kolo bezi: po nem probehne jeste jedno.
+        case runAgainAfter
+        /// Zadne kolo nebezi: naplanovat (driv naplanovane, jeste nespustene, se nahradi).
+        case schedule
+    }
+
+    static func action(isRunning: Bool) -> Action {
+        isRunning ? .runAgainAfter : .schedule
+    }
+}

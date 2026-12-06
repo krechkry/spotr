@@ -1,0 +1,136 @@
+import XCTest
+import CloudKit
+@testable import Spotr
+
+/// Verejne spoty po hromadnem zverejneni z importu (od 2026-12-06, Viden: kamos zverejnil pres 150 spotu,
+/// ostatni videli jen par).
+final class PublishCheckTests: XCTestCase {
+
+    /// 160 vymyslenych spotu rozhazenych po Vidni (jako import mapy), deterministicky.
+    private func viennaSpots(_ count: Int = 160) -> [(lat: Double, lon: Double)] {
+        (0..<count).map { i in
+            let lat = 48.12 + Double((i * 37) % 100) / 100 * 0.22
+            let lon = 16.20 + Double((i * 53) % 100) / 100 * 0.38
+            return (lat, lon)
+        }
+    }
+
+    // MARK: Stazeni po dlazdicich
+
+    func testAllImportedSpotsAreInTilesOfTheMapView() {
+        // Krystofuv vyrez Vidne ze screenshotu (cele mesto) i pohled na jednu ctvrt.
+        let city = Geohash.tiles(minLat: 48.05, maxLat: 48.40, minLon: 16.10, maxLon: 16.70)
+        XCTAssertNotNil(city, "cela Viden se musi stahovat, ne jen po priblizeni")
+        let tiles = Set(city ?? [])
+        for spot in viennaSpots() {
+            let fields = Self.fields(lat: spot.lat, lon: spot.lon)
+            XCTAssertTrue(tiles.contains(fields.geohash), "spot \(spot) je mimo stazene dlazdice")
+        }
+    }
+
+    func testRecordWrittenFromImportedSpotKeepsTileAndLocation() {
+        for spot in viennaSpots(20) {
+            let fields = Self.fields(lat: spot.lat, lon: spot.lon)
+            let record = CKRecord(recordType: PublicRecord.spot, recordID: CKRecord.ID(recordName: PublicRecord.spotName(UUID())))
+            fields.write(to: record)
+            XCTAssertEqual(record["geohash"] as? String, Geohash.encode(latitude: spot.lat, longitude: spot.lon))
+            XCTAssertEqual(record["geohash"] as? String, PublicSpotFields(record: record).geohash)
+            XCTAssertNil(record["review"], "bez cekani na moderatora se pole review nezapisuje")
+            XCTAssertFalse(ReviewRule.isWaiting(review: PublicSpotFields(record: record).reviewState, decision: nil),
+                           "hotovy spot z importu ostatni vidi hned")
+        }
+    }
+
+    // MARK: Kontrola u autora
+
+    func testMissingRecordIsUploadedAgain() {
+        let fix = PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: nil, existingPhotos: ["a"])
+        XCTAssertTrue(fix.record)
+        XCTAssertEqual(fix.photos, [])
+    }
+
+    func testCorrectRecordNeedsNothing() {
+        let server = PublishCheck.Server(geohash: Geohash.encode(latitude: 48.2, longitude: 16.37), latitude: 48.2, longitude: 16.37, photoIDs: ["a", "b"])
+        let fix = PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a", "b"], server: server, existingPhotos: ["a", "b"])
+        XCTAssertFalse(fix.isNeeded)
+    }
+
+    func testWrongOrMissingTileIsFixed() {
+        let wrong = PublishCheck.Server(geohash: "s000", latitude: 48.2, longitude: 16.37, photoIDs: ["a"])
+        XCTAssertTrue(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: wrong, existingPhotos: ["a"]).record)
+        let empty = PublishCheck.Server(geohash: nil, latitude: 48.2, longitude: 16.37, photoIDs: ["a"])
+        XCTAssertTrue(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: empty, existingPhotos: ["a"]).record)
+        let tooShort = PublishCheck.Server(geohash: "u2e", latitude: 48.2, longitude: 16.37, photoIDs: ["a"])
+        XCTAssertTrue(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: tooShort, existingPhotos: ["a"]).record)
+    }
+
+    func testMovedOrMissingLocationIsFixed() {
+        let tile = Geohash.encode(latitude: 48.2, longitude: 16.37)
+        let moved = PublishCheck.Server(geohash: tile, latitude: 48.21, longitude: 16.37, photoIDs: ["a"])
+        XCTAssertTrue(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: moved, existingPhotos: ["a"]).record)
+        let noLocation = PublishCheck.Server(geohash: tile, latitude: nil, longitude: nil, photoIDs: ["a"])
+        XCTAssertTrue(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: noLocation, existingPhotos: ["a"]).record)
+        let rounding = PublishCheck.Server(geohash: tile, latitude: 48.2000000004, longitude: 16.3699999996, photoIDs: ["a"])
+        XCTAssertFalse(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: rounding, existingPhotos: ["a"]).isNeeded,
+                       "zaokrouhleni v iCloudu neni chyba")
+    }
+
+    func testRecordWithoutPhotosOrMissingPhotoIsUploadedAgain() {
+        let tile = Geohash.encode(latitude: 48.2, longitude: 16.37)
+        let bare = PublishCheck.Server(geohash: tile, latitude: 48.2, longitude: 16.37, photoIDs: [])
+        XCTAssertTrue(PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a"], server: bare, existingPhotos: ["a"]).record)
+        let full = PublishCheck.Server(geohash: tile, latitude: 48.2, longitude: 16.37, photoIDs: ["a", "b"])
+        let fix = PublishCheck.repair(latitude: 48.2, longitude: 16.37, published: ["a", "b"], server: full, existingPhotos: ["a"])
+        XCTAssertEqual(fix.photos, ["b"], "chybejici fotka se nahraje znovu")
+        XCTAssertTrue(fix.record)
+    }
+
+    func testBatchOfImportedSpotsOnlyBrokenOnesAreRepaired() {
+        // 160 spotu z importu: kazdy desaty se nenahral, kazdy patnacty ma zaznam bez fotek.
+        var repaired = 0
+        var expected = 0
+        for (i, spot) in viennaSpots().enumerated() {
+            let photos = ["p\(i)"]
+            var server: PublishCheck.Server? = PublishCheck.Server(geohash: Geohash.encode(latitude: spot.lat, longitude: spot.lon),
+                                                                    latitude: spot.lat, longitude: spot.lon, photoIDs: photos)
+            if i % 10 == 0 { server = nil }
+            else if i % 15 == 0 { server?.photoIDs = [] }
+            if server == nil || server?.photoIDs.isEmpty == true { expected += 1 }
+            if PublishCheck.repair(latitude: spot.lat, longitude: spot.lon, published: photos, server: server, existingPhotos: Set(photos)).isNeeded {
+                repaired += 1
+            }
+        }
+        XCTAssertEqual(repaired, expected)
+        XCTAssertGreaterThan(repaired, 0)
+    }
+
+    func testChunksForQueries() {
+        let ids = Array(0..<250)
+        let chunks = PublishCheck.chunks(ids)
+        XCTAssertEqual(chunks.map(\.count), [100, 100, 50])
+        XCTAssertEqual(chunks.flatMap { $0 }, ids)
+        XCTAssertEqual(PublishCheck.chunks([Int]()).count, 0)
+    }
+
+    // MARK: Kolo zverejnovani
+
+    func testRunningRoundIsNotCancelledBySave() {
+        // Pri importu se kazda stazena fotka uklada: bezici nahravani se nesmi zrusit, jen pustit znovu.
+        XCTAssertEqual(PublishSchedule.action(isRunning: true), .runAgainAfter)
+        XCTAssertEqual(PublishSchedule.action(isRunning: false), .schedule)
+    }
+
+    // MARK: Pomocne
+
+    private static func fields(lat: Double, lon: Double) -> PublicSpotFields {
+        var fields = PublicSpotFields()
+        fields.name = "Rail"
+        fields.typeRaw = SpotType.allCases.first?.rawValue ?? ""
+        fields.photoIDs = ["photo"]
+        fields.latitude = lat
+        fields.longitude = lon
+        fields.authorID = "_friend"
+        fields.authorName = "Kamos"
+        return fields
+    }
+}

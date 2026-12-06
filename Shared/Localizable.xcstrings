@@ -41,6 +41,16 @@
         }
       }
     },
+    "%@ are going public. Uploading takes a few minutes, keep Spotr open." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejňuje se: %@. Nahrání chvíli trvá, nech Spotr otevřený."
+          }
+        }
+      }
+    },
     "%@ are public now." : {
       "localizations" : {
         "cs" : {

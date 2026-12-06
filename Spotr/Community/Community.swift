@@ -165,6 +165,8 @@ final class Community {
             schedulePublishSync()
             // Fotky zverejnene pred rozmazanim obliceju: jednou znovu nahrat rozmazane.
             await reblurOldPublicPhotos()
+            // Moje verejne spoty, ktere ve verejne databazi chybi nebo nesedi: nahrat znovu (Viden, 2026-12-06).
+            await checkPublishedSpots()
             // Moje zapisy street knowledge u cizich spotu (z jineho telefonu) a pocty pro odznaky.
             await restoreMyPublicKnowledge()
         }
@@ -251,7 +253,9 @@ final class Community {
             let fields = PublicSpotFields(record: record)
             let creator = Self.creatorID(record, me: myID)
             // Ceka na moderatora: ostatni ho nevidi (ani z mezipameti, uklidi se nize jako nevideny).
-            if creator != myID, !approvedByVotes.contains(id), ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString]) { continue }
+            let waiting = creator != myID && !approvedByVotes.contains(id)
+                && ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString])
+            if waiting { continue }
             seen.insert(id)
             if let existing = local[id], !existing.isCommunity { continue } // muj nebo crew spot, mam ho
             if blockedUsers[creator] != nil { continue }
@@ -431,7 +435,9 @@ final class Community {
         if published > 0 {
             notice = published == 1
                 ? String(localized: "The spot is public now.")
-                : String(localized: "\(CountText.spots(published)) are public now.")
+                // Vic spotu se nahrava i minuty (filtr fotek, rozmazani, nahrani). Driv appka hlasila "jsou verejne"
+                // hned, i kdyz se ve verejne databazi jeste nic nebylo (Viden, 2026-12-06).
+                : String(localized: "\(CountText.spots(published)) are going public. Uploading takes a few minutes, keep Spotr open.")
         } else if explain, let first = blocked.first {
             notice = PhotoGate.notice([first], keptLocally: true) + " " + String(localized: "Add a real photo of the spot and it goes public.")
         }
@@ -493,6 +499,11 @@ final class Community {
 
     func schedulePublishSync(delay: Double = 1.5) {
         guard database != nil, !myID.isEmpty else { return }
+        // Bezici kolo se neprerusuje (`PublishSchedule`), jen se po nem pusti dalsi.
+        if PublishSchedule.action(isRunning: isPublishing) == .runAgainAfter {
+            publishAgain = true
+            return
+        }
         publishTask?.cancel()
         publishTask = Task {
             try? await Task.sleep(for: .seconds(delay))
@@ -719,6 +730,75 @@ final class Community {
         }
         if !failed { UserDefaults.standard.set(true, forKey: Keys.reblurDone) }
         print("Community: re-blurred \(redone) public photos\(failed ? ", some will retry" : "")")
+    }
+
+    // MARK: - Kontrola mych verejnych spotu (od 2026-12-06, Viden)
+
+    /// Pri kazdem spusteni: moje zverejnene spoty, ktere telefon povazuje za nahrane, porovna se zaznamy
+    /// ve verejne databazi (`PublishCheck`). Chybejici spot nebo fotka, spatna dlazdice nebo poloha:
+    /// otisk se smaze a dalsi kolo zverejnovani spot nahraje znovu. Bez site nic, zkusi se pristi spusteni.
+    func checkPublishedSpots() async {
+        guard let database, let context, !myID.isEmpty else { return }
+        struct Local {
+            let id: UUID
+            let latitude: Double
+            let longitude: Double
+            let published: [String]
+        }
+        // Hodnoty, ne zive objekty: dotazy cekaji a spot se mezitim muze smazat (`ModelContext.liveSpot`).
+        let locals = ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
+            .filter { $0.isPublished && !$0.publicFingerprint.isEmpty }
+            .map { Local(id: $0.id, latitude: $0.latitude, longitude: $0.longitude, published: $0.publishedPhotoIDs) }
+        guard !locals.isEmpty else { return }
+
+        var servers: [UUID: PublishCheck.Server] = [:]
+        var answered = Set<UUID>()
+        for chunk in PublishCheck.chunks(locals) {
+            let ids = chunk.map { CKRecord.ID(recordName: PublicRecord.spotName($0.id)) }
+            guard let results = try? await database.records(for: ids, desiredKeys: ["geohash", "location", "photoIDs"]) else {
+                print("Community: published check skipped (offline)")
+                return
+            }
+            for (local, recordID) in zip(chunk, ids) {
+                switch results[recordID] {
+                case .success(let record)?:
+                    let location = record["location"] as? CLLocation
+                    servers[local.id] = PublishCheck.Server(geohash: record["geohash"] as? String,
+                                                            latitude: location?.coordinate.latitude, longitude: location?.coordinate.longitude,
+                                                            photoIDs: record["photoIDs"] as? [String] ?? [])
+                    answered.insert(local.id)
+                case .failure(let error)? where (error as? CKError)?.code == .unknownItem:
+                    answered.insert(local.id) // zaznam neni
+                default:
+                    break // nejista odpoved: nechat byt
+                }
+            }
+        }
+
+        // Zverejnene fotky: ktere ve verejne databazi opravdu jsou (jen id, bez stahovani obrazku).
+        var existing = Set<String>()
+        for chunk in PublishCheck.chunks(locals.flatMap(\.published)) {
+            let ids = chunk.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) }
+            guard let results = try? await database.records(for: ids, desiredKeys: ["spotID"]) else { return }
+            for (photo, recordID) in zip(chunk, ids) {
+                if case .failure(let error)? = results[recordID], (error as? CKError)?.code == .unknownItem { continue }
+                existing.insert(photo) // je tam, nebo nejista odpoved (radsi nenahravat znovu)
+            }
+        }
+
+        var repaired = 0
+        for local in locals where answered.contains(local.id) {
+            let fix = PublishCheck.repair(latitude: local.latitude, longitude: local.longitude, published: local.published,
+                                          server: servers[local.id], existingPhotos: existing)
+            guard fix.isNeeded, let spot = context.liveSpot(local.id), spot.isPublished else { continue }
+            spot.publicFingerprint = ""
+            spot.publishedPhotoIDs.removeAll { fix.photos.contains($0) }
+            repaired += 1
+        }
+        print("Community: checked \(locals.count) public spots, \(repaired) to upload again")
+        guard repaired > 0 else { return }
+        try? context.save()
+        schedulePublishSync(delay: 0)
     }
 
     /// Ukazana fotka mojeho zverejneneho spotu nema v telefonu verejnou kopii (zverejneno z jineho telefonu,

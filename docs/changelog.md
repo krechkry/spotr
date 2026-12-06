@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Veřejné spoty po hromadném zveřejnění (do dalšího buildu, 2026-12-06)
+- Zveřejnění hodně spotů najednou (třeba přes 150 z importu) se už nepřeruší. Dřív každé uložení v telefonu (stažená fotka z importu, posun mapy) zastavilo rozběhnuté nahrávání a začalo znovu od začátku, takže se veliká dávka nahrávala dlouho nebo napůl.
+- Po Zveřejnit u víc spotů appka píše "Zveřejňuje se: N spotů. Nahrání chvíli trvá, nech Spotr otevřený." Dřív hned hlásila, že jsou veřejné, i když se teprve nahrávaly.
+- Při každém spuštění si appka sama zkontroluje tvoje veřejné spoty v komunitě. Spot, který tam chybí, leží ve špatném místě mapy nebo nemá fotky, nahraje znovu. Nic nemusíš dělat, stačí nový build.
+
 ## Oslava moderátora (build 31, 2026-12-06)
 - Když poprvé získáš Moderaci (LVL 21, nebo role Moderátor), vyskočí okno s animovaným podáním rukou a confetti: "Gratulky, stal ses moderátorem!". Pod tím, co teď můžeš: schvalovat nové a sporné spoty swipem a že ti přijdou upozornění na spoty ke schválení. S rolí Moderátor navíc nahlášené spoty a fotky.
 - Tlačítko Otevřít moderaci tě vezme rovnou do menu na stránku Moderace. Později okno jen zavře.
