@@ -99,6 +99,9 @@ struct ContentView: View {
             if url.isFileURL {
                 // "Otevrit ve Spotr" ze Souboru nebo z jine appky
                 startImport(file: url)
+            } else if CrewInvite.isAppLink(url) {
+                // Pozvanka do crew ze stranky Spotru (`spotr://crew?share=<kod>`, od 2026-12-06).
+                CloudSync.shared.acceptInvite(code: CrewInvite.code(fromAppLink: url))
             } else if url.scheme == SharedInbox.openURL.scheme {
                 takeSharedPhoto()
             }
@@ -185,7 +188,7 @@ struct ContentView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: searchHit)
         .overlay(alignment: .top) { topBar }
-        .modifier(CrewEvents(lists: lists, crews: crews, filter: $filter, showToast: showToast, showList: showList, showCrew: showCrew))
+        .modifier(CrewEvents(lists: lists, crews: crews, filter: $filter, showToast: showToast))
         .onChange(of: filter) { _, newValue in newValue.save() }
         // Oznameni odznaku a levelu pocka, az dojede pridavani spotu (at nebrzdi praci).
         .onChange(of: isAddingSpot, initial: true) { _, busy in BadgeTracker.shared.isBusy = busy }
@@ -400,6 +403,16 @@ struct ContentView: View {
         // `-openFilter` otevre filtr, `-openMenu` burger menu, `-addSpot` otevre pridani spotu bez fotky, `-importSpots` import, `-importURL <odkaz>`
         // a `-importFile <cesta>` rovnou nactou odkaz nebo soubor, `-addPhotos <slozka>` vezme vsechny fotky ze slozky.
         let args = ProcessInfo.processInfo.arguments
+        // `-crewWelcome <nazev>`: okno "Jsi clenem crew ..." jako po prijeti pozvanky.
+        if let i = args.firstIndex(of: "-crewWelcome") {
+            let name = i + 1 < args.count && !args[i + 1].hasPrefix("-") ? args[i + 1] : ""
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { CloudSync.shared.welcomeCrew = name }
+        }
+        // `-openURL <odkaz>`: appka si po chvili sama otevre odkaz (treba `spotr://crew?share=...`),
+        // stejnou cestou jako z prohlizece, ale bez systemove otazky "Otevrit ve Spotr?" ze `simctl openurl`.
+        if let i = args.firstIndex(of: "-openURL"), i + 1 < args.count, let url = URL(string: args[i + 1]) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { UIApplication.shared.open(url) }
+        }
         // `-mapStandard`, `-mapSatellite`, `-mapElevation`: podklad mapy. `-map3D`: mapa se po chvili sama sklopi do 3D.
         if args.contains("-mapStandard") { mapStyleRaw = MapStyle.standard.rawValue }
         if args.contains("-mapSatellite") { mapStyleRaw = MapStyle.satellite.rawValue }
@@ -1347,8 +1360,6 @@ private struct CrewEvents: ViewModifier {
     let crews: [SpotCrew]
     @Binding var filter: SpotFilter
     var showToast: (String) -> Void
-    var showList: (UUID) -> Void
-    var showCrew: (UUID) -> Void
 
     func body(content: Content) -> some View {
         content
@@ -1364,15 +1375,12 @@ private struct CrewEvents: ViewModifier {
                 Community.shared.notice = nil
                 showToast(notice)
             }
-            // Prave prijata pozvanka do crew: crew rovnou na mape.
-            .onChange(of: CloudSync.shared.joinedZoneName) { _, zone in
-                guard let zone else { return }
-                CloudSync.shared.joinedZoneName = nil
-                if let crew = crews.first(where: { $0.zoneName == zone }) {
-                    showCrew(crew.id)
-                } else if let list = lists.first(where: { $0.zoneName == zone }) {
-                    showList(list.id)
-                }
+            // Prave prijata pozvanka do crew: okno "Jsi clenem crew ..." (od 2026-12-06).
+            // Filtr crew na mape se schvalne nezapina, jezdec si crew na mape ukaze sam.
+            .onChange(of: CloudSync.shared.welcomeCrew) { _, name in
+                guard let name else { return }
+                CloudSync.shared.welcomeCrew = nil
+                CrewWelcomeWindow.show(crewName: name)
             }
             // Vybrany seznam zmizel (smazany, opusteny crew): filtr podle nej pryc.
             .onChange(of: lists.map(\.id)) { _, ids in

@@ -42,8 +42,9 @@ final class CloudSync: CKSyncEngineDelegate {
     private(set) var isJoining = false
     /// Hlaska pro uzivatele (pripojeni do crew apod.), zobrazi ji mapa.
     var notice: String?
-    /// Zona crew seznamu, do ktereho jsem se prave pridal (mapa ho ukaze).
-    var joinedZoneName: String?
+    /// Crew, do ktere jsem se prave pridal: mapa ukaze okno "Jsi clenem crew ..." (od 2026-12-06).
+    /// Prazdny text = crew bez nazvu. Filtr crew se sam nezapina.
+    var welcomeCrew: String?
 
     var isActive: Bool {
         switch status {
@@ -1150,19 +1151,67 @@ final class CloudSync: CKSyncEngineDelegate {
             notice = String(localized: "This is your own crew.")
             return
         }
+        if metadata.participantStatus == .accepted {
+            notice = title.isEmpty
+                ? String(localized: "You're already in this crew.")
+                : String(localized: "You're already in the crew \(title).")
+            return
+        }
         isJoining = true
         Task {
             defer { isJoining = false }
             do {
                 _ = try await ck.accept([metadata])
                 try? await sharedEngine?.fetchChanges()
-                joinedZoneName = metadata.share.recordID.zoneID.zoneName
-                notice = title.isEmpty
-                    ? String(localized: "You joined the crew.")
-                    : String(localized: "You joined the crew \(title).")
+                let zone = metadata.share.recordID.zoneID.zoneName
+                let crews = (try? context?.fetch(FetchDescriptor<SpotCrew>())) ?? []
+                welcomeCrew = crews.first { $0.zoneName == zone }?.name ?? title
             } catch {
                 notice = String(localized: "Couldn't join the crew. Check your internet and iCloud.")
             }
+        }
+    }
+
+    /// Pozvanka ze stranky Spotru (`spotr://crew?share=<kod>`, od 2026-12-06): z kodu slozi iCloud odkaz,
+    /// nacte k nemu pozvanku a prijme ji stejne jako iCloud odkaz (`accept`).
+    func acceptInvite(code: String?) {
+        guard let code, let url = CrewInvite.iCloudURL(code: code) else {
+            notice = String(localized: "This invite link is broken. Ask for a new one.")
+            return
+        }
+        #if DEBUG
+        // Simulator bez iCloudu: `-demoInviteJoin` predstira uspesne prijeti, at jde videt okno.
+        if ProcessInfo.processInfo.arguments.contains("-demoInviteJoin") {
+            welcomeCrew = "Test crew"
+            return
+        }
+        #endif
+        guard let ck, status != .noAccount else {
+            notice = String(localized: "To join a crew, sign in to iCloud in Settings.")
+            return
+        }
+        isJoining = true
+        Task {
+            do {
+                let metadata = try await ck.shareMetadata(for: url)
+                isJoining = false
+                accept(metadata)
+            } catch {
+                isJoining = false
+                notice = Self.inviteMessage(for: error)
+            }
+        }
+    }
+
+    /// Hlaska, kdyz se pozvanku nepodari nacist.
+    nonisolated static func inviteMessage(for error: Error) -> String {
+        var ck = error as? CKError
+        if ck?.code == .partialFailure, let inner = ck?.partialErrorsByItemID?.values.first as? CKError { ck = inner }
+        switch ck?.code {
+        case .unknownItem?, .invalidArguments?:
+            return String(localized: "This invite doesn't work anymore. Ask for a new one.")
+        default:
+            return message(for: error)
         }
     }
 

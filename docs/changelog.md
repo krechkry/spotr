@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Pozvánka do crew rovnou do appky (2026-12-06, do dalšího buildu)
+- Pozvánka do crew je teď odkaz na malou stránku Spotru s velkým tlačítkem Otevřít ve Spotru. Funguje i z Messengeru a Instagramu, kde se dřív otevřel web iCloudu a muselo se ťukat na Otevřít v prohlížeči.
+- Text zprávy je "Pozvánka do crew ve Spotru" a pod ním odkaz.
+- Kdo Spotr ještě nemá, uvidí na stránce, že je Spotr zatím v betě. Záložní odkaz Otevřít přes iCloud zůstává.
+- Po vstupu do crew se ukáže okno "Jsi členem crew NÁZEV, juchů!" s tím, kde najdeš seznamy crew (menu > Crew) a jak si spoty crew ukážeš na mapě. Mapa se už sama nepřepne jen na spoty crew.
+- Neplatná nebo prošlá pozvánka, chybějící iCloud nebo crew, ve které už jsi: appka to řekne jednou větou.
+- Staré iCloud odkazy na pozvánku fungují dál.
+
 ## Oprava pádu na žebříčku (build 29, 2026-12-06)
 - Appka už nespadne, když během zveřejňování spotů (nahrávání fotek do komunity) zmizí spot: smazaný na kartě, se smazaným importem nebo z iCloudu. V buildu 28 to shodilo appku třeba při otevření žebříčku.
 - Stejná pojistka i u street knowledge, fotek k cizím spotům, schvalování fotek, hodnocení, nahlášení, párování s galerií a přidání fotek k existujícímu spotu.

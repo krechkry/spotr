@@ -293,9 +293,12 @@ struct CrewDetailView: View {
                     AchievementLog.record(.share, crew.id.uuidString)
                     // Jedina polozka: odkaz (obrazek crew jen jako nahled). Vic polozek appky jako Instagram
                     // rozdelily a poslaly jen obrazek nebo jen text bez odkazu (build 13).
-                    let invite = LinkShareItem(url: url, text: String(localized: "Join my Spotr crew \(crew.name)"),
+                    // Odkaz na stranku Spotru s tlacitkem Otevrit ve Spotru (od 2026-12-06), iCloud odkaz
+                    // se z Messengeru a Instagramu do appky neotevre. Kod za # na server nejde.
+                    let link = CrewInvite.pageURL(forShareURL: url)
+                    let invite = LinkShareItem(url: link, text: String(localized: "Crew invite on Spotr"),
                                                title: crew.name, image: CrewImage.image(for: crew))
-                    SystemShare.present([invite], copyLink: url)
+                    SystemShare.present([invite], copyLink: link)
                 } label: {
                     Label("Invite to the crew", systemImage: "square.and.arrow.up")
                         .fontWeight(.semibold)

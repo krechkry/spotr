@@ -2507,6 +2507,16 @@
         }
       }
     },
+    "Crew invite on Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozvánka do crew ve Spotru"
+          }
+        }
+      }
+    },
     "Crew list, not shared yet" : {
       "localizations" : {
         "cs" : {
@@ -2533,6 +2543,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Člen crew"
+          }
+        }
+      }
+    },
+    "Crew spots on the map: open the crew and tap Show the crew on the map. The filter (funnel at the top) turns it off again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty crew na mapě: otevři crew a ťukni na Ukázat crew na mapě. Vypneš to zase ve filtru (trychtýř nahoře)."
           }
         }
       }
@@ -4342,6 +4362,16 @@
         }
       }
     },
+    "The crew's lists are in the menu > Crews." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seznamy crew najdeš v menu > Crew."
+          }
+        }
+      }
+    },
     "The elevation map uses free Terrain Tiles by Mapzen (a Linux Foundation project), hosted on AWS Open Data. Tiles are downloaded only while the elevation map is on and kept on the phone for later." : {
       "localizations" : {
         "cs" : {
@@ -4388,6 +4418,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nejde to vrátit. Spoty i s fotkami zmizí z tohoto iPhonu, z tvého iCloudu a ze seznamů."
+          }
+        }
+      }
+    },
+    "This invite doesn't work anymore. Ask for a new one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahle pozvánka už neplatí. Řekni si o novou."
+          }
+        }
+      }
+    },
+    "This invite link is broken. Ask for a new one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz na pozvánku je poškozený. Řekni si o nový."
+          }
+        }
+      }
+    },
+    "To join a crew, sign in to iCloud in Settings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro vstup do crew se přihlas k iCloudu v Nastavení."
           }
         }
       }
@@ -4829,26 +4889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "U tebe se skryje hned. Po 3 nahlášeních se skryje všem, dokud ho nezkontroluje moderátor. Nahlášení kontrolujeme do 24 hodin."
-          }
-        }
-      }
-    },
-    "Join my Spotr crew %@" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přidej se do mojí crew ve Spotru: %@"
-          }
-        }
-      }
-    },
-    "Join my Spotr crew list %@" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přidej se do mého crew seznamu ve Spotru: %@"
           }
         }
       }
@@ -10074,16 +10114,6 @@
         }
       }
     },
-    "You joined the crew %@." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jsi v crew %@."
-          }
-        }
-      }
-    },
     "You joined the crew list %@." : {
       "localizations" : {
         "cs" : {
@@ -10100,16 +10130,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jsi v crew seznamu."
-          }
-        }
-      }
-    },
-    "You joined the crew." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jsi v crew."
           }
         }
       }
@@ -10140,6 +10160,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jsi členem"
+          }
+        }
+      }
+    },
+    "You're already in the crew %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V crew %@ už jsi."
+          }
+        }
+      }
+    },
+    "You're already in this crew." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V téhle crew už jsi."
+          }
+        }
+      }
+    },
+    "You're in the crew %@, woohoo!" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsi členem crew %@, juchů!"
+          }
+        }
+      }
+    },
+    "You're in the crew, woohoo!" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jsi členem crew, juchů!"
           }
         }
       }

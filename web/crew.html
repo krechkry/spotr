@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Pozvanka do crew ve Spotru. Kod pozvanky je za # v odkazu, na server (GitHub) nikdy nejde.
+     Zadne externi skripty, fonty ani analytika. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2F7DE1">
+<title>Pozvánka do crew ve Spotru</title>
+<meta name="description" content="Otevři pozvánku ve Spotru a jezdi s crew. Open the invite in Spotr.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Spotr">
+<meta property="og:title" content="Pozvánka do crew ve Spotru">
+<meta property="og:description" content="Otevři pozvánku ve Spotru a jezdi s crew. Open the invite in Spotr.">
+<meta property="og:url" content="https://krechkry.github.io/spotr/crew">
+<meta property="og:image" content="https://krechkry.github.io/spotr/icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Spotr">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="crew.js" defer></script>
+</head>
+<body>
+<main class="card">
+  <img class="icon" src="icon.png" width="96" height="96" alt="Spotr">
+  <h1 data-t="title">Pozvánka do crew ve Spotru</h1>
+  <p class="lead" data-t="lead">Někdo tě zve do své crew. Uvidíš její seznamy a spoty na mapě a můžeš přidávat svoje.</p>
+
+  <div id="invite">
+    <a id="open" class="button" href="#" data-t="open">Otevřít ve Spotru</a>
+    <p class="hint" data-t="stuck">Nic se nestalo? Ťukni na ⋯ nahoře a vyber Otevřít v prohlížeči, pak znovu Otevřít ve Spotru.</p>
+  </div>
+
+  <p id="broken" class="broken" hidden data-t="broken">Odkaz na pozvánku je neúplný. Řekni si o nový.</p>
+
+  <div class="get">
+    <p><span data-t="noapp">Nemáš Spotr?</span> <span data-t="beta">Spotr je zatím v betě.</span></p>
+    <!-- Odkaz na stazeni (TestFlight nebo App Store) se doplni v crew.js (DOWNLOAD_URL). -->
+    <a id="download" class="secondary" href="#" hidden data-t="download">Stáhnout Spotr</a>
+  </div>
+
+  <a id="icloud" class="small" href="#" hidden data-t="icloud">Otevřít přes iCloud</a>
+</main>
+<footer data-t="footer">Spotr, komunitní mapa street spotů. Bez reklam, zdarma.</footer>
+</body>
+</html>

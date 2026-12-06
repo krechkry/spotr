@@ -1,0 +1,144 @@
+/* Spotr: stranky na GitHub Pages. Barvy jako ikona appky (modra) a crew (oranzova). */
+:root {
+  --blue: #2F7DE1;
+  --blue-dark: #1E4FA6;
+  --orange: #F58C26;
+  --ink: #12161F;
+  --muted: #5B6577;
+  --card: #FFFFFF;
+  color-scheme: light dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, #3B8CEB 0%, var(--blue-dark) 100%);
+  -webkit-font-smoothing: antialiased;
+  text-align: center;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border-radius: 28px;
+  padding: 32px 24px 24px;
+  box-shadow: 0 18px 50px rgba(8, 24, 60, 0.35);
+}
+
+.icon {
+  display: block;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 18px;
+  border-radius: 22px;
+  box-shadow: 0 6px 18px rgba(8, 24, 60, 0.25);
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.button {
+  display: block;
+  width: 100%;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 6px 16px rgba(245, 140, 38, 0.4);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.button:active { transform: scale(0.98); }
+
+.hint {
+  margin: 12px 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.broken {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #FDECEA;
+  color: #A3261C;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.get {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.get p { margin: 0; }
+
+.secondary {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 11px 20px;
+  border-radius: 14px;
+  background: rgba(47, 125, 225, 0.12);
+  color: var(--blue);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.small {
+  display: inline-block;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+footer {
+  max-width: 400px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+[hidden] { display: none !important; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #F2F4F8;
+    --muted: #A5AEBD;
+    --card: #1B1F27;
+  }
+  body { background: linear-gradient(180deg, #1D4E8F 0%, #0E2147 100%); }
+  .get { border-top-color: rgba(255, 255, 255, 0.1); }
+  .broken { background: #3A1C1A; color: #FFB4AB; }
+  .secondary { background: rgba(47, 125, 225, 0.22); color: #8CBBF5; }
+}

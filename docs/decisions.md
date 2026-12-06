@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-06 (pozvánka do crew přímo do appky)
+- **Problém.** Pozvánka do crew byla iCloud odkaz. V Messengeru a na Instagramu (tam jezdci pozvánky posílají) se otevře ve vestavěném prohlížeči a ukáže web iCloudu, do appky se dostaneš až přes Otevřít v prohlížeči.
+- **Rozhodnutí (Krystof, "Pusť."):** pozvánka posílá odkaz na vlastní stránku Spotru na GitHub Pages `https://krechkry.github.io/spotr/crew#<kód>`. Kód je kus iCloud odkazu za `/share/`. Stránka má tlačítko `spotr://crew?share=<kód>`, appka z kódu složí iCloud odkaz, načte pozvánku (`CKContainer.shareMetadata`, tedy `CKFetchShareMetadataOperation`) a přijme ji stejnou cestou jako dřív.
+- **Proč kód za #.** Část za # prohlížeč na server nikdy nepošle, takže GitHub odkazy do crew nevidí ani neloguje. Stránka je čisté HTML bez externích skriptů, fontů a analytiky, CSP povolí jen vlastní soubory.
+- **Proč ne univerzální odkaz (universal link).** Potřebuje soubor `apple-app-site-association` v kořeni domény, na `krechkry.github.io/spotr` to nejde (kořen patří účtu, ne repu). Vestavěné prohlížeče Messengeru a Instagramu univerzální odkazy stejně často ignorují. Tlačítko s `spotr://` funguje i tam. Až bude vlastní doména, jde přidat.
+- **Nasazení.** Složka `web/` (ne `docs/`, tam je dokumentace), workflow `.github/workflows/pages.yml` jen při změně ve `web/` na `main`. Pages zapnuté přes `gh api` s `build_type=workflow`.
+- **Stažení.** Odkaz na TestFlight public link v `docs/app-store.md` není, proto na stránce jen "Spotr je zatím v betě". Odkaz se doplní do `DOWNLOAD_URL` v `web/crew.js`.
+- **Okno po vstupu** "Jsi členem crew NÁZEV, juchů!" ve vlastním okně nad vším (pozvánka přijde kdykoli, i při otevřeném menu). Filtr crew na mapě se sám nezapíná (dřív se po vstupu mapa přepnula jen na crew). Filtr nemá výběr crew, crew se na mapu dává z menu > Crew > Ukázat crew na mapě, proto to okno říká takhle.
+- **Text zprávy** "Pozvánka do crew ve Spotru" / "Crew invite on Spotr" bez názvu crew. Starý text pro crew seznam ("Join my Spotr crew list") se od crew skupin v kódu nepoužívá, z katalogu pryč.
+- **Messages (iMessage)** dostávají taky odkaz na stránku, ne iCloud odkaz: jednotně, a kdo Spotr nemá, uvidí stránku místo iCloud webu.
+
 ## 2026-12-06 (pád buildu 28 na žebříčku)
 - **Příčina (potvrzená).** `Community.syncPublished` si na začátku načetl všechny zveřejněné spoty a pak je jeden po druhém nahrával s čekáním (filtr fotek, nahrávání fotek, uložení). Kolo trvá i minuty. Když se spot mezitím smazal a uložil (karta, Moje importy, iCloud), další čtení z drženého objektu SwiftData shodí ("backing data was detached from a context", v crash logu `getValue(forKey:)` u `publishedPhotoIDs`). Žebříček jen náhodou běžel ve stejnou chvíli. Ověřeno pokusným testem: smazaný a uložený spot, pak čtení vlastnosti = stejný pád.
 - **Pravidlo:** po každém `await` se spot nesmí číst z dřívějška. Drží se jen id nebo hodnoty a spot se načte znovu `ModelContext.liveSpot(id)` (nil = smazaný, přeskočit). Na objektu, který mohl zmizet, jde bezpečně číst jen `isDeleted` a `modelContext`.
