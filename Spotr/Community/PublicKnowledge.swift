@@ -85,7 +85,10 @@ extension Community {
         let items = (try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []
         var pushed = UserDefaults.standard.dictionary(forKey: Self.pushedKey) as? [String: String] ?? [:]
 
+        // Napred vsechno spocitat bez cekani, pak teprve nahravat: behem nahravani se spot nebo zapis
+        // muze smazat a smazany objekt nejde cist (pad buildu 28). Nahrava se uz jen z hodnot.
         var wanted = Set<String>()
+        var uploads: [(key: String, fingerprint: String, record: CKRecord)] = []
         for item in items {
             guard let spot = spots[item.spotID] else { continue }
             let key = item.id.uuidString
@@ -101,9 +104,12 @@ extension Community {
             guard pushed[key] != fields.fingerprint else { continue }
             let record = CKRecord(recordType: PublicRecord.knowledge, recordID: CKRecord.ID(recordName: PublicRecord.knowledgeName(item.id)))
             fields.write(to: record)
+            uploads.append((key, fields.fingerprint, record))
+        }
+        for upload in uploads {
             do {
-                try await save(record)
-                pushed[key] = fields.fingerprint
+                try await save(upload.record)
+                pushed[upload.key] = upload.fingerprint
             } catch {
                 print("Public knowledge failed: \(error)")
             }
@@ -122,23 +128,25 @@ extension Community {
 
     /// Stahne zapisy k verejnemu spotu (pri otevreni karty, nejvys jednou za minutu).
     func loadKnowledge(for spot: Spot) async {
-        guard database != nil, let context, spot.isPublic else { return }
+        guard database != nil, let context, !spot.isDeleted, spot.modelContext != nil, spot.isPublic else { return }
         let now = Date()
         if let last = knowledgeFetched[spot.id], now.timeIntervalSince(last) < 60 { return }
         knowledgeFetched[spot.id] = now
         let spotID = spot.id
         do {
             let records = try await query(PublicRecord.knowledge, NSPredicate(format: "spotID == %@", spotID.uuidString))
+            // Karta mohla mezitim zmizet i se spotem (smazany, uklid dlazdic): pak nic neukladat.
+            guard context.liveSpot(spotID) != nil else { return }
             let local = (try? context.fetch(FetchDescriptor<SpotKnowledge>(predicate: #Predicate { $0.spotID == spotID }))) ?? []
-            merge(records, into: local, spot: spot, context: context)
+            merge(records, into: local, spotID: spotID, context: context)
         } catch {
-            knowledgeFetched[spot.id] = nil
+            knowledgeFetched[spotID] = nil
             print("Knowledge fetch failed: \(error)")
         }
     }
 
     /// Ulozi stazene zapisy jako mezipamet (zona `.community`). Moje soukrome a crew zapisy (stejne id) nechava.
-    private func merge(_ records: [CKRecord], into local: [SpotKnowledge], spot: Spot, context: ModelContext) {
+    private func merge(_ records: [CKRecord], into local: [SpotKnowledge], spotID: UUID, context: ModelContext) {
         let me = myID
         var byID: [UUID: SpotKnowledge] = [:]
         for item in local { byID[item.id] = item }
@@ -155,13 +163,13 @@ extension Community {
             if let existing = byID[id] {
                 item = existing
             } else {
-                item = SpotKnowledge(spotID: spot.id, kind: .abd, sport: .bmx, zone: .community)
+                item = SpotKnowledge(spotID: spotID, kind: .abd, sport: .bmx, zone: .community)
                 item.id = id
                 context.insert(item)
                 byID[id] = item
             }
             item.apply(fields.base)
-            item.spotID = spot.id
+            item.spotID = spotID
             // Autor = kdo zaznam vytvoril (i u anonymnich), podle nej jde poznat moje zapisy a blokovat.
             item.authorID = creator
             item.isAnonymous = fields.isAnonymous

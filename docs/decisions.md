@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-06 (pád buildu 28 na žebříčku)
+- **Příčina (potvrzená).** `Community.syncPublished` si na začátku načetl všechny zveřejněné spoty a pak je jeden po druhém nahrával s čekáním (filtr fotek, nahrávání fotek, uložení). Kolo trvá i minuty. Když se spot mezitím smazal a uložil (karta, Moje importy, iCloud), další čtení z drženého objektu SwiftData shodí ("backing data was detached from a context", v crash logu `getValue(forKey:)` u `publishedPhotoIDs`). Žebříček jen náhodou běžel ve stejnou chvíli. Ověřeno pokusným testem: smazaný a uložený spot, pak čtení vlastnosti = stejný pád.
+- **Pravidlo:** po každém `await` se spot nesmí číst z dřívějška. Drží se jen id nebo hodnoty a spot se načte znovu `ModelContext.liveSpot(id)` (nil = smazaný, přeskočit). Na objektu, který mohl zmizet, jde bezpečně číst jen `isDeleted` a `modelContext`.
+- **Kde.** `syncPublished` (po spotech přes id, `PublishRound`; spot, který zmizel nebo přestal být veřejný uprostřed nahrávání, se na konci kola smaže z veřejné databáze i s už nahranými fotkami; seznam veřejných spotů pro úklid se načte znovu na konci kola), `publishReadySpots`, `approveImportPublish`, `syncPublicKnowledge` (nejdřív spočítat, pak nahrávat), `loadKnowledge`, `suggestPhotos`, `approve`, `saveRating`, `report`, `GalleryPairer.save`, `DuplicateActions.useExisting`. `reblurOldPublicPhotos`, `requestPublicCopy`, `refreshPending`, `Places` a `ImportPhotoDownloader` už byly v pořádku (po čekání spot nečtou, nebo ho načtou znovu).
+- **Testy** `LiveSpotTests`: kolo se smazáním spotu během čekání, smazaný neuložený spot, jen moje zveřejněné spoty, úklid nahraných fotek.
+
 ## 2026-12-06 (zveřejnit hotové spoty z importu, FIX/CHANGE z buildu 27)
 - **Rozhodnutí (Krystof, varianta 1, "1, pusť."):** import se dál sám nezveřejní, ale po importu se jednou nabídne "Zveřejnit N hotových spotů?". Ano = hotové spoty z importu jdou do komunity, Teď ne = nic. Krystof chce, aby se hotové spoty do komunity dostaly, jen ne potichu.
 - **Jak.** Ano dá spotům příznak `Spot.importPublishApproved` (jen v telefonu, nesynchronizuje se, po zveřejnění se vypne). Zveřejní je `Community.publishReadySpots` stejně jako vlastní spoty: pravidla komunity, iCloud, filtr fotek (`PhotoGate`), rozmazání obličejů, anonymně podle Účtu. `AutoPublishRule`: u importu rozhoduje jen souhlas, starý `autoPublish` z buildů před 27 se nepočítá. Čistá pravidla v `ImportPublishRule` (`Spotr/Import/Core/ImportPublish.swift`), testy `ImportPublishTests`.

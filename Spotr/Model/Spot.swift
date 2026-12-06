@@ -210,3 +210,16 @@ enum PhotoOwnership {
     }
 }
 
+
+// MARK: - Spot po await (od 2026-12-06, pad buildu 28 na zebricku)
+
+extension ModelContext {
+    /// Spot podle id, jen kdyz v databazi porad je. Kdo ceka (`await`: nahravani, sit, filtr fotek),
+    /// nesmi pak sahat na spot nacteny predtim: mezitim ho mohl smazat jezdec (karta, Moje importy),
+    /// iCloud nebo uklid komunity a cteni smazaneho spotu appku shodi (SwiftData "detached from a context").
+    /// Po kazdem `await` se proto spot nacte znovu touhle funkci, nil = uz neni, preskocit.
+    func liveSpot(_ id: UUID) -> Spot? {
+        let found = (try? fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []
+        return found.first { !$0.isDeleted && $0.modelContext != nil }
+    }
+}

@@ -233,14 +233,11 @@ final class GalleryPairer {
         guard total > 0 else { return }
         phase = .saving(done: 0, total: total)
         task = Task {
-            let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-            var byID: [UUID: Spot] = [:]
-            for spot in all { byID[spot.id] = spot }
             var done = 0
             var savedPhotos = 0
             var savedSpots = 0
             for (spotID, assetIDs) in plan {
-                guard let spot = byID[spotID] else { done += assetIDs.count; continue }
+                guard context.liveSpot(spotID) != nil else { done += assetIDs.count; continue }
                 var newIDs: [String] = []
                 for assetID in assetIDs {
                     if let id = await Self.store(assetID) {
@@ -251,6 +248,11 @@ final class GalleryPairer {
                     phase = .saving(done: done, total: total)
                 }
                 guard !newIDs.isEmpty else { continue }
+                // Spot znovu po ukladani fotek: mezitim ho mohl jezdec smazat (`ModelContext.liveSpot`).
+                guard let spot = context.liveSpot(spotID) else {
+                    PhotoStore.delete(newIDs)
+                    continue
+                }
                 spot.photoIDs.insert(contentsOf: newIDs, at: 0)
                 savedPhotos += newIDs.count
                 savedSpots += 1

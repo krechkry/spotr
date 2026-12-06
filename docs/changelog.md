@@ -2,6 +2,10 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Oprava pádu na žebříčku (do buildu 29, 2026-12-06)
+- Appka už nespadne, když během zveřejňování spotů (nahrávání fotek do komunity) zmizí spot: smazaný na kartě, se smazaným importem nebo z iCloudu. V buildu 28 to shodilo appku třeba při otevření žebříčku.
+- Stejná pojistka i u street knowledge, fotek k cizím spotům, schvalování fotek, hodnocení, nahlášení, párování s galerií a přidání fotek k existujícímu spotu.
+
 ## Zveřejnit hotové spoty z importu (build 28, 2026-12-06)
 - Po importu mapy se appka jednou zeptá "Zveřejnit N hotových spotů pro komunitu?". Hotový spot má fotku, název a typ. Zveřejnit pošle hotové spoty z tohoto importu do komunity, Teď ne je nechá jen pro tebe.
 - Zveřejnění jde stejnou cestou jako tvoje spoty: pravidla komunity, kontrola fotek, rozmazané obličeje, anonymně nebo pod přezdívkou podle nastavení v Účtu. Spot, kterému se fotka z mapy ještě stahuje, se zveřejní, až fotka dorazí.

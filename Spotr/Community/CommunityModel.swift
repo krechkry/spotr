@@ -491,3 +491,21 @@ enum LeaderRank {
         Set(ids).subtracting([me]).count + 1
     }
 }
+
+// MARK: - Kolo zverejnovani (od 2026-12-06)
+
+/// Stav jednoho kola `Community.syncPublished`: co je ve verejne databazi (id spotu -> id fotek),
+/// jestli se neco zmenilo nebo nepovedlo a proc filtr fotky nepustil.
+struct PublishRound {
+    var pushed: [String: [String]]
+    var changed = false
+    var failed = false
+    var blockedReasons: [PhotoBlockReason] = []
+
+    /// Spot behem kola zmizel (smazany nebo uz neverejny), ale neco z nej uz mohlo byt nahrane.
+    /// Zapise se jako nahrany, at ho konec kola smaze z verejne databaze i s temi fotkami.
+    mutating func forget(_ key: String, uploaded: [String]) {
+        let old = pushed[key] ?? []
+        pushed[key] = old + uploaded.filter { !old.contains($0) }
+    }
+}

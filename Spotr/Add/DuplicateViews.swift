@@ -159,8 +159,8 @@ enum DuplicateActions {
     /// (pravidla komunity odsouhlasi `DuplicateSheet`). Docasne kopie originalu se vzdy smazou.
     static func useExisting(_ id: UUID, photos: [NewSpotPhoto], hashes: [URL: UInt64], pool: [DuplicateCheck.Existing],
                             addPhotos: Bool, in context: ModelContext) async {
-        let spot = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.id == id }))) ?? []).first
-        let adding = addPhotos && spot != nil ? addable(photos, hashes: hashes, to: id, pool: pool) : []
+        let exists = context.liveSpot(id) != nil
+        let adding = addPhotos && exists ? addable(photos, hashes: hashes, to: id, pool: pool) : []
         var ids: [String] = []
         if !adding.isEmpty {
             // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
@@ -170,7 +170,12 @@ enum DuplicateActions {
             }.value
         }
         for photo in photos { photo.discard() }
-        guard let spot, !ids.isEmpty else { return }
+        guard exists, !ids.isEmpty else { return }
+        // Spot znovu po ukladani fotek: mezitim ho mohl jezdec smazat (`ModelContext.liveSpot`).
+        guard let spot = context.liveSpot(id) else {
+            PhotoStore.delete(ids)
+            return
+        }
         if spot.isCommunity {
             Task { await Community.shared.suggestPhotos(ids, for: spot) }
         } else {

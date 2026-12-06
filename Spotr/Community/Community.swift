@@ -387,12 +387,16 @@ final class Community {
         let nickname = self.nickname.trimmingCharacters(in: .whitespaces)
         var published = 0
         var blocked: [PhotoBlockReason] = []
-        for spot in candidates where !isRemoved(spot) {
-            let split = await PhotoGate.split(spot.photoIDs.filter(PhotoStore.exists))
+        // Jen id: filtr fotek ceka a spot se mezitim muze smazat (`ModelContext.liveSpot`).
+        let ids = candidates.filter { !isRemoved($0) }.map(\.id)
+        for id in ids {
+            guard let before = context.liveSpot(id), before.publishedAt == nil else { continue }
+            let split = await PhotoGate.split(before.photoIDs.filter(PhotoStore.exists))
             guard !split.ok.isEmpty else {
                 blocked += split.blocked.map(\.reason)
                 continue
             }
+            guard let spot = context.liveSpot(id), spot.publishedAt == nil else { continue }
             publish(spot, anonymous: publishAnonymouslyByDefault || nickname.isEmpty, includePhotos: true)
             published += 1
         }
@@ -431,7 +435,10 @@ final class Community {
     /// stejnou cestou jako vlastni (filtr fotek, rozmazani obliceju, anonymne podle nastaveni).
     /// Spoty, kterym se fotka jeste stahuje, se zverejni po stazeni (`ContentView`, konec stahovani).
     func approveImportPublish(_ spots: [Spot]) async {
-        guard let context, !spots.isEmpty else { return }
+        // Nabidka mohla byt otevrena dlouho: jen spoty, ktere porad existuji.
+        guard let context else { return }
+        let spots = spots.filter { !$0.isDeleted && $0.modelContext != nil }
+        guard !spots.isEmpty else { return }
         for spot in spots { spot.importPublishApproved = true }
         try? context.save()
         let waiting = spots.filter { !$0.hasSpotPhoto && !$0.pendingPhotoURLs.isEmpty }.count
@@ -467,6 +474,10 @@ final class Community {
     }
 
     /// Nahraje zmeny mych zverejnenych spotu a smaze ty, ktere uz verejne nejsou.
+    ///
+    /// Kolo trva i minuty (filtr fotek, nahravani) a spot se mezitim muze smazat nebo prestat byt verejny
+    /// (karta, Moje importy, iCloud). Proto se drzi jen id a spot se po kazdem `await` nacte znovu
+    /// (`ModelContext.liveSpot`). Drzeny smazany spot shodil build 28 pri otevreni zebricku.
     func syncPublished() async {
         guard let database, let context, !myID.isEmpty else { return }
         if isPublishing { publishAgain = true; return }
@@ -476,99 +487,135 @@ final class Community {
             if publishAgain { publishAgain = false; schedulePublishSync() }
         }
         let me = myID
-        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
-        var pushed = UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:]
-        var changed = false
-        var failed = false
-        var blockedReasons: [PhotoBlockReason] = []
+        let ids = Self.publishedSpotIDs(in: context)
+        var round = PublishRound(pushed: UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:])
 
-        for spot in spots {
-            let key = spot.id.uuidString
-            // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
-            let candidates = spot.photoIDs.filter {
-                !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0)
-            }
-            // Filtr fotek: co nevypada jako spot (screenshot, jidlo, selfie...), zustane jen u me.
-            let (toUpload, blocked) = await PhotoGate.split(candidates)
-            if !blocked.isEmpty {
-                spot.privatePhotoIDs.append(contentsOf: blocked.map(\.id))
-                blockedReasons += blocked.map(\.reason)
-                changed = true
-            }
-            for photo in toUpload {
-                do {
-                    try await uploadPhoto(photo, spotID: spot.id, ownerID: "", anonymous: spot.publishedAnonymously, geohash: spot.geohash)
-                    spot.publishedPhotoIDs.append(photo)
-                    changed = true
-                } catch {
-                    failed = true
-                }
-            }
-            let removed = spot.publishedPhotoIDs.filter { !spot.photoIDs.contains($0) }
-            if !removed.isEmpty {
-                _ = try? await database.modifyRecords(saving: [], deleting: removed.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) })
-                spot.publishedPhotoIDs.removeAll { removed.contains($0) }
-                changed = true
-            }
-            // Prirazeni jen pri zmene: kazda zmena by vyvolala dalsi ulozeni a dalsi kolo synchronizace.
-            let tile = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
-            if spot.geohash != tile { spot.geohash = tile; changed = true }
-            // Fronta ke schvaleni: po zverejneni se rozhodne, jestli spot pujde k moderatorovi.
-            if spot.reviewRaw == ReviewState.check.rawValue {
-                let unsure = await ReviewPhotos.unsure(spot.publishedPhotoIDs)
-                let rejected = moderation[key]?.action == .reject
-                let needs = ReviewRule.needsReview(mode: reviewMode, unsurePhotos: unsure.count, wasRejected: rejected)
-                spot.reviewRaw = needs ? ReviewState.pending.rawValue : ""
-                changed = true
-            }
-            let fields = PublicSpotFields.make(from: spot, authorID: me, authorName: nickname)
-            if fields.fingerprint != spot.publicFingerprint {
-                let record = CKRecord(recordType: PublicRecord.spot, recordID: CKRecord.ID(recordName: PublicRecord.spotName(spot.id)))
-                fields.write(to: record)
-                do {
-                    do {
-                        try await save(record)
-                        spot.publicFingerprint = fields.fingerprint
-                    } catch where fields.verified == true || fields.review != nil {
-                        // Pojistka, dokud pole verifiedOnSite a review nejsou v produkcnim schematu: spot bez nich.
-                        // Otisk bez nich, at se po nasazeni schematu nahraje znovu i se znackou.
-                        // Bez pole review spot na moderatora necekat nemuze (je verejny jako drive).
-                        let plain = fields.withoutVerified
-                        let retry = CKRecord(recordType: PublicRecord.spot, recordID: record.recordID)
-                        plain.write(to: retry)
-                        try await save(retry)
-                        spot.publicFingerprint = plain.fingerprint
-                        if fields.review != nil { spot.reviewRaw = "" }
-                    }
-                    changed = true
-                } catch {
-                    failed = true
-                    print("Publish failed: \(error)")
-                }
-            }
-            pushed[key] = spot.publishedPhotoIDs
+        for id in ids {
+            await syncPublishedSpot(id, me: me, database: database, context: context, round: &round)
         }
 
         // Spoty, ktere uz nejsou verejne (zruseno zverejneni nebo smazane): pryc z verejne databaze.
-        let current = Set(spots.map(\.id.uuidString))
-        for (key, photos) in pushed where !current.contains(key) {
-            guard let id = UUID(uuidString: key) else { pushed[key] = nil; continue }
-            var ids = [CKRecord.ID(recordName: PublicRecord.spotName(id))]
-            ids += photos.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) }
+        // Znovu z databaze, ne ze seznamu na zacatku: behem kola mohl nejaky spot zmizet.
+        let current = Set(Self.publishedSpotIDs(in: context).map(\.uuidString))
+        for (key, photos) in round.pushed where !current.contains(key) {
+            guard let id = UUID(uuidString: key) else { round.pushed[key] = nil; continue }
+            var records = [CKRecord.ID(recordName: PublicRecord.spotName(id))]
+            records += photos.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) }
             do {
                 // Fotky od ostatnich smazat nejde (nejsou moje), zustanou bez spotu a nikde se neukazou.
-                _ = try await database.modifyRecords(saving: [], deleting: ids)
-                pushed[key] = nil
+                _ = try await database.modifyRecords(saving: [], deleting: records)
+                round.pushed[key] = nil
             } catch {
-                failed = true
+                round.failed = true
             }
         }
-        UserDefaults.standard.set(pushed, forKey: Keys.pushed)
-        if changed { try? context.save() }
+        UserDefaults.standard.set(round.pushed, forKey: Keys.pushed)
+        if round.changed { try? context.save() }
         // Street knowledge verejnych spotu (moje zapisy), viz PublicKnowledge.swift.
         await syncPublicKnowledge()
-        if !blockedReasons.isEmpty { notice = PhotoGate.notice(blockedReasons, keptLocally: true) }
-        if failed, !spots.isEmpty { print("Some public changes will retry later") }
+        if !round.blockedReasons.isEmpty { notice = PhotoGate.notice(round.blockedReasons, keptLocally: true) }
+        if round.failed, !ids.isEmpty { print("Some public changes will retry later") }
+    }
+
+    /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
+    static func publishedSpotIDs(in context: ModelContext) -> [UUID] {
+        ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished).map(\.id)
+    }
+
+    /// Jeden spot z `syncPublished`. Po kazdem `await` se spot nacte znovu: smazany nebo uz neverejny
+    /// se preskoci a co se z nej uz nahralo, smaze se z verejne databaze na konci kola (`PublishRound.forget`).
+    private func syncPublishedSpot(_ id: UUID, me: String, database: CKDatabase, context: ModelContext, round: inout PublishRound) async {
+        let key = id.uuidString
+        var uploaded: [String] = []
+        func current() -> Spot? { context.liveSpot(id).flatMap { $0.isPublished ? $0 : nil } }
+
+        guard var spot = current() else { return }
+        // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
+        let candidates = spot.photoIDs.filter {
+            !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0)
+        }
+        // Filtr fotek: co nevypada jako spot (screenshot, jidlo, selfie...), zustane jen u me.
+        let (toUpload, blocked) = await PhotoGate.split(candidates)
+        guard let afterCheck = current() else { return }
+        spot = afterCheck
+        if !blocked.isEmpty {
+            spot.privatePhotoIDs.append(contentsOf: blocked.map(\.id).filter { !spot.privatePhotoIDs.contains($0) })
+            round.blockedReasons += blocked.map(\.reason)
+            round.changed = true
+        }
+        let anonymous = spot.publishedAnonymously
+        let geohash = spot.geohash
+        for photo in toUpload {
+            var sent = false
+            do {
+                try await uploadPhoto(photo, spotID: id, ownerID: "", anonymous: anonymous, geohash: geohash)
+                uploaded.append(photo)
+                sent = true
+            } catch {
+                round.failed = true
+            }
+            guard let afterUpload = current() else { return round.forget(key, uploaded: uploaded) }
+            spot = afterUpload
+            if sent, !spot.publishedPhotoIDs.contains(photo) {
+                spot.publishedPhotoIDs.append(photo)
+                round.changed = true
+            }
+        }
+        let removed = spot.publishedPhotoIDs.filter { !spot.photoIDs.contains($0) }
+        if !removed.isEmpty {
+            _ = try? await database.modifyRecords(saving: [], deleting: removed.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) })
+            guard let afterRemove = current() else { return round.forget(key, uploaded: uploaded) }
+            spot = afterRemove
+            spot.publishedPhotoIDs.removeAll { removed.contains($0) }
+            round.changed = true
+        }
+        // Prirazeni jen pri zmene: kazda zmena by vyvolala dalsi ulozeni a dalsi kolo synchronizace.
+        let tile = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        if spot.geohash != tile { spot.geohash = tile; round.changed = true }
+        // Fronta ke schvaleni: po zverejneni se rozhodne, jestli spot pujde k moderatorovi.
+        if spot.reviewRaw == ReviewState.check.rawValue {
+            let unsure = await ReviewPhotos.unsure(spot.publishedPhotoIDs)
+            guard let afterReview = current() else { return round.forget(key, uploaded: uploaded) }
+            spot = afterReview
+            let rejected = moderation[key]?.action == .reject
+            let needs = ReviewRule.needsReview(mode: reviewMode, unsurePhotos: unsure.count, wasRejected: rejected)
+            spot.reviewRaw = needs ? ReviewState.pending.rawValue : ""
+            round.changed = true
+        }
+        let fields = PublicSpotFields.make(from: spot, authorID: me, authorName: nickname)
+        if fields.fingerprint != spot.publicFingerprint {
+            let record = CKRecord(recordType: PublicRecord.spot, recordID: CKRecord.ID(recordName: PublicRecord.spotName(id)))
+            fields.write(to: record)
+            var savedFingerprint: String?
+            var clearReview = false
+            do {
+                do {
+                    try await save(record)
+                    savedFingerprint = fields.fingerprint
+                } catch where fields.verified == true || fields.review != nil {
+                    // Pojistka, dokud pole verifiedOnSite a review nejsou v produkcnim schematu: spot bez nich.
+                    // Otisk bez nich, at se po nasazeni schematu nahraje znovu i se znackou.
+                    // Bez pole review spot na moderatora necekat nemuze (je verejny jako drive).
+                    let plain = fields.withoutVerified
+                    let retry = CKRecord(recordType: PublicRecord.spot, recordID: record.recordID)
+                    plain.write(to: retry)
+                    try await save(retry)
+                    savedFingerprint = plain.fingerprint
+                    clearReview = fields.review != nil
+                }
+            } catch {
+                round.failed = true
+                print("Publish failed: \(error)")
+            }
+            guard let afterSave = current() else { return round.forget(key, uploaded: uploaded) }
+            spot = afterSave
+            if let savedFingerprint {
+                spot.publicFingerprint = savedFingerprint
+                if clearReview { spot.reviewRaw = "" }
+                round.changed = true
+            }
+        }
+        round.pushed[key] = spot.publishedPhotoIDs
     }
 
     /// Nahraje fotku do verejne databaze (mensi kopie 1200 px, bez GPS, s rozmazanymi obliceji).
@@ -679,7 +726,12 @@ final class Community {
 
     /// Posle fotky (uz ulozene v telefonu) autorovi ciziho spotu ke schvaleni.
     func suggestPhotos(_ ids: [String], for spot: Spot) async {
+        // Volano z Tasku: spot uz mohl zmizet (smazany objekt nejde cist, jen `isDeleted` a `modelContext`).
+        guard !spot.isDeleted, spot.modelContext != nil else { PhotoStore.delete(ids); return }
         guard spot.isCommunity, !ids.isEmpty else { return }
+        // Hodnoty hned: cizi spot muze behem nahravani zmizet z mezipameti (uklid dlazdic), `ModelContext.liveSpot`.
+        let spotID = spot.id, ownerID = spot.addedByID, geohash = spot.geohash
+        let wasOld = AchievementLog.isOld(spot)
         guard canContribute else {
             PhotoStore.delete(ids)
             notice = String(localized: "Sign in to iCloud to add photos to community spots.")
@@ -695,16 +747,16 @@ final class Community {
         var sent: [String] = []
         for id in allowed {
             do {
-                try await uploadPhoto(id, spotID: spot.id, ownerID: spot.addedByID, anonymous: false, geohash: spot.geohash)
+                try await uploadPhoto(id, spotID: spotID, ownerID: ownerID, anonymous: false, geohash: geohash)
                 sent.append(id)
             } catch {
                 print("Suggest failed: \(error)")
             }
         }
         if !sent.isEmpty {
-            suggestions[spot.id.uuidString, default: []] += sent
+            suggestions[spotID.uuidString, default: []] += sent
             UserDefaults.standard.set(suggestions, forKey: Keys.suggestions)
-            if AchievementLog.isOld(spot) { AchievementLog.record(.freshShot, spot.id.uuidString) }
+            if wasOld { AchievementLog.record(.freshShot, spotID.uuidString) }
             let sentText = String(localized: "Sent. The spot's author will approve your photos.")
             notice = blocked.isEmpty ? sentText : PhotoGate.notice(blocked.map(\.reason), keptLocally: false) + "\n" + sentText
         } else {
@@ -736,9 +788,11 @@ final class Community {
 
     /// Schvali fotku: stahne ji ke mne, prida ke spotu a spot se znovu zverejni s ni.
     func approve(_ photo: PendingPhoto) async {
-        guard let context, let spot = spot(photo.spotID, in: context) else { return }
+        guard let context, spot(photo.spotID, in: context) != nil else { return }
         await downloadPhoto(photo.id, .full)
         await downloadPhoto(photo.id, .thumb)
+        // Spot znovu po stahovani (mezitim ho mohl jezdec smazat).
+        guard let spot = context.liveSpot(photo.spotID) else { return }
         guard PhotoStore.exists(photo.id) else {
             notice = String(localized: "Couldn't download the photo. Try again.")
             return
@@ -868,20 +922,23 @@ final class Community {
     func saveRating(_ spot: Spot, stars: Int) {
         guard database != nil, !myID.isEmpty else { return }
         let id = CKRecord.ID(recordName: PublicRecord.ratingName(spot.id, myID))
+        // Hodnoty hned, ne spot v Tasku: ten bezi pozdeji a spot uz nemusi existovat.
+        let spotID = spot.id
+        let owner = spot.isCommunity ? spot.addedByID : myID
+        let geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
         Task {
             do {
                 if stars <= 0 {
                     _ = try await database?.modifyRecords(saving: [], deleting: [id])
                 } else {
-                    let owner = spot.isCommunity ? spot.addedByID : myID
                     let make = { (withOwner: Bool) -> CKRecord in
                         let record = CKRecord(recordType: PublicRecord.rating, recordID: id)
-                        record["spotID"] = spot.id.uuidString
+                        record["spotID"] = spotID.uuidString
                         record["authorID"] = self.myID
                         record["authorName"] = self.nickname
                         record["stars"] = Int64(stars)
                         record["updatedAt"] = Date()
-                        record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+                        record["geohash"] = geohash
                         // Autor spotu (od buildu 13): podle nej mu prijde upozorneni o hodnoceni.
                         if withOwner { record["spotOwnerID"] = owner }
                         return record
@@ -945,9 +1002,12 @@ final class Community {
         let record = CKRecord(recordType: PublicRecord.report, recordID: CKRecord.ID(recordName: PublicRecord.reportName(kind: kind, targetID: targetID, reporterID: myID)))
         record["targetKind"] = kind
         record["targetID"] = targetID
-        record["spotID"] = spot.id.uuidString
+        // Hodnoty hned: Task nize bezi pozdeji a spot uz nemusi existovat.
+        let spotID = spot.id
+        let geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        record["spotID"] = spotID.uuidString
         record["targetUserID"] = targetUserID
-        record["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        record["geohash"] = geohash
         record["reason"] = reason.rawValue
         let text = note.trimmingCharacters(in: .whitespacesAndNewlines)
         if !text.isEmpty { record["note"] = TextLimits.clean(text, .reportNote) }
@@ -968,7 +1028,7 @@ final class Community {
                 notice = alsoBlock
                     ? String(localized: "Thanks. Reported, and the rider is blocked for you.")
                     : String(localized: "Thanks. Reported and hidden for you.")
-                await queueIfNeeded(kind: kind, targetID: targetID, spot: spot, targetUserID: targetUserID, me: me)
+                await queueIfNeeded(kind: kind, targetID: targetID, spotID: spotID, geohash: geohash, targetUserID: targetUserID, me: me)
             } catch {
                 notice = String(localized: "Hidden for you. The report couldn't be sent, try again later.")
             }
@@ -977,7 +1037,7 @@ final class Community {
 
     /// Po nahlaseni spocita nahlaseni od ruznych lidi. Pri 3 a vic zalozi zaznam "k moderaci", na ktery maji
     /// moderatori push (ne na kazde nahlaseni). Stejne jmeno zaznamu pro jedno kolo = jeden push.
-    private func queueIfNeeded(kind: String, targetID: String, spot: Spot, targetUserID: String, me: String) async {
+    private func queueIfNeeded(kind: String, targetID: String, spotID: UUID, geohash: String, targetUserID: String, me: String) async {
         guard let records = try? await query(PublicRecord.report, NSPredicate(format: "targetID == %@", targetID), desiredKeys: ["reporterID", "createdAt", "reason"]) else { return }
         var reports: [String: Date] = [me: Date()]
         for record in records where (record["reason"] as? String) != ReportReason.removedBySpotOwner.rawValue {
@@ -991,9 +1051,9 @@ final class Community {
         let queue = CKRecord(recordType: PublicRecord.queue, recordID: CKRecord.ID(recordName: Moderation.queueName(targetID: targetID, decision: decision)))
         queue["targetID"] = targetID
         queue["targetKind"] = kind
-        queue["spotID"] = spot.id.uuidString
+        queue["spotID"] = spotID.uuidString
         queue["targetUserID"] = targetUserID
-        queue["geohash"] = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        queue["geohash"] = geohash
         queue["reportCount"] = Int64(Moderation.openReporters(reports, decision: decision).count)
         queue["createdAt"] = Date()
         // Uz existuje (zalozil ho nekdo pred chvili): zapis se nepovede, push uz odesel.
