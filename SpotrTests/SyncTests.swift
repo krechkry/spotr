@@ -94,7 +94,9 @@ final class SyncTests: XCTestCase {
     }
 
     func testMergedPhotosKeepsBoth() {
-        XCTAssertEqual(SpotFields.mergedPhotos(server: ["A", "B"], local: ["A", "C"]), ["A", "B", "C"])
+        XCTAssertEqual(SpotFields.mergedPhotos(server: ["A", "B"], local: ["A", "C"]), ["A", "C", "B"])
+        // Moje nove poradi (titulni fotka) vyhrava, fotka od crew zustane na konci.
+        XCTAssertEqual(SpotFields.mergedPhotos(server: ["A", "B", "X"], local: ["B", "A"]), ["B", "A", "X"])
         XCTAssertEqual(SpotFields.mergedPhotos(server: [], local: ["X"]), ["X"])
     }
 

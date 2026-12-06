@@ -63,11 +63,14 @@ struct SpotEditor: View {
                     }
                 }
                 Section {
-                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos, shown: spot.photoShown)
+                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos, shown: spot.photoShown,
+                               isPrivate: { keptPrivateIDs.contains($0) || spot.privatePhotoIDs.contains($0) })
                 } header: {
                     Text("Photos")
                 } footer: {
-                    Text("The first photo is the cover. Photos stay on your phone and their location is never saved.")
+                    Text(draft.photoIDs.count > 1
+                         ? "The first photo is the cover. Hold a photo and drag it to change the order. Photos stay on your phone and their location is never saved."
+                         : "The first photo is the cover. Photos stay on your phone and their location is never saved.")
                 }
                 Section("Name") {
                     TextField("Spot name", text: $draft.name)
@@ -530,54 +533,78 @@ private struct ExtraTypesPicker: View {
     }
 }
 
-/// Radek nahledu fotek s mazanim a tlacitkem na pridani.
+/// Radek nahledu fotek s mazanim a tlacitkem na pridani. Poradi podrzenim a posunutim (od 2026-12-06),
+/// prvni fotka je titulni.
 private struct PhotoStrip: View {
     @Binding var photoIDs: [String]
     @Binding var selection: [PhotosPickerItem]
     let isSaving: Bool
     /// Zverejnene fotky se ukazuji rozmazane jako u ostatnich (`PublicCopy`).
     var shown: (String) -> PhotoShown = { _ in .original }
+    /// Fotka jen pro me (do komunity nejde): zamecek.
+    var isPrivate: (String) -> Bool = { _ in false }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(photoIDs, id: \.self) { id in
-                    StoredPhoto(id: id, variant: .thumb, shown: shown(id))
-                        .frame(width: 84, height: 84)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(alignment: .topTrailing) {
-                            Button {
-                                withAnimation { photoIDs.removeAll { $0 == id } }
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .font(.system(size: 22))
-                                    .symbolRenderingMode(.palette)
-                                    .foregroundStyle(.white, .black.opacity(0.55))
-                            }
-                            .buttonStyle(.plain)
-                            .padding(4)
-                            .accessibilityLabel("Remove photo")
-                        }
-                }
-                PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
-                    VStack(spacing: 6) {
-                        if isSaving {
-                            ProgressView()
-                        } else {
-                            Image(systemName: "plus")
-                                .font(.system(size: 22, weight: .bold))
-                        }
-                        Text("Add")
-                            .font(.footnote.weight(.bold))
+        ReorderableRow(ids: photoIDs, tileWidth: 84, onMove: { from, to in
+            photoIDs = PhotoOrder.move(photoIDs, from: from, to: to)
+        }) { id, index in
+            StoredPhoto(id: id, variant: .thumb, shown: shown(id))
+                .frame(width: 84, height: 84)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(alignment: .topTrailing) {
+                    Button {
+                        withAnimation { photoIDs.removeAll { $0 == id } }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 22))
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, .black.opacity(0.55))
                     }
-                    .foregroundStyle(Color.accentColor)
-                    .frame(width: 84, height: 84)
-                    .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .buttonStyle(.plain)
+                    .padding(4)
+                    .accessibilityLabel("Remove photo")
                 }
-                .buttonStyle(.plain)
-                .disabled(isSaving)
+                .overlay(alignment: .bottomLeading) {
+                    if isPrivate(id) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 22, height: 22)
+                            .background(.black.opacity(0.55), in: Circle())
+                            .padding(5)
+                            .accessibilityLabel("Just for you")
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if index == 0 && photoIDs.count > 1 {
+                        Text("Cover")
+                            .font(.caption2.weight(.heavy))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(.black.opacity(0.55), in: Capsule())
+                            .padding(.bottom, 5)
+                    }
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        } trailing: {
+            PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
+                VStack(spacing: 6) {
+                    if isSaving {
+                        ProgressView()
+                    } else {
+                        Image(systemName: "plus")
+                            .font(.system(size: 22, weight: .bold))
+                    }
+                    Text("Add")
+                        .font(.footnote.weight(.bold))
+                }
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 84, height: 84)
+                .background(Color(uiColor: .secondarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            .padding(.vertical, 4)
+            .buttonStyle(.plain)
+            .disabled(isSaving)
         }
     }
 }

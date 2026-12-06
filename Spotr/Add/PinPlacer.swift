@@ -71,7 +71,8 @@ struct PinPlacer: View {
     @State private var isTypingDetails = false
 
     /// Vetsi nahledy fotek do panelu (male z `NewSpotPhoto` by byly rozmazane).
-    @State private var previews: [Int: UIImage] = [:]
+    /// Nahledy podle souboru (poradi fotek jde menit).
+    @State private var previews: [URL: UIImage] = [:]
     /// Fotka otevrena pres celou obrazovku.
     @State private var viewer: ViewerRequest?
 
@@ -647,7 +648,7 @@ struct PinPlacer: View {
     /// Mala fotka (pri psani), nebo u spotu bez fotky ikonka typu.
     @ViewBuilder
     private var thumbnail: some View {
-        if let image = previews[0] ?? photos.first?.thumbnail {
+        if let first = photos.first, let image = previews[first.file] ?? first.thumbnail {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -674,40 +675,64 @@ struct PinPlacer: View {
     private var photoBanner: some View {
         let photos = self.photos
         let height: CGFloat = 112
-        return GeometryReader { geo in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(photos.indices, id: \.self) { i in
-                        Button {
-                            focus = nil
-                            viewer = ViewerRequest(index: i)
-                        } label: {
-                            bannerImage(i, photos[i])
-                                .frame(width: photos.count == 1 ? geo.size.width : min(geo.size.width * 0.78, 300), height: height)
-                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                                .overlay(alignment: .bottomTrailing) {
-                                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                                        .font(.system(size: 13, weight: .bold))
-                                        .foregroundStyle(.white)
-                                        .frame(width: 30, height: 30)
-                                        .background(.black.opacity(0.45), in: Circle())
-                                        .padding(8)
-                                }
-                                .contentShape(Rectangle())
+        return VStack(alignment: .leading, spacing: 6) {
+            GeometryReader { geo in
+                // Poradi podrzenim a posunutim (od 2026-12-06), prvni fotka je titulni.
+                ReorderableRow(ids: photos.map(\.file),
+                               tileWidth: photos.count == 1 ? geo.size.width : min(geo.size.width * 0.78, 300),
+                               spacing: 8,
+                               onMove: { from, to in self.photos = PhotoOrder.move(self.photos, from: from, to: to) },
+                               onTap: onTapPhoto,
+                               isScrollDisabled: photos.count == 1) { file, i in
+                    bannerImage(i, photos[i])
+                        .frame(height: height)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .overlay(alignment: .bottomTrailing) {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(width: 30, height: 30)
+                                .background(.black.opacity(0.45), in: Circle())
+                                .padding(8)
                         }
-                        .buttonStyle(.plain)
+                        .overlay(alignment: .bottomLeading) {
+                            if i == 0 && photos.count > 1 {
+                                Text("Cover")
+                                    .font(.caption.weight(.heavy))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 4)
+                                    .background(.black.opacity(0.5), in: Capsule())
+                                    .padding(10)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityAddTraits(.isButton)
                         .accessibilityLabel(photos.count > 1 ? Text("Photo \(i + 1) of \(photos.count), tap to enlarge") : Text("Spot photo, tap to enlarge"))
-                    }
+                        .accessibilityAction { onTapPhoto(i) }
                 }
+                .padding(.vertical, -4)
             }
-            .scrollDisabled(photos.count == 1)
+            .frame(height: height)
+            if photos.count > 1 {
+                Text("Hold a photo and drag it to change the order. The first one is the cover.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .frame(height: height)
+    }
+
+    private func onTapPhoto(_ i: Int) {
+        focus = nil
+        viewer = ViewerRequest(index: i)
     }
 
     @ViewBuilder
     private func bannerImage(_ i: Int, _ photo: NewSpotPhoto) -> some View {
-        if let image = previews[i] ?? photo.thumbnail {
+        if let image = previews[photo.file] ?? photo.thumbnail {
             Image(uiImage: image).resizable().scaledToFill()
         } else {
             Color(uiColor: .tertiarySystemFill)
@@ -716,12 +741,12 @@ struct PinPlacer: View {
 
     /// Nahledy do panelu postupne mimo hlavni vlakno (jen ty, ktere jeste nejsou).
     private func loadPreviews() async {
-        for (i, photo) in photos.enumerated() where previews[i] == nil {
+        for photo in photos where previews[photo.file] == nil {
             let file = photo.file
             let image = await Task.detached(priority: .userInitiated) {
                 PhotoLocation.thumbnail(of: file, maxPixels: 1200)
             }.value
-            if let image { previews[i] = image }
+            if let image { previews[photo.file] = image }
         }
     }
 
@@ -916,7 +941,7 @@ struct PinPlacer: View {
         PhotoGate.forgetNew([file])
         photoVerdicts[file] = nil
         photoHashes[file] = nil
-        previews = [:]
+        previews[file] = nil
         Task { await loadPreviews() }
         isPickingPhotos = true
     }

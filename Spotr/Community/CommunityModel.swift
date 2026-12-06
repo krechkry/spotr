@@ -261,8 +261,8 @@ struct PublicSpotFields: Equatable, Codable {
         fields.bustRaw = spot.bustRaw
         fields.bestTime = TextLimits.clean(spot.bestTime, .bestTime)
         fields.bestTimeTags = spot.bestTimeTagsRaw.isEmpty ? nil : spot.bestTimeTagsRaw
-        let published = Set(spot.publishedPhotoIDs)
-        fields.photoIDs = spot.photoIDs.filter(published.contains)
+        // Poradi jako u mne (od 2026-12-06 jde menit), prvni zverejnena fotka je titulni i v komunite.
+        fields.photoIDs = PhotoOrder.publicOrder(photoIDs: spot.photoIDs, published: spot.publishedPhotoIDs)
         fields.rejectedPhotoIDs = spot.rejectedPhotoIDs
         fields.latitude = spot.latitude
         fields.longitude = spot.longitude

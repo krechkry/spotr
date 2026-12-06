@@ -214,11 +214,12 @@ struct SpotFields: Codable, Equatable {
         parkInfo = (record[Key.parkInfo] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
-    /// Fotky po konfliktu: poradi ze serveru, za nim fotky, ktere mam jen ja (pridal je nekdo z crew
-    /// a ja soucasne). Smazani fotky soucasne s pridanim jine fotky muze smazanou fotku vratit, to je mensi zlo.
+    /// Fotky po konfliktu: moje poradi (od 2026-12-06 jde fotky preradit, prvni je titulni a moje zmena
+    /// ceka na odeslani), za nim fotky, ktere ma jen server (pridal je nekdo z crew soucasne se mnou).
+    /// Smazani fotky soucasne s pridanim jine fotky muze smazanou fotku vratit, to je mensi zlo.
     static func mergedPhotos(server: [String], local: [String]) -> [String] {
-        var result = server
-        for id in local where !result.contains(id) { result.append(id) }
+        var result = local
+        for id in server where !result.contains(id) { result.append(id) }
         return result
     }
 }

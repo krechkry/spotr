@@ -2437,6 +2437,16 @@
         }
       }
     },
+    "Cover" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titulní"
+          }
+        }
+      }
+    },
     "Create" : {
       "localizations" : {
         "cs" : {
@@ -3802,6 +3812,16 @@
         }
       }
     },
+    "Hold a photo and drag it to change the order. The first one is the cover." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pořadí změníš, když fotku podržíš a posuneš. První je titulní."
+          }
+        }
+      }
+    },
     "In iPhone Settings go to Apps > Spotr > Language. If Settings opens on a different page, tap back until you reach the main Settings page, then go to Apps > Spotr." : {
       "localizations" : {
         "cs" : {
@@ -3852,6 +3872,16 @@
         }
       }
     },
+    "Just for you" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro tebe"
+          }
+        }
+      }
+    },
     "Map" : {
       "localizations" : {
         "cs" : {
@@ -3878,6 +3908,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mapa a satelit: Apple Maps. Výšková mapa: Terrain Tiles od Mapzenu na AWS Open Data (USGS, EU-DEM, Copernicus a další)."
+          }
+        }
+      }
+    },
+    "Move left" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout doleva"
+          }
+        }
+      }
+    },
+    "Move right" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunout doprava"
           }
         }
       }
@@ -4388,6 +4438,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Výšková mapa používá volné dlaždice Terrain Tiles od Mapzenu (projekt Linux Foundation) na AWS Open Data. Stahují se jen při zapnuté výškové mapě a zůstávají v telefonu na příště."
+          }
+        }
+      }
+    },
+    "The first photo is the cover. Hold a photo and drag it to change the order. Photos stay on your phone and their location is never saved." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První fotka je titulní. Pořadí změníš, když fotku podržíš a posuneš. Fotky zůstávají jen v telefonu, poloha z nich se neukládá."
           }
         }
       }
