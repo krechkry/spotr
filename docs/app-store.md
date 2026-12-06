@@ -107,6 +107,10 @@ What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
+What to Test (build 30, nastavené u buildu 30 přes API 2026-12-06):
+
+> New in this build: crew invites now open a web page with "Open in Spotr", so a link sent via Messenger or Instagram opens the app and shows "You're in the crew". Photos added in Edit go through the photo filter. Reorder photos by holding a finger on one (the first is the cover). Moderation of new spots from level 21: your level comes only from public data, a new spot needs at least 1 yes and no no after 48 h, otherwise moderators get a reminder. Notifications: new ones are bold, seen ones are normal. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (build 29, nastavené u buildu 29 přes API 2026-12-06):
 
 > Fix: the app no longer crashes when you open the leaderboard while your spots are being published (sync of published spots). Also in: after importing a map, Spotr offers to publish the ready spots. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -357,7 +361,9 @@ Schéma: nové pole **parkInfo** u Spot a PublicSpot, Krystof ho nasadil do Prod
 - Dál z buildu 25: výšková mapa bez blikání, 3D gestem, hledání lupou.
 
 ## Moderace od LVL 21: schéma
-Další build posílá nový typ **ReviewVote** (hlas jezdce s LVL 21+ o novém spotu) a u typu **PublicRating** index **QUERYABLE** u pole **authorID** (body za hodnocení). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-06). **Před dalším buildem do TestFlightu** to nasaď do produkce. Bez nasazení appka funguje, jen hlas moderátora s LVL 21 nejde uložit a hodnocení se do bodů nepočítají.
+Hotovo: nasazeno do produkce 2026-12-06 (Krystof), ověřeno `cktool export-schema`, v buildu 30.
+
+Build 30 posílá nový typ **ReviewVote** (hlas jezdce s LVL 21+ o novém spotu) a u typu **PublicRating** index **QUERYABLE** u pole **authorID** (body za hodnocení). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-06). **Před dalším buildem do TestFlightu** to nasaď do produkce. Bez nasazení appka funguje, jen hlas moderátora s LVL 21 nejde uložit a hodnocení se do bodů nepočítají.
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
 2. Dlaždice **CloudKit Database**.
 3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
@@ -368,11 +374,20 @@ Další build posílá nový typ **ReviewVote** (hlas jezdce s LVL 21+ o novém 
 
 Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, vytvořit každý s iCloudem, měnit a mazat jen tvůrce.
 
-### Co testovat (moderace od LVL 21, další build)
+### Co testovat (moderace od LVL 21, build 30)
 - **Level:** menu > Úspěchy. Level a body jsou teď jen z toho, co je veřejně (může být jiný než dřív). Za co jsou body: rozbal a zkontroluj seznam.
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (build 30)
+Schéma: nový typ ReviewVote a index QUERYABLE u PublicRating.authorID jsou v produkci (Deploy Schema Changes udělal Krystof 2026-12-06), Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
+
+- **Pozvánka do crew:** pošli pozvánku přes Messenger nebo Instagram, na druhém telefonu otevři odkaz, Otevřít ve Spotru. Okno "Jsi členem crew". Starý iCloud odkaz ze Zpráv dál funguje.
+- **Fotky v Upravit:** přidej v Upravit screenshot nebo kresbu, appka se zeptá Odebrat fotku / Přidat jen pro mě.
+- **Pořadí fotek:** podrž fotku v Upravit nebo při přidání spotu a posuň ji. První je titulní, u zveřejněného spotu i v komunitě.
+- **Moderace od LVL 21:** level a body jen z veřejných dat (Úspěchy, žebříček). Nový spot schválí aspoň 1 ano a žádné ne po 48 h, bez hlasů přijde moderátorům připomínka. Role Moderator rozhoduje hned.
+- **Upozornění:** nová tučně s modrou tečkou, po zavření seznamu nebo ťuknutí normálně a šedší.
 
 ### Co testovat (build 29)
 Schéma se od buildu 28 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.

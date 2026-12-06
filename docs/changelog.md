@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Moderace od LVL 21 a nová upozornění (2026-12-06, do dalšího buildu)
+## Moderace od LVL 21 a nová upozornění (build 30, 2026-12-06)
 - Level a body se počítají jen z toho, co je veřejně v komunitě: zveřejněné spoty, tvoje schválené fotky u cizích spotů, ABD a video party, hodnocení a hlášení stavu. Soukromé spoty, crew a importy dál dávají odznaky, ale ne body. Anonymně zveřejněné věci se nepočítají. Tvůj level se proto může po aktualizaci změnit. Za co přesně jsou body, najdeš v Úspěších.
 - Od LVL 21 se ti sama odemkne Moderace v menu. Nové spoty, u kterých si filtr fotek není jistý, projedeš swipem jako dřív: doprava ano, doleva ne s důvodem. Tvůj swipe je hlas, na kartě vidíš, kolik je hlasů pro a proti a kdy rozhodnou.
 - Po 48 hodinách: aspoň jedno ano a žádné ne = spot je veřejný. Když někdo hlasoval ne, rozhodne většina (autorovi přijde upozornění s nejčastějším důvodem), při remíze rozhodne moderátor.
@@ -10,13 +10,13 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Moderátor s rolí z CloudKit Console má Moderaci v menu sám po spuštění appky (bez ťukání na verzi), bez ohledu na level, a jeho rozhodnutí platí hned.
 - Upozornění: nová jsou tučně s modrou tečkou, už zobrazená normálním písmem a šedší. Zobrazené je to, které jsi viděl v seznamu (po zavření seznamu) nebo na které jsi ťukl. Červená tečka na zvonku a číslo na ikoně appky ukazují jen nová.
 
-## Fotky v Upravit: filtr a pořadí (2026-12-06, do dalšího buildu)
+## Fotky v Upravit: filtr a pořadí (build 30, 2026-12-06)
 - Fotka přidaná v Upravit prochází stejným filtrem jako při přidání spotu. Když nevypadá jako spot (screenshot, jídlo, interiér, lidi, kresba...), appka se hned zeptá: Odebrat fotku, nebo Přidat jen pro mě. Fotka jen pro mě zůstane u spotu, ale do komunity nepůjde, ani u zveřejněného spotu (u fotky je zámeček).
 - Filtr nově pozná i kresbu nebo malbu (třeba kresbu tužkou). Graffiti a malby na zdech spotů dál projdou.
 - Pořadí fotek: podrž fotku a posuň ji doleva nebo doprava, ostatní uhnou. Jde to v Upravit i při přidání spotu. První fotka je titulní (má štítek Titulní) a je první i na kartě, v crew a u zveřejněného spotu v komunitě.
 - Řada fotek jde dál normálně posouvat prstem, křížek na smazání funguje jako dřív, ťuknutí na fotku při přidání ji zvětší.
 
-## Pozvánka do crew rovnou do appky (2026-12-06, do dalšího buildu)
+## Pozvánka do crew rovnou do appky (build 30, 2026-12-06)
 - Pozvánka do crew je teď odkaz na malou stránku Spotru s velkým tlačítkem Otevřít ve Spotru. Funguje i z Messengeru a Instagramu, kde se dřív otevřel web iCloudu a muselo se ťukat na Otevřít v prohlížeči.
 - Text zprávy je "Pozvánka do crew ve Spotru" a pod ním odkaz.
 - Kdo Spotr ještě nemá, uvidí na stránce, že je Spotr zatím v betě. Záložní odkaz Otevřít přes iCloud zůstává.
