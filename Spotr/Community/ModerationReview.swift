@@ -112,6 +112,8 @@ extension Community {
                 isModerator = true
                 defaults.set(true, forKey: autoKey)
                 AlertCenter.shared.updateSubscriptions()
+                // Poprve moderator: oslava s podanim rukou (jednou na ucet a telefon).
+                BadgeTracker.shared.refresh()
             }
         } catch let error as CKError where error.code == .permissionFailure || error.code == .notAuthenticated {
             defaults.set(Date(), forKey: checkedKey)

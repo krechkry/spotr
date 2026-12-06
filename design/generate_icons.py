@@ -300,6 +300,28 @@ RIDERS = [
 ]
 
 
+# Moderator (2026-12-06): podani rukou na oslavu, kdyz jezdec ziska moderaci. Dve ruce zvlast, v appce
+# kazda jinou barvou a kazda vyjede ze sve strany, pak si potrasou. Obe ve stejnem ramu 48x48, at do
+# sebe sednou. Prava ruka je vzadu (jeji palec lezi pres hrbet leve, konecky prstu vykukuji zespodu),
+# leva vpredu s prsty ohnutymi pres dlan prave. Predlokti mirne do V, manzety oddelene mezerou.
+_HS = "translate(24 24) scale(0.94) translate(-24 -27)"
+MODERATOR = [
+    {"id": "hand-right", "glyph": f"""
+<g transform="{_HS} rotate(14 24 27)">
+<path d="M40 18.5 H46.5 V34.5 H40 Z" fill="#000" stroke-width="1.6"/>
+<path d="M38.5 18.5 H29 Q24.5 18.5 24.5 23 V30 Q24.5 34.5 29 34.5 H38.5 Z" fill="#000" stroke-width="1.6"/>
+<path d="M34.5 19.5 Q28 15.2 18.5 16.8" stroke-width="3.6"/>
+<path d="M27 34.6 Q20 36.6 14.5 35.4" stroke-width="3.2"/>
+</g>"""},
+    {"id": "hand-left", "glyph": f"""
+<g transform="{_HS} rotate(-14 24 27)">
+<path d="M1.5 19 H8 V35 H1.5 Z" fill="#000" stroke-width="1.6"/>
+<path d="M9.6 20.2 H19 Q23 20.2 24 21.5 V33 H9.6 Z" fill="#000" stroke-width="1.6"/>
+<path d="M21 22.4 H32.5 Q35.6 22.4 35.6 25.2 M21 26.5 H33.6 Q36.6 26.5 36.6 29.2 M21 30.6 H32 Q34.8 30.6 34.8 33" stroke-width="3"/>
+</g>"""},
+]
+
+
 def sport_svg(t, color="#000"):
     glyph = t["glyph"].strip().replace("#000", color)
     return (
@@ -395,6 +417,8 @@ def main():
         (out / f"badge-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
     for t in RIDERS:
         (out / f"rider-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
+    for t in MODERATOR:
+        (out / f"mod-{t['id']}.svg").write_text(sport_svg(t, "#222") + "\n")
     types = [{k: t[k] for k in ("id", "name", "cat", "color")} for t in TYPES]
     html = (HERE / "preview_template.html").read_text()
     html = html.replace("__ICONS__", json.dumps(icons, ensure_ascii=False))
@@ -405,6 +429,7 @@ def main():
     export_templates("Sports", "sport", SPORTS)
     export_templates("Badges", "badge", BADGES)
     export_templates("Riders", "rider", RIDERS)
+    export_templates("Moderator", "mod", MODERATOR)
     print(f"{len(icons)} ikonek + preview.html")
 
 

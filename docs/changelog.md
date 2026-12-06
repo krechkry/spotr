@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Oslava moderátora (2026-12-06, do dalšího buildu)
+- Když poprvé získáš Moderaci (LVL 21, nebo role Moderátor), vyskočí okno s animovaným podáním rukou a confetti: "Gratulky, stal ses moderátorem!". Pod tím, co teď můžeš: schvalovat nové a sporné spoty swipem a že ti přijdou upozornění na spoty ke schválení. S rolí Moderátor navíc nahlášené spoty a fotky.
+- Tlačítko Otevřít moderaci tě vezme rovnou do menu na stránku Moderace. Později okno jen zavře.
+- Při LVL 21 okno nahradí běžné oznámení nového levelu, ať nejdou dvě za sebou. Ukáže se jen jednou.
+- Po zavření okna se iPhone zeptá na upozornění, pokud ses ještě nerozhodl. Kdo má upozornění na spoty ke schválení vypnutá, uvidí v okně, kde je zapne.
+
 ## Moderace od LVL 21 a nová upozornění (build 30, 2026-12-06)
 - Level a body se počítají jen z toho, co je veřejně v komunitě: zveřejněné spoty, tvoje schválené fotky u cizích spotů, ABD a video party, hodnocení a hlášení stavu. Soukromé spoty, crew a importy dál dávají odznaky, ale ne body. Anonymně zveřejněné věci se nepočítají. Tvůj level se proto může po aktualizaci změnit. Za co přesně jsou body, najdeš v Úspěších.
 - Od LVL 21 se ti sama odemkne Moderace v menu. Nové spoty, u kterých si filtr fotek není jistý, projedeš swipem jako dřív: doprava ano, doleva ne s důvodem. Tvůj swipe je hlas, na kartě vidíš, kolik je hlasů pro a proti a kdy rozhodnou.

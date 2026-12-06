@@ -426,6 +426,8 @@ struct BadgeToast: View {
         switch milestone {
         case .badge(let badge, _): BadgePin(badge: badge, size: 40)
         case .riderLevel: LevelRing(level: ringLevel, fill: ringFill, size: 50, pop: ringPop)
+        // Oslava moderatora ma vlastni okno (`ModeratorWelcomeView`), prouzek ji nikdy neukazuje.
+        case .moderator: HandshakeIcon(size: 44, animated: false)
         }
     }
 
@@ -472,6 +474,7 @@ struct BadgeToast: View {
         switch milestone {
         case .badge(let badge, _): badge.branch?.name ?? String(localized: "Badge")
         case .riderLevel: String(localized: "New level")
+        case .moderator: String(localized: "Moderator")
         }
     }
 
@@ -479,6 +482,7 @@ struct BadgeToast: View {
         switch milestone {
         case .badge(let badge, let level): badge.maxLevel > 1 ? "\(badge.name) \(level)/\(badge.maxLevel)" : badge.name
         case .riderLevel(let level): "LVL \(level)"
+        case .moderator: ModeratorWelcomeText.title
         }
     }
 
@@ -486,6 +490,7 @@ struct BadgeToast: View {
         switch milestone {
         case .badge(let badge, let level): badge.requirement(badge.tiers[max(0, min(level, badge.tiers.count) - 1)])
         case .riderLevel(let level): String(localized: "Next: LVL \(level + 1) at \(RiderLevel.threshold(level + 1)) points.", comment: "Toast after a new level, the number of points is always 10 or more")
+        case .moderator(let welcome): ModeratorWelcomeText.subtitle(welcome)
         }
     }
 
@@ -529,10 +534,20 @@ enum CelebrationWindow {
     static func show(_ milestone: Milestone, dismiss: @escaping () -> Void) {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         guard window == nil, let scene = scenes.first(where: { $0.activationState == .foregroundActive }) ?? scenes.first else { return }
-        let host = UIHostingController(rootView: BadgeToast(milestone: milestone) {
-            hide()
-            dismiss()
-        })
+        let host: UIViewController
+        if case .moderator(let welcome) = milestone {
+            // Velke okno se ztmavenim (tuky mimo nej nejdou do appky, zavira se tlacitkem).
+            host = UIHostingController(rootView: ModeratorWelcomeView(welcome: welcome) { openModeration in
+                hide()
+                BadgeTracker.shared.moderatorWelcomeClosed(openModeration: openModeration)
+                dismiss()
+            })
+        } else {
+            host = UIHostingController(rootView: BadgeToast(milestone: milestone) {
+                hide()
+                dismiss()
+            })
+        }
         host.view.backgroundColor = .clear
         let w = PassThroughWindow(windowScene: scene)
         w.windowLevel = .alert

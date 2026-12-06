@@ -217,6 +217,12 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $isReviewOpen) {
             ModerationDeckView()
         }
+        // Oslava moderatora > Otevrit moderaci: menu rovnou na strance Moderace.
+        .onChange(of: BadgeTracker.shared.openModerationRequested) { _, requested in
+            guard requested else { return }
+            BadgeTracker.shared.openModerationRequested = false
+            openModeration()
+        }
         // Tuk na push upozorneni: centrum upozorneni se otevre.
         .onChange(of: AlertCenter.shared.openRequested) { _, requested in
             guard requested else { return }
@@ -477,6 +483,14 @@ struct ContentView: View {
         // `-badgeIntro` uvod jako po onboardingu, `-celebrate <id> [uroven]` oznameni odznaku (napr. `dialed 2`),
         // `-celebrate level <n>` oznameni noveho levelu.
         if args.contains("-badgeIntro") { BadgeTracker.shared.showIntro = true }
+        // `-celebrateModerator [role]` oslava moderatora (LVL 21, s `role` role Moderator i s nahlasenimi),
+        // `-moderatorWelcomeReset` zapomene, ze uz se ukazala (s `-demoCommunity -demoModerator` pak prijde sama).
+        if args.contains("-moderatorWelcomeReset") { ModeratorWelcomeMemory().reset() }
+        if let i = args.firstIndex(of: "-celebrateModerator") {
+            let role = i + 1 < args.count && args[i + 1] == "role"
+            let welcome = ModeratorWelcome(level: role ? nil : ModeratorAccess.minLevel, isRole: role)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { BadgeTracker.shared.celebrateForDemo(.moderator(welcome)) }
+        }
         if let i = args.firstIndex(of: "-celebrate"), i + 1 < args.count {
             let number = i + 2 < args.count ? Int(args[i + 2]) : nil
             let milestone: Milestone? = args[i + 1] == "level"
@@ -786,6 +800,17 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             if searchHit == hit { searchHit = nil }
         }
+    }
+
+    /// Menu na strance Moderace (z oslavy moderatora). Co je otevrene nad mapou, napred zavre.
+    private func openModeration() {
+        let covered = isFilterOpen || isAlertsOpen || isReviewOpen || isSearchOpen
+        isFilterOpen = false
+        isAlertsOpen = false
+        isReviewOpen = false
+        isSearchOpen = false
+        if isMenuOpen { setMenu(open: false) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + (covered || isMenuOpen ? 0.45 : 0.05)) { openMenu(at: .moderation) }
     }
 
     private func openMenu(at page: MenuPage) {

@@ -12189,6 +12189,127 @@
           }
         }
       }
+    },
+    "Congrats, you're a moderator!" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratulky, stal ses moderátorem!"
+          }
+        }
+      }
+    },
+    "You've reached LVL %lld. Now you help decide what goes on the map." : {
+      "comment" : "Moderator welcome, the level is always 21 or more",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máš LVL %lld. Teď pomáháš rozhodovat, co patří na mapu."
+          }
+        }
+      }
+    },
+    "You've got the Moderator role. Now you help decide what goes on the map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máš roli Moderátor. Teď pomáháš rozhodovat, co patří na mapu."
+          }
+        }
+      }
+    },
+    "Moderator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor"
+          }
+        }
+      }
+    },
+    "Approve new and questionable spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schvaluj nové a sporné spoty"
+          }
+        }
+      }
+    },
+    "Swipe through them: on the map or not." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeď je swipem: na mapu, nebo ne."
+          }
+        }
+      }
+    },
+    "Notifications for spots to review" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění na spoty ke schválení"
+          }
+        }
+      }
+    },
+    "We'll let you know when a new spot is waiting." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dáme ti vědět, když nový spot čeká na schválení."
+          }
+        }
+      }
+    },
+    "They're off. Turn them on in Menu > Notifications." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máš je vypnutá. Zapneš je v menu > Upozornění."
+          }
+        }
+      }
+    },
+    "Reported spots and photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahlášené spoty a fotky"
+          }
+        }
+      }
+    },
+    "You decide what stays and what goes." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozhoduješ, co zůstane a co zmizí."
+          }
+        }
+      }
+    },
+    "Open moderation" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít moderaci"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

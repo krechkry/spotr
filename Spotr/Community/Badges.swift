@@ -504,6 +504,8 @@ enum AchievementLog {
 enum Milestone: Equatable {
     case badge(Badge, level: Int)
     case riderLevel(Int)
+    /// Jezdec poprve ziskal Moderaci (LVL 21 nebo role, od 2026-12-06): velke okno s podanim rukou.
+    case moderator(ModeratorWelcome)
 }
 
 /// Ktere urovne uz jsem videl (oznameni jen jednou) a fronta novych.
@@ -516,6 +518,8 @@ final class BadgeTracker {
     private(set) var celebrating: Milestone?
     /// Uvod po prvnim spusteni (po onboardingu).
     var showIntro = false
+    /// Tuk na Otevrit moderaci v oslave moderatora: mapa otevre menu na strance Moderace.
+    var openModerationRequested = false
 
     @ObservationIgnored private var container: ModelContainer?
     @ObservationIgnored private var queue: [Milestone] = []
@@ -610,7 +614,8 @@ final class BadgeTracker {
         }
         let riderLevel = RiderLevel.level(for: points)
         let newLevel = riderLevel > max(seenLevel, 1)
-        guard !fresh.isEmpty || newLevel || !reached.isSubset(of: seen) || isFirstRun else { return }
+        let welcome = pendingModeratorWelcome(points: points)
+        guard !fresh.isEmpty || newLevel || !reached.isSubset(of: seen) || isFirstRun || welcome != nil else { return }
         seen.formUnion(reached)
         UserDefaults.standard.set(Array(seen), forKey: Self.seenKey)
         if riderLevel > seenLevel {
@@ -619,11 +624,16 @@ final class BadgeTracker {
         }
         if isFirstRun {
             isFirstRun = false
+            if let welcome { queue.append(.moderator(welcome)) }
+            showNext()
             return
         }
         // Behem uvodu se profil ukaze primo v nem.
         queue += fresh.filter { !(showIntro && $0 == .badge(.profile, level: 1)) }
         if newLevel { queue.append(.riderLevel(riderLevel)) }
+        // Oslava moderatora nahradi oznameni LVL 21 (ukazuje level sama).
+        if let welcome { queue.append(.moderator(welcome)) }
+        queue = ModeratorWelcomeRule.merged(queue)
         showNext()
     }
 
@@ -639,7 +649,44 @@ final class BadgeTracker {
         guard celebrating == nil, !showIntro, !isBusy, !queue.isEmpty else { return }
         let next = queue.removeFirst()
         celebrating = next
+        // Oslava moderatora jen jednou: zapamatuje se, az se opravdu ukaze (ne uz ve fronte).
+        if case .moderator = next { ModeratorWelcomeMemory().markShown(Self.accountID) }
         CelebrationWindow.show(next) { BadgeTracker.shared.dismissCelebration() }
+    }
+
+    // MARK: - Oslava moderatora
+
+    /// Ucet, pro ktery se pamatuje oslava moderatora (iCloud id). V simulatoru s ukazkovou komunitou
+    /// (bez iCloudu) vymysleny ucet, at jde oslava vyzkouset i bez `-celebrateModerator`.
+    static var accountID: String {
+        let id = CloudSync.shared.myID
+        #if DEBUG
+        if id.isEmpty, ProcessInfo.processInfo.arguments.contains("-demoCommunity") { return "_demoMe" }
+        #endif
+        return id
+    }
+
+    /// Nova oslava moderatora, kdyz jezdec prave ziskal moderaci (a jeste neni ve fronte ani na obrazovce).
+    private func pendingModeratorWelcome(points: Int) -> ModeratorWelcome? {
+        if case .moderator = celebrating { return nil }
+        if queue.contains(where: { if case .moderator = $0 { true } else { false } }) { return nil }
+        return ModeratorWelcomeRule.welcome(isRole: Community.shared.isModerator, points: points,
+                                            accountID: Self.accountID, shown: ModeratorWelcomeMemory().shown)
+    }
+
+    /// Otevrit moderaci z oslavy: mapa otevre menu na strance Moderace (`ContentView`). Upozorneni na spoty
+    /// ke schvaleni: odbery v iCloudu se srovnaji (nove i pro LVL 21+) a kdo jeste nerozhodl o push
+    /// upozornenich, toho se iPhone zepta (az po zavreni oslavy, ne pres ni).
+    func moderatorWelcomeClosed(openModeration: Bool) {
+        if openModeration { openModerationRequested = true }
+        Task {
+            try? await Task.sleep(for: .milliseconds(openModeration ? 900 : 400))
+            let alerts = AlertCenter.shared
+            if alerts.settings.allows(.spotToReview) {
+                await alerts.requestPermissionIfNeeded()
+            }
+            alerts.updateSubscriptions()
+        }
     }
 
     /// Body z verejne databaze poprve (po aktualizaci na level jen z verejnych informaci): level muze byt
@@ -666,6 +713,7 @@ final class BadgeTracker {
     /// Jen simulator (`-celebrate <id>` nebo `-celebrate level`): ukaze oznameni.
     func celebrateForDemo(_ milestone: Milestone) {
         queue.append(milestone)
+        queue = ModeratorWelcomeRule.merged(queue)
         showNext()
     }
     #endif
