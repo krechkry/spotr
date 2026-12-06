@@ -70,6 +70,7 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     var isTie: Bool?
     /// Spot schvalili nebo zamitli hlasy jezdcu s LVL 21+ (ne role Moderator).
     var byVotes: Bool?
+    /// Zobrazene v seznamu (po zavreni seznamu nebo po tuknuti). Nove jsou tucne s teckou.
     var isRead = false
 
     static func rating(spotID: UUID, authorID: String, actor: String, title: String, stars: Int, date: Date) -> SpotrAlert {
@@ -173,6 +174,12 @@ struct AlertFeed: Codable, Equatable {
 
     mutating func markAllRead() {
         for i in items.indices { items[i].isRead = true }
+    }
+
+    /// Jedno upozorneni zobrazene (tuk v seznamu).
+    mutating func markRead(_ id: String) {
+        guard let i = items.firstIndex(where: { $0.id == id }) else { return }
+        items[i].isRead = true
     }
 
     mutating func removeAll() { items = [] }

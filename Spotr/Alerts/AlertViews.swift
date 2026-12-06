@@ -34,12 +34,11 @@ struct BellButton: View {
 }
 
 /// Seznam upozorneni: nejnovejsi nahore, tuk vede na spot, fotky ke schvaleni nebo crew.
-/// Po otevreni je vsechno prectene (nove maji tecku jen ted pri prohlizeni).
+/// Nova (jeste nevidena) jsou tucne s modrou teckou, zobrazena normalnim pismem a sedsi (Krystof 2026-12-06).
+/// Zobrazene = videl jsem ho v seznamu: po zavreni seznamu, nebo hned po tuknuti na nej.
 struct AlertsView: View {
     var open: (SpotrAlert) -> Void
     @Environment(\.dismiss) private var dismiss
-    /// Co bylo neprectene pri otevreni (tecka u radku).
-    @State private var newIDs: Set<String> = []
     private var center: AlertCenter { .shared }
 
     var body: some View {
@@ -65,8 +64,11 @@ struct AlertsView: View {
                         .listRowBackground(Color.clear)
                     }
                     ForEach(center.visible) { alert in
-                        Button { open(alert) } label: {
-                            AlertRow(alert: alert, isNew: newIDs.contains(alert.id))
+                        Button {
+                            center.markRead(alert)
+                            open(alert)
+                        } label: {
+                            AlertRow(alert: alert, isNew: !alert.isRead)
                         }
                         .buttonStyle(.plain)
                     }
@@ -95,14 +97,10 @@ struct AlertsView: View {
         }
         .fontDesign(.rounded)
         .task {
-            newIDs = Set(center.visible.filter { !$0.isRead }.map(\.id))
-            center.markAllRead()
             await center.refreshPermission()
             await center.refresh()
-            // Co doslo behem nacitani, je taky nove.
-            newIDs.formUnion(center.visible.filter { !$0.isRead }.map(\.id))
-            center.markAllRead()
         }
+        // Po zavreni je vsechno, co bylo videt, zobrazene (tecka na zvonku a cislo na ikone zmizi).
         .onDisappear { center.markAllRead() }
     }
 }
@@ -135,20 +133,23 @@ struct AlertRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             AlertIcon(kind: alert.kind)
+                .opacity(isNew ? 1 : 0.55)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(AlertText.title(alert))
-                        .font(.subheadline.weight(.heavy))
+                        .font(.subheadline.weight(isNew ? .heavy : .regular))
+                        .foregroundStyle(isNew ? .primary : .secondary)
                     if alert.kind == .rating, alert.stars > 0 {
                         Text(String(repeating: "★", count: min(alert.stars, 5)))
                             .font(.caption.weight(.bold))
                             .foregroundStyle(SpotrColors.drop)
+                            .opacity(isNew ? 1 : 0.6)
                             .accessibilityLabel(Text("\(alert.stars) stars"))
                     }
                 }
                 Text(AlertText.detail(alert))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(isNew ? .secondary : .tertiary)
                     .lineLimit(2)
                 Text(alert.date, format: .relative(presentation: .named))
                     .font(.caption)
@@ -157,7 +158,7 @@ struct AlertRow: View {
             Spacer(minLength: 0)
             if isNew {
                 Circle()
-                    .fill(SpotrColors.rail)
+                    .fill(Color.blue)
                     .frame(width: 9, height: 9)
                     .padding(.top, 6)
                     .accessibilityLabel(Text("New"))

@@ -84,10 +84,17 @@ final class AlertCenter {
         saveFeed()
     }
 
-    /// Seznam otevreny: vsechno prectene, tecka zmizi.
+    /// Seznam zavreny: vsechno, co bylo videt, je zobrazene, tecka na zvonku a cislo na ikone zmizi.
     func markAllRead() {
-        guard unreadCount > 0 || feed.items.contains(where: { !$0.isRead }) else { return }
+        guard feed.items.contains(where: { !$0.isRead }) else { return }
         feed.markAllRead()
+        saveFeed()
+    }
+
+    /// Tuk na upozorneni v seznamu: tohle je zobrazene.
+    func markRead(_ alert: SpotrAlert) {
+        guard !alert.isRead else { return }
+        feed.markRead(alert.id)
         saveFeed()
     }
 

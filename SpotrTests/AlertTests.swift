@@ -37,6 +37,16 @@ final class AlertTests: XCTestCase {
         XCTAssertEqual(feed.items.count, 1)
     }
 
+    func testTapMarksOnlyThatOneAsSeen() {
+        var feed = AlertFeed()
+        feed.add([rating("a", minutesAgo: 10), rating("b", minutesAgo: 5)], settings: AlertSettings())
+        let first = feed.items[0]
+        feed.markRead(first.id)
+        XCTAssertEqual(feed.unreadCount(AlertSettings()), 1)
+        XCTAssertTrue(feed.items[0].isRead)
+        XCTAssertFalse(feed.items[1].isRead)
+    }
+
     func testDisabledKindIsHiddenAndComesBackRead() {
         var settings = AlertSettings()
         settings.set(.rating, on: false)
