@@ -443,7 +443,7 @@ Přidání role (jen Krystof, jednou pro každého moderátora):
 3. Vlevo **Records**. Databáze **Public Database**, zóna **_defaultZone**, typ záznamu **Users**.
 4. **Query Records** (případně filtr **recordName** = id od moderátora). Otevři záznam, jehož Record Name je to id.
 5. U pole **Roles** přidej **Moderator** > **Save**.
-6. Moderátor v appce: Menu > O appce > 7× ťukne na řádek s verzí. V menu přibude **Moderace** a v Upozorněních druh **Nahlášení (pro moderátory)**. Push mu chodí, jen když má v telefonu povolená upozornění.
+6. Moderátor v appce: od dalšího buildu se role pozná sama při spuštění (nejvýš jednou za 12 h), stačí appku zavřít a otevřít. Dřív (a jako záloha) Menu > O appce > 7× ťuknout na řádek s verzí. Role platí bez ohledu na level a rozhodnutí platí hned. V menu přibude **Moderace** a v Upozorněních druh **Nahlášení (pro moderátory)**. Push mu chodí, jen když má v telefonu povolená upozornění.
 7. Odebrání: stejná cesta, u pole Roles **Moderator** smazat.
 
 Bez role appka při Nechat / Odstranit napíše "Nejde to. Tvůj iCloud účet potřebuje roli Moderator." Tvoje vlastní role se přidává stejně (tvoje id je v menu > Účet).

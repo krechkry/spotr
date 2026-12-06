@@ -154,6 +154,8 @@ final class Community {
         }
         Task {
             await refreshModeration()
+            // Role Moderator z CloudKit Console se pozna sama (bez 7 tuknuti), plati bez ohledu na level.
+            await detectModeratorRole()
             await refreshPending()
             // Hlasy o mych cekajicich spotech (po 48 h) a body z verejne databaze (odemkne Moderaci od LVL 21).
             await refreshMyReviews()

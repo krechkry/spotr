@@ -7,6 +7,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Od LVL 21 se ti sama odemkne Moderace v menu. Nové spoty, u kterých si filtr fotek není jistý, projedeš swipem jako dřív: doprava ano, doleva ne s důvodem. Tvůj swipe je hlas, na kartě vidíš, kolik je hlasů pro a proti a kdy rozhodnou.
 - Po 48 hodinách: aspoň jedno ano a žádné ne = spot je veřejný. Když někdo hlasoval ne, rozhodne většina (autorovi přijde upozornění s nejčastějším důvodem), při remíze rozhodne moderátor.
 - Když o spotu za 48 hodin nikdo nehlasoval, spot se sám nezveřejní. Znovu vyjede všem moderátorům nahoře v upozorněních jako "Spot pořád čeká" (a pak každých 48 hodin znovu, dokud nikdo nerozhodne).
+- Moderátor s rolí z CloudKit Console má Moderaci v menu sám po spuštění appky (bez ťukání na verzi), bez ohledu na level, a jeho rozhodnutí platí hned.
 - Upozornění: nová jsou tučně s modrou tečkou, už zobrazená normálním písmem a šedší. Zobrazené je to, které jsi viděl v seznamu (po zavření seznamu) nebo na které jsi ťukl. Červená tečka na zvonku a číslo na ikoně appky ukazují jen nová.
 
 ## Fotky v Upravit: filtr a pořadí (2026-12-06, do dalšího buildu)

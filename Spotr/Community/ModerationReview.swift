@@ -87,6 +87,44 @@ extension Community {
         }
     }
 
+    // MARK: - Role Moderator
+
+    /// Pozna roli Moderator z CloudKit Console sama (Krystof 2026-12-06: "chci abych ja byl moderator
+    /// ikdyz nemam lvl 21"). Appka role cist neumi, proto zkusi zapis, ktery smi jen role: ulozi posledni
+    /// zaznam `ModConfig` beze zmeny (stejny rezim), nebo ho zalozi s vychozim rezimem. Povede se = role,
+    /// moderatorsky pohled se zapne sam. Odmitnuti opravneni = bez role, sam zapnuty pohled se zase vypne
+    /// (zapnuty 7 tuknutimi zustava). Jindy (bez site) se nic nemeni. Nejvys jednou za 12 h.
+    func detectModeratorRole(force: Bool = false) async {
+        guard let database, !myID.isEmpty else { return }
+        let defaults = UserDefaults.standard
+        let checkedKey = "community.roleCheckedAt", autoKey = "community.moderatorAuto"
+        if !force, let last = defaults.object(forKey: checkedKey) as? Date, Date().timeIntervalSince(last) < 12 * 3600 { return }
+        let latest = try? await query(PublicRecord.config, NSPredicate(value: true), limit: 20)
+            .max { ($0.modificationDate ?? .distantPast) < ($1.modificationDate ?? .distantPast) }
+        let record = latest ?? CKRecord(recordType: PublicRecord.config, recordID: CKRecord.ID(recordName: "config.review"))
+        record["reviewMode"] = (latest?["reviewMode"] as? String) ?? reviewMode.rawValue
+        do {
+            let (results, _) = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            if case .failure(let error) = results[record.recordID] { throw error }
+            defaults.set(Date(), forKey: checkedKey)
+            if !isModerator {
+                isModerator = true
+                defaults.set(true, forKey: autoKey)
+                AlertCenter.shared.updateSubscriptions()
+            }
+        } catch let error as CKError where error.code == .permissionFailure || error.code == .notAuthenticated {
+            defaults.set(Date(), forKey: checkedKey)
+            if isModerator, defaults.bool(forKey: autoKey) {
+                isModerator = false
+                defaults.set(false, forKey: autoKey)
+                AlertCenter.shared.updateSubscriptions()
+            }
+        } catch {
+            // Bez site nebo jina chyba: zkusi se pri dalsim spusteni.
+            print("Role check failed: \(error)")
+        }
+    }
+
     // MARK: - Moje cekajici spoty
 
     /// Rozhodnuti moderatoru o mych cekajicich spotech: schvaleno = stitek zmizi, odmitnuto = zverejneni se zrusi.
