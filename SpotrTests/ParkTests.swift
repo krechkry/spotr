@@ -165,16 +165,14 @@ final class ParkTests: XCTestCase {
     // MARK: Body
 
     func testParkPoints() {
-        var street = BadgeStats()
-        street.photoSpots = 1
+        // Body jen z verejne databaze (od 2026-12-06): zverejneny street spot 15, park 5.
+        XCTAssertEqual(PublicActivity(spots: 1).points, PublicPoints.spot)
+        XCTAssertEqual(PublicActivity(parks: 1).points, PublicPoints.park)
+        XCTAssertLessThan(PublicPoints.park, PublicPoints.spot)
+        // Parky se do street odznaku nepocitaji.
         var park = BadgeStats()
         park.parkSpots = 1
-        XCTAssertEqual(RiderPoints.total(street), 10)
-        XCTAssertEqual(RiderPoints.total(park), 3)
-        park.plainParks = 1
         park.publishedParks = 1
-        XCTAssertEqual(RiderPoints.total(park), 3 + 1 + 2)
-        // Parky se do street odznaku nepocitaji.
         XCTAssertEqual(Badge.firstShot.level(park), 0)
         XCTAssertEqual(Badge.onTheMap.level(park), 0)
     }

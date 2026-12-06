@@ -141,3 +141,118 @@ struct ModDeck<Card: Identifiable> {
         return last
     }
 }
+
+// MARK: - Hlasy jezdcu s LVL 21+ (od 2026-12-06)
+
+// Krystof 2026-12-06: moderace se odemkne sama od LVL 21. Swipe jezdce je hlas (zaznam `ReviewVote`
+// ve verejne databazi), ne konecne rozhodnuti. Vysledek si kazdy telefon spocita sam z hlasu a casu,
+// takze nikdo nemusi zapisovat do ciziho spotu (to smi jen role Moderator). Role Moderator dal rozhoduje
+// hned a prebije hlasy.
+
+/// Ano / ne u noveho spotu.
+enum VoteChoice: String {
+    case yes, no
+}
+
+/// Jeden hlas (zaznam `ReviewVote`, jmeno `vote.<spot>.<hlasujici>`, jeden jezdec = jeden hlas na spot).
+struct ReviewVote: Equatable {
+    let voterID: String
+    let choice: VoteChoice
+    var reason: ReportReason?
+    /// Kdy byl hlas naposled ulozen (cas serveru).
+    let date: Date
+
+    static func recordName(spotID: String, voterID: String) -> String { "vote.\(spotID).\(voterID)" }
+
+    /// Id spotu a hlasujiciho ze jmena zaznamu (id spotu je UUID, bez tecek).
+    static func parse(recordName: String) -> (spotID: String, voterID: String)? {
+        let parts = recordName.split(separator: ".", maxSplits: 2, omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0] == "vote", UUID(uuidString: String(parts[1])) != nil, !parts[2].isEmpty else { return nil }
+        return (String(parts[1]), String(parts[2]))
+    }
+}
+
+enum VoteRule {
+    /// Kolik casu maji moderatori na hlasovani. Pak rozhodnou hlasy, nebo spot znovu vyjede v upozornenich.
+    static let window: TimeInterval = 48 * 3600
+
+    /// Stav hlasovani o jednom spotu.
+    enum Result: Equatable {
+        /// Jeste nevyprselo 48 h.
+        case open(yes: Int, no: Int)
+        case approved
+        case rejected(ReportReason?)
+        /// Po 48 h stejne ano jako ne: ceka na roli Moderator (dal muze hlasovat kdokoli s LVL 21+).
+        case tie(yes: Int, no: Int)
+        /// Po 48 h nikdo nehlasoval: spot se sam nezverejni, znovu vyjede moderatorum (kolo 1, 2, ...).
+        case nobody(round: Int)
+    }
+
+    /// Hlasy, ktere se pocitaji: od posledniho poslani ke schvaleni, ne od autora spotu, jen od jezdcu
+    /// s overenym LVL 21+ (`allowed`), kazdy jezdec jednou (posledni hlas).
+    static func valid(_ votes: [ReviewVote], submittedAt: Date, authorID: String, allowed: Set<String>) -> [ReviewVote] {
+        var latest: [String: ReviewVote] = [:]
+        for vote in votes where vote.date >= submittedAt && vote.voterID != authorID && allowed.contains(vote.voterID) {
+            if (latest[vote.voterID]?.date ?? .distantPast) <= vote.date { latest[vote.voterID] = vote }
+        }
+        return latest.values.sorted { $0.date < $1.date }
+    }
+
+    /// Rozhodnuti z hlasu. Do 48 h nic. Pak: aspon 1 ano a zadne ne = schvaleno; s "ne" prevaha hlasu
+    /// (vic ne = zamitnuto s nejcastejsim duvodem, remiza ceka na roli Moderator); nikdo = znovu moderatorum.
+    static func result(_ votes: [ReviewVote], submittedAt: Date, now: Date = Date()) -> Result {
+        let yes = votes.filter { $0.choice == .yes }.count
+        let no = votes.count - yes
+        guard now.timeIntervalSince(submittedAt) >= window else { return .open(yes: yes, no: no) }
+        if votes.isEmpty { return .nobody(round: round(submittedAt: submittedAt, now: now)) }
+        if no == 0 || yes > no { return .approved }
+        if no > yes { return .rejected(topReason(votes.filter { $0.choice == .no })) }
+        return .tie(yes: yes, no: no)
+    }
+
+    /// Kolikate 48 h od poslani ke schvaleni (1 = prvni pripominka po 48 h).
+    static func round(submittedAt: Date, now: Date = Date()) -> Int {
+        max(0, Int(now.timeIntervalSince(submittedAt) / window))
+    }
+
+    /// Kdy vyjede pripominka daneho kola.
+    static func reminderDate(submittedAt: Date, round: Int) -> Date {
+        submittedAt.addingTimeInterval(Double(round) * window)
+    }
+
+    /// Nejcastejsi duvod u hlasu ne (pri shode ten, ktery prisel driv).
+    static func topReason(_ votes: [ReviewVote]) -> ReportReason? {
+        var counts: [ReportReason: Int] = [:]
+        var order: [ReportReason] = []
+        for vote in votes {
+            guard let reason = vote.reason else { continue }
+            if counts[reason] == nil { order.append(reason) }
+            counts[reason, default: 0] += 1
+        }
+        let best = counts.values.max() ?? 0
+        return order.first { counts[$0] == best }
+    }
+}
+
+extension ReviewRule {
+    /// Co se stalo s cekajicim spotem: role Moderator ma prednost (rozhodne hned), jinak hlasy po 48 h.
+    /// Odmitnuti moderatorem z doby pred poslednim zverejnenim neplati.
+    static func outcome(decision: ModerationDecision?, votes: [ReviewVote], submittedAt: Date, now: Date = Date()) -> Outcome {
+        let byModerator = outcome(decision: decision, submittedAt: submittedAt)
+        guard byModerator == .waiting else { return byModerator }
+        switch VoteRule.result(votes, submittedAt: submittedAt, now: now) {
+        case .approved: return .approved
+        case .rejected(let reason): return .rejected(reason)
+        case .open, .tie, .nobody: return .waiting
+        }
+    }
+
+    /// Patri spot do balicku jezdce s LVL 21+? Ceka, neni jeho a jeste o nem v tomto kole nehlasoval.
+    static func needsVote(from voterID: String, authorID: String, votes: [ReviewVote], result: VoteRule.Result) -> Bool {
+        guard voterID != authorID, !votes.contains(where: { $0.voterID == voterID }) else { return false }
+        switch result {
+        case .open, .tie, .nobody: return true
+        case .approved, .rejected: return false
+        }
+    }
+}

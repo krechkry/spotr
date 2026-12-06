@@ -18,7 +18,6 @@ final class BadgeTests: XCTestCase {
 
     func testNothingEarnedAtStartAndProfileFirst() {
         XCTAssertEqual(Badge.earned(by: BadgeStats()), [])
-        XCTAssertEqual(BadgeStats().points, 0)
         var s = BadgeStats()
         s.profileDone = true
         XCTAssertEqual(Badge.earned(by: s), [.profile])
@@ -72,30 +71,10 @@ final class BadgeTests: XCTestCase {
         XCTAssertEqual(p.need, 30)
     }
 
-    func testImportCantMakeAKing() {
-        var importer = BadgeStats()
-        importer.importedSpots = 3211
-        XCTAssertEqual(importer.points, RiderPoints.importCap)
-        // Dvacet vlastnich spotu s fotkou porazi jakkoli velky import.
-        var rider = BadgeStats()
-        rider.photoSpots = 20
-        XCTAssertGreaterThan(rider.points, importer.points)
-        XCTAssertLessThan(RiderLevel.level(for: importer.points), 5)
-    }
-
-    func testPointsForCareAndCommunity() {
-        var s = BadgeStats()
-        s.photoSpots = 1
-        s.completeSpots = 1
-        s.statusUpdates = 2
-        s.abds = 1
-        s.videoParts = 1
-        s.realCrews = 1
-        s.joinedPeople = 2
-        s.shares = 1
-        s.published = 1
-        XCTAssertEqual(s.points, 10 + 5 + 4 + 6 + 10 + 10 + 2 + 5)
-        XCTAssertEqual(RiderPoints.rules.count, 18)
+    func testPrivateThingsGiveNoPoints() {
+        // Od 2026-12-06 jsou body jen z verejne databaze: soukrome spoty, crew a import nedavaji nic.
+        XCTAssertEqual(PublicActivity().points, 0)
+        XCTAssertEqual(PublicPoints.rules.count, 9)
     }
 
     // MARK: - Cestovatel

@@ -271,7 +271,13 @@ struct PublicSpotFields: Equatable, Codable {
         fields.authorID = spot.publishedAnonymously ? "" : authorID
         fields.authorName = spot.publishedAnonymously ? "" : TextLimits.clean(authorName, .nickname)
         fields.verified = spot.verifiedOnSite ? true : nil
-        fields.review = spot.reviewRaw == ReviewState.pending.rawValue ? ReviewState.pending.rawValue : nil
+        // Cekajici "pending". Schvaleny hlasy "approved" (autor prepise svuj zaznam, ostatni pak hlasy nestahuji).
+        // Jinak nil = pole se nezapisuje (at moderatorovo "approved" zustane).
+        switch ReviewState(rawValue: spot.reviewRaw) {
+        case .pending: fields.review = ReviewState.pending.rawValue
+        case .approved: fields.review = ReviewState.approved.rawValue
+        default: fields.review = nil
+        }
         fields.parkInfo = spot.parkInfoRaw.isEmpty ? nil : spot.parkInfoRaw
         return fields
     }
@@ -460,6 +466,8 @@ enum PublicRecord {
     static let knowledge = "PublicKnowledge", queue = "ModQueue"
     /// Nastaveni moderace (jeden zaznam, meni jen moderator nebo Krystof v CloudKit Console).
     static let config = "ModConfig"
+    /// Hlas jezdce s LVL 21+ o novem spotu (od 2026-12-06, `vote.<spot>.<hlasujici>`).
+    static let vote = "ReviewVote"
 
     static func spotName(_ id: UUID) -> String { "spot.\(id.uuidString)" }
     static func photoName(_ id: String) -> String { "photo.\(id)" }

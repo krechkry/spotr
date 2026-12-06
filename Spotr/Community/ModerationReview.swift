@@ -37,6 +37,10 @@ struct ModCard: Identifiable {
     /// Jen nahlaseni: duvody s pocty a texty u Jine.
     var reasons: [(ReportReason, Int)] = []
     var notes: [String] = []
+    /// Jen novy spot: overene hlasy jezdcu s LVL 21+ (ano, ne) a kdy rozhodnou (48 h od poslani).
+    var votesYes = 0
+    var votesNo = 0
+    var decidesAt: Date?
 
     var kind: String {
         if case .report(let kind, _) = source { return kind }
@@ -111,47 +115,112 @@ extension Community {
             && ReviewRule.outcome(decision: moderation[spot.id.uuidString], submittedAt: spot.publishedAt) == .waiting
     }
 
-    /// Muj soukromy spot, ktery moderator neschvalil (a od te doby jsem ho znovu neposlal): duvod.
+    /// Muj soukromy spot, ktery moderator nebo hlasy neschvalili (a od te doby jsem ho znovu neposlal): duvod.
     func rejection(of spot: Spot) -> ModerationDecision? {
-        guard !spot.isCommunity, !spot.isPublished, let decision = moderation[spot.id.uuidString], decision.action == .reject else { return nil }
-        return decision
+        guard !spot.isCommunity, !spot.isPublished else { return nil }
+        if let decision = moderation[spot.id.uuidString], decision.action == .reject { return decision }
+        return voteRejections[spot.id.uuidString]
     }
 
     // MARK: - Moderator
 
-    /// Nove spoty ke schvaleni jako upozorneni (jen moderator).
-    func reviewAlerts() async throws -> [SpotrAlert] {
-        guard database != nil, isModerator else { return [] }
+    /// Cekajici nove spoty ve verejne databazi (nejstarsi napred), bez tech, ktere rozhodla role Moderator.
+    private func pendingSpotRecords(desiredKeys: [String]? = nil) async throws -> [CKRecord] {
         let records = try await query(PublicRecord.spot, NSPredicate(format: "review == %@", ReviewState.pending.rawValue),
-                                      desiredKeys: ["name", "authorName", "review"], limit: 200)
-        return records.compactMap { record in
-            guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { return nil }
-            let created = record.creationDate ?? Date()
-            guard ReviewRule.needsModerator(review: .pending, decision: moderation[id.uuidString], createdAt: created) else { return nil }
-            return .spotToReview(spotID: id, actor: record.text("authorName", .nickname), title: record.text("name", .spotName), date: created)
+                                      desiredKeys: desiredKeys, sort: [NSSortDescriptor(key: "publishedAt", ascending: true)], limit: 200)
+        if moderationFetched == nil { await refreshModeration() }
+        return records.filter { record in
+            guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { return false }
+            return ReviewRule.needsModerator(review: .pending, decision: moderation[id.uuidString], createdAt: record.creationDate ?? Date())
         }
     }
 
-    /// Nove spoty, ktere cekaji na moderatora (nejstarsi napred).
-    func fetchReviewCards() async throws -> [ModCard] {
+    /// Nove spoty ke schvaleni jako upozorneni (role Moderator a jezdci s LVL 21+). Kdyz po 48 h nikdo
+    /// nehlasoval, spot vyjede znovu nahoru jako nove upozorneni (kazdych 48 h, dokud nikdo nerozhodne).
+    /// Remiza po 48 h znovu vyjede jen roli Moderator (rozhoduje ona).
+    func reviewAlerts(now: Date = Date()) async throws -> [SpotrAlert] {
+        guard database != nil, canModerate else { return [] }
+        let me = myID
+        let records = try await pendingSpotRecords(desiredKeys: ["name", "authorName", "review", "publishedAt"])
+        let subjects = records.compactMap { record -> ReviewSubject? in
+            guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { return nil }
+            return ReviewSubject(spotID: id.uuidString, authorID: Self.creatorID(record, me: me), submittedAt: record.creationDate ?? now)
+        }
+        let tallies = await tallies(subjects, now: now)
+        var alerts: [SpotrAlert] = []
+        var reminders: [ReviewReminder] = []
+        for (record, subject) in zip(records, subjects) {
+            guard subject.authorID != me, let uuid = UUID(uuidString: subject.spotID), let tally = tallies[subject.spotID] else { continue }
+            let iVoted = tally.votes.contains { $0.voterID == me }
+            guard isModerator || ReviewRule.needsVote(from: me, authorID: subject.authorID, votes: tally.votes, result: tally.result) || iVoted else { continue }
+            let title = record.text("name", .spotName)
+            let actor = record.text("authorName", .nickname)
+            alerts.append(.spotToReview(spotID: uuid, actor: actor, title: title, date: subject.submittedAt))
+            let reminds: Bool
+            switch tally.result {
+            case .nobody(let round):
+                reminds = true
+                alerts.append(.spotToReview(spotID: uuid, actor: actor, title: title, date: subject.submittedAt, round: round))
+            case .tie(let yes, let no):
+                reminds = isModerator
+                if isModerator {
+                    let round = VoteRule.round(submittedAt: subject.submittedAt, now: now)
+                    alerts.append(.spotToReview(spotID: uuid, actor: actor, title: title, date: subject.submittedAt, round: round, tie: (yes, no)))
+                }
+            case .open:
+                reminds = tally.votes.isEmpty
+            case .approved, .rejected:
+                reminds = false
+            }
+            if reminds, !iVoted {
+                let next = VoteRule.round(submittedAt: subject.submittedAt, now: now) + 1
+                reminders.append(ReviewReminder(spotID: subject.spotID, title: title, date: VoteRule.reminderDate(submittedAt: subject.submittedAt, round: next)))
+            }
+        }
+        AlertCenter.shared.scheduleReviewReminders(reminders)
+        return alerts
+    }
+
+    /// Nove spoty, ktere cekaji na rozhodnuti (nejstarsi napred). Role Moderator vidi vsechny nerozhodnute,
+    /// jezdec s LVL 21+ jen ty, o kterych jeste nehlasoval (a ne svoje).
+    func fetchReviewCards(now: Date = Date()) async throws -> [ModCard] {
+        let me = myID.isEmpty ? "_demoMe" : myID
+        var cards: [ModCard] = []
+        var subjects: [ReviewSubject] = []
         #if DEBUG
         if let demoReviewCards {
-            return demoReviewCards.filter { ReviewRule.needsModerator(review: .pending, decision: moderation[$0.id], createdAt: $0.date) }
+            cards = demoReviewCards.filter { ReviewRule.needsModerator(review: .pending, decision: moderation[$0.id], createdAt: $0.date) }
+            subjects = cards.map { ReviewSubject(spotID: $0.spotID, authorID: $0.targetUserID, submittedAt: $0.date) }
         }
         #endif
-        guard database != nil else { return [] }
-        let records = try await query(PublicRecord.spot, NSPredicate(format: "review == %@", ReviewState.pending.rawValue),
-                                      sort: [NSSortDescriptor(key: "publishedAt", ascending: true)], limit: 200)
-        if moderation.isEmpty { await refreshModeration() }
-        return records.compactMap { record -> ModCard? in
-            guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { return nil }
-            let created = record.creationDate ?? Date()
-            guard ReviewRule.needsModerator(review: .pending, decision: moderation[id.uuidString], createdAt: created) else { return nil }
-            let fields = PublicSpotFields(record: record)
-            fields.photoIDs.forEach(allowPhoto)
-            return ModCard(id: id.uuidString, source: .newSpot, spotID: id.uuidString, targetUserID: Self.creatorID(record, me: myID),
-                           name: fields.name, typeRaw: fields.typeRaw, note: fields.note, authorName: fields.authorName,
-                           photoIDs: fields.photoIDs, date: created, verified: fields.verified == true)
+        if subjects.isEmpty, database != nil {
+            for record in try await pendingSpotRecords() {
+                guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { continue }
+                let created = record.creationDate ?? now
+                let fields = PublicSpotFields(record: record)
+                let author = Self.creatorID(record, me: myID)
+                cards.append(ModCard(id: id.uuidString, source: .newSpot, spotID: id.uuidString, targetUserID: author,
+                                     name: fields.name, typeRaw: fields.typeRaw, note: fields.note, authorName: fields.authorName,
+                                     photoIDs: fields.photoIDs, date: created, verified: fields.verified == true))
+                subjects.append(ReviewSubject(spotID: id.uuidString, authorID: author, submittedAt: created))
+            }
+        }
+        let tallies = await tallies(subjects, now: now)
+        return zip(cards, subjects).compactMap { card, subject in
+            guard let tally = tallies[subject.spotID] else { return card }
+            if isModerator {
+                // Role Moderator: vsechno, co hlasy jeste nerozhodly.
+                if case .approved = tally.result { return nil }
+                if case .rejected = tally.result { return nil }
+            } else if !ReviewRule.needsVote(from: me, authorID: subject.authorID, votes: tally.votes, result: tally.result) {
+                return nil
+            }
+            card.photoIDs.forEach(allowPhoto)
+            var counted = card
+            counted.votesYes = tally.yes
+            counted.votesNo = tally.no
+            counted.decidesAt = VoteRule.reminderDate(submittedAt: subject.submittedAt, round: 1)
+            return counted
         }
     }
 
@@ -184,9 +253,10 @@ extension Community {
         return cards
     }
 
-    /// Vsechno, co ceka na moderatora: napred nove spoty, pak nahlaseni.
+    /// Vsechno, co ceka na moderatora: napred nove spoty, pak nahlaseni (nahlaseni jen role Moderator).
     func fetchModCards() async throws -> [ModCard] {
         let fresh = try await fetchReviewCards()
+        guard isModerator else { return fresh }
         let reported = (try? await fetchReportCards()) ?? []
         return fresh + reported
     }
@@ -194,6 +264,8 @@ extension Community {
     /// Rozhodnuti z obrazovky moderace. Novy spot: zaznam `Moderation` a stav u spotu, at ho ostatni hned vidi
     /// (nebo nevidi). Nahlaseni: Nechat / Odstranit jako drive.
     func decide(_ card: ModCard, _ verdict: ModVerdict) async -> Bool {
+        // Jezdec s LVL 21+ bez role: swipe je hlas, rozhodnou hlasy po 48 h.
+        if !isModerator, card.isNewSpot { return await vote(card, verdict) }
         let action = card.source.action(for: verdict)
         var reason: ReportReason?
         if case .reject(let why) = verdict { reason = why }

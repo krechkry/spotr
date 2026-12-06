@@ -226,7 +226,7 @@ struct AchievementsView: View {
                 LevelProgress(points: tracker.points, animatesGain: true)
                     .padding(.vertical, 6)
                 DisclosureGroup(isExpanded: $showRules) {
-                    ForEach(RiderPoints.rules) { rule in
+                    ForEach(PublicPoints.rules) { rule in
                         HStack(alignment: .firstTextBaseline) {
                             Text(rule.text)
                                 .font(.subheadline)
@@ -242,7 +242,7 @@ struct AchievementsView: View {
                         .font(.subheadline.weight(.semibold))
                 }
             } footer: {
-                Text("Level grows with points for everything you've done. Nothing expires and nothing goes down.")
+                Text("Points only for what's public in the community, so anyone can check your level. Private spots, crews and imports earn badges, not points. Anonymous posts don't count. From LVL 21 you can help moderate new spots.")
             }
             ForEach(SkillBranch.allCases) { branch in
                 Section {

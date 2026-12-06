@@ -54,7 +54,8 @@ struct AppMenu: View {
                     }
                     .buttonStyle(PressableStyle())
 
-                    if community.isModerator {
+                    // Role Moderator (7 tuknuti v O appce) nebo sama od LVL 21 (od 2026-12-06).
+                    if community.canModerate {
                         NavigationLink(value: MenuPage.moderation) {
                             MenuWideTile(title: "Moderation", subtitle: nil, systemImage: "flag.fill", color: SpotrColors.rail)
                         }

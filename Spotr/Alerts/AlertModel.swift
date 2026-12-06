@@ -31,9 +31,16 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     /// Jen pro moderatory.
     var isForModerators: Bool { self == .report || self == .spotToReview }
 
-    /// Druhy, ktere vidi kazdy (nahlaseni a schvalovani jen moderator).
-    static func available(isModerator: Bool) -> [AlertKind] {
-        allCases.filter { !$0.isForModerators || isModerator }
+    /// Druhy, ktere vidi kazdy. Nahlaseni jen role Moderator, nove spoty ke schvaleni i jezdci s LVL 21+
+    /// (hlasuji, od 2026-12-06).
+    static func available(isModerator: Bool, canVote: Bool = false) -> [AlertKind] {
+        allCases.filter { kind in
+            switch kind {
+            case .report: isModerator
+            case .spotToReview: isModerator || canVote
+            default: true
+            }
+        }
     }
 }
 
@@ -57,6 +64,12 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     var count: Int?
     /// Duvod odmitnuti (`ReportReason.rawValue`, jen odmitnuty spot).
     var reason: String?
+    /// Novy spot ke schvaleni: kolikate 48 h bez rozhodnuti (pripominka, od 2026-12-06). Nil = prvni upozorneni.
+    var round: Int?
+    /// Po 48 h stejne hlasu ano jako ne: rozhodne role Moderator.
+    var isTie: Bool?
+    /// Spot schvalili nebo zamitli hlasy jezdcu s LVL 21+ (ne role Moderator).
+    var byVotes: Bool?
     var isRead = false
 
     static func rating(spotID: UUID, authorID: String, actor: String, title: String, stars: Int, date: Date) -> SpotrAlert {
@@ -89,16 +102,24 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     }
 
     /// Jedno upozorneni na kazde poslani ke schvaleni (zaznam spotu vznikne pri kazdem zverejneni znovu).
-    static func spotToReview(spotID: UUID, actor: String, title: String, date: Date) -> SpotrAlert {
-        SpotrAlert(id: "review.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotToReview, date: date, actor: actor, spotID: spotID, title: title)
+    /// S `round` pripominka: po kazdych 48 h bez rozhodnuti nove upozorneni nahore (jine id, cas kola).
+    static func spotToReview(spotID: UUID, actor: String, title: String, date: Date, round: Int = 0, tie: (Int, Int)? = nil) -> SpotrAlert {
+        let base = "review.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))"
+        guard round > 0 else {
+            return SpotrAlert(id: base, kind: .spotToReview, date: date, actor: actor, spotID: spotID, title: title)
+        }
+        return SpotrAlert(id: "\(base).r\(round)", kind: .spotToReview, date: VoteRule.reminderDate(submittedAt: date, round: round),
+                          actor: actor, spotID: spotID, title: title, round: round, isTie: tie != nil ? true : nil)
     }
 
-    static func spotApproved(spotID: UUID, title: String, date: Date) -> SpotrAlert {
-        SpotrAlert(id: "spotok.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotApproved, date: date, spotID: spotID, title: title)
+    static func spotApproved(spotID: UUID, title: String, date: Date, byVotes: Bool = false) -> SpotrAlert {
+        SpotrAlert(id: "spotok.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotApproved, date: date, spotID: spotID, title: title,
+                   byVotes: byVotes ? true : nil)
     }
 
-    static func spotRejected(spotID: UUID, title: String, reason: ReportReason?, date: Date) -> SpotrAlert {
-        SpotrAlert(id: "rejected.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotRejected, date: date, spotID: spotID, title: title, reason: reason?.rawValue)
+    static func spotRejected(spotID: UUID, title: String, reason: ReportReason?, date: Date, byVotes: Bool = false) -> SpotrAlert {
+        SpotrAlert(id: "rejected.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotRejected, date: date, spotID: spotID, title: title,
+                   reason: reason?.rawValue, byVotes: byVotes ? true : nil)
     }
 }
 
@@ -164,4 +185,14 @@ enum CrewMembership {
         guard let known else { return [] }
         return current.subtracting(known).subtracting([me, ""])
     }
+}
+
+/// Pripominka noveho spotu ke schvaleni (lokalni upozorneni po 48 h, kdyz nikdo nehlasoval).
+struct ReviewReminder: Equatable {
+    let spotID: String
+    let title: String
+    let date: Date
+
+    static let prefix = "review-reminder."
+    var identifier: String { Self.prefix + spotID }
 }

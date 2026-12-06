@@ -269,11 +269,8 @@ final class PhotoCheckTests: XCTestCase {
     }
 
     func testVerifiedSpotGivesPoints() {
-        var stats = BadgeStats()
-        stats.photoSpots = 1
-        let base = RiderPoints.total(stats)
-        stats.verifiedSpots = 1
-        XCTAssertEqual(RiderPoints.total(stats), base + RiderPoints.verifiedSpot)
+        let base = PublicActivity(spots: 1).points
+        XCTAssertEqual(PublicActivity(spots: 1, verifiedSpots: 1).points, base + PublicPoints.verifiedSpot)
     }
 
     // MARK: Tip "Zapni polohu u fotek"

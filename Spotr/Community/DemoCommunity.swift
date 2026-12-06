@@ -148,9 +148,18 @@ enum DemoCommunity {
             let item = ((try? context.fetch(FetchDescriptor<SpotKnowledge>())) ?? []).first { $0.spotID == wall.id && $0.zone == .community }
             if let item { add(wall, kind: "knowledge", target: item.id.uuidString, [(.spam, ""), (.other, "Wrong rider, that was someone else")]) }
         }
-        Community.shared.setDemo(pending: pending, reports: reports, contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4), groups: groups)
-        Community.shared.demoReviewCards = reviewCards(now: now)
+        // Body jen z verejne databaze (od 2026-12-06): 273 bodu = LVL 7.
+        let activity = PublicActivity(spots: 12, parks: 1, completeSpots: 5, verifiedSpots: 3, topSpots: 1, guestPhotos: 4,
+                                      knowledge: 6, ratings: 9, statusSpots: 4)
+        Community.shared.setDemo(pending: pending, reports: reports, contributions: Contributions(spots: 12, photos: 23, notes: 7, updates: 4),
+                                 activity: activity, groups: groups)
         let args = ProcessInfo.processInfo.arguments
+        Community.shared.demoReviewCards = reviewCards(now: now, votes: args.contains("-demoVotes"))
+        // `-demoModerator`: mam LVL 21 z verejnych bodu, Moderace se odemkne sama (hlasovani). `-roleModerator`: role Moderator.
+        if args.contains("-demoModerator") { Community.shared.demoPublicPoints = ModeratorAccess.minPoints + 40 }
+        if args.contains("-roleModerator") { Community.shared.isModerator = true }
+        if args.contains("-noRoleModerator") { Community.shared.isModerator = false }
+        if args.contains("-demoVotes") { demoVotes(now: now) }
         let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isCommunity }.sorted { $0.name < $1.name }
         // `-demoWaiting`: muj zverejneny spot ceka na schvaleni (stitek na karte).
         if args.contains("-demoWaiting"), let spot = mine.first(where: \.isPublished) {
@@ -164,8 +173,20 @@ enum DemoCommunity {
         BadgeTracker.shared.scheduleRefresh()
     }
 
+    /// `-demoVotes`: hlasy jezdcu u ukazkovych spotu. Zizkov ma ano od jezdce s LVL 22 (pocita se),
+    /// Florenc ne od jezdce s LVL 3 (nepocita se) a je starsi nez 48 h bez platneho hlasu (pripominka).
+    private static func demoVotes(now: Date) {
+        let community = Community.shared
+        community.demoVoterPoints = ["_demoVoterHigh": RiderLevel.threshold(22) + 10, "_demoVoterLow": RiderLevel.threshold(3)]
+        community.demoVotes = [
+            "11111111-0000-0000-0000-00000000000A": [ReviewVote(voterID: "_demoVoterHigh", choice: .yes, date: now.addingTimeInterval(-20 * 60))],
+            "11111111-0000-0000-0000-00000000000C": [ReviewVote(voterID: "_demoVoterLow", choice: .no, reason: .notASpot, date: now.addingTimeInterval(-3600))],
+        ]
+    }
+
     /// Nove spoty od ostatnich, ktere cekaji na schvaleni (obrazovka moderace). Fotky se vyrobi jednou.
-    private static func reviewCards(now: Date) -> [ModCard] {
+    /// S `votes` je Florenc ledges poslany pred 50 h (48 h vyprselo, nikdo platne nehlasoval).
+    private static func reviewCards(now: Date, votes: Bool = false) -> [ModCard] {
         let key = "demo.reviewPhotos"
         var photos = UserDefaults.standard.stringArray(forKey: key) ?? []
         if photos.count != 5 || !photos.allSatisfy(PhotoStore.exists) {
@@ -183,7 +204,7 @@ enum DemoCommunity {
                     authorName: "", photoIDs: [photos[3]], date: now.addingTimeInterval(-25 * 60)),
             ModCard(id: "11111111-0000-0000-0000-00000000000C", source: .newSpot, spotID: "11111111-0000-0000-0000-00000000000C", targetUserID: "_demoRider6",
                     name: "Florenc ledges", typeRaw: SpotType.boxFlat.rawValue, note: "Long granite ledges by the bus station.",
-                    authorName: "Honza", photoIDs: [photos[4]], date: now.addingTimeInterval(-10 * 60)),
+                    authorName: "Honza", photoIDs: [photos[4]], date: now.addingTimeInterval(votes ? -50 * 3600 : -10 * 60)),
         ]
     }
 

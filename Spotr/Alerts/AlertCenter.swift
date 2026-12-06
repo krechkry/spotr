@@ -50,8 +50,8 @@ final class AlertCenter {
     var unreadCount: Int { feed.unreadCount(settings) }
     var visible: [SpotrAlert] { feed.visible(settings) }
 
-    /// Druhy, ktere jdou v nastaveni zapnout (nahlaseni jen moderator).
-    var kinds: [AlertKind] { AlertKind.available(isModerator: Community.shared.isModerator) }
+    /// Druhy, ktere jdou v nastaveni zapnout (nahlaseni jen role Moderator, nove spoty i LVL 21+).
+    var kinds: [AlertKind] { AlertKind.available(isModerator: Community.shared.isModerator, canVote: Community.shared.canVote) }
 
     // MARK: - Nacteni
 
@@ -89,6 +89,35 @@ final class AlertCenter {
         guard unreadCount > 0 || feed.items.contains(where: { !$0.isRead }) else { return }
         feed.markAllRead()
         saveFeed()
+    }
+
+    /// Upozorneni, ktera spocital telefon sam (spot schvaleny nebo zamitnuty hlasy, od 2026-12-06).
+    func addLocal(_ alerts: [SpotrAlert]) {
+        let added = feed.add(alerts, settings: settings)
+        saveFeed()
+        postLocal(added)
+    }
+
+    /// Pripominky novych spotu ke schvaleni: lokalni upozorneni, az vyprsi 48 h bez hlasu (push od serveru
+    /// po case neexistuje, server nemame). Zrusi pripominky spotu, ktere uz nikdo resit nemusi.
+    func scheduleReviewReminders(_ reminders: [ReviewReminder]) {
+        let notifications = UNUserNotificationCenter.current()
+        let allowed = settings.allows(.spotToReview) && Self.canPush(permission)
+        let wanted = allowed ? reminders.filter { $0.date > Date() } : []
+        notifications.getPendingNotificationRequests { requests in
+            let stale = requests.map(\.identifier).filter { $0.hasPrefix(ReviewReminder.prefix) && !wanted.map(\.identifier).contains($0) }
+            notifications.removePendingNotificationRequests(withIdentifiers: stale)
+        }
+        for reminder in wanted {
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Spot still waiting")
+            content.body = reminder.title.isEmpty
+                ? String(localized: "Nobody has decided in 48 hours.")
+                : "\(reminder.title) · " + String(localized: "Nobody has decided in 48 hours.")
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(60, reminder.date.timeIntervalSinceNow), repeats: false)
+            notifications.add(UNNotificationRequest(identifier: reminder.identifier, content: content, trigger: trigger))
+        }
     }
 
     private func saveFeed() {
@@ -164,7 +193,9 @@ final class AlertCenter {
         guard community.canContribute, Self.canPush(permission) else { return }
         var wanted = Set<PushTopic>()
         for topic in PushTopic.allCases where settings.allows(topic.kind) { wanted.insert(topic) }
-        if !community.isModerator { wanted = wanted.filter { !$0.isForModerators } }
+        // Nahlaseni jen role Moderator, nove spoty ke schvaleni i jezdci s LVL 21+.
+        if !community.isModerator { wanted.remove(.reports) }
+        if !community.canModerate { wanted.remove(.review) }
         subscriptionTask?.cancel()
         subscriptionTask = Task {
             try? await Task.sleep(for: .seconds(1))
@@ -204,6 +235,12 @@ final class AlertCenter {
         if Community.shared.isModerator, let other {
             fresh.append(.report(queueName: "queue._demoReport.0", spotID: other.id, title: other.name, count: 3, date: now.addingTimeInterval(-20 * 60)))
         }
+        // Moderace od LVL 21 (`-demoModerator`): novy spot ke schvaleni a po 48 h bez hlasu pripominka nahore.
+        if Community.shared.canModerate, let card = Community.shared.demoReviewCards?.last, let id = UUID(uuidString: card.spotID) {
+            let sent = now.addingTimeInterval(-(VoteRule.window + 30 * 60))
+            old.append(.spotToReview(spotID: id, actor: card.authorName, title: card.name, date: sent))
+            fresh.append(.spotToReview(spotID: id, actor: card.authorName, title: card.name, date: sent, round: 1))
+        }
         feed.add(fresh, settings: settings)
         feed.add(old, settings: settings, quiet: true)
         saveFeed()
@@ -223,7 +260,10 @@ enum AlertText {
         case .report: String(localized: "Waiting for a moderator")
         case .spotRemoved: String(localized: "Your spot was removed")
         case .knowledge: String(localized: "New ABD or video part")
-        case .spotToReview: String(localized: "New spot to approve")
+        case .spotToReview:
+            if alert.isTie == true { String(localized: "Votes tied, your call") }
+            else if (alert.round ?? 0) > 0 { String(localized: "Spot still waiting") }
+            else { String(localized: "New spot to approve") }
         case .spotApproved: String(localized: "Your spot is public")
         case .spotRejected: String(localized: "Your spot wasn't approved")
         }
@@ -242,9 +282,15 @@ enum AlertText {
         case .spotRemoved:
             let text = String(localized: "Removed by a moderator, still on your map.")
             return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
-        case .spotToReview: return "\(alert.title.isEmpty ? String(localized: "New spot") : alert.title) · \(actor)"
+        case .spotToReview:
+            let spot = alert.title.isEmpty ? String(localized: "New spot") : alert.title
+            if alert.isTie == true { return "\(spot) · " + String(localized: "As many yes as no votes.") }
+            if (alert.round ?? 0) > 0 { return "\(spot) · " + String(localized: "Nobody has decided in 48 hours.") }
+            return "\(spot) · \(actor)"
         case .spotApproved:
-            let text = String(localized: "A moderator approved it, everyone can see it now.")
+            let text = alert.byVotes == true
+                ? String(localized: "Riders with LVL 21+ approved it, everyone can see it now.")
+                : String(localized: "A moderator approved it, everyone can see it now.")
             return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
         case .spotRejected:
             let reason = alert.reason.flatMap(ReportReason.init(rawValue:)).map(\.name)

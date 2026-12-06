@@ -23,6 +23,8 @@ struct ModerationDeckView: View {
 
     private var community: Community { .shared }
     private static let threshold: CGFloat = 110
+    /// Jezdec s LVL 21+ bez role Moderator: swipe je hlas (od 2026-12-06).
+    private var isVoter: Bool { !community.isModerator }
 
     /// -1 (odmitnout) az 1 (schvalit) podle tahu.
     private var progress: CGFloat {
@@ -100,7 +102,7 @@ struct ModerationDeckView: View {
             .accessibilityLabel("Close")
             Spacer()
             VStack(spacing: 1) {
-                Text(deck.current.map { $0.isNewSpot ? String(localized: "New spot") : String(localized: "Reported") } ?? String(localized: "Moderation"))
+                Text(deck.current.map { $0.isNewSpot ? (isVoter ? String(localized: "Your vote") : String(localized: "New spot")) : String(localized: "Reported") } ?? String(localized: "Moderation"))
                     .font(.headline.weight(.heavy))
                 if !deck.cards.isEmpty {
                     Text(verbatim: "\(min(deck.index + 1, deck.cards.count)) / \(deck.cards.count)")
@@ -210,7 +212,9 @@ struct ModerationDeckView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(card.isNewSpot ? "Why not?" : "Why take it down?")
                     .font(.title3.weight(.heavy))
-                Text(card.isNewSpot ? "The author keeps the spot on their map and gets a notification with the reason." : "Nobody will see it anymore. The author gets a notification.")
+                Text(!card.isNewSpot ? "Nobody will see it anymore. The author gets a notification."
+                     : isVoter ? "Your vote is a no. After 48 hours the majority decides, the author gets the most common reason."
+                     : "The author keeps the spot on their map and gets a notification with the reason.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -254,8 +258,8 @@ struct ModerationDeckView: View {
             Text(deck.cards.isEmpty ? "Nothing to decide" : "All done")
                 .font(.title.weight(.heavy))
             Text(deck.cards.isEmpty
-                 ? String(localized: "No new spots or reports are waiting.")
-                 : String(localized: "Decided: \(deck.decided)"))
+                 ? (isVoter ? String(localized: "No new spots are waiting for your vote.") : String(localized: "No new spots or reports are waiting."))
+                 : isVoter ? String(localized: "Votes: \(deck.decided)") : String(localized: "Decided: \(deck.decided)"))
                 .font(.body)
                 .opacity(0.8)
             Button("Close") { dismiss() }
@@ -324,7 +328,10 @@ struct ModerationDeckView: View {
         Task {
             let ok = await community.decide(item.card, item.verdict)
             if !ok {
-                withAnimation { saveError = String(localized: "Not saved. Your iCloud account needs the Moderator role.") }
+                withAnimation {
+                    saveError = isVoter ? String(localized: "Vote not saved. Check your connection and iCloud.")
+                        : String(localized: "Not saved. Your iCloud account needs the Moderator role.")
+                }
                 try? await Task.sleep(for: .seconds(3))
                 withAnimation { saveError = nil }
             }
@@ -411,6 +418,9 @@ struct ModCardView: View {
                     if case .report(_, let count) = card.source {
                         reportInfo(count: count)
                     }
+                    if card.isNewSpot, let decidesAt = card.decidesAt {
+                        voteInfo(decidesAt)
+                    }
                     if !card.note.isEmpty {
                         Text(card.note)
                             .font(.title3)
@@ -476,6 +486,25 @@ struct ModCardView: View {
             })
         }
         .accessibilityLabel(card.photoIDs.count > 1 ? Text("Photo \(photoIndex + 1) of \(card.photoIDs.count)") : Text("Spot photo"))
+    }
+
+    /// Hlasy jezdcu s LVL 21+ (ano, ne) a kdy rozhodnou.
+    private func voteInfo(_ decidesAt: Date) -> some View {
+        HStack(spacing: 12) {
+            Label("\(card.votesYes)", systemImage: "hand.thumbsup.fill")
+                .foregroundStyle(.green)
+                .accessibilityLabel(Text("Yes votes: \(card.votesYes)"))
+            Label("\(card.votesNo)", systemImage: "hand.thumbsdown.fill")
+                .foregroundStyle(.red)
+                .accessibilityLabel(Text("No votes: \(card.votesNo)"))
+            Spacer(minLength: 0)
+            Text(decidesAt > Date()
+                 ? String(localized: "Votes decide \(decidesAt.formatted(.relative(presentation: .named)))", comment: "Moderation card: when the 48 hours of voting end, e.g. 'in 2 days'")
+                 : String(localized: "48 hours are up", comment: "Moderation card: voting time is over, nobody decided"))
+                .foregroundStyle(.secondary)
+        }
+        .font(.subheadline.weight(.bold))
+        .monospacedDigit()
     }
 
     private func reportInfo(count: Int) -> some View {

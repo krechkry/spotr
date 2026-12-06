@@ -33,6 +33,8 @@ final class Community {
     private(set) var blockedUsers: [String: String]
     /// Moje body a prispevky (posledni spocitane).
     private(set) var contributions: Contributions?
+    /// Moje prispevky ve verejne databazi, ze kterych jsou body a level (od 2026-12-06 jen verejne).
+    private(set) var publicActivity: PublicActivity?
     /// Kolikaty jsem v zebricku (nil = nevim, nebo nemam body).
     private(set) var myRank: Int?
     /// Jednorazova hlaska pro uzivatele (toast na mape).
@@ -72,7 +74,11 @@ final class Community {
     @ObservationIgnored private var publishAgain = false
     @ObservationIgnored private var observer: NSObjectProtocol?
     @ObservationIgnored private var lastRegion: MKCoordinateRegion?
-    @ObservationIgnored private var moderationFetched: Date?
+    @ObservationIgnored private(set) var moderationFetched: Date?
+    /// Overene levely ostatnich jezdcu (hlasy moderatoru), v telefonu.
+    @ObservationIgnored var levelCache = LevelCache()
+    /// Moje spoty zamitnute hlasy (id spotu -> rozhodnuti), v telefonu. Jako `moderation` u role Moderator.
+    @ObservationIgnored private(set) var voteRejections: [String: ModerationDecision] = [:]
 
     /// Dlazdice se znovu stahuje nejdriv po teto dobe (nebo tahem v menu).
     static let tileMaxAge: TimeInterval = 5 * 60
@@ -87,6 +93,9 @@ final class Community {
         static let contributions = "community.contributions"
         static let rank = "community.myRank"
         static let reviewMode = "community.reviewMode"
+        static let publicActivity = "community.publicActivity"
+        static let levelCache = "community.levelCache"
+        static let voteRejections = "community.voteRejections"
         /// Stare verejne fotky jsou znovu nahrane s rozmazanymi obliceji (`reblurOldPublicPhotos`).
         static let reblurDone = "community.reblurDone"
     }
@@ -101,6 +110,18 @@ final class Community {
         myReports = Set(defaults.stringArray(forKey: Keys.reports) ?? [])
         if let data = defaults.data(forKey: Keys.contributions) {
             contributions = try? JSONDecoder().decode(Contributions.self, from: data)
+        }
+        if let data = defaults.data(forKey: Keys.publicActivity) {
+            publicActivity = try? JSONDecoder().decode(PublicActivity.self, from: data)
+        }
+        if let data = defaults.data(forKey: Keys.levelCache), let cache = try? JSONDecoder().decode(LevelCache.self, from: data) {
+            levelCache = cache
+        }
+        if let saved = defaults.dictionary(forKey: Keys.voteRejections) as? [String: [String: Any]] {
+            for (id, value) in saved {
+                guard let date = value["date"] as? Date else { continue }
+                voteRejections[id] = ModerationDecision(action: .reject, date: date, reason: ReportReason(rawValue: value["reason"] as? String ?? ""))
+            }
         }
         let rank = defaults.integer(forKey: Keys.rank)
         myRank = rank > 0 ? rank : nil
@@ -134,6 +155,9 @@ final class Community {
         Task {
             await refreshModeration()
             await refreshPending()
+            // Hlasy o mych cekajicich spotech (po 48 h) a body z verejne databaze (odemkne Moderaci od LVL 21).
+            await refreshMyReviews()
+            await refreshContributions()
             await AlertCenter.shared.refresh()
             AlertCenter.shared.updateSubscriptions()
             schedulePublishSync()
@@ -141,7 +165,6 @@ final class Community {
             await reblurOldPublicPhotos()
             // Moje zapisy street knowledge u cizich spotu (z jineho telefonu) a pocty pro odznaky.
             await restoreMyPublicKnowledge()
-            await refreshContributions()
         }
     }
 
@@ -150,6 +173,7 @@ final class Community {
         guard database != nil else { return }
         Task {
             await refreshPending()
+            await refreshMyReviews()
             await AlertCenter.shared.refresh()
             if let lastRegion { await refresh(region: lastRegion, force: false) }
         }
@@ -202,7 +226,9 @@ final class Community {
                 await refreshModeration()
             }
             print("Community: \(tiles.count) tiles, \(result.0.count) spots, \(result.1.count) ratings, \(result.2.count) updates")
-            merge(tiles: Set(tiles), spots: result.0, ratings: result.1, updates: result.2, reports: result.3)
+            // Cekajici spoty, ktere uz po 48 h schvalily hlasy moderatoru s LVL 21+ (autor jeste neprepsal `review`).
+            let approved = await approvedByVotes(result.0)
+            merge(tiles: Set(tiles), spots: result.0, approvedByVotes: approved, ratings: result.1, updates: result.2, reports: result.3)
         } catch {
             // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
             for tile in tiles { tileFetched[tile] = nil }
@@ -211,7 +237,7 @@ final class Community {
     }
 
     /// Ulozi stazene zaznamy do mezipameti v telefonu.
-    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
+    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], approvedByVotes: Set<UUID> = [], ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
         guard let context else { return }
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         var local: [UUID: Spot] = [:]
@@ -223,7 +249,7 @@ final class Community {
             let fields = PublicSpotFields(record: record)
             let creator = Self.creatorID(record, me: myID)
             // Ceka na moderatora: ostatni ho nevidi (ani z mezipameti, uklidi se nize jako nevideny).
-            if creator != myID, ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString]) { continue }
+            if creator != myID, !approvedByVotes.contains(id), ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString]) { continue }
             seen.insert(id)
             if let existing = local[id], !existing.isCommunity { continue } // muj nebo crew spot, mam ho
             if blockedUsers[creator] != nil { continue }
@@ -577,7 +603,7 @@ final class Community {
             let unsure = await ReviewPhotos.unsure(spot.publishedPhotoIDs)
             guard let afterReview = current() else { return round.forget(key, uploaded: uploaded) }
             spot = afterReview
-            let rejected = moderation[key]?.action == .reject
+            let rejected = moderation[key]?.action == .reject || voteRejections[key] != nil
             let needs = ReviewRule.needsReview(mode: reviewMode, unsurePhotos: unsure.count, wasRejected: rejected)
             spot.reviewRaw = needs ? ReviewState.pending.rawValue : ""
             round.changed = true
@@ -1221,49 +1247,25 @@ final class Community {
     // MARK: - Body a zebricek
 
     /// Spocita moje prispevky z verejne databaze a ulozi verejny profil se zebrickem.
+    /// Od 2026-12-06 jsou body a level jen z verejne databaze (`PublicActivity`), stejne jak je spocita
+    /// kdokoli jiny, at jde level overit (hlasy moderatoru s LVL 21+).
     func refreshContributions() async {
-        guard let database, !myID.isEmpty else { return }
+        guard database != nil, !myID.isEmpty else { return }
         let me = myID
         do {
-            let spots = try await query(PublicRecord.spot, NSPredicate(format: "authorID == %@", me), desiredKeys: ["note", "photoIDs", "publishedAt", "type"])
-            let photos = try await query(PublicRecord.photo, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
-            let updates = try await query(PublicRecord.update, NSPredicate(format: "authorID == %@", me), desiredKeys: ["spotID"])
-            // Fotka se pocita, kdyz je u spotu (moje spoty, nebo schvalena u ciziho).
-            var spotPhotos: [String: Set<String>] = [:]
-            for record in spots {
-                if let id = PublicRecord.spotID(fromName: record.recordID.recordName) {
-                    spotPhotos[id.uuidString] = Set(record["photoIDs"] as? [String] ?? [])
-                }
-            }
-            let foreign = Set(photos.compactMap { $0["spotID"] as? String }).subtracting(spotPhotos.keys)
-            if !foreign.isEmpty {
-                let ids = foreign.compactMap(UUID.init(uuidString:)).map { CKRecord.ID(recordName: PublicRecord.spotName($0)) }
-                for chunk in stride(from: 0, to: ids.count, by: 100).map({ Array(ids[$0..<min($0 + 100, ids.count)]) }) {
-                    let results = try await database.records(for: chunk, desiredKeys: ["photoIDs"])
-                    for (id, result) in results {
-                        if let record = try? result.get(), let spotID = PublicRecord.spotID(fromName: id.recordName) {
-                            spotPhotos[spotID.uuidString] = Set(record["photoIDs"] as? [String] ?? [])
-                        }
-                    }
-                }
-            }
-            let approved = photos.filter { record in
-                let id = String(record.recordID.recordName.dropFirst("photo.".count))
-                return spotPhotos[record["spotID"] as? String ?? ""]?.contains(id) ?? false
-            }
-            var counts = Contributions()
-            // Skateparky a pumptracky se do spotu nepocitaji (maji vlastni mensi body z telefonu, od 2026-12-05).
-            counts.spots = spots.filter { !(SpotType(rawValue: $0["type"] as? String ?? "")?.isPark ?? false) }.count
-            counts.notes = spots.filter { Contributions.countsAsNote($0["note"] as? String ?? "") }.count
-            counts.photos = approved.count
-            counts.updates = updates.count
+            let (records, counts) = try await riderRecords(of: me)
             contributions = counts
             if let data = try? JSONEncoder().encode(counts) { UserDefaults.standard.set(data, forKey: Keys.contributions) }
-
-            // Body a level jsou za vsechno, co jsem udelal (i crew, street knowledge, udrzba), ne jen
-            // za verejnou databazi. Spocita je `BadgeTracker` z telefonu (od buildu 11).
+            let activity = PublicActivity.make(records)
+            let first = publicActivity == nil
+            if activity != publicActivity {
+                publicActivity = activity
+                if let data = try? JSONEncoder().encode(activity) { UserDefaults.standard.set(data, forKey: Keys.publicActivity) }
+            }
+            // Prvni vypocet po aktualizaci: level muze byt jiny nez drive z telefonu, bez oznameni a animace.
+            if first { BadgeTracker.shared.startPublicLevel(points: activity.points) }
             BadgeTracker.shared.refresh()
-            let points = BadgeTracker.shared.points
+            let points = activity.points
 
             let profile = CKRecord(recordType: PublicRecord.profile, recordID: CKRecord.ID(recordName: PublicRecord.profileName(me)))
             profile["nickname"] = nickname
@@ -1276,9 +1278,23 @@ final class Community {
             profile["updatedAt"] = Date()
             try await save(profile)
             await refreshRank(points: points)
+            // Po dosazeni LVL 21 odber novych spotu ke schvaleni.
+            AlertCenter.shared.updateSubscriptions()
         } catch {
             print("Contributions failed: \(error)")
         }
+    }
+
+    /// Zapamatuje moje spoty zamitnute hlasy (duvod na karte, znovu poslany jde vzdy ke schvaleni).
+    func rememberVoteRejection(_ decision: ModerationDecision, for spotID: String) {
+        voteRejections[spotID] = decision
+        var saved: [String: [String: Any]] = [:]
+        for (id, d) in voteRejections { saved[id] = ["date": d.date, "reason": d.reason?.rawValue ?? ""] }
+        UserDefaults.standard.set(saved, forKey: Keys.voteRejections)
+    }
+
+    func saveLevelCache() {
+        if let data = try? JSONEncoder().encode(levelCache) { UserDefaults.standard.set(data, forKey: Keys.levelCache) }
     }
 
     /// Nejlepsi prispevatele (jen s prezdivkou a aspon jednim bodem).
@@ -1340,13 +1356,20 @@ final class Community {
     @ObservationIgnored var demoGroups: [ReportGroup]?
     /// Jen simulator (`-demoCommunity`): nove spoty ke schvaleni.
     @ObservationIgnored var demoReviewCards: [ModCard]?
+    /// Jen simulator (`-demoModerator`): moje body z verejne databaze (LVL 21+).
+    @ObservationIgnored var demoPublicPoints: Int?
+    /// Jen simulator: overene body hlasujicich a hlasy u ukazkovych spotu (`-demoVotes`).
+    @ObservationIgnored var demoVoterPoints: [String: Int] = [:]
+    @ObservationIgnored var demoVotes: [String: [ReviewVote]] = [:]
 
     /// Jen simulator (`-demoCommunity`): ukazkova data bez verejne databaze.
-    func setDemo(pending: [PendingPhoto], reports: [String: [String: Date]], contributions: Contributions, rank: Int? = 12, groups: [ReportGroup]? = nil) {
+    func setDemo(pending: [PendingPhoto], reports: [String: [String: Date]], contributions: Contributions, activity: PublicActivity? = nil,
+                 rank: Int? = 12, groups: [ReportGroup]? = nil) {
         self.pending = pending
         reporters = reports
         demoGroups = groups
         self.contributions = contributions
+        if let activity { publicActivity = activity }
         myRank = rank
         recomputeHidden()
     }

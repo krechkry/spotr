@@ -109,8 +109,116 @@ final class ReviewQueueTests: XCTestCase {
     func testModeratorOnlyAlerts() {
         XCTAssertFalse(AlertKind.available(isModerator: false).contains(.spotToReview))
         XCTAssertTrue(AlertKind.available(isModerator: true).contains(.spotToReview))
+        // LVL 21+ bez role: nove spoty ano, nahlaseni ne.
+        XCTAssertTrue(AlertKind.available(isModerator: false, canVote: true).contains(.spotToReview))
+        XCTAssertFalse(AlertKind.available(isModerator: false, canVote: true).contains(.report))
         XCTAssertTrue(AlertKind.available(isModerator: false).contains(.spotRejected))
         XCTAssertTrue(PushTopic.review.isForModerators)
         XCTAssertFalse(PushTopic.rejected.isForModerators)
+    }
+
+    // MARK: - Hlasy LVL 21+ (od 2026-12-06)
+
+    private let sent = Date(timeIntervalSince1970: 2_000_000)
+    private let hour: TimeInterval = 3600
+
+    private func vote(_ who: String, _ choice: VoteChoice, _ reason: ReportReason? = nil, after hours: Double = 1) -> ReviewVote {
+        ReviewVote(voterID: who, choice: choice, reason: reason, date: sent.addingTimeInterval(hours * hour))
+    }
+
+    func testNothingDecidedBefore48Hours() {
+        let votes = [vote("a", .yes)]
+        XCTAssertEqual(VoteRule.result(votes, submittedAt: sent, now: sent.addingTimeInterval(47 * hour)), .open(yes: 1, no: 0))
+        XCTAssertEqual(VoteRule.result(votes, submittedAt: sent, now: sent.addingTimeInterval(48 * hour)), .approved)
+    }
+
+    func testOneYesNoNoApproves() {
+        let after = sent.addingTimeInterval(49 * hour)
+        XCTAssertEqual(VoteRule.result([vote("a", .yes), vote("b", .yes)], submittedAt: sent, now: after), .approved)
+    }
+
+    func testMajorityDecidesWithNo() {
+        let after = sent.addingTimeInterval(49 * hour)
+        XCTAssertEqual(VoteRule.result([vote("a", .yes), vote("b", .yes), vote("c", .no, .spam)], submittedAt: sent, now: after), .approved)
+        XCTAssertEqual(VoteRule.result([vote("a", .yes), vote("b", .no, .spam), vote("c", .no, .notASpot), vote("d", .no, .notASpot)], submittedAt: sent, now: after),
+                       .rejected(.notASpot))
+        XCTAssertEqual(VoteRule.result([vote("a", .no, .spam)], submittedAt: sent, now: after), .rejected(.spam))
+        XCTAssertEqual(VoteRule.result([vote("a", .yes), vote("b", .no, .spam)], submittedAt: sent, now: after), .tie(yes: 1, no: 1))
+    }
+
+    func testNobodyVotedComesBackEvery48Hours() {
+        XCTAssertEqual(VoteRule.result([], submittedAt: sent, now: sent.addingTimeInterval(50 * hour)), .nobody(round: 1))
+        XCTAssertEqual(VoteRule.result([], submittedAt: sent, now: sent.addingTimeInterval(97 * hour)), .nobody(round: 2))
+        XCTAssertEqual(VoteRule.reminderDate(submittedAt: sent, round: 2), sent.addingTimeInterval(96 * hour))
+        // Nikdo nehlasoval: spot se sam nezverejni.
+        XCTAssertEqual(ReviewRule.outcome(decision: nil, votes: [], submittedAt: sent, now: sent.addingTimeInterval(500 * hour)), .waiting)
+    }
+
+    func testOnlyVerifiedVotesSinceSubmissionCount() {
+        let votes = [
+            vote("high", .yes),
+            vote("low", .no, .spam),                 // nema LVL 21
+            vote("author", .yes),                    // autor spotu
+            vote("old", .no, .spam, after: -5),      // z drivejsiho poslani
+        ]
+        let valid = VoteRule.valid(votes, submittedAt: sent, authorID: "author", allowed: ["high", "author", "old"])
+        XCTAssertEqual(valid.map(\.voterID), ["high"])
+    }
+
+    func testLatestVoteOfVoterWins() {
+        let votes = [vote("a", .no, .spam, after: 1), vote("a", .yes, after: 2)]
+        let valid = VoteRule.valid(votes, submittedAt: sent, authorID: "x", allowed: ["a"])
+        XCTAssertEqual(valid.count, 1)
+        XCTAssertEqual(valid.first?.choice, .yes)
+    }
+
+    func testRoleModeratorOverridesVotes() {
+        let after = sent.addingTimeInterval(49 * hour)
+        let reject = ModerationDecision(action: .reject, date: sent.addingTimeInterval(hour), reason: .dangerous)
+        XCTAssertEqual(ReviewRule.outcome(decision: reject, votes: [vote("a", .yes)], submittedAt: sent, now: after), .rejected(.dangerous))
+        let approve = ModerationDecision(action: .approve, date: sent.addingTimeInterval(hour))
+        XCTAssertEqual(ReviewRule.outcome(decision: approve, votes: [vote("a", .no, .spam)], submittedAt: sent, now: sent), .approved)
+        XCTAssertEqual(ReviewRule.outcome(decision: nil, votes: [vote("a", .yes)], submittedAt: sent, now: after), .approved)
+    }
+
+    func testWhoGetsTheCard() {
+        let open = VoteRule.Result.open(yes: 0, no: 0)
+        XCTAssertTrue(ReviewRule.needsVote(from: "me", authorID: "x", votes: [], result: open))
+        XCTAssertFalse(ReviewRule.needsVote(from: "x", authorID: "x", votes: [], result: open), "Svuj spot ne")
+        XCTAssertFalse(ReviewRule.needsVote(from: "me", authorID: "x", votes: [vote("me", .yes)], result: open), "Uz hlasoval")
+        XCTAssertTrue(ReviewRule.needsVote(from: "me", authorID: "x", votes: [], result: .nobody(round: 3)))
+        XCTAssertFalse(ReviewRule.needsVote(from: "me", authorID: "x", votes: [], result: .approved))
+    }
+
+    func testVoteRecordName() {
+        let spot = UUID().uuidString
+        let name = ReviewVote.recordName(spotID: spot, voterID: "_abc.def")
+        XCTAssertEqual(ReviewVote.parse(recordName: name)?.spotID, spot)
+        XCTAssertEqual(ReviewVote.parse(recordName: name)?.voterID, "_abc.def")
+        XCTAssertNil(ReviewVote.parse(recordName: "vote.notauuid.x"))
+        XCTAssertNil(ReviewVote.parse(recordName: "spot.\(spot)"))
+    }
+
+    func testApprovedByVotesIsWrittenByAuthor() {
+        let spot = Spot(name: "A", type: .railFlat, latitude: 50, longitude: 14)
+        spot.reviewRaw = ReviewState.approved.rawValue
+        XCTAssertEqual(PublicSpotFields.make(from: spot, authorID: "me", authorName: "K").review, "approved")
+        spot.reviewRaw = ""
+        XCTAssertNil(PublicSpotFields.make(from: spot, authorID: "me", authorName: "K").review)
+    }
+
+    func testReminderAlertIsNewOnTop() {
+        let id = UUID()
+        let first = SpotrAlert.spotToReview(spotID: id, actor: "Ema", title: "A", date: sent)
+        let reminder = SpotrAlert.spotToReview(spotID: id, actor: "Ema", title: "A", date: sent, round: 1)
+        XCTAssertNotEqual(first.id, reminder.id)
+        XCTAssertEqual(reminder.date, sent.addingTimeInterval(48 * hour))
+        var feed = AlertFeed()
+        feed.add([first], settings: AlertSettings())
+        feed.markAllRead()
+        let added = feed.add([reminder], settings: AlertSettings())
+        XCTAssertEqual(added.map(\.id), [reminder.id])
+        XCTAssertEqual(feed.visible(AlertSettings()).first?.id, reminder.id)
+        XCTAssertFalse(AlertText.title(reminder).isEmpty)
     }
 }

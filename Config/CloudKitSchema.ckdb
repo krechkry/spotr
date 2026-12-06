@@ -244,7 +244,7 @@ DEFINE SCHEMA
         "___modTime"    TIMESTAMP,
         "___modifiedBy" REFERENCE,
         "___recordID"   REFERENCE QUERYABLE,
-        authorID        STRING,
+        authorID        STRING QUERYABLE,
         authorName      STRING,
         geohash         STRING QUERYABLE,
         spotID          STRING QUERYABLE,
@@ -398,5 +398,25 @@ DEFINE SCHEMA
         reviewMode      STRING,
         GRANT WRITE TO "_creator",
         GRANT CREATE, WRITE TO Moderator,
+        GRANT READ TO "_world"
+    );
+
+    // Hlas jezdce s LVL 21+ o novem spotu ke schvaleni (od 2026-12-06). Jmeno "vote.<spot>.<hlasujici>",
+    // jeden jezdec = jeden hlas na spot. Vytvorit smi kazdy s iCloudem, menit a mazat jen tvurce.
+    // Hlas plati, jen kdyz tvurce zaznamu je hlasujici ze jmena a ma overeny LVL 21+ (spocita si to kazdy telefon).
+    RECORD TYPE ReviewVote (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        choice          STRING,
+        reason          STRING,
+        spotID          STRING QUERYABLE,
+        votedAt         TIMESTAMP,
+        voterID         STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
     );

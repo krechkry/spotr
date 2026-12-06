@@ -5,10 +5,11 @@ import CoreLocation
 // Level, body a uspechy (2026-12-01, oprava po buildu 10). Krystof: "ja chci furt jako hlavni vec
 // level a body. Jen jsem nechtel cilit na retention."
 //
-// Pravidla: level = body za celou dobu, nic nevyprsi a nic neklesa, zadne tydny v rade. Body jsou
-// za to, co clovek udelal (vlastni spot s fotkou, kompletni a aktualni spoty, street knowledge,
-// crew, sdileni), import dava malo a ma strop. Uspechy jsou odznaky s urovnemi v peti kategoriich
-// (Komunita, Cestovatel, Udrzbar, Street knowledge, Sdileni). Rozhodnuti a duvody: docs/decisions.md.
+// Pravidla: level = body za celou dobu, nic nevyprsi a nic neklesa, zadne tydny v rade. Od 2026-12-06
+// jsou body jen z verejne databaze (`PublicActivity` v `PublicLevel.swift`), at si level kohokoli muze
+// overit kdokoli (moderace od LVL 21). Uspechy jsou odznaky s urovnemi v peti kategoriich (Komunita,
+// Cestovatel, Udrzbar, Street knowledge, Sdileni) a pocitaji se dal z telefonu, body ale nedavaji.
+// Rozhodnuti a duvody: docs/decisions.md.
 
 /// Kategorie uspechu. Kazda ma barvu z mapy a vlastni odznaky.
 enum SkillBranch: String, CaseIterable, Identifiable {
@@ -274,7 +275,7 @@ enum Badge: String, CaseIterable, Identifiable {
     static func earnedLevels(_ s: BadgeStats) -> Int { allCases.map { $0.level(s) }.reduce(0, +) }
 }
 
-/// Co se pro body a odznaky pocita. Vsechno z telefonu (moje spoty, seznamy, crew, hodnoceni,
+/// Co se pro odznaky pocita (body a level uz ne, ty jsou z verejne databaze). Vsechno z telefonu (moje spoty, seznamy, crew, hodnoceni,
 /// street knowledge, zapis `AchievementLog`) a z poctu ve verejne databazi (zverejnene spoty, updaty stavu).
 struct BadgeStats: Equatable {
     var profileDone = false
@@ -325,9 +326,6 @@ struct BadgeStats: Equatable {
     var published = 0
     var guestShots = 0
     var topSpots = 0
-
-    /// Body za celou dobu (z nich je level).
-    var points: Int { RiderPoints.total(self) }
 
     /// Spocita, co jde z databaze v telefonu a ze zapisu.
     @MainActor
@@ -402,63 +400,6 @@ struct BadgeStats: Equatable {
         }
         s.topSpots = published.filter { Highlight.isTop(RatingSummary.make(community[$0.id] ?? [])) }.count
         return s
-    }
-}
-
-/// Body za celou dobu. Nic nevyprsi, nic neklesa. Import dava malo a ma strop, at jeden import
-/// Google seznamu neudela krale.
-enum RiderPoints {
-    struct Rule: Identifiable {
-        let id: String
-        let points: Int
-        let text: String
-    }
-
-    static let photoSpot = 10, plainSpot = 3, importedSpot = 1, importCap = 50
-    static let completeSpot = 5, filledIn = 3, statusUpdate = 2, freshShot = 3
-    static let knowledge = 3
-    static let crew = 10, joinedPerson = 5
-    static let share = 2, published = 5, guestShot = 2, topSpot = 10
-    /// Spot overeny na miste (fotka s polohou u pinu), navic k bodum za spot s fotkou.
-    static let verifiedSpot = 2
-    /// Skatepark a pumptrack (od 2026-12-05): park najde kazdy na mape, street spot je objev.
-    /// S vlastni fotkou 3 (street 10), bez fotky 1 (street 3), zverejneny 2 (street 5).
-    static let parkSpot = 3, plainPark = 1, publishedPark = 2
-
-    static func total(_ s: BadgeStats) -> Int {
-        var p = s.photoSpots * photoSpot + s.plainSpots * plainSpot
-        p += min(s.importedSpots * importedSpot, importCap)
-        p += s.completeSpots * completeSpot + s.filledIn * filledIn + s.statusUpdates * statusUpdate + s.freshShots * freshShot
-        p += (s.abds + s.videoParts) * knowledge
-        p += s.realCrews * crew + s.joinedPeople * joinedPerson
-        p += s.shares * share + s.published * published + s.guestShots * guestShot + s.topSpots * topSpot
-        p += s.verifiedSpots * verifiedSpot
-        p += s.parkSpots * parkSpot + s.plainParks * plainPark + s.publishedParks * publishedPark
-        return p
-    }
-
-    /// Za co jsou body, pro vysvetleni v Uspesich.
-    static var rules: [Rule] {
-        [
-            Rule(id: "photoSpot", points: photoSpot, text: String(localized: "Your own spot with your own photo")),
-            Rule(id: "plainSpot", points: plainSpot, text: String(localized: "Your own spot without a photo")),
-            Rule(id: "verified", points: verifiedSpot, text: String(localized: "Spot verified on site (photo with location at the pin), extra")),
-            Rule(id: "complete", points: completeSpot, text: String(localized: "Spot filled in 5 out of 5")),
-            Rule(id: "filledIn", points: filledIn, text: String(localized: "Filling in what was missing on a spot")),
-            Rule(id: "fresh", points: freshShot, text: String(localized: "New photo of a spot older than half a year")),
-            Rule(id: "status", points: statusUpdate, text: String(localized: "Status update (still there, skatestopped, demolished)")),
-            Rule(id: "knowledge", points: knowledge, text: String(localized: "ABD or video part")),
-            Rule(id: "crew", points: crew, text: String(localized: "Crew with you and at least one more rider")),
-            Rule(id: "joined", points: joinedPerson, text: String(localized: "Every rider who joins your crew")),
-            Rule(id: "published", points: published, text: String(localized: "Spot shared with the community")),
-            Rule(id: "share", points: share, text: String(localized: "Spot or invite sent with Share")),
-            Rule(id: "guest", points: guestShot, text: String(localized: "Approved photo from someone else")),
-            Rule(id: "top", points: topSpot, text: String(localized: "Your shared spot gets Top")),
-            Rule(id: "park", points: parkSpot, text: String(localized: "Skatepark or pumptrack with your own photo")),
-            Rule(id: "plainPark", points: plainPark, text: String(localized: "Skatepark or pumptrack without a photo")),
-            Rule(id: "publishedPark", points: publishedPark, text: String(localized: "Skatepark or pumptrack shared with the community")),
-            Rule(id: "import", points: importedSpot, text: String(localized: "Imported spot, \(importCap) points max in total")),
-        ]
     }
 }
 
@@ -621,7 +562,8 @@ final class BadgeTracker {
     }
 
     var earned: [Badge] { Badge.earned(by: stats) }
-    var points: Int { stats.points }
+    /// Body a level jen z verejne databaze (od 2026-12-06).
+    var points: Int { Community.shared.publicPoints }
     var level: Int { RiderLevel.level(for: points) }
 
     func start(container: ModelContainer) {
@@ -649,9 +591,10 @@ final class BadgeTracker {
         let new = BadgeStats.collect(context: context, myID: sync.myID, nickname: sync.nickname, sports: sync.sports,
                                      contributions: Community.shared.contributions, log: AchievementLog.snapshot)
         if new != stats { stats = new }
+        let points = self.points
         if !isLoaded {
             isLoaded = true
-            if shownPoints == nil { UserDefaults.standard.set(new.points, forKey: Self.shownPointsKey) }
+            if shownPoints == nil { UserDefaults.standard.set(points, forKey: Self.shownPointsKey) }
         }
         var reached = Set<String>()
         var fresh: [Milestone] = []
@@ -665,7 +608,7 @@ final class BadgeTracker {
                 if !seen.contains(key) && l == level { fresh.append(.badge(badge, level: l)) }
             }
         }
-        let riderLevel = RiderLevel.level(for: new.points)
+        let riderLevel = RiderLevel.level(for: points)
         let newLevel = riderLevel > max(seenLevel, 1)
         guard !fresh.isEmpty || newLevel || !reached.isSubset(of: seen) || isFirstRun else { return }
         seen.formUnion(reached)
@@ -697,6 +640,15 @@ final class BadgeTracker {
         let next = queue.removeFirst()
         celebrating = next
         CelebrationWindow.show(next) { BadgeTracker.shared.dismissCelebration() }
+    }
+
+    /// Body z verejne databaze poprve (po aktualizaci na level jen z verejnych informaci): level muze byt
+    /// jiny nez drive z telefonu, proto se nic neoznamuje ani neanimuje, jen se zapamatuje stav.
+    func startPublicLevel(points: Int) {
+        let level = RiderLevel.level(for: points)
+        seenLevel = level
+        UserDefaults.standard.set(level, forKey: Self.levelKey)
+        UserDefaults.standard.set(points, forKey: Self.shownPointsKey)
     }
 
     /// Po onboardingu: uvod s prvnim odznakem (Profil), levelem a kategoriemi.

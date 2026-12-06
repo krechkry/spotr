@@ -954,6 +954,17 @@
         }
       }
     },
+    "48 hours are up" : {
+      "comment" : "Moderation card: voting time is over, nobody decided",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "48 hodin uplynulo"
+          }
+        }
+      }
+    },
     "5. Spot info belongs to the community. What you share can be shown to everyone and exported as open data." : {
       "localizations" : {
         "cs" : {
@@ -1782,6 +1793,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schválená fotka od někoho jiného"
+          }
+        }
+      }
+    },
+    "As many yes as no votes." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stejně hlasů pro jako proti."
           }
         }
       }
@@ -3932,6 +3953,17 @@
         }
       }
     },
+    "New spots %lld" : {
+      "comment" : "Moderation, rider with LVL 21+: spots waiting for my vote",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové spoty %lld"
+          }
+        }
+      }
+    },
     "No" : {
       "localizations" : {
         "cs" : {
@@ -3952,12 +3984,42 @@
         }
       }
     },
+    "No new spots are waiting for your vote." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné nové spoty nečekají na tvůj hlas."
+          }
+        }
+      }
+    },
     "No ready spots to share. A spot needs a photo, a name and a type. Spots in a crew stay in the crew." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Žádné hotové spoty ke zveřejnění. Spot potřebuje fotku, název a typ. Spoty v crew zůstávají v crew."
+          }
+        }
+      }
+    },
+    "No votes: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasy proti: %lld"
+          }
+        }
+      }
+    },
+    "Nobody has decided in 48 hours." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za 48 hodin nikdo nerozhodl."
           }
         }
       }
@@ -4062,6 +4124,26 @@
         }
       }
     },
+    "Points only for what's public in the community, how you get them is under Achievements. No rewards, from LVL 21 you can help moderate new spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body jen za to, co je veřejně v komunitě, za co přesně je najdeš v Úspěších. Žádné odměny, od LVL 21 můžeš pomáhat s moderací nových spotů."
+          }
+        }
+      }
+    },
+    "Points only for what's public in the community, so anyone can check your level. Private spots, crews and imports earn badges, not points. Anonymous posts don't count. From LVL 21 you can help moderate new spots." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body jen za to, co je veřejně v komunitě, takže si tvůj level může ověřit kdokoli. Soukromé spoty, crew a importy dávají odznaky, ne body. Anonymní příspěvky se nepočítají. Od LVL 21 můžeš pomáhat s moderací nových spotů."
+          }
+        }
+      }
+    },
     "Pumptrack" : {
       "localizations" : {
         "cs" : {
@@ -4082,12 +4164,32 @@
         }
       }
     },
+    "Rating someone else's spot, %lld points max in total" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodnocení cizího spotu, celkem nejvýš %lld bodů"
+          }
+        }
+      }
+    },
     "Remove the import" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odebrat import"
+          }
+        }
+      }
+    },
+    "Riders with LVL 21+ approved it, everyone can see it now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválili ho jezdci s LVL 21+, teď ho vidí všichni."
           }
         }
       }
@@ -4212,6 +4314,26 @@
         }
       }
     },
+    "Shared spot filled in 5 out of 5, extra" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejněný spot vyplněný na 5 z 5, navíc"
+          }
+        }
+      }
+    },
+    "Shared spot verified on site, extra" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejněný spot ověřený na místě, navíc"
+          }
+        }
+      }
+    },
     "Shared under your nickname." : {
       "localizations" : {
         "cs" : {
@@ -4312,6 +4434,26 @@
         }
       }
     },
+    "Spot shared with the community (with your photo)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot zveřejněný pro komunitu (s tvou fotkou)"
+          }
+        }
+      }
+    },
+    "Spot still waiting" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot pořád čeká"
+          }
+        }
+      }
+    },
     "Spots from an import don't go public on their own. Share one with the community in Edit." : {
       "localizations" : {
         "cs" : {
@@ -4348,6 +4490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spoty s fotkou, názvem a typem, které ještě nejsou veřejné. Rozpracované zůstanou jen pro tebe."
+          }
+        }
+      }
+    },
+    "Status update of a spot, %lld points max in total" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlášení stavu spotu, celkem nejvýš %lld bodů"
           }
         }
       }
@@ -4542,6 +4694,47 @@
         }
       }
     },
+    "Vote not saved. Check your connection and iCloud." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlas se neuložil. Zkontroluj připojení a iCloud."
+          }
+        }
+      }
+    },
+    "Votes decide %@" : {
+      "comment" : "Moderation card: when the 48 hours of voting end, e.g. 'in 2 days'",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasy rozhodnou %@"
+          }
+        }
+      }
+    },
+    "Votes tied, your call" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasy nerozhodně, rozhodni ty"
+          }
+        }
+      }
+    },
+    "Votes: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasů: %lld"
+          }
+        }
+      }
+    },
     "Website" : {
       "localizations" : {
         "cs" : {
@@ -4552,12 +4745,62 @@
         }
       }
     },
+    "Yes votes: %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasy pro: %lld"
+          }
+        }
+      }
+    },
     "Yes, fill it in" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ano, doplnit"
+          }
+        }
+      }
+    },
+    "You have LVL %lld or more, so your swipe is a vote. Right is yes, left is no with a reason. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máš LVL %lld nebo víc, takže tvůj swipe je hlas. Doprava ano, doleva ne s důvodem. Po 48 hodinách: aspoň jedno ano a žádné ne spot zveřejní, s ne rozhodne většina, při remíze rozhodne moderátor. Když nikdo nehlasoval, spot zůstane skrytý a znovu vyjede všem moderátorům."
+          }
+        }
+      }
+    },
+    "Your photo approved on someone else's spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje fotka schválená u cizího spotu"
+          }
+        }
+      }
+    },
+    "Your vote" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj hlas"
+          }
+        }
+      }
+    },
+    "Your vote is a no. After 48 hours the majority decides, the author gets the most common reason." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj hlas je ne. Po 48 hodinách rozhodne většina, autor dostane nejčastější důvod."
           }
         }
       }

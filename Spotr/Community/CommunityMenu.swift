@@ -133,7 +133,7 @@ struct LeaderboardView: View {
             } header: {
                 Text("Top riders")
             } footer: {
-                Text("Points for everything you've done, how you get them is under Achievements. Just for fun, no rewards.")
+                Text("Points only for what's public in the community, how you get them is under Achievements. No rewards, from LVL 21 you can help moderate new spots.")
             }
         }
         .navigationTitle("Leaderboard")
@@ -256,7 +256,9 @@ struct ModerationView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Swipe through")
                                 .font(.headline.weight(.heavy))
-                            Text(isLoading ? String(localized: "Loading…") : String(localized: "New spots \(newSpots) · Reports \(waiting.count)"))
+                            Text(isLoading ? String(localized: "Loading…")
+                                 : community.isModerator ? String(localized: "New spots \(newSpots) · Reports \(waiting.count)")
+                                 : String(localized: "New spots \(newSpots)", comment: "Moderation, rider with LVL 21+: spots waiting for my vote"))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -268,8 +270,35 @@ struct ModerationView: View {
                 }
                 .buttonStyle(.plain)
             } footer: {
-                Text("Right approves or keeps, left rejects or takes down.")
+                if community.isModerator {
+                    Text("Right approves or keeps, left rejects or takes down.")
+                } else {
+                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your swipe is a vote. Right is yes, left is no with a reason. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators.")
+                }
             }
+            if community.isModerator {
+                moderatorSections
+            }
+        }
+        .navigationTitle("Moderation")
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable { await load() }
+        .task { await load() }
+        .fullScreenCover(isPresented: $isDeckOpen, onDismiss: { Task { await load() } }) {
+            ModerationDeckView()
+        }
+        .confirmationDialog("Take down for everyone?", isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible, presenting: confirmRemove) { group in
+            Button("Take down", role: .destructive) { decide(group, .remove) }
+            Button("Cancel", role: .cancel) {}
+        } message: { group in
+            Text(group.kind == "spot"
+                 ? "Nobody will see it in the community anymore. The author keeps it on their own map and gets a notification. You can bring it back later."
+                 : "Nobody will see it anymore. You can bring it back later.")
+        }
+    }
+
+    /// Jen role Moderator: rezim fronty, moje iCloud id a nahlaseni.
+    @ViewBuilder private var moderatorSections: some View {
             Section {
                 Picker("Waiting for approval", selection: $mode) {
                     ForEach(ReviewMode.allCases) { Text($0.name).tag($0) }
@@ -314,22 +343,6 @@ struct ModerationView: View {
                     ForEach(removed) { row($0) }
                 }
             }
-        }
-        .navigationTitle("Moderation")
-        .navigationBarTitleDisplayMode(.inline)
-        .refreshable { await load() }
-        .task { await load() }
-        .fullScreenCover(isPresented: $isDeckOpen, onDismiss: { Task { await load() } }) {
-            ModerationDeckView()
-        }
-        .confirmationDialog("Take down for everyone?", isPresented: Binding(get: { confirmRemove != nil }, set: { if !$0 { confirmRemove = nil } }), titleVisibility: .visible, presenting: confirmRemove) { group in
-            Button("Take down", role: .destructive) { decide(group, .remove) }
-            Button("Cancel", role: .cancel) {}
-        } message: { group in
-            Text(group.kind == "spot"
-                 ? "Nobody will see it in the community anymore. The author keeps it on their own map and gets a notification. You can bring it back later."
-                 : "Nobody will see it anymore. You can bring it back later.")
-        }
     }
 
     private var waiting: [ReportGroup] { groups.filter(\.needsDecision) }
@@ -426,6 +439,7 @@ struct ModerationView: View {
     private func load() async {
         newSpots = (try? await community.fetchReviewCards().count) ?? 0
         mode = community.reviewMode
+        guard community.isModerator else { isLoading = false; return }
         do {
             groups = try await community.fetchReports()
             error = nil
