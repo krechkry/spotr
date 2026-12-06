@@ -107,6 +107,10 @@ What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
+What to Test (build 29, nastavené u buildu 29 přes API 2026-12-06):
+
+> Fix: the app no longer crashes when you open the leaderboard while your spots are being published (sync of published spots). Also in: after importing a map, Spotr offers to publish the ready spots. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (build 28, nastavené u buildu 28 přes API 2026-12-06):
 
 > New: after importing a map, Spotr asks once "Publish N ready spots to the community?" (ready = photo, name and type). It asks once for maps you imported earlier too, and Menu > My imports > an import has a button to publish them any time. Edit > Save without any change publishes nothing. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -351,6 +355,12 @@ Schéma: nové pole **parkInfo** u Spot a PublicSpot, Krystof ho nasadil do Prod
 - **Posunout pin:** spot z importované mapy > Upravit > Poloha > Posunout pin, posuň, Použít tohle místo, Uložit. Je pin na novém místě? U zveřejněného spotu ho kamarád vidí taky na novém místě?
 - **Nová ikona:** nohy zábradlí stojí přesně na schodech, na ploše telefonu i v App Storu.
 - Dál z buildu 25: výšková mapa bez blikání, 3D gestem, hledání lupou.
+
+### Co testovat (build 29)
+Schéma se od buildu 28 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
+
+- **Pád na žebříčku:** zveřejni hotové spoty z importu (Moje importy > import > Zveřejnit). Během nahrávání smaž jiný zveřejněný spot nebo import a otevři žebříček. Appka nespadne.
+- Dál z buildu 28: nabídka Zveřejnit N hotových spotů po importu a v Moje importy.
 
 ### Co testovat (build 28)
 Schéma se od buildu 27 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Nové pole `importPublishApproved` je jen v telefonu, do iCloudu nejde. Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.

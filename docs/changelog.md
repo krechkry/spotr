@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Oprava pádu na žebříčku (do buildu 29, 2026-12-06)
+## Oprava pádu na žebříčku (build 29, 2026-12-06)
 - Appka už nespadne, když během zveřejňování spotů (nahrávání fotek do komunity) zmizí spot: smazaný na kartě, se smazaným importem nebo z iCloudu. V buildu 28 to shodilo appku třeba při otevření žebříčku.
 - Stejná pojistka i u street knowledge, fotek k cizím spotům, schvalování fotek, hodnocení, nahlášení, párování s galerií a přidání fotek k existujícímu spotu.
 
