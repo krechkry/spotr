@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Zveřejnit hotové spoty z importu (2026-12-06, do dalšího buildu)
+## Zveřejnit hotové spoty z importu (build 28, 2026-12-06)
 - Po importu mapy se appka jednou zeptá "Zveřejnit N hotových spotů pro komunitu?". Hotový spot má fotku, název a typ. Zveřejnit pošle hotové spoty z tohoto importu do komunity, Teď ne je nechá jen pro tebe.
 - Zveřejnění jde stejnou cestou jako tvoje spoty: pravidla komunity, kontrola fotek, rozmazané obličeje, anonymně nebo pod přezdívkou podle nastavení v Účtu. Spot, kterému se fotka z mapy ještě stahuje, se zveřejní, až fotka dorazí.
 - Jednou se stejná otázka objeví i pro mapy, které už v telefonu máš (při spuštění appky, všechny najednou).
