@@ -257,6 +257,13 @@ struct SpotEditor: View {
     }
 
     private func save() {
+        // Ulozit bez zmeny (od 2026-12-06): jen zavrit. Nic se nezverejni a nic se nepta,
+        // zverejneni je tlacitko Zverejnit dole, nabidka po importu nebo samo u noveho vlastniho spotu.
+        if draft == original && movedTo == nil && !becameVerified {
+            didFinish = true
+            dismiss()
+            return
+        }
         // Spot, ktery se po doplneni sam zverejni: pravidla komunity jednou predem.
         if !skipRules && spot.sharesWhenReady && spot.publishedAt == nil && !Community.shared.rulesAccepted
             && SpotCompleteness(hasType: true, name: draft.name, hasPhoto: hasPhotoInDraft, note: draft.note, hasBestTime: true).isReady {

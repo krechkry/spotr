@@ -90,6 +90,10 @@ final class Spot {
     /// Import od 2026-12-05 ne (`AutoPublishRule`, `sharesWhenReady`). Jen v telefonu, kde spot vznikl (nesynchronizuje se, at ho druhe zarizeni nezverejni).
     /// Po zverejneni se vypne, takze zrusene zverejneni se samo nevrati.
     var autoPublish: Bool = false
+    /// Spot z importu: jezdec odsouhlasil zverejneni hotovych spotu importu (nabidka po importu nebo
+    /// v Moje importy, od 2026-12-06, `ImportPublishRule`). Zverejni se, jakmile je hotovy a ma stazenou fotku.
+    /// Jen v telefonu (nesynchronizuje se), po zverejneni se vypne jako `autoPublish`.
+    var importPublishApproved: Bool = false
     /// Schvalovani mojeho zverejneneho spotu (`ReviewState`, od 2026-12-02): "check" = rozhodne se pri nahrani
     /// (sporna fotka nebo rezim Vsechny), "pending" = ceka na moderatora, prazdne = nic neceka.
     /// Jen v telefonu, kde se spot zverejnil (nesynchronizuje se).
@@ -184,8 +188,11 @@ extension Spot {
     /// (do vyplneni i do zverejneni, pres filtr fotek a rozmazani obliceju).
     var hasSpotPhoto: Bool { !photoIDs.isEmpty }
 
-    /// Sam se zverejni, az bude hotovy (`AutoPublishRule`): ne v crew a ne z importu.
-    var sharesWhenReady: Bool { autoPublish && zoneName.isEmpty && importSource.isEmpty }
+    /// Sam se zverejni, az bude hotovy (`AutoPublishRule`): ne v crew, z importu jen po souhlasu v nabidce.
+    var sharesWhenReady: Bool {
+        AutoPublishRule.isCandidate(autoPublish: autoPublish, importApproved: importPublishApproved, isPublished: false,
+                                    isCommunity: isCommunity, inCrew: !zoneName.isEmpty, isImport: !importSource.isEmpty, isReady: true)
+    }
 
     /// Rozpracovany: muj spot, kteremu chybi neco povinneho (fotka, nazev, typ).
     var isDraft: Bool {

@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Zveřejnit hotové spoty z importu (2026-12-06, do dalšího buildu)
+- Po importu mapy se appka jednou zeptá "Zveřejnit N hotových spotů pro komunitu?". Hotový spot má fotku, název a typ. Zveřejnit pošle hotové spoty z tohoto importu do komunity, Teď ne je nechá jen pro tebe.
+- Zveřejnění jde stejnou cestou jako tvoje spoty: pravidla komunity, kontrola fotek, rozmazané obličeje, anonymně nebo pod přezdívkou podle nastavení v Účtu. Spot, kterému se fotka z mapy ještě stahuje, se zveřejní, až fotka dorazí.
+- Jednou se stejná otázka objeví i pro mapy, které už v telefonu máš (při spuštění appky, všechny najednou).
+- Menu > Moje importy > import: nové tlačítko "Zveřejnit N hotových spotů pro komunitu", kdykoli později.
+- Rozpracované spoty a spoty v crew se nenabízí, zůstávají jen pro tebe a tvoji crew.
+- Upravit a Uložit bez jakékoli změny jen zavře úpravu, nic nezveřejní.
+
 ## Fotky z importu se počítají (build 27, 2026-12-05)
 - Spot z importované mapy (My Maps a další) s fotkami z mapy je hotový: ukazatel vyplnění už nepíše Chybí: fotka a Zveřejnit pro komunitu v Upravit je zelené.
 - Zveřejnění vezme i fotky z mapy. Projdou stejným filtrem fotek jako tvoje fotky a obličeje se ve veřejné verzi rozmažou.

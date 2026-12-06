@@ -353,6 +353,7 @@ final class Community {
         spot.publishedAt = Date()
         spot.publishedAnonymously = anonymous
         spot.autoPublish = false
+        spot.importPublishApproved = false
         // Jestli pujde k moderatorovi, se rozhodne pri nahrani (filtr fotek, rezim moderace).
         spot.reviewRaw = ReviewState.check.rawValue
         spot.privatePhotoIDs = includePhotos ? [] : spot.photoIDs
@@ -376,12 +377,13 @@ final class Community {
     /// `explain` = rict proc ne (po akci cloveka).
     func publishReadySpots(explain: Bool = false) async {
         guard let context else { return }
-        let candidates = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.autoPublish }))) ?? [])
-            .filter { AutoPublishRule.isCandidate(autoPublish: $0.autoPublish, isPublished: $0.publishedAt != nil, isCommunity: $0.isCommunity,
+        let candidates = ((try? context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.autoPublish || $0.importPublishApproved }))) ?? [])
+            .filter { AutoPublishRule.isCandidate(autoPublish: $0.autoPublish, importApproved: $0.importPublishApproved,
+                                                   isPublished: $0.publishedAt != nil, isCommunity: $0.isCommunity,
                                                    inCrew: !$0.zoneName.isEmpty, isImport: !$0.importSource.isEmpty,
                                                    isReady: SpotCompleteness(spot: $0).isReady) }
         guard !candidates.isEmpty else { return }
-        guard rulesAccepted, canContribute else { return }
+        guard rulesAccepted, canPublish else { return }
         let nickname = self.nickname.trimmingCharacters(in: .whitespaces)
         var published = 0
         var blocked: [PhotoBlockReason] = []
@@ -400,6 +402,42 @@ final class Community {
                 : String(localized: "\(CountText.spots(published)) are public now.")
         } else if explain, let first = blocked.first {
             notice = PhotoGate.notice([first], keptLocally: true) + " " + String(localized: "Add a real photo of the spot and it goes public.")
+        }
+    }
+
+    // MARK: - Hotove spoty z importu (od 2026-12-06)
+
+    /// Muzu zverejnovat: iCloud, nebo v Debug ukazkova komunita (`-demoCommunity`, zverejni se jen v telefonu).
+    var canPublish: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-demoCommunity") { return true }
+        #endif
+        return canContribute
+    }
+
+    /// Hotove spoty z importu, ktere jde nabidnout ke zverejneni (`ImportPublishRule`).
+    /// Fotka, ktera se z mapy jeste stahuje, se pocita.
+    func readyImportSpots(_ spots: [Spot]) -> [Spot] {
+        spots.filter {
+            ImportPublishRule.isCandidate(isImport: !$0.importSource.isEmpty, isPublished: $0.publishedAt != nil,
+                                          isCommunity: $0.isCommunity, inCrew: !$0.zoneName.isEmpty, isRemoved: isRemoved($0),
+                                          alreadyApproved: $0.importPublishApproved,
+                                          isReady: ImportPublishRule.isReady(name: $0.name, hasPhoto: $0.hasSpotPhoto,
+                                                                             hasPhotoComing: !$0.pendingPhotoURLs.isEmpty))
+        }
+    }
+
+    /// Jezdec rekl Ano v nabidce "Zverejnit N hotovych spotu?": spoty dostanou souhlas a zverejni se
+    /// stejnou cestou jako vlastni (filtr fotek, rozmazani obliceju, anonymne podle nastaveni).
+    /// Spoty, kterym se fotka jeste stahuje, se zverejni po stazeni (`ContentView`, konec stahovani).
+    func approveImportPublish(_ spots: [Spot]) async {
+        guard let context, !spots.isEmpty else { return }
+        for spot in spots { spot.importPublishApproved = true }
+        try? context.save()
+        let waiting = spots.filter { !$0.hasSpotPhoto && !$0.pendingPhotoURLs.isEmpty }.count
+        await publishReadySpots(explain: true)
+        if notice == nil && waiting > 0 {
+            notice = String(localized: "The spots go public once their photos download.")
         }
     }
 

@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-06 (zveřejnit hotové spoty z importu, FIX/CHANGE z buildu 27)
+- **Rozhodnutí (Krystof, varianta 1, "1, pusť."):** import se dál sám nezveřejní, ale po importu se jednou nabídne "Zveřejnit N hotových spotů?". Ano = hotové spoty z importu jdou do komunity, Teď ne = nic. Krystof chce, aby se hotové spoty do komunity dostaly, jen ne potichu.
+- **Jak.** Ano dá spotům příznak `Spot.importPublishApproved` (jen v telefonu, nesynchronizuje se, po zveřejnění se vypne). Zveřejní je `Community.publishReadySpots` stejně jako vlastní spoty: pravidla komunity, iCloud, filtr fotek (`PhotoGate`), rozmazání obličejů, anonymně podle Účtu. `AutoPublishRule`: u importu rozhoduje jen souhlas, starý `autoPublish` z buildů před 27 se nepočítá. Čistá pravidla v `ImportPublishRule` (`Spotr/Import/Core/ImportPublish.swift`), testy `ImportPublishTests`.
+- **Hotový = `SpotCompleteness.isReady`** (fotka, název, typ). Hned po importu se fotky z mapy teprve stahují, proto se fotka na cestě počítá. Spot se zveřejní, až fotka dorazí (konec stahování spustí `publishReadySpots`).
+- **Nenabízí se:** rozpracované, zveřejněné, cizí, v crew (crew je k neveřejnému sdílení, jako dosud) a spoty odstraněné moderátorem. Spoty v seznamech normálně ano, seznam je jen můj.
+- **Jednou na import.** Které importy už otázku dostaly, si telefon pamatuje (`ImportPublishMemory`, podle jména importu, přejmenování se přenese). Staré importy: jednou při spuštění (nebo po návratu do appky, když bylo něco otevřené), všechny v jedné otázce, jen importy z doby před spuštěním. Bez iCloudu se nenabízí a zkusí se příště. Ručně kdykoli v Moje importy > import.
+- **Uložit bez změny zveřejnilo spot: příčina.** Ve videu z telefonu (build 27) jezdec ťukl na zelené Zveřejnit pro komunitu dole v Upravit a pak na Zveřejnit v okně Zveřejnit spot (vpravo nahoře, na stejném místě jako Uložit). Samotné Uložit spot z importu nezveřejní (`sharesWhenReady` import vylučuje). Pojistka: Uložit bez jakékoli změny teď jen zavře úpravu, nic nezveřejní a na nic se neptá. S doplněním údajů se nový vlastní spot zveřejní dál sám, jako dosud.
+- **Debug:** `-importPublishOffer` (nabídka znovu), `-importPublishYes` (sama potvrdí), `-pairSkip` (párování po importu samo Teď ne). Ukázkové importy (`-demoImports`) mají fotky, takže jsou hotové. S `-demoCommunity` jde zveřejnit i bez iCloudu (`Community.canPublish`, jen v telefonu).
+
 ## 2026-12-05 (fotky z importu jako fotka spotu, FIX z buildu 26)
 - **Chyba (Krystof).** Spot "ledge + 5 stairs" z importované mapy měl 2 fotky, ale Upravit psalo Chybí: fotka a Zveřejnit bylo šedé (u jiného spotu 4 fotky). Příčina potvrzená: fotky stažené z mapy (`PhotoStore.save(imported: true)`) se od buildu 15 nepočítaly jako vlastní (`PhotoOwnership`), takže spot nebyl hotový (`SpotCompleteness`) a nešel zveřejnit.
 - **Rozhodnutí (Krystof):** "pokud má u spotu člověk fotky z map, počítej je jako legit foto spotu, tohle by hrozně zabilo přidávání." Že můžou být od jiných lidí: "Nevadí". Mění rozhodnutí z buildu 15, že fotky z importu do komunity nikdy nejdou.

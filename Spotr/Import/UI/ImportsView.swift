@@ -100,6 +100,8 @@ struct ImportDetailView: View {
     @State private var currentName: String?
     /// Parovani s fotkami z galerie (od 2026-12-03).
     @State private var isPairing = false
+    /// Zverejnit hotove spoty importu (od 2026-12-06).
+    @State private var publishOffer: ImportPublishOffer?
 
     var body: some View {
         let importName = currentName ?? name
@@ -125,6 +127,27 @@ struct ImportDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
+            }
+
+            // Zverejnit hotove spoty importu (od 2026-12-06), kdykoli rucne.
+            let ready = Community.shared.readyImportSpots(importSpots)
+            Section {
+                Button {
+                    publishOffer = ImportPublishOffer(spotIDs: ready.map(\.id), kind: .manual)
+                } label: {
+                    Label(ready.isEmpty ? String(localized: "Share with the community")
+                                        : Loc.string("Share \(CountText.readySpots(ready.count)) with the community"),
+                          systemImage: "globe.europe.africa.fill")
+                }
+                .disabled(ready.isEmpty || !Community.shared.canPublish)
+            } footer: {
+                if !Community.shared.canPublish {
+                    Text("Sign in to iCloud to share spots with the community.")
+                } else if ready.isEmpty {
+                    Text("No ready spots to share. A spot needs a photo, a name and a type. Spots in a crew stay in the crew.")
+                } else {
+                    Text("Spots with a photo, a name and a type that aren't public yet. Drafts stay only for you.")
+                }
             }
 
             Section {
@@ -201,6 +224,7 @@ struct ImportDetailView: View {
             .fontDesign(.rounded)
         }
         .importDeleteDialog(item: $deleting, filter: $filter, result: $result)
+        .importPublishPrompt($publishOffer)
         .sheet(isPresented: $isPairing) {
             NavigationStack {
                 GalleryPairView(spots: withoutPhoto(ImportLibrary.spots(of: currentName ?? name, in: spots, myID: myID)), afterImport: false) {
@@ -264,6 +288,7 @@ struct ImportDetailView: View {
         let new = ImportLibrary.cleanName(newName)
         guard !new.isEmpty, new != old else { return }
         ImportActions.rename(old, to: new, in: context)
+        ImportPublishMemory.rename(old, to: new)
         filter.renameSource(old, to: new)
         currentName = new
     }
@@ -434,19 +459,31 @@ enum ImportDemo {
             context.insert(spot)
             return spot
         }
+        // Fotka jako z importovane mapy: s ni je spot hotovy (nabidka Zverejnit N hotovych spotu).
+        func photo(_ color: UIColor) -> [String] {
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 800, height: 600)).image { ctx in
+                color.setFill()
+                ctx.fill(CGRect(x: 0, y: 0, width: 800, height: 600))
+                UIColor.darkGray.setFill()
+                ctx.fill(CGRect(x: 100, y: 380, width: 600, height: 40))
+            }
+            return image.jpegData(compressionQuality: 0.8).flatMap { PhotoStore.save(imageData: $0, imported: true) }.map { [$0] } ?? []
+        }
         let street = "Google My Maps: Street test"
         let a = add("Test rail 1", .railFlat, 50.087, 14.421, source: street, age: 2)
+        a.photoIDs = photo(.systemTeal)
         let ledge = add("Test ledge", .boxFlat, 50.081, 14.428, source: street, age: 2)
         // S `-demoLists` je jeden spot v moji crew (pri smazani zmizi i ostatnim, potvrzeni to rekne).
         if let crew = ((try? context.fetch(FetchDescriptor<SpotCrew>())) ?? []).first(where: { !$0.isJoined }) {
             ledge.zone = crew.zone
         }
-        _ = add("Test stairs", .stairs, 50.079, 14.437, source: street, age: 2)
+        ledge.photoIDs = photo(.systemOrange)
+        add("Test stairs", .stairs, 50.079, 14.437, source: street, age: 2).photoIDs = photo(.systemGray)
         _ = add("Test bank", .bank, 50.092, 14.447, source: street, age: 2)
         let b = add("Test gap", .gap, 50.075, 14.409, source: street, age: 2)
         b.publishedAt = Date()
         let file = "demo-spots.gpx"
-        _ = add("GPX handrail", .railDown, 49.195, 16.606, source: file, age: 30)
+        add("GPX handrail", .railDown, 49.195, 16.606, source: file, age: 30).photoIDs = photo(.systemBrown)
         _ = add("GPX wallride", .wallride, 49.199, 16.611, source: file, age: 30)
         _ = add("GPX manual pad", .manualPad, 49.191, 16.601, source: file, age: 30)
         let list = ListActions.create(name: "Demo trip", in: context)

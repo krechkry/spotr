@@ -339,11 +339,15 @@ enum LocationTipRule {
 }
 
 /// Kdy se muj spot sam zverejni (spoty verejne jako vychozi, od buildu 15).
-/// Spot z importu nikdy sam (od 2026-12-05): fotky z mapy se pocitaji jako fotka spotu, takze by
-/// stovky naimportovanych spotu byly naraz "hotove". Import jde ven jen tlacitkem Zverejnit v Upravit.
+/// Spot z importu nikdy sam jen tak (od 2026-12-05): fotky z mapy se pocitaji jako fotka spotu, takze by
+/// stovky naimportovanych spotu byly naraz "hotove". Od 2026-12-06 jde ven, kdyz jezdec v nabidce
+/// "Zverejnit N hotovych spotu?" rekl Ano (`importApproved`, `ImportPublishRule`), nebo tlacitkem Zverejnit v Upravit.
+/// Stary `autoPublish` u importu z buildu pred 27 se nepocita.
 enum AutoPublishRule {
-    static func isCandidate(autoPublish: Bool, isPublished: Bool, isCommunity: Bool, inCrew: Bool, isImport: Bool, isReady: Bool) -> Bool {
+    static func isCandidate(autoPublish: Bool, importApproved: Bool = false, isPublished: Bool, isCommunity: Bool,
+                            inCrew: Bool, isImport: Bool, isReady: Bool) -> Bool {
+        let wanted = isImport ? importApproved : autoPublish
         // Crew slouzi ke sdileni neverejnych spotu: spot v crew se sam nezverejni nikdy.
-        autoPublish && !isPublished && !isCommunity && !inCrew && !isImport && isReady
+        return wanted && !isPublished && !isCommunity && !inCrew && isReady
     }
 }

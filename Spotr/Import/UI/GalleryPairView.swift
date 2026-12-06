@@ -33,8 +33,14 @@ struct GalleryPairView: View {
             }
             #if DEBUG
             // `-pairStart`: rovnou Sparovat, `-pairAdd`: navic samo Pridat vybrane (zkouseni v simulatoru).
+            // `-pairSkip`: nabidka po importu se sama zavre jako Ted ne.
             .task {
                 let args = ProcessInfo.processInfo.arguments
+                if args.contains("-pairSkip") {
+                    try? await Task.sleep(for: .milliseconds(800))
+                    close()
+                    return
+                }
                 if args.contains("-pairStart"), pairer.phase == .offer, !pairer.spots.isEmpty {
                     try? await Task.sleep(for: .milliseconds(600))
                     pairer.start()

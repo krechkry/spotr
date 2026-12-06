@@ -77,6 +77,10 @@ struct ContentView: View {
     /// Hledani na mape (lupa nahore) a kratke zvyrazneni nalezeneho mista.
     @State private var isSearchOpen = false
     @State private var searchHit: SearchHit?
+    /// Nabidka "Zverejnit N hotovych spotu?" po importu a jednou u starych importu (od 2026-12-06).
+    @State private var importPublishOffer: ImportPublishOffer?
+    @State private var didCheckOldImports = false
+    @State private var pendingImportOffer: ImportPublishOffer?
 
     /// Podklad mapy (obycejna, letecka, vyskova), appka si volbu pamatuje.
     @AppStorage("map.style") private var mapStyleRaw = MapStyle.restore(
@@ -233,7 +237,7 @@ struct ContentView: View {
             }
         }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
-        .sheet(item: $importRequest) { request in
+        .sheet(item: $importRequest, onDismiss: showPendingImportOffer) { request in
             ImportSheet(initialFile: request.file, initialLink: request.link) { summary in
                 finishImport(summary)
             }
@@ -353,9 +357,19 @@ struct ContentView: View {
                 photoDownloader.start(context: context)
                 // Hotove spoty, ktere se jeste nezverejnily (treba bez signalu nebo bez iCloudu).
                 Task { await Community.shared.publishReadySpots() }
+                offerOldImports()
             }
         }
         .onAppear(perform: appeared)
+        // Hotove spoty z importu (od 2026-12-06): jednou nabidka i u importu, ktere uz v telefonu jsou.
+        .onChange(of: Community.shared.canPublish, initial: true) { _, can in
+            if can { offerOldImports() }
+        }
+        .importPublishPrompt($importPublishOffer)
+        // Fotky z importu dostazene: odsouhlasene spoty z importu, ktere na fotku cekaly, muzou ven.
+        .onChange(of: photoDownloader.isRunning) { _, running in
+            if !running { Task { await Community.shared.publishReadySpots() } }
+        }
         // Nahlaseny spot nebo zablokovany autor: karta se zavre, spot zmizi z mapy.
         .onChange(of: Community.shared.hiddenIDs) { _, _ in closeHiddenCard() }
         .onChange(of: Community.shared.blockedUsers) { _, _ in closeHiddenCard() }
@@ -377,6 +391,8 @@ struct ContentView: View {
 
     /// Po spusteni: uklid docasnych fotek, stahovani fotek z importu a testovaci argumenty (jen Debug).
     private func appeared() {
+        // Cas spusteni pro nabidku u starych importu (static let se jinak nastavi az pri prvnim pouziti).
+        _ = ImportPublishOffers.launchedAt
         NewSpotPhoto.cleanTempFolder()
         photoDownloader.start(context: context)
         #if DEBUG
@@ -409,6 +425,9 @@ struct ContentView: View {
         if args.contains("-demoLists") { DemoLists.make(in: context) }
         // `-demoImports`: dva vymyslene importy pro Moje importy (jeden spot zverejneny, jeden v seznamu).
         if args.contains("-demoImports") { ImportDemo.make(in: context) }
+        // `-importPublishOffer`: zapomene, ktere importy uz dostaly nabidku "Zverejnit N hotovych spotu?",
+        // takze se pri spusteni ukaze znovu (s `-demoImports -demoCommunity` i bez iCloudu).
+        if args.contains("-importPublishOffer") { ImportPublishMemory.forgetAll() }
         // `-demoKnowledge`: ukazkove ABD a video party u prvniho spotu podle jmena.
         if args.contains("-demoKnowledge"), let first = spots.sorted(by: { $0.name < $1.name }).first {
             DemoLists.knowledge(for: first, in: context)
@@ -1094,6 +1113,37 @@ struct ContentView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4.2) { showToast(listMessage) }
         }
         photoDownloader.start(context: context)
+        // Hotove spoty z importu: jednou nabidka "Zverejnit N hotovych spotu?", az se okno importu zavre.
+        pendingImportOffer = ImportPublishOffers.afterImport(spotIDs: summary.spotIDs, in: context)
+        if importRequest == nil { showPendingImportOffer() }
+    }
+
+    /// Nabidka po importu: alert jde ukazat az po zavreni okna importu (jinak ho SwiftUI potichu neukaze).
+    private func showPendingImportOffer() {
+        guard pendingImportOffer != nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            guard let offer = pendingImportOffer, importRequest == nil else { return }
+            pendingImportOffer = nil
+            importPublishOffer = offer
+        }
+    }
+
+    /// Jednou (pri spusteni nebo navratu do appky) nabidka u starych importu. Jen kdyz neni nic otevrene,
+    /// jinak se zkusi pri dalsim navratu do appky. Jednou nabidnuty import uz se znovu nenabizi.
+    private func offerOldImports() {
+        guard !didCheckOldImports else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            guard !didCheckOldImports, importPublishOffer == nil, pendingImportOffer == nil, isCalm else { return }
+            didCheckOldImports = true
+            if let offer = ImportPublishOffers.oldImports(in: context) { importPublishOffer = offer }
+        }
+    }
+
+    /// Na mape neni nic otevrene (karta, menu, import, pridani, onboarding...).
+    private var isCalm: Bool {
+        selectedID == nil && importRequest == nil && addRequest == nil && batchRequest == nil && choosingBatch == nil
+            && !isMenuOpen && !isFilterOpen && !isOnboarding && !isAlertsOpen && !isReviewOpen && !isSearchOpen
+            && bulkRequest == nil && pendingDuplicate == nil && pendingNotSpot == nil && !BadgeTracker.shared.showIntro
     }
 
     private func showToast(_ text: String) {

@@ -33,6 +33,8 @@ enum Loc {
 enum CountText {
     static func photos(_ n: Int) -> String { Loc.string("\(n) photos") }
     static func spots(_ n: Int) -> String { Loc.string("\(n) spots") }
+    /// "12 hotovych spotu" (nabidka zverejneni importu).
+    static func readySpots(_ n: Int) -> String { Loc.string("\(n) ready spots") }
     static func lists(_ n: Int) -> String { Loc.string("\(n) lists") }
     static func people(_ n: Int) -> String { Loc.string("\(n) people") }
     static func ratings(_ n: Int) -> String { Loc.string("\(n) ratings") }

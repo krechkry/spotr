@@ -171,6 +171,58 @@
         }
       }
     },
+    "%lld ready spots" : {
+      "localizations" : {
+        "cs" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hotové spoty"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hotového spotu"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hotový spot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hotových spotů"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ready spot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ready spots"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld to %lld m" : {
       "localizations" : {
         "cs" : {
@@ -3448,6 +3500,16 @@
         }
       }
     },
+    "From your imported maps." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z tvých importovaných map."
+          }
+        }
+      }
+    },
     "Full squad" : {
       "localizations" : {
         "cs" : {
@@ -3810,6 +3872,26 @@
         }
       }
     },
+    "No ready spots to share. A spot needs a photo, a name and a type. Spots in a crew stay in the crew." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné hotové spoty ke zveřejnění. Spot potřebuje fotku, název a typ. Spoty v crew zůstávají v crew."
+          }
+        }
+      }
+    },
+    "Not now keeps them only for you. You can share them later in Menu > My imports." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ne = zůstanou jen pro tebe. Zveřejnit je půjde i později v Menu > Moje importy."
+          }
+        }
+      }
+    },
     "Not shown" : {
       "localizations" : {
         "cs" : {
@@ -3990,12 +4072,52 @@
         }
       }
     },
+    "Share %@ with the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit %@ pro komunitu"
+          }
+        }
+      }
+    },
+    "Share %@ with the community?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit %@ pro komunitu?"
+          }
+        }
+      }
+    },
     "Share it with the community in Edit" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zveřejnit pro komunitu jde v Upravit"
+          }
+        }
+      }
+    },
+    "Share spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejnit"
+          }
+        }
+      }
+    },
+    "Shared anonymously." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejní se anonymně."
           }
         }
       }
@@ -4010,12 +4132,32 @@
         }
       }
     },
+    "Shared under your nickname." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zveřejní se pod tvou přezdívkou."
+          }
+        }
+      }
+    },
     "Show" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zobrazit"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to share spots with the community." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zveřejnění spotů se přihlas do iCloudu."
           }
         }
       }
@@ -4120,6 +4262,16 @@
         }
       }
     },
+    "Spots with a photo, a name and a type that aren't public yet. Drafts stay only for you." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty s fotkou, názvem a typem, které ještě nejsou veřejné. Rozpracované zůstanou jen pro tebe."
+          }
+        }
+      }
+    },
     "Street spot" : {
       "localizations" : {
         "cs" : {
@@ -4206,6 +4358,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import je smazaný."
+          }
+        }
+      }
+    },
+    "The spots go public once their photos download." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty se zveřejní, až se stáhnou jejich fotky."
+          }
+        }
+      }
+    },
+    "Each has a photo, a name and a type. Photos go through the spot check and faces get blurred." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každý má fotku, název a typ. Fotky projdou kontrolou a obličeje se rozmažou."
           }
         }
       }
