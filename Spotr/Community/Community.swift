@@ -58,6 +58,9 @@ final class Community {
     @ObservationIgnored private var tiles = TileTracker()
     /// Posledni stazeni komunitnich spotu (menu > Ucet, diagnostika).
     private(set) var lastFetch: FetchStats?
+    /// Kolik mych zverejnenych spotu se jeste nenahralo do verejne databaze (menu > Ucet). Ostatni je
+    /// nevidi, dokud se nenahraji (Viden 2026-12-06: autor mel 490 spotu "verejnych" jen v telefonu).
+    private(set) var uploadBacklog = 0
     /// Nahlaseni podle obsahu: nahlasovatel -> kdy (po Nechat se pocitaji jen novejsi).
     @ObservationIgnored private var reporters: [String: [String: Date]] = [:]
     /// Rozhodnuti moderatoru podle obsahu.
@@ -547,11 +550,17 @@ final class Community {
             if publishAgain { publishAgain = false; schedulePublishSync() }
         }
         let me = myID
-        let ids = Self.publishedSpotIDs(in: context)
+        // Spoty, ktere jeste nikdy nebyly nahrane, napred (ostatni je bez nich vubec nevidi).
+        let ids = PublishBacklog.order(Self.publishedSpots(in: context))
         var round = PublishRound(pushed: UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:])
+        // Kdyz jezdec appku zavre, iOS ji necha chvili dokoncit nahravani (jinak se kolo zastavi hned).
+        let background = UIApplication.shared.beginBackgroundTask(withName: "PublishSync")
+        defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
+        uploadBacklog = PublishBacklog.count(Self.publishedSpots(in: context))
 
         for id in ids {
             await syncPublishedSpot(id, me: me, database: database, context: context, round: &round)
+            uploadBacklog = PublishBacklog.count(Self.publishedSpots(in: context))
         }
 
         // Spoty, ktere uz nejsou verejne (zruseno zverejneni nebo smazane): pryc z verejne databaze.
@@ -580,6 +589,12 @@ final class Community {
     /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
     static func publishedSpotIDs(in context: ModelContext) -> [UUID] {
         ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished).map(\.id)
+    }
+
+    /// Moje zverejnene spoty jako hodnoty (id a jestli uz byl nahrany), pro poradi a pocet nenahranych.
+    static func publishedSpots(in context: ModelContext) -> [PublishBacklog.Item] {
+        ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
+            .map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) }
     }
 
     /// Jeden spot z `syncPublished`. Po kazdem `await` se spot nacte znovu: smazany nebo uz neverejny

@@ -645,3 +645,23 @@ struct FetchStats: Equatable {
     /// Chyba stahovani (prazdne = bez chyby).
     var error = ""
 }
+
+/// Moje zverejnene spoty, ktere jeste nejsou ve verejne databazi (od 2026-12-06, Viden: autor mel
+/// 490 spotu oznacenych jako verejne jen v telefonu, ve verejne databazi jich bylo 12). Nenahrane jdou
+/// v kole zverejnovani napred a jejich pocet je videt v menu > Ucet.
+enum PublishBacklog {
+    struct Item: Equatable {
+        let id: UUID
+        /// Zaznam uz se nahral (ma otisk posledni verze).
+        let uploaded: Bool
+    }
+
+    /// Poradi pro kolo zverejnovani: nenahrane napred, jinak beze zmeny.
+    static func order(_ items: [Item]) -> [UUID] {
+        items.filter { !$0.uploaded }.map(\.id) + items.filter(\.uploaded).map(\.id)
+    }
+
+    static func count(_ items: [Item]) -> Int {
+        items.filter { !$0.uploaded }.count
+    }
+}

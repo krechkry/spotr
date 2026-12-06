@@ -41,6 +41,11 @@ struct AccountView: View {
             Section {
                 Toggle("Share new spots anonymously", isOn: $anonymous)
                     .onChange(of: anonymous) { _, value in Community.shared.publishAnonymouslyByDefault = value }
+                if Community.shared.uploadBacklog > 0 {
+                    // Nahravani mych zverejnenych spotu (od 2026-12-06, Viden).
+                    Label("Uploading to the community: \(Community.shared.uploadBacklog) spots left. Keep Spotr open.", systemImage: "icloud.and.arrow.up")
+                        .font(.subheadline)
+                }
                 if let fetch = Community.shared.lastFetch {
                     // Diagnostika stahovani komunitnich spotu (od 2026-12-06, Viden): screenshot pomuze najit chybu.
                     CommunityFetchRow(stats: fetch)

@@ -190,6 +190,20 @@ final class PublishCheckTests: XCTestCase {
         XCTAssertEqual(tracker.stale(["a"], now: now, maxAge: 300, force: false), ["a"])
     }
 
+    // MARK: Nenahrane spoty
+
+    func testNeverUploadedSpotsGoFirstAndAreCounted() {
+        // Autor: 490 spotu ve Vidni "verejnych" jen v telefonu, par uz nahranych.
+        let done = (0..<5).map { _ in PublishBacklog.Item(id: UUID(), uploaded: true) }
+        let waiting = (0..<490).map { _ in PublishBacklog.Item(id: UUID(), uploaded: false) }
+        let items = done + waiting
+        XCTAssertEqual(PublishBacklog.count(items), 490)
+        let order = PublishBacklog.order(items)
+        XCTAssertEqual(Array(order.prefix(490)), waiting.map(\.id))
+        XCTAssertEqual(Array(order.suffix(5)), done.map(\.id))
+        XCTAssertEqual(PublishBacklog.count(done), 0)
+    }
+
     // MARK: Pomocne
 
     private static func fields(lat: Double, lon: Double) -> PublicSpotFields {
