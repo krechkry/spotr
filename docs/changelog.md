@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Moderace od LVL 21 a nová upozornění (2026-12-06, do dalšího buildu)
+- Level a body se počítají jen z toho, co je veřejně v komunitě: zveřejněné spoty, tvoje schválené fotky u cizích spotů, ABD a video party, hodnocení a hlášení stavu. Soukromé spoty, crew a importy dál dávají odznaky, ale ne body. Anonymně zveřejněné věci se nepočítají. Tvůj level se proto může po aktualizaci změnit. Za co přesně jsou body, najdeš v Úspěších.
+- Od LVL 21 se ti sama odemkne Moderace v menu. Nové spoty, u kterých si filtr fotek není jistý, projedeš swipem jako dřív: doprava ano, doleva ne s důvodem. Tvůj swipe je hlas, na kartě vidíš, kolik je hlasů pro a proti a kdy rozhodnou.
+- Po 48 hodinách: aspoň jedno ano a žádné ne = spot je veřejný. Když někdo hlasoval ne, rozhodne většina (autorovi přijde upozornění s nejčastějším důvodem), při remíze rozhodne moderátor.
+- Když o spotu za 48 hodin nikdo nehlasoval, spot se sám nezveřejní. Znovu vyjede všem moderátorům nahoře v upozorněních jako "Spot pořád čeká" (a pak každých 48 hodin znovu, dokud nikdo nerozhodne).
+- Upozornění: nová jsou tučně s modrou tečkou, už zobrazená normálním písmem a šedší. Zobrazené je to, které jsi viděl v seznamu (po zavření seznamu) nebo na které jsi ťukl. Červená tečka na zvonku a číslo na ikoně appky ukazují jen nová.
+
 ## Fotky v Upravit: filtr a pořadí (2026-12-06, do dalšího buildu)
 - Fotka přidaná v Upravit prochází stejným filtrem jako při přidání spotu. Když nevypadá jako spot (screenshot, jídlo, interiér, lidi, kresba...), appka se hned zeptá: Odebrat fotku, nebo Přidat jen pro mě. Fotka jen pro mě zůstane u spotu, ale do komunity nepůjde, ani u zveřejněného spotu (u fotky je zámeček).
 - Filtr nově pozná i kresbu nebo malbu (třeba kresbu tužkou). Graffiti a malby na zdech spotů dál projdou.

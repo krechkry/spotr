@@ -356,6 +356,24 @@ Schéma: nové pole **parkInfo** u Spot a PublicSpot, Krystof ho nasadil do Prod
 - **Nová ikona:** nohy zábradlí stojí přesně na schodech, na ploše telefonu i v App Storu.
 - Dál z buildu 25: výšková mapa bez blikání, 3D gestem, hledání lupou.
 
+## Moderace od LVL 21: schéma
+Další build posílá nový typ **ReviewVote** (hlas jezdce s LVL 21+ o novém spotu) a u typu **PublicRating** index **QUERYABLE** u pole **authorID** (body za hodnocení). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-06). **Před dalším buildem do TestFlightu** to nasaď do produkce. Bez nasazení appka funguje, jen hlas moderátora s LVL 21 nejde uložit a hodnocení se do bodů nepočítají.
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr** (pozor, v nabídce je i Bombocut).
+4. Nahoře prostředí **Development**.
+5. Vlevo dole **Deploy Schema Changes...**
+6. V okně má být nový typ **ReviewVote** (pole choice, reason, spotID s indexem, votedAt, voterID) a nový index u **authorID** typu **PublicRating**. Nic se nemaže.
+7. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, vytvořit každý s iCloudem, měnit a mazat jen tvůrce.
+
+### Co testovat (moderace od LVL 21, další build)
+- **Level:** menu > Úspěchy. Level a body jsou teď jen z toho, co je veřejně (může být jiný než dřív). Za co jsou body: rozbal a zkontroluj seznam.
+- **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
+- **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
+- **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
 ### Co testovat (build 29)
 Schéma se od buildu 28 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
 
