@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Oslava moderátora (2026-12-06, do dalšího buildu)
+## Oslava moderátora (build 31, 2026-12-06)
 - Když poprvé získáš Moderaci (LVL 21, nebo role Moderátor), vyskočí okno s animovaným podáním rukou a confetti: "Gratulky, stal ses moderátorem!". Pod tím, co teď můžeš: schvalovat nové a sporné spoty swipem a že ti přijdou upozornění na spoty ke schválení. S rolí Moderátor navíc nahlášené spoty a fotky.
 - Tlačítko Otevřít moderaci tě vezme rovnou do menu na stránku Moderace. Později okno jen zavře.
 - Při LVL 21 okno nahradí běžné oznámení nového levelu, ať nejdou dvě za sebou. Ukáže se jen jednou.
