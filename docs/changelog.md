@@ -2,6 +2,9 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spoty z importu hned veřejné (do dalšího buildu, 2026-12-06)
+- Spoty z importu (třeba z Google My Maps) po zveřejnění hned vidí všichni. Dřív každý takový spot čekal na schválení moderátorem, protože fotky z map nemají údaje o fotoaparátu a filtr fotek je bral jako sporné. Tvoje spoty z importu, které takhle čekaly, appka po aktualizaci pustí sama, nic dělat nemusíš.
+
 ## Veřejné spoty po hromadném zveřejnění (build 32, 2026-12-06)
 - Zveřejnění hodně spotů najednou (třeba přes 150 z importu) se už nepřeruší. Dřív každé uložení v telefonu (stažená fotka z importu, posun mapy) zastavilo rozběhnuté nahrávání a začalo znovu od začátku, takže se veliká dávka nahrávala dlouho nebo napůl.
 - Po Zveřejnit u víc spotů appka píše "Zveřejňuje se: N spotů. Nahrání chvíli trvá, nech Spotr otevřený." Dřív hned hlásila, že jsou veřejné, i když se teprve nahrávaly.

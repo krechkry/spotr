@@ -215,6 +215,14 @@ enum PhotoCheckRules {
         return verdict
     }
 
+    /// Plati u fotky "bez udaju fotoaparatu"? U fotek z importovane mapy ne (od 2026-12-06, Viden):
+    /// Google My Maps i jine mapy udaje fotoaparatu vzdy smazou, takze by kazda fotka z importu byla
+    /// sporna a kazdy zverejneny spot z importu by cekal na moderatora (ostatni ho nevidi). Obsah fotky
+    /// (screenshot, jidlo, interier...) Vision kontroluje dal stejne.
+    static func countsNoCamera(_ noCamera: Bool, imported: Bool) -> Bool {
+        noCamera && !imported
+    }
+
     /// Rozhodnuti podle obsahu obrazku (stitky, obliceje, postavy, text).
     private static func decideContent(labels: [String: Float], largestFace: Double, largestPerson: Double,
                                       peopleArea: Double, textArea: Double) -> PhotoVerdict {

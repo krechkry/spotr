@@ -45,6 +45,14 @@ enum ReviewRule {
         wasRejected || mode == .all || unsurePhotos > 0
     }
 
+    /// Muj cekajici spot znovu podle dnesnich pravidel (od 2026-12-06, Viden): kdyz by ted k moderatorovi
+    /// nesel (filtr uz zadnou fotku nema za spornou, rezim Jen sporne, nikdo ho neodmitl), autor ho sam
+    /// pusti (`review` = "approved"). Pomaha spotum z importu, ktere cekaly jen kvuli fotkam bez udaju fotoaparatu.
+    static func releasesWaiting(mode: ReviewMode, unsurePhotos: Int, wasRejected: Bool, decision: ModerationDecision?) -> Bool {
+        guard decision == nil else { return false } // moderator uz rozhodl, plati jeho rozhodnuti
+        return !needsReview(mode: mode, unsurePhotos: unsurePhotos, wasRejected: wasRejected)
+    }
+
     /// Ceka spot na moderatora (ostatni ho nevidi)? Schvaleni nebo Nechat ma prednost pred polem ve spotu
     /// (autor ho mohl prepsat, nez se o schvaleni dozvedel).
     static func isWaiting(review: ReviewState?, decision: ModerationDecision?) -> Bool {

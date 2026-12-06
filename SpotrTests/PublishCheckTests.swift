@@ -120,6 +120,40 @@ final class PublishCheckTests: XCTestCase {
         XCTAssertEqual(PublishSchedule.action(isRunning: false), .schedule)
     }
 
+    // MARK: Fotky z importu a fronta ke schvaleni (skutecna pricina, 2026-12-06)
+
+    func testImportedPhotoWithoutCameraInfoIsNotUnsure() {
+        // Google My Maps udaje fotoaparatu vzdy smaze: fotka z importu nesmi byt sporna jen kvuli tomu.
+        XCTAssertFalse(PhotoCheckRules.countsNoCamera(true, imported: true))
+        XCTAssertTrue(PhotoCheckRules.countsNoCamera(true, imported: false), "ulozeny obrazek z jine appky zustava sporny")
+        XCTAssertFalse(PhotoCheckRules.countsNoCamera(false, imported: false))
+        let spotLabels: [String: Float] = ["handrail": 0.8, "stairs": 0.6, "outdoor": 0.9]
+        let imported = PhotoCheckRules.decide(labels: spotLabels, noCameraInfo: PhotoCheckRules.countsNoCamera(true, imported: true))
+        XCTAssertNil(imported.unsureReason)
+        XCTAssertNil(imported.reason)
+    }
+
+    func testBatchOfImportedSpotsGoesPublicWithoutModerator() {
+        // 160 spotu z importu, kazdy s fotkou z mapy bez udaju fotoaparatu, rezim "Jen sporne".
+        let spotLabels: [String: Float] = ["handrail": 0.8, "outdoor": 0.9]
+        var waiting = 0
+        for _ in viennaSpots() {
+            let verdict = PhotoCheckRules.decide(labels: spotLabels, noCameraInfo: PhotoCheckRules.countsNoCamera(true, imported: true))
+            let unsure = verdict.unsureReason == nil ? 0 : 1
+            if ReviewRule.needsReview(mode: .unsure, unsurePhotos: unsure, wasRejected: false) { waiting += 1 }
+        }
+        XCTAssertEqual(waiting, 0, "driv cekalo vsech 160 a ostatni je nevideli")
+    }
+
+    func testWaitingSpotIsReleasedByAuthorOnlyWhenRulesAllow() {
+        XCTAssertTrue(ReviewRule.releasesWaiting(mode: .unsure, unsurePhotos: 0, wasRejected: false, decision: nil))
+        XCTAssertFalse(ReviewRule.releasesWaiting(mode: .unsure, unsurePhotos: 1, wasRejected: false, decision: nil), "porad sporna fotka")
+        XCTAssertFalse(ReviewRule.releasesWaiting(mode: .all, unsurePhotos: 0, wasRejected: false, decision: nil), "rezim Vsechny nove spoty")
+        XCTAssertFalse(ReviewRule.releasesWaiting(mode: .unsure, unsurePhotos: 0, wasRejected: true, decision: nil), "uz jednou odmitnuty")
+        let decided = ModerationDecision(action: .reject, date: Date(), reason: nil)
+        XCTAssertFalse(ReviewRule.releasesWaiting(mode: .unsure, unsurePhotos: 0, wasRejected: false, decision: decided), "rozhodl moderator")
+    }
+
     // MARK: Pomocne
 
     private static func fields(lat: Double, lon: Double) -> PublicSpotFields {

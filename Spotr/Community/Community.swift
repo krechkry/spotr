@@ -167,6 +167,8 @@ final class Community {
             await reblurOldPublicPhotos()
             // Moje verejne spoty, ktere ve verejne databazi chybi nebo nesedi: nahrat znovu (Viden, 2026-12-06).
             await checkPublishedSpots()
+            // Moje cekajici spoty, ktere by podle dnesnich pravidel k moderatorovi nesly: pustit (Viden, 2026-12-06).
+            await releaseWaitingSpots()
             // Moje zapisy street knowledge u cizich spotu (z jineho telefonu) a pocty pro odznaky.
             await restoreMyPublicKnowledge()
         }
@@ -797,6 +799,32 @@ final class Community {
         }
         print("Community: checked \(locals.count) public spots, \(repaired) to upload again")
         guard repaired > 0 else { return }
+        try? context.save()
+        schedulePublishSync(delay: 0)
+    }
+
+    /// Moje zverejnene spoty, ktere cekaji na moderatora: znovu podle dnesnich pravidel filtru fotek
+    /// (`ReviewRule.releasesWaiting`). Spoty z importu cekaly jen proto, ze fotky z map nemaji udaje
+    /// fotoaparatu. Pusteny spot dostane `review` = "approved" a pri dalsim kole se prepise ve verejne databazi.
+    func releaseWaitingSpots() async {
+        guard let context else { return }
+        let ids = ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
+            .filter { $0.isPublished && $0.reviewRaw == ReviewState.pending.rawValue }
+            .map(\.id)
+        guard !ids.isEmpty else { return }
+        var released = 0
+        for id in ids {
+            guard let before = context.liveSpot(id) else { continue }
+            let unsure = await ReviewPhotos.unsure(before.publishedPhotoIDs)
+            guard let spot = context.liveSpot(id), spot.isPublished, spot.reviewRaw == ReviewState.pending.rawValue else { continue }
+            let key = id.uuidString
+            let rejected = moderation[key]?.action == .reject || voteRejections[key] != nil
+            guard ReviewRule.releasesWaiting(mode: reviewMode, unsurePhotos: unsure.count, wasRejected: rejected, decision: moderation[key]) else { continue }
+            spot.reviewRaw = ReviewState.approved.rawValue
+            released += 1
+        }
+        print("Community: \(ids.count) waiting spots, \(released) released")
+        guard released > 0 else { return }
         try? context.save()
         schedulePublishSync(delay: 0)
     }

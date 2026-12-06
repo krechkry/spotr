@@ -19,7 +19,8 @@ enum PhotoFacts {
     }
 
     /// Verze pravidel: po zmene prahu se fotky zkontroluji znovu.
-    static let rulesVersion = 5
+    /// 6 (2026-12-06): fotky z importu uz nejsou sporne jen kvuli chybejicim udajum fotoaparatu.
+    static let rulesVersion = 6
 
     private static let lock = NSLock()
     private static let file = PhotoStore.folder.appendingPathComponent("photo-facts.json")
@@ -86,7 +87,8 @@ enum PhotoGate {
         if let cached = PhotoFacts.cachedVerdict(id) { return cached }
         let url = PhotoStore.url(for: id, .full)
         let screenshot = PhotoFacts.isScreenshot(id)
-        let noCamera = PhotoFacts.fact(id)?.noCamera == true
+        let fact = PhotoFacts.fact(id)
+        let noCamera = PhotoCheckRules.countsNoCamera(fact?.noCamera == true, imported: fact?.imported == true)
         let result = await Task.detached(priority: .userInitiated) { () -> PhotoVerdict? in
             if screenshot { return .blocked(.screenshot) }
             guard let analysis = analyze(url) else { return nil }
