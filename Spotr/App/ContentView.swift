@@ -93,6 +93,39 @@ struct ContentView: View {
     }
 
     var body: some View {
+        mapWithLayers
+        // Fotka ze "Sdilet > Spotr" (Share Extension) ceka ve sdilene slozce.
+        .onOpenURL { url in
+            if url.isFileURL {
+                // "Otevrit ve Spotr" ze Souboru nebo z jine appky
+                startImport(file: url)
+            } else if url.scheme == SharedInbox.openURL.scheme {
+                takeSharedPhoto()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                takeSharedPhoto()
+                CloudSync.shared.syncOnForeground()
+                Community.shared.refreshOnForeground()
+                photoDownloader.start(context: context)
+                // Hotove spoty, ktere se jeste nezverejnily (treba bez signalu nebo bez iCloudu).
+                Task { await Community.shared.publishReadySpots() }
+            }
+        }
+        .onAppear(perform: appeared)
+        // Hotove spoty z importu (od 2026-12-06): nabidka a zverejneni po stazeni fotek.
+        .modifier(ImportPublishHooks(offer: $importPublishOffer, isDownloading: photoDownloader.isRunning,
+                                     isImportOpen: importRequest != nil, offerOldImports: offerOldImports,
+                                     importClosed: showPendingImportOffer))
+        // Nahlaseny spot nebo zablokovany autor: karta se zavre, spot zmizi z mapy.
+        .onChange(of: Community.shared.hiddenIDs) { _, _ in closeHiddenCard() }
+        .onChange(of: Community.shared.blockedUsers) { _, _ in closeHiddenCard() }
+    }
+
+    /// Mapa se vsemi okny a vrstvami. Zvlast od `body`, at je kazdy vyraz pro kompilator dost maly
+    /// (Xcode 26 v CI jinak hlasi "unable to type-check this expression in reasonable time").
+    private var mapWithLayers: some View {
         SpotMapView(
             spots: pins,
             style: mapStyle,
@@ -237,7 +270,7 @@ struct ContentView: View {
             }
         }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
-        .sheet(item: $importRequest, onDismiss: showPendingImportOffer) { request in
+        .sheet(item: $importRequest) { request in
             ImportSheet(initialFile: request.file, initialLink: request.link) { summary in
                 finishImport(summary)
             }
@@ -340,39 +373,6 @@ struct ContentView: View {
         }
         // Burger menu: vyjede zleva pres celou obrazovku, nad vsim ostatnim na mape.
         .overlay { menuLayer }
-        // Fotka ze "Sdilet > Spotr" (Share Extension) ceka ve sdilene slozce.
-        .onOpenURL { url in
-            if url.isFileURL {
-                // "Otevrit ve Spotr" ze Souboru nebo z jine appky
-                startImport(file: url)
-            } else if url.scheme == SharedInbox.openURL.scheme {
-                takeSharedPhoto()
-            }
-        }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
-                takeSharedPhoto()
-                CloudSync.shared.syncOnForeground()
-                Community.shared.refreshOnForeground()
-                photoDownloader.start(context: context)
-                // Hotove spoty, ktere se jeste nezverejnily (treba bez signalu nebo bez iCloudu).
-                Task { await Community.shared.publishReadySpots() }
-                offerOldImports()
-            }
-        }
-        .onAppear(perform: appeared)
-        // Hotove spoty z importu (od 2026-12-06): jednou nabidka i u importu, ktere uz v telefonu jsou.
-        .onChange(of: Community.shared.canPublish, initial: true) { _, can in
-            if can { offerOldImports() }
-        }
-        .importPublishPrompt($importPublishOffer)
-        // Fotky z importu dostazene: odsouhlasene spoty z importu, ktere na fotku cekaly, muzou ven.
-        .onChange(of: photoDownloader.isRunning) { _, running in
-            if !running { Task { await Community.shared.publishReadySpots() } }
-        }
-        // Nahlaseny spot nebo zablokovany autor: karta se zavre, spot zmizi z mapy.
-        .onChange(of: Community.shared.hiddenIDs) { _, _ in closeHiddenCard() }
-        .onChange(of: Community.shared.blockedUsers) { _, _ in closeHiddenCard() }
     }
 
     private func closeHiddenCard() {
@@ -1160,6 +1160,37 @@ struct ContentView: View {
         ListActions.cleanUp(afterDeleting: spot.id, in: context)
         context.delete(spot)
         try? context.save()
+    }
+}
+
+/// Hotove spoty z importu (od 2026-12-06): jednou nabidka i u importu, ktere uz v telefonu jsou
+/// (az jde zverejnovat), otazka Zverejnit N hotovych spotu a po stazeni fotek z importu zverejneni
+/// odsouhlasenych spotu, ktere na fotku cekaly. Zvlast, at hlavni obrazovka zustane pro kompilator jednoducha.
+private struct ImportPublishHooks: ViewModifier {
+    @Binding var offer: ImportPublishOffer?
+    let isDownloading: Bool
+    let isImportOpen: Bool
+    /// Jednou nabidka u starych importu (pri spusteni a navratu do appky, az jde zverejnovat).
+    let offerOldImports: () -> Void
+    /// Okno importu je zavrene: ted muze prijit nabidka po importu.
+    let importClosed: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: Community.shared.canPublish, initial: true) { _, can in
+                if can { offerOldImports() }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { offerOldImports() }
+            }
+            .onChange(of: isImportOpen) { _, open in
+                if !open { importClosed() }
+            }
+            .importPublishPrompt($offer)
+            .onChange(of: isDownloading) { _, running in
+                if !running { Task { await Community.shared.publishReadySpots() } }
+            }
     }
 }
 
