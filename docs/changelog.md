@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Veřejné spoty po hromadném zveřejnění (do dalšího buildu, 2026-12-06)
+## Veřejné spoty po hromadném zveřejnění (build 32, 2026-12-06)
 - Zveřejnění hodně spotů najednou (třeba přes 150 z importu) se už nepřeruší. Dřív každé uložení v telefonu (stažená fotka z importu, posun mapy) zastavilo rozběhnuté nahrávání a začalo znovu od začátku, takže se veliká dávka nahrávala dlouho nebo napůl.
 - Po Zveřejnit u víc spotů appka píše "Zveřejňuje se: N spotů. Nahrání chvíli trvá, nech Spotr otevřený." Dřív hned hlásila, že jsou veřejné, i když se teprve nahrávaly.
 - Při každém spuštění si appka sama zkontroluje tvoje veřejné spoty v komunitě. Spot, který tam chybí, leží ve špatném místě mapy nebo nemá fotky, nahraje znovu. Nic nemusíš dělat, stačí nový build.

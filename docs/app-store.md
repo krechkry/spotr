@@ -107,6 +107,10 @@ What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
+What to Test (build 32, nastavené u buildu 32 přes API 2026-12-06):
+
+> Fix: publishing many spots at once no longer stops halfway. After publishing a batch, or after installing this build, keep Spotr open for a while: your public spots finish uploading ("Publishing: N spots") and the app re-uploads any that are missing. Then other riders can see them. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (build 31, nastavené u buildu 31 přes API 2026-12-06):
 
 > New: when you become a moderator for the first time (level 21 or the Moderator role), a window with an animated handshake shows up once, with a button straight to Moderation. Still in from build 30: crew invites via a web page, photo filter and photo order in Edit, moderation from level 21, bold new notifications. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -383,6 +387,12 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (build 32)
+Schéma se od buildu 31 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
+
+- **Hromadné zveřejnění:** zveřejni víc spotů najednou (třeba z importu). Appka píše "Zveřejňuje se: N spotů", nech ji otevřenou. Nahrávání se nepřeruší ani při stahování fotek nebo posunu mapy.
+- **Kontrola při spuštění:** po instalaci buildu si appka sama zkontroluje tvoje veřejné spoty a chybějící nahraje znovu. Kámoš s vídeňskými spoty jen spustí appku a nechá ji chvíli otevřenou, pak je ostatní uvidí.
 
 ### Co testovat (build 31)
 Schéma se od buildu 30 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-06). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
