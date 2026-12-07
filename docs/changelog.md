@@ -2,6 +2,9 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Oslava moderátora jde odkliknout (další build, 2026-12-07)
+- Okno "Gratulky, stal ses moderátorem!" jde zase zavřít. Dřív na telefonu nereagovalo ani Otevřít moderaci, ani Později, ťuknutí propadla do mapy pod oknem (mapa se hýbala) a pomohlo jen zavřít a znovu otevřít appku.
+
 ## Spoty z importu hned veřejné (build 33, 2026-12-07)
 - Zveřejněné spoty, které se ještě nenahrály do komunity, jdou při nahrávání napřed. Menu > Účet ukazuje, kolik jich ještě zbývá ("Nahrává se do komunity, zbývá spotů: N"). Když Spotr zavřeš, nahrávání ještě chvíli doběhne.
 - Komunitní spoty na mapě se spolehlivěji stáhnou, i když mapou během načítání hýbeš. Dřív mohla část mapy zůstat prázdná, dokud ses neposunul znovu.

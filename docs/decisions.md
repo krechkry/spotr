@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-07 (oslava moderátora nejde odkliknout)
+- **Hlášení:** kámoš (LVL 28) na buildu 33 dostal oslavu moderátora a nešla zavřít, okno "jako by se bugnulo". Po zavření a otevření appky už v pořádku (oslava se ukazuje jen jednou).
+- **Příčina:** oslava běžela ve stejném okně jako proužek odznaků a levelů (`PassThroughWindow` v `BadgeViews.swift`), které pouští ťuknutí mimo proužek dál do mapy. Pozná to tak, že ťuk trefí samotný hosting view. Od iOS 18 ale SwiftUI vrací hosting view pro každý ťuk, i na tlačítko, takže okno pustilo do mapy všechno. Ověřeno v simulátoru (iOS 27.2): `hitTest` okna vracel nil i uprostřed karty. Na videu je vidět, že se pod oknem hýbe mapa. Simulátor test v buildu 31 to nechytil, protože `-moderatorWelcomeOpen` ťuká z kódu, ne prstem.
+- **Oprava:** oslava moderátora má obyčejné okno (`UIWindow`, jako Jsi členem crew), které ťuknutí chytá samo. Proužek odznaků a levelů dál pouští ťuknutí do mapy. Pravidlo `CelebrationTouches.passesThrough` v `ModeratorWelcome.swift`, testy v `ModeratorWelcomeTests`. V simulátoru `hitTest` uprostřed karty vrací okno oslavy, Otevřít moderaci otevře menu na Moderaci.
+- **Vedlejší zjištění:** stejný problém má ťuknutí na proužek odznaku (má zavřít proužek dřív). Od iOS 18 nefunguje, proužek ale za 3 s zmizí sám a mapu neblokuje, takže zůstává beze změny.
+- **Ztmavení:** na videu skoro není vidět, ale funguje (změřeno v simulátoru, mapa za oknem je asi o polovinu tmavší). Satelit je sám tmavý.
+
 ## 2026-12-06 (veřejné spoty po hromadném zveřejnění, Vídeň)
 - **Hlášení:** kámoš zveřejnil přes 150 spotů z importu ve Vídni (nabídka po importu), má asi 2500 bodů z veřejných dat, Krystof jich na mapě vidí asi 5. Ze screenshotu: Krystof má v telefonu jen 162 spotů celkem, takže se Vídeň do jeho telefonu nestáhla (není to filtr ani zobrazení).
 - **Prověřeno v kódu a schématu:** produkční schéma má `geohash` QUERYABLE u PublicSpot i ostatních typů (ověřeno `cktool export-schema`, shodné s `Config/CloudKitSchema.ckdb`). `geohash` se píše vždy z polohy záznamu (jediný zápis `PublicSpotFields.write`), přesnost 4 znaky všude. Výřez celé Vídně dává 9 až 12 dlaždic (limit 16), všech 160 testovacích spotů v nich je (`PublishCheckTests`). Limit dotazu 3000, stránky po 400. Podmínky v `merge` (čekající, blokovaní, `isCommunity`) jsou stejné jako u výpočtu bodů. Bez dat z produkce se příčina nedala potvrdit: `cktool query-records` potřebuje uživatelský token (`xcrun cktool save-token --type user`, přihlášení Krystofa), management token na čtení záznamů nestačí. Neobcházeno.

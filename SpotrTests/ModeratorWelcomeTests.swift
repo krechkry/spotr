@@ -74,4 +74,16 @@ final class ModeratorWelcomeTests: XCTestCase {
         let w = ModeratorWelcome(level: nil, isRole: true)
         XCTAssertEqual(ModeratorWelcomeRule.merged([.moderator(w), .moderator(w)]), [.moderator(w)])
     }
+
+    /// Oslava moderatora musi tuky chytat sama (build 33: na telefonu nesla odkliknout, tuky sly do mapy).
+    func testModeratorWelcomeCatchesTouches() {
+        XCTAssertFalse(CelebrationTouches.passesThrough(.moderator(ModeratorWelcome(level: 28, isRole: false))))
+        XCTAssertFalse(CelebrationTouches.passesThrough(.moderator(ModeratorWelcome(level: nil, isRole: true))))
+    }
+
+    /// Prouzek s odznakem nebo levelem mapu neblokuje.
+    func testToastsPassTouchesThrough() {
+        XCTAssertTrue(CelebrationTouches.passesThrough(.riderLevel(5)))
+        XCTAssertTrue(CelebrationTouches.passesThrough(.badge(.profile, level: 1)))
+    }
 }

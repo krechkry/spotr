@@ -43,6 +43,16 @@ enum ModeratorWelcomeRule {
     }
 }
 
+/// Ktera oznameni pousti tuky dal do appky (2026-12-07, build 33: oslava moderatora na telefonu nesla
+/// odkliknout). Prouzek nahore ano, at jde dal pracovat s mapou. Oslava moderatora ne: ma tlacitka
+/// a ztmaveni, okno s pousteni tuku by od iOS 18 poslalo kazdy tuk do mapy pod nim.
+enum CelebrationTouches {
+    static func passesThrough(_ milestone: Milestone) -> Bool {
+        if case .moderator = milestone { return false }
+        return true
+    }
+}
+
 /// Pro ktere ucty uz oslava na tomhle telefonu probehla (UserDefaults, mimo iCloud).
 struct ModeratorWelcomeMemory {
     static let key = "moderator.welcomeShown"

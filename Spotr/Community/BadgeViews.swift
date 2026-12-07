@@ -549,7 +549,8 @@ enum CelebrationWindow {
             })
         }
         host.view.backgroundColor = .clear
-        let w = PassThroughWindow(windowScene: scene)
+        // Prouzek pousti tuky dal do mapy, oslava moderatora je chyta sama (jinak by tlacitka nesla zmacknout).
+        let w = CelebrationTouches.passesThrough(milestone) ? PassThroughWindow(windowScene: scene) : UIWindow(windowScene: scene)
         w.windowLevel = .alert
         w.overrideUserInterfaceStyle = .light
         w.rootViewController = host
@@ -563,7 +564,8 @@ enum CelebrationWindow {
     }
 }
 
-/// Okno, ktere pousti tuky mimo prouzek dal do appky.
+/// Okno, ktere pousti tuky mimo prouzek dal do appky. Pozor: od iOS 18 SwiftUI vraci pro kazdy tuk
+/// samotny hosting view, takze okno pusti dal vsechno (i tuky na prouzek). Pro okna s tlacitky nepouzivat.
 private final class PassThroughWindow: UIWindow {
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let view = super.hitTest(point, with: event)
