@@ -495,6 +495,11 @@ private struct AboutView: View {
                 } label: {
                     Text("Elevation map data")
                 }
+                NavigationLink {
+                    OpenSourceLicensesView()
+                } label: {
+                    Text("Open source licences")
+                }
             } footer: {
                 Text("Maps and satellite: Apple Maps. Elevation map: Terrain Tiles by Mapzen on AWS Open Data (USGS, EU-DEM, Copernicus and more).")
             }
@@ -503,6 +508,58 @@ private struct AboutView: View {
         .navigationBarTitleDisplayMode(.inline)
         .fontDesign(.rounded)
     }
+}
+
+/// Licence cizich veci v appce (2026-12-07): ikonka podani rukou v oslave moderatora je Microsoft
+/// Fluent Emoji pod licenci MIT, ta chce text licence u kazde kopie. Stejny text je v THIRD_PARTY_NOTICES.md.
+private struct OpenSourceLicensesView: View {
+    private static let fluentURL = URL(string: "https://github.com/microsoft/fluentui-emoji")!
+
+    var body: some View {
+        List {
+            Section {
+                Text("The handshake in the moderator welcome is the Handshake emoji from Microsoft Fluent Emoji, used unchanged under the MIT License.")
+                Link(destination: Self.fluentURL) {
+                    LabeledContent("Fluent Emoji on GitHub") {
+                        Image(systemName: "arrow.up.right").font(.footnote.weight(.bold))
+                    }
+                }
+            } header: {
+                Text("Moderator icon")
+            }
+            Section {
+                Text(verbatim: Self.mitLicense)
+                    .font(.footnote.monospaced())
+                    .textSelection(.enabled)
+            } header: {
+                Text(verbatim: "MIT License")
+            }
+        }
+        .navigationTitle("Open source licences")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private static let mitLicense = """
+        Copyright (c) Microsoft Corporation.
+
+        Permission is hereby granted, free of charge, to any person obtaining a copy \
+        of this software and associated documentation files (the "Software"), to deal \
+        in the Software without restriction, including without limitation the rights \
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell \
+        copies of the Software, and to permit persons to whom the Software is \
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in all \
+        copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR \
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, \
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE \
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER \
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, \
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE \
+        SOFTWARE.
+        """
 }
 
 enum AppInfo {

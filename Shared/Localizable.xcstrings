@@ -12360,6 +12360,46 @@
           }
         }
       }
+    },
+    "Open source licences" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licence open source"
+          }
+        }
+      }
+    },
+    "The handshake in the moderator welcome is the Handshake emoji from Microsoft Fluent Emoji, used unchanged under the MIT License." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podání rukou v oslavě moderátora je emoji Handshake z Microsoft Fluent Emoji, beze změn pod licencí MIT."
+          }
+        }
+      }
+    },
+    "Fluent Emoji on GitHub" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fluent Emoji na GitHubu"
+          }
+        }
+      }
+    },
+    "Moderator icon" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikonka moderátora"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

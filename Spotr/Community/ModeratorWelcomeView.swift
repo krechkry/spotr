@@ -163,60 +163,46 @@ struct ModeratorWelcomeView: View {
     }
 }
 
-/// Podani rukou v kolecku: leva ruka (bila) a prava (zluta) vyjedou ze stran, sevrou se, trikrat si
-/// potrasou a kolecko poskoci. Ikonky `mod-hand-left` a `mod-hand-right` z `design/generate_icons.py`.
-/// Tuk na kolecko prehraje animaci znovu.
+/// Podani rukou (od 2026-12-07 hotova ikona Microsoft Fluent Emoji "Handshake", flat, licence MIT,
+/// viz THIRD_PARTY_NOTICES.md): ikona vyskoci, trikrat se potrese, nahore bliknou tri carky (zablesk)
+/// a padaji papirky. Bez kolecka. Tuk na ikonu prehraje animaci znovu.
 struct HandshakeIcon: View {
     var size: CGFloat = 128
     var animated = true
-    /// Ruce se prave sevrely (confetti).
+    /// Ruce si prave potrasly (confetti).
     var clasped: () -> Void = {}
 
-    @State private var handsIn = false
+    @State private var shown = false
     @State private var shake = 0.0
     @State private var pop = false
-    @State private var pulse = false
+    @State private var flash = 0.0
     @State private var squeezes = 0
     @State private var run = 0
 
     var body: some View {
         ZStack {
-            // Vlna od kolecka po podani rukou.
-            Circle()
-                .stroke(SpotrColors.box.opacity(0.5), lineWidth: 3)
-                .scaleEffect(pulse ? 1.45 : 1)
-                .opacity(pulse ? 0 : (handsIn ? 0.9 : 0))
+            HandshakeFlash(progress: flash)
+                .stroke(SpotrColors.box, style: StrokeStyle(lineWidth: size * 0.035, lineCap: .round))
+                .opacity(flash > 0.02 ? 1 : 0)
 
-            Circle()
-                .fill(LinearGradient(colors: [SpotrColors.box, SpotrColors.trans], startPoint: .topLeading, endPoint: .bottomTrailing))
-
-            ZStack {
-                Image("mod-hand-right")
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(SpotrColors.drop)
-                    .offset(x: handsIn ? 0 : size * 0.75)
-                Image("mod-hand-left")
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(.white)
-                    .offset(x: handsIn ? 0 : -size * 0.75)
-            }
-            .scaledToFit()
-            .frame(width: size * 0.84, height: size * 0.84)
-            .rotationEffect(.degrees(shake * 7), anchor: .center)
-            .offset(y: shake * size * 0.035)
-            .clipShape(Circle())
+            Image("mod-handshake")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size * 0.8, height: size * 0.8)
+                .rotationEffect(.degrees(shake * 8), anchor: .center)
+                .offset(y: size * 0.1 + shake * size * 0.03)
+                .scaleEffect(shown ? (pop ? 1.12 : 1) : 0.3)
+                .opacity(shown ? 1 : 0)
         }
         .frame(width: size, height: size)
-        .scaleEffect(pop ? 1.1 : 1)
-        .contentShape(Circle())
+        .contentShape(Rectangle())
         .onTapGesture { if animated { run += 1 } }
         .sensoryFeedback(.impact(weight: .medium), trigger: squeezes) { _, new in new > 0 }
         .sensoryFeedback(.success, trigger: pop) { _, new in new }
         .task(id: run) {
             guard animated else {
-                handsIn = true
+                shown = true
+                flash = 1
                 return
             }
             await play()
@@ -227,15 +213,15 @@ struct HandshakeIcon: View {
         var still = Transaction()
         still.disablesAnimations = true
         withTransaction(still) {
-            handsIn = false
+            shown = false
             shake = 0
             pop = false
-            pulse = false
+            flash = 0
         }
         squeezes = 0
-        try? await Task.sleep(for: .milliseconds(350))
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) { handsIn = true }
-        try? await Task.sleep(for: .milliseconds(430))
+        try? await Task.sleep(for: .milliseconds(250))
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.58)) { shown = true }
+        try? await Task.sleep(for: .milliseconds(480))
         // Tri potrasy: nahoru a dolu, s mirnym naklonem.
         for i in 0..<3 {
             squeezes = i + 1
@@ -246,9 +232,35 @@ struct HandshakeIcon: View {
         }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { shake = 0 }
         withAnimation(.spring(response: 0.28, dampingFraction: 0.45)) { pop = true }
+        withAnimation(.spring(response: 0.34, dampingFraction: 0.55)) { flash = 1 }
         clasped()
-        withAnimation(.easeOut(duration: 0.9)) { pulse = true }
         try? await Task.sleep(for: .milliseconds(260))
         withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { pop = false }
+    }
+}
+
+/// Tri carky nad podanim rukou jako paprsky z jednoho bodu (prostredni svisle, krajni o 30 stupnu).
+/// Pri `progress` 0 nejsou, do 1 vyrostou ven.
+private struct HandshakeFlash: Shape {
+    var progress: Double
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.44)
+        let inner = rect.height * 0.27
+        let outer = inner + rect.height * 0.14 * max(0, progress)
+        var path = Path()
+        guard progress > 0.001 else { return path }
+        for degrees in [-120.0, -90.0, -60.0] {
+            let angle = degrees * .pi / 180
+            let direction = CGPoint(x: cos(angle), y: sin(angle))
+            path.move(to: CGPoint(x: center.x + direction.x * inner, y: center.y + direction.y * inner))
+            path.addLine(to: CGPoint(x: center.x + direction.x * outer, y: center.y + direction.y * outer))
+        }
+        return path
     }
 }

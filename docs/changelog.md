@@ -2,8 +2,10 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Oslava moderátora jde odkliknout (další build, 2026-12-07)
+## Oslava moderátora: jde odkliknout a nová ikonka (další build, 2026-12-07)
 - Okno "Gratulky, stal ses moderátorem!" jde zase zavřít. Dřív na telefonu nereagovalo ani Otevřít moderaci, ani Později, ťuknutí propadla do mapy pod oknem (mapa se hýbala) a pomohlo jen zavřít a znovu otevřít appku.
+- Nová ikonka podání rukou bez modrofialového kruhu: emoji Handshake z Microsoft Fluent Emoji. Vyskočí, potřese se, nahoře bliknou tři čárky a padají papírky.
+- O appce má novou stránku Licence open source (licence MIT ikonky podání rukou).
 
 ## Spoty z importu hned veřejné (build 33, 2026-12-07)
 - Zveřejněné spoty, které se ještě nenahrály do komunity, jdou při nahrávání napřed. Menu > Účet ukazuje, kolik jich ještě zbývá ("Nahrává se do komunity, zbývá spotů: N"). Když Spotr zavřeš, nahrávání ještě chvíli doběhne.

@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-07 (ikonka oslavy moderátora)
+- **Krystof:** ikonka z buildu 31 (dvě kreslené ruce v modrofialovém kruhu) je špatná, pryč s kruhem, jen ruce. Ruční návrhy A až D zamítl ("nevypadá to ani jako ruce", "proč má místo rukou párky"): ruce kreslené v kódu nepůjdou, bere se hotová profesionální ikona.
+- **Apple SF Symbols** podání rukou nemají (ověřeno v iOS 27.2, `name_availability.plist`, žádný `handshake`).
+- **Vybráno (Krystof, návrh G):** Microsoft Fluent Emoji "Handshake" ve variantě Flat, licence MIT, beze změn (`mod-handshake`, SVG ve vektoru, původní barvy). Další kandidáti byli Phosphor Icons Handshake fill a duotone (MIT) a Fluent Emoji Color. Lucide (ISC) vypadal nejmíň jako ruce.
+- **Licence:** MIT je slučitelná s GPLv3. Podmínka MIT (text licence u kopie) je splněná v `THIRD_PARTY_NOTICES.md` v repu a ve stránce O appce > Licence open source. `TRADEMARK.md` říká, že cizí assety mají vlastní licenci (vyhrazené zůstává jméno, ikona appky a art Spotru).
+- **Animace:** emoji je jeden obrázek, ruce nejdou rozjet ze stran. Ikona vyskočí, třikrát se potřese (haptika jako dřív), nahoře vyrostou tři čárky (naše, `HandshakeFlash`) a padá confetti. Šablony `mod-hand-left` / `mod-hand-right` a jejich kreslení v `design/generate_icons.py` jsou pryč.
+
 ## 2026-12-07 (oslava moderátora nejde odkliknout)
 - **Hlášení:** kámoš (LVL 28) na buildu 33 dostal oslavu moderátora a nešla zavřít, okno "jako by se bugnulo". Po zavření a otevření appky už v pořádku (oslava se ukazuje jen jednou).
 - **Příčina:** oslava běžela ve stejném okně jako proužek odznaků a levelů (`PassThroughWindow` v `BadgeViews.swift`), které pouští ťuknutí mimo proužek dál do mapy. Pozná to tak, že ťuk trefí samotný hosting view. Od iOS 18 ale SwiftUI vrací hosting view pro každý ťuk, i na tlačítko, takže okno pustilo do mapy všechno. Ověřeno v simulátoru (iOS 27.2): `hitTest` okna vracel nil i uprostřed karty. Na videu je vidět, že se pod oknem hýbe mapa. Simulátor test v buildu 31 to nechytil, protože `-moderatorWelcomeOpen` ťuká z kódu, ne prstem.

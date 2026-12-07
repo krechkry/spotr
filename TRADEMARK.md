@@ -8,6 +8,8 @@ The **brand and art are not**. These stay © Krystof Krechler, all rights reserv
 - The app icon and logo
 - Store art and promo material
 
+Third-party assets (like the moderator handshake icon from Microsoft Fluent Emoji, MIT) keep their own licences, see `THIRD_PARTY_NOTICES.md`.
+
 ## Forks
 
 You are welcome to fork, study and change the code under the GPL. If you publish a fork:

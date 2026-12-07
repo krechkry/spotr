@@ -501,8 +501,9 @@ struct ContentView: View {
             }
         }
         if let i = args.firstIndex(of: "-menuPage"), i + 1 < args.count {
-            // `-menuPage account|lists|list|pending|leaderboard|rules|blocked|moderation` otevre menu na dane strance (list = prvni seznam).
+            // `-menuPage about|account|lists|list|pending|leaderboard|rules|blocked|moderation` otevre menu na dane strance (list = prvni seznam).
             switch args[i + 1] {
+            case "about": menuStartPage = .about
             case "account": menuStartPage = .account
             case "pending": menuStartPage = .pending
             case "leaderboard": menuStartPage = .leaderboard
