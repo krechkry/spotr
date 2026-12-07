@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Žebříček se obnoví sám (do dalšího buildu, 2026-12-07)
+## Žebříček se obnoví sám (build 35, 2026-12-07)
 - Když nahráváš hodně spotů najednou (třeba stovky z importu), body, level a tvoje místo v žebříčku přibývají samy, i během nahrávání. Dřív naskočily, až když jsi žebříček stáhl dolů.
 - Otevřený žebříček se sám obnoví, jakmile ti přibudou body. Seznam neskáče ani nebliká, jen se posune pořadí.
 - Dokud se nahrává, žebříček nahoře ukazuje "Nahrává se, zbývá N spotů. Body ještě přibydou."

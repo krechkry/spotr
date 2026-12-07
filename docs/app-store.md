@@ -107,6 +107,10 @@ What to Test (build 24, veřejná beta, nastavené u buildu 24 přes API 2026-12
 
 > Spotr is a community map of street spots for BMX, skate, scoot and inline. Free, no ads, non-commercial. Please try: add a spot from a photo (+ > From photos, or Share > Spotr in Photos), the location comes from the photo, just fine-tune the pin. Fill in name, type, photo and description. Spots are shared with the community by default; switch "Don't share publicly" on if you want to keep one private. Browse public spots from other riders, rate them, add photos, report anything wrong. Import your own map from Google My Maps or a Google Maps list (Menu > Import a map), then pair the spots with photos from your gallery. Filter, lists and crews (share a list with friends via iCloud). 3D map: tilt with two fingers up. Elevation map in the map switcher shows hills. Your spots sync through your iCloud. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
+What to Test (build 35, nastavené u buildu 35 přes API 2026-12-07):
+
+> Fix: after publishing many spots at once, your points, level and place in the leaderboard now go up on their own while the spots upload. An open leaderboard refreshes by itself, and while uploading it shows "Uploading, N spots left. Your points will keep coming." at the top. Still in from build 34: the moderator window can be closed, new handshake icon. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (build 34, nastavené u buildu 34 přes API 2026-12-07):
 
 > Fix: the "Congrats, you're a moderator!" window can be closed again. Before, taps went through to the map underneath and the buttons did nothing. New handshake icon (Microsoft Fluent Emoji, MIT licence, listed in About > Open source licences) with a new animation. Still in from build 33: unpublished spots upload first and keep uploading after you close Spotr, more reliable map downloads, spots from imports no longer wait for a moderator. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -395,6 +399,12 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (build 35)
+Schéma se od buildu 34 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-07). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
+
+- **Žebříček po hromadném nahrání:** zveřejni hodně spotů najednou (nabídka po importu), otevři žebříček a nech ho otevřený. Body, level a pořadí přibývají samy (po pár vteřinách, při dlouhém nahrávání nejdýl po 45 s), seznam neskáče. Nahoře "Nahrává se, zbývá N spotů", po konci zmizí.
+- Dál z buildu 34: oslava moderátora jde zavřít, nová ikonka.
 
 ### Co testovat (build 34)
 Schéma se od buildu 33 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-07). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
