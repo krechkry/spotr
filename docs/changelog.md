@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Rychlejší mapa a bubliny hned po startu (do dalšího buildu, 2026-12-07)
+## Rychlejší mapa a bubliny hned po startu (build 36, 2026-12-08)
 - Mapa s tisíci spotů se míň seká. Bubliny s čísly se už nekreslí pořád znovu, ťuknutí na spot nebo otevření karty nepřepočítává všechny spoty a velké dávky pinů (start, přepnutí z bublin na tečky, stažené spoty komunity) se objeví bez skákací animace.
 - Po spuštění se spoty a bubliny s čísly ukážou samy, bez posunutí mapy. Když se spoty komunity napoprvé nestáhnou (třeba se po startu ještě probouzí síť), appka to za chvíli zkusí sama znovu.
 
