@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spoty z importu hned veřejné (do dalšího buildu, 2026-12-06)
+## Spoty z importu hned veřejné (build 33, 2026-12-07)
 - Zveřejněné spoty, které se ještě nenahrály do komunity, jdou při nahrávání napřed. Menu > Účet ukazuje, kolik jich ještě zbývá ("Nahrává se do komunity, zbývá spotů: N"). Když Spotr zavřeš, nahrávání ještě chvíli doběhne.
 - Komunitní spoty na mapě se spolehlivěji stáhnou, i když mapou během načítání hýbeš. Dřív mohla část mapy zůstat prázdná, dokud ses neposunul znovu.
 - Menu > Účet ukazuje poslední stažení komunitních spotů: kolik jich přišlo, kolik je vidět a proč se některé neukázaly. Pomůže to najít chybu, když ti na mapě něco chybí.
