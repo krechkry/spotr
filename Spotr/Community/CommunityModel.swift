@@ -629,6 +629,27 @@ struct TileTracker {
     }
 }
 
+/// Kdy zkusit dlazdice znovu po chybe stahovani (2026-12-07). Driv se zkousely az pri dalsim posunu mapy,
+/// takze kdyz prvni stazeni po startu selhalo (sit jeste neni, iCloud se probouzi), cizi spoty se
+/// neukazaly, dokud jezdec mapou nepohnul.
+enum TileRetry {
+    /// Pauzy pred dalsim pokusem v sekundach. Pak uz az pri dalsim posunu mapy nebo navratu do appky.
+    static let delays: [TimeInterval] = [2, 5, 10, 20, 40]
+
+    /// Pauza pred pokusem po `failures` chybach za sebou. Server muze chtit pockat dele (`retryAfter`).
+    static func delay(afterFailures failures: Int, retryAfter: TimeInterval? = nil) -> TimeInterval? {
+        guard failures >= 1, failures <= delays.count else { return nil }
+        return max(delays[failures - 1], retryAfter ?? 0)
+    }
+
+    /// Vyrez, se kterym jde stahovat: konecna kladna velikost (mapa bez rozmeru hlasi nuly).
+    static func isUsable(_ region: MKCoordinateRegion) -> Bool {
+        let s = region.span, c = region.center
+        return s.latitudeDelta.isFinite && s.longitudeDelta.isFinite && s.latitudeDelta > 0 && s.longitudeDelta > 0
+            && c.latitude.isFinite && c.longitude.isFinite
+    }
+}
+
 /// Co prineslo posledni stazeni komunitnich spotu (od 2026-12-06, Viden): kolik prislo a proc se
 /// nektere neukazaly. Ukazuje se v menu > Ucet, at jde chybu najit z telefonu jezdce (screenshot).
 struct FetchStats: Equatable {

@@ -42,7 +42,8 @@ struct SpotMapView: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> MKMapView {
-        let map = MKMapView()
+        MapPerf.start()
+        let map = SizedMapView()
         map.delegate = context.coordinator
 
         map.preferredConfiguration = Self.configuration(style: style)
@@ -65,6 +66,12 @@ struct SpotMapView: UIViewRepresentable {
         context.coordinator.level = MapZoomLevel(region: Self.startRegion)
         context.coordinator.sync(spots, on: map)
         context.coordinator.elevation.setOn(style == .elevation, map: map, region: Self.startRegion)
+        // Spoty az s hotovou velikosti mapy (pri vytvoreni ma nulovou). Tester hlasil, ze se po startu
+        // shluky neukazaly, dokud mapou nepohnul (2026-12-07): ted vyrez znovu, piny a vyrez i komunite.
+        map.onFirstLayout = { [weak coordinator = context.coordinator, weak map] in
+            guard let coordinator, let map else { return }
+            coordinator.mapGotSize(map)
+        }
         return map
     }
 
@@ -96,6 +103,11 @@ struct SpotMapView: UIViewRepresentable {
         /// Barevna vyskova vrstva (jen u vyskove mapy).
         let elevation = ElevationController()
         var level: MapZoomLevel = .far
+        /// Mapa uz ma velikost (po prvnim rozvrzeni). Do te doby se piny jen pamatuji.
+        private var hasSize = false
+        private var waitingPins: [SpotPin]?
+        /// Posledni seznam pinu: stejny seznam se znovu neprochazi.
+        private var lastPins: [SpotPin] = []
         private var pins: [UUID: SpotPin] = [:]
         private var annotations: [UUID: SpotAnnotation] = [:]
         /// Vzdalenost kazdeho spotu k nejblizsimu sousedovi v ikonkach pri meritku 1 (`IconRoom.nearestReach`).
@@ -115,6 +127,11 @@ struct SpotMapView: UIViewRepresentable {
 
         func mapView(_ map: MKMapView, regionDidChangeAnimated animated: Bool) {
             let region = Self.flatRegion(of: map)
+            #if DEBUG
+            if MapPerf.isOn {
+                print("MapRegion span=\(region.span.latitudeDelta)x\(region.span.longitudeDelta) bounds=\(map.bounds.size) tiles=\(Geohash.tiles(for: region)?.count ?? -1)")
+            }
+            #endif
             onRegionChange(region)
             elevation.regionChanged(region, map: map)
             // Skoro plocha mapa po pusteni: dosklopit na uplne plochou (smer severu zustava).
@@ -158,6 +175,10 @@ struct SpotMapView: UIViewRepresentable {
                 let width = rect.width / zoom, height = rect.height / zoom
                 rect = MKMapRect(x: rect.midX - width / 2, y: rect.midY - height / 2, width: width, height: height)
                 map.setVisibleMapRect(rect, animated: true)
+            case .demoSelect(let name):
+                if let spot = annotations.values.first(where: { $0.name.localizedCaseInsensitiveContains(name) }) {
+                    map.selectAnnotation(spot, animated: false)
+                }
             case .demoPitch(let pitch):
                 map.setCamera(MKMapCamera(lookingAtCenter: camera.centerCoordinate, fromDistance: camera.centerCoordinateDistance,
                                           pitch: pitch, heading: camera.heading), animated: true)
@@ -184,12 +205,55 @@ struct SpotMapView: UIViewRepresentable {
 
         /// Srovna anotace na mape se seznamem spotu: nove prida, smazane odebere, zmenene vymeni.
         func sync(_ newPins: [SpotPin], on map: MKMapView) {
+            guard hasSize else {
+                waitingPins = newPins
+                return
+            }
+            MapPerf.measure("sync") { syncNow(newPins, on: map) }
+        }
+
+        /// Mapa poprve dostala velikost: vyrez znovu (pri nulove velikosti ho MapKit nemusi spravne nastavit),
+        /// pak piny a vyrez komunite, at se stahnou cizi spoty bez posunuti mapy.
+        func mapGotSize(_ map: MKMapView) {
+            guard !hasSize else { return }
+            hasSize = true
+            if map.region.span.latitudeDelta > SpotMapView.startRegion.span.latitudeDelta * 4 {
+                map.setRegion(SpotMapView.startRegion, animated: false)
+            }
+            level = MapZoomLevel(region: Self.flatRegion(of: map))
+            lastScale = Self.scale(of: map)
+            if let waiting = waitingPins {
+                waitingPins = nil
+                sync(waiting, on: map)
+            }
+            let region = Self.flatRegion(of: map)
+            onRegionChange(region)
+            elevation.regionChanged(region, map: map)
+        }
+
+        private func syncNow(_ newPins: [SpotPin], on map: MKMapView) {
+            // Stejne piny (SwiftUI prekreslilo obrazovku kvuli necemu jinemu): nic.
+            guard newPins != lastPins else { return }
+            lastPins = newPins
             let incoming = Dictionary(newPins.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             var remove: [SpotAnnotation] = []
             var add: [SpotAnnotation] = []
-            for (id, annotation) in annotations where incoming[id] != pins[id] {
-                remove.append(annotation)
-                annotations[id] = nil
+            var refreshed: [UUID] = []
+            for (id, annotation) in annotations {
+                guard let pin = incoming[id], let old = pins[id] else {
+                    remove.append(annotation)
+                    annotations[id] = nil
+                    continue
+                }
+                switch PinChange.between(old, pin) {
+                case .none: break
+                case .refresh:
+                    annotation.update(pin)
+                    refreshed.append(id)
+                case .replace:
+                    remove.append(annotation)
+                    annotations[id] = nil
+                }
             }
             for (id, pin) in incoming where annotations[id] == nil {
                 let annotation = SpotAnnotation(pin)
@@ -206,11 +270,16 @@ struct SpotMapView: UIViewRepresentable {
             if !remove.isEmpty { map.removeAnnotations(remove) }
             if !add.isEmpty { map.addAnnotations(add) }
             reconfigure(changed, on: map, animated: true)
+            reconfigure(refreshed, on: map, animated: false, force: true)
         }
 
         // MARK: Zobrazeni podle priblizeni
 
         func mapViewDidChangeVisibleRegion(_ map: MKMapView) {
+            MapPerf.measure("region") { visibleRegionChanged(map) }
+        }
+
+        private func visibleRegionChanged(_ map: MKMapView) {
             MapCameraState.shared.update(pitch: map.camera.pitch, heading: map.camera.heading)
             let newLevel = MapZoomLevel(region: Self.flatRegion(of: map))
             // Misto na obrazovce se meni jen se zoomem: posouvani mapy nic neprepina.
@@ -227,6 +296,7 @@ struct SpotMapView: UIViewRepresentable {
             level = newLevel
             if old.clusters != newLevel.clusters {
                 // Zapnuti nebo vypnuti shluku: MapKit cte `clusteringIdentifier` jen pri pridani anotace.
+                // Zmena u zobrazenych pinu MapKit shodi (overeno 2026-12-07), proto odebrat a pridat.
                 let all = Array(annotations.values)
                 map.removeAnnotations(all)
                 map.addAnnotations(all)
@@ -276,13 +346,13 @@ struct SpotMapView: UIViewRepresentable {
         }
 
         /// Prekresli spoty, ktere maji view (jsou videt nebo blizko), jen kdyz se u nich neco zmenilo.
-        private func reconfigure(_ ids: some Sequence<UUID>, on map: MKMapView, animated: Bool) {
+        private func reconfigure(_ ids: some Sequence<UUID>, on map: MKMapView, animated: Bool, force: Bool = false) {
             let animate = animated && !UIAccessibility.isReduceMotionEnabled
             for id in ids {
                 guard let annotation = annotations[id],
                       let view = map.view(for: annotation) as? SpotAnnotationView else { continue }
                 let icon = showsIcon(annotation)
-                guard icon != view.showsIcon || view.level != level else { continue }
+                guard force || icon != view.showsIcon || view.level != level else { continue }
                 if animate && icon != view.showsIcon {
                     // Tecka a ikonka se kratce prolnou.
                     UIView.transition(with: view, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction]) {
@@ -295,7 +365,13 @@ struct SpotMapView: UIViewRepresentable {
         }
 
         func mapView(_ map: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            MapPerf.measure("viewFor") { makeView(map, for: annotation) }
+        }
+
+        private func makeView(_ map: MKMapView, for annotation: MKAnnotation) -> MKAnnotationView? {
             if let cluster = annotation as? MKClusterAnnotation {
+                // Velikost shluku hned: podle ni MapKit pocita rozestupy. Bez ni (jen v `prepareForDisplay`)
+                // skladal shluky porad dokola i v klidu (overeno 2026-12-07).
                 let view = map.dequeueReusableAnnotationView(withIdentifier: SpotClusterView.reuseID, for: cluster)
                 (view as? SpotClusterView)?.configure()
                 return view
@@ -310,7 +386,8 @@ struct SpotMapView: UIViewRepresentable {
 
         /// Pin pri objeveni "doskoci" na mapu.
         func mapView(_ map: MKMapView, didAdd views: [MKAnnotationView]) {
-            guard !UIAccessibility.isReduceMotionEnabled else { return }
+            // Velka davka (start, prepnuti shluku, stazene dlazdice): bez animace, stovky animaci zasekavaly mapu.
+            guard !UIAccessibility.isReduceMotionEnabled, views.count <= Self.maxAnimatedViews else { return }
             for (i, view) in views.enumerated() {
                 view.transform = CGAffineTransform(scaleX: 0.4, y: 0.4)
                 UIView.animate(
@@ -322,6 +399,9 @@ struct SpotMapView: UIViewRepresentable {
                 }
             }
         }
+
+        /// Nejvic pinu, ktere pri objeveni jeste doskoci.
+        static let maxAnimatedViews = 40
 
         // MARK: Tuknuti
 
@@ -362,6 +442,19 @@ struct SpotMapView: UIViewRepresentable {
             }
             return ids
         }
+    }
+}
+
+/// `MKMapView`, ktery jednou rekne, ze uz ma skutecnou velikost (po prvnim rozvrzeni).
+final class SizedMapView: MKMapView {
+    var onFirstLayout: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, bounds.height > 0, let action = onFirstLayout else { return }
+        onFirstLayout = nil
+        // Az po dokonceni rozvrzeni (nastaveni vyrezu uvnitr layoutSubviews MapKit nema rad).
+        DispatchQueue.main.async(execute: action)
     }
 }
 

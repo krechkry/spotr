@@ -33,6 +33,8 @@ enum MapCameraCommand {
     case demoMove(dx: Double, dy: Double, zoom: Double)
     /// Jen pro testovani: sklopit o `pitch` stupnu (jako pusteni skoro rovne, overeni dosnapovani).
     case demoPitch(Double)
+    /// Vybere pin podle jmena stejne jako tuknuti prstem (`-tapSpotNamed`).
+    case demoSelect(String)
     #endif
 }
 

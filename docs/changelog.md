@@ -2,6 +2,10 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Rychlejší mapa a bubliny hned po startu (do dalšího buildu, 2026-12-07)
+- Mapa s tisíci spotů se míň seká. Bubliny s čísly se už nekreslí pořád znovu, ťuknutí na spot nebo otevření karty nepřepočítává všechny spoty a velké dávky pinů (start, přepnutí z bublin na tečky, stažené spoty komunity) se objeví bez skákací animace.
+- Po spuštění se spoty a bubliny s čísly ukážou samy, bez posunutí mapy. Když se spoty komunity napoprvé nestáhnou (třeba se po startu ještě probouzí síť), appka to za chvíli zkusí sama znovu.
+
 ## Žebříček se obnoví sám (build 35, 2026-12-07)
 - Když nahráváš hodně spotů najednou (třeba stovky z importu), body, level a tvoje místo v žebříčku přibývají samy, i během nahrávání. Dřív naskočily, až když jsi žebříček stáhl dolů.
 - Otevřený žebříček se sám obnoví, jakmile ti přibudou body. Seznam neskáče ani nebliká, jen se posune pořadí.

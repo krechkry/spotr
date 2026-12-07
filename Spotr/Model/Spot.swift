@@ -196,7 +196,7 @@ extension Spot {
 
     /// Rozpracovany: muj spot, kteremu chybi neco povinneho (fotka, nazev, typ).
     var isDraft: Bool {
-        !isCommunity && !isSample && !SpotCompleteness(spot: self).isReady
+        !isCommunity && !isSample && !SpotCompleteness.isReady(name: name, hasPhoto: hasSpotPhoto)
     }
 }
 

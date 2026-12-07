@@ -30,6 +30,18 @@ struct SpotrApp: App {
         } else {
             SampleSpots.removeAll(from: container.mainContext)
         }
+        // `-demoManySpots <pocet>`: tisice vymyslenych spotu na mereni vykonu mapy.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-demoManySpots") {
+            let count = i + 1 < args.count ? Int(args[i + 1]) ?? 5000 : 5000
+            // `-demoManyDelay <s>`: spoty prijdou az po chvili, jako stazene dlazdice komunity po startu.
+            if let d = args.firstIndex(of: "-demoManyDelay"), d + 1 < args.count, let delay = Double(args[d + 1]) {
+                let context = container.mainContext
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { DemoManySpots.make(count: count, in: context) }
+            } else {
+                DemoManySpots.make(count: count, in: container.mainContext)
+            }
+        }
         #else
         SampleSpots.removeAll(from: container.mainContext)
         #endif

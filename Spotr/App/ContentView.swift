@@ -13,7 +13,6 @@ struct ContentView: View {
     @Query(sort: \SpotList.createdAt) private var lists: [SpotList]
     @Query private var crews: [SpotCrew]
     @Query private var entries: [ListEntry]
-    @Query private var ratings: [SpotRating]
     /// Stranka, na ktere se menu otevre (seznamy po prijeti pozvanky do crew).
     @State private var menuStartPage: MenuPage?
     @State private var selectedID: UUID?
@@ -129,8 +128,11 @@ struct ContentView: View {
     /// Mapa se vsemi okny a vrstvami. Zvlast od `body`, at je kazdy vyraz pro kompilator dost maly
     /// (Xcode 26 v CI jinak hlasi "unable to type-check this expression in reasonable time").
     private var mapWithLayers: some View {
-        SpotMapView(
-            spots: pins,
+        // Piny se pocitaji uvnitr `SpotMapLayer`, ne tady: kazda zmena hlavni obrazovky by je jinak
+        // prepocitala ze vsech spotu (2026-12-07).
+        SpotMapLayer(
+            filter: filter,
+            listMembers: listMembers,
             style: mapStyle,
             focus: mapFocus,
             onSelect: { id in
@@ -138,11 +140,12 @@ struct ContentView: View {
                 selectedID = id
             },
             onSelectMany: { ids in stackedIDs = ids },
-            onRegionChange: { region in
+            onRegionChange: { [regionKeeper] region in
                 regionKeeper.region = region
                 Community.shared.regionChanged(region)
             }
         )
+        .equatable()
         .ignoresSafeArea()
         // Legenda barev a hlaska komunity vlevo dole, nad logem Apple Map a odkazem Licence.
         .overlay(alignment: .bottomLeading) {
@@ -440,6 +443,19 @@ struct ContentView: View {
                 }
             }
         }
+        // `-tapSpotNamed <text>`: po 4 s vybere pin na mape jako tuknuti (pres MapKit a `onSelect`).
+        if let i = args.firstIndex(of: "-tapSpotNamed"), i + 1 < args.count {
+            let name = args[i + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { MapCameraState.shared.perform(.demoSelect(name)) }
+        }
+        // `-demoZoomToggle`: mapa se sama priblizi ze shluku na tecky (4 s), oddali zpet (9 s) a znovu priblizi (14 s).
+        if args.contains("-demoZoomToggle") {
+            for (i, zoom) in [8.0, 0.125, 8.0].enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4 + Double(i) * 5) {
+                    MapCameraState.shared.perform(.demoMove(dx: 0, dy: 0, zoom: zoom))
+                }
+            }
+        }
         // `-demoLists`: ukazkovy seznam a crew seznam s cizim spotem a hodnocenim (jen na zkouseni UI bez iCloudu).
         if args.contains("-demoLists") { DemoLists.make(in: context) }
         // `-demoImports`: dva vymyslene importy pro Moje importy (jeden spot zverejneny, jeden v seznamu).
@@ -646,11 +662,12 @@ struct ContentView: View {
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
             if filter.isActive && !isSearchOpen {
-                FilterSummary(shown: visibleSpots.count, total: spots.count) {
+                CountedFilterSummary(filter: filter, listMembers: listMembers) {
                     withAnimation(.snappy(duration: 0.2)) { filter = SpotFilter() }
                 } toList: {
                     openSheet { startBulkSelect(selectAll: true, wholeFilter: true) }
                 }
+                .equatable()
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
             ImportBanner(message: toast, downloader: photoDownloader)
@@ -662,27 +679,9 @@ struct ContentView: View {
         .animation(.snappy(duration: 0.2), value: filter.crewID)
     }
 
-    /// Spoty, ktere projdou filtrem.
+    /// Spoty, ktere projdou filtrem (jen na vyzadani, mapa si je pocita sama v `SpotMapLayer`).
     private var visibleSpots: [Spot] {
-        let community = Community.shared
-        // Nahlasene, skryte moderatorem a od zablokovanych jezdcu se neukazuji.
-        let shown = spots.filter { !community.isHidden($0) }
-        guard filter.isActive else { return shown }
-        let members = listMembers
-        return shown.filter { filter.matches($0, listMembers: members) }
-    }
-
-    /// Piny na mapu (se stitkem Novy / Top a vybledle zbourane spoty).
-    private var pins: [SpotPin] {
-        let top = topIDs
-        return visibleSpots.map { SpotPin($0, isTop: top.contains($0.id)) }
-    }
-
-    /// Top verejne spoty podle hodnoceni (prumer 4,5 od aspon 3 lidi).
-    private var topIDs: Set<UUID> {
-        var stars: [UUID: [Int]] = [:]
-        for rating in ratings where rating.zone == .community { stars[rating.spotID, default: []].append(rating.stars) }
-        return Set(stars.compactMap { Highlight.isTop(RatingSummary.make($0.value)) ? $0.key : nil })
+        MapPins.visible(spots, filter: filter, listMembers: listMembers)
     }
 
     /// Seznam, podle ktereho se filtruje.

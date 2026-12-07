@@ -86,6 +86,10 @@ final class Community {
     @ObservationIgnored private var publishAgain = false
     @ObservationIgnored private var observer: NSObjectProtocol?
     @ObservationIgnored private var lastRegion: MKCoordinateRegion?
+    /// Neuspesna stazeni dlazdic za sebou a naplanovany dalsi pokus (`TileRetry`).
+    @ObservationIgnored private var tileFailures = 0
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
+    @ObservationIgnored private var retryAfter: TimeInterval?
     @ObservationIgnored private(set) var moderationFetched: Date?
     /// Overene levely ostatnich jezdcu (hlasy moderatoru), v telefonu.
     @ObservationIgnored var levelCache = LevelCache()
@@ -201,7 +205,10 @@ final class Community {
 
     /// Mapa se posunula: po chvilce klidu stahne dlazdice, ktere jeste nema (nebo jsou stare).
     func regionChanged(_ region: MKCoordinateRegion) {
+        guard TileRetry.isUsable(region) else { return }
         lastRegion = region
+        // Novy vyrez od jezdce: po chybe zase zkouset od kratke pauzy.
+        tileFailures = 0
         guard database != nil else { return }
         regionTask?.cancel()
         regionTask = Task {
@@ -229,8 +236,27 @@ final class Community {
         self.tiles.begin(stale)
         let success = await fetch(tiles: stale)
         self.tiles.finish(stale, success: success, now: Date())
+        if success {
+            tileFailures = 0
+            retryAfter = nil
+        } else {
+            scheduleRetry()
+        }
         // Mapa se mezitim posunula: dotahnout, co v novem vyrezu chybi (behem stahovani se preskakovalo).
         if let lastRegion, !force, Geohash.tiles(for: lastRegion) != tiles {
+            await refresh(region: lastRegion, force: false)
+        }
+    }
+
+    /// Stazeni selhalo: zkusit aktualni vyrez znovu za chvili, bez posunu mapy (`TileRetry`).
+    private func scheduleRetry() {
+        tileFailures += 1
+        guard let delay = TileRetry.delay(afterFailures: tileFailures, retryAfter: retryAfter) else { return }
+        retryTask?.cancel()
+        retryTask = Task {
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled, let lastRegion else { return }
+            print("Community: retry \(tileFailures) after \(delay) s")
             await refresh(region: lastRegion, force: false)
         }
     }
@@ -257,6 +283,7 @@ final class Community {
         } catch {
             // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
             print("Community fetch failed: \(error)")
+            retryAfter = (error as? CKError)?.retryAfterSeconds
             lastFetch = FetchStats(tiles: tiles.count, error: (error as? CKError).map { "CKError \($0.code.rawValue)" } ?? error.localizedDescription)
             return false
         }

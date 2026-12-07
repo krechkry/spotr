@@ -33,6 +33,8 @@ final class SpotAnnotationView: MKAnnotationView {
         dot.layer.shadowOpacity = 0.28
         dot.layer.shadowRadius = 2.5
         dot.layer.shadowOffset = CGSize(width: 0, height: 2)
+        // Stin s pevnym tvarem: bez nej ho system u kazde tecky dopocitava pri kazdem snimku.
+        dot.layer.shadowPath = UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: Self.dotSize, height: Self.dotSize)).cgPath
         addSubview(dot)
 
         icon.contentMode = .scaleAspectFit
@@ -44,16 +46,24 @@ final class SpotAnnotationView: MKAnnotationView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not used") }
 
+    /// Popis pro VoiceOver az pri cteni: preklad typu u tisicu pinu pri kazdem zobrazeni brzdil mapu.
+    override var accessibilityLabel: String? {
+        get {
+            guard let spot = annotation as? SpotAnnotation else { return nil }
+            var label = "\(spot.type.name), \(spot.name)"
+            if spot.badge == .new { label += ", " + String(localized: "New") }
+            if spot.badge == .top { label += ", " + String(localized: "Top") }
+            if spot.badge == .draft { label += ", " + String(localized: "Work in progress") }
+            return label
+        }
+        set {}
+    }
+
     /// `showsIcon` spocita mapa (`MapZoomLevel.showsIcon` a misto na obrazovce `IconRoom`).
     func configure(level: MapZoomLevel, showsIcon: Bool) {
         self.level = level
         self.showsIcon = showsIcon
         guard let spot = annotation as? SpotAnnotation else { return }
-        var label = "\(spot.type.name), \(spot.name)"
-        if spot.badge == .new { label += ", " + String(localized: "New") }
-        if spot.badge == .top { label += ", " + String(localized: "Top") }
-        if spot.badge == .draft { label += ", " + String(localized: "Work in progress") }
-        accessibilityLabel = label
         // Shluky jen z dalky. Bliz se nic neslucuje, prekryvajici se spoty jsou tecky (viz `IconRoom`).
         clusteringIdentifier = level.clusters ? Self.clusterID : nil
 
@@ -91,9 +101,21 @@ final class SpotAnnotationView: MKAnnotationView {
     }
 }
 
-/// Shluk spotu z dalky: kolecko rozdelene podle podilu kategorii, uprostred pocet.
+/// Shluk spotu z dalky: kolecko s barevnym okrajem rozdelenym podle podilu kategorii, uprostred pocet.
+/// Bez kresleni obrazku pro kazdy shluk (2026-12-07, byla to nejvetsi brzda mapy s tisici spotu):
+/// bile kolecko je obrazek z pameti (jen par velikosti), okraj jsou hotove vrstvy, kterym se nastavi
+/// zacatek a konec oblouku, a pocet je textova vrstva.
 final class SpotClusterView: MKAnnotationView {
     static let reuseID = "cluster"
+    /// Sirka barevneho okraje.
+    static let ringWidth: CGFloat = 5
+
+    private let arcs: [CAShapeLayer] = SpotCategory.allCases.map { _ in CAShapeLayer() }
+    private let countLayer = CATextLayer()
+    private var memberCount = 0
+    private var diameter: CGFloat = 0
+    private static let fonts = (small: UIFont.systemFont(ofSize: 13, weight: .heavy).rounded,
+                                large: UIFont.systemFont(ofSize: 15, weight: .heavy).rounded)
 
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
@@ -104,6 +126,20 @@ final class SpotClusterView: MKAnnotationView {
         layer.shadowRadius = 4
         layer.shadowOffset = CGSize(width: 0, height: 3)
         isAccessibilityElement = true
+        let still: [String: CAAction] = ["strokeStart": NSNull(), "strokeEnd": NSNull(), "hidden": NSNull(),
+                                         "path": NSNull(), "bounds": NSNull(), "position": NSNull(), "contents": NSNull()]
+        for (arc, category) in zip(arcs, SpotCategory.allCases) {
+            arc.fillColor = nil
+            arc.strokeColor = category.uiColor.cgColor
+            arc.lineWidth = Self.ringWidth
+            arc.actions = still
+            layer.addSublayer(arc)
+        }
+        countLayer.foregroundColor = UIColor(hex: 0x18212D).cgColor
+        countLayer.alignmentMode = .center
+        countLayer.contentsScale = UIScreen.main.scale
+        countLayer.actions = still
+        layer.addSublayer(countLayer)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not used") }
@@ -113,12 +149,54 @@ final class SpotClusterView: MKAnnotationView {
         configure()
     }
 
+    /// Vola se hned pri vytvoreni (`viewFor`): podle velikosti MapKit pocita rozestupy shluku.
     func configure() {
         guard let cluster = annotation as? MKClusterAnnotation else { return }
-        let types = cluster.memberAnnotations.compactMap { ($0 as? SpotAnnotation)?.type }
-        let counts = SpotCategory.allCases.map { cat in (cat, types.filter { $0.category == cat }.count) }
-        image = PinImages.cluster(counts: counts, total: types.count)
-        accessibilityLabel = CountText.spots(types.count)
+        var perCategory: [SpotCategory: Int] = [:]
+        var total = 0
+        for case let spot as SpotAnnotation in cluster.memberAnnotations {
+            perCategory[spot.type.category, default: 0] += 1
+            total += 1
+        }
+        memberCount = total
+        resize(to: PinImages.clusterDiameter(total: total))
+        let parts = ClusterPie.parts(SpotCategory.allCases.map { perCategory[$0] ?? 0 })
+        for (arc, part) in zip(arcs, parts) {
+            arc.isHidden = part.end <= part.start
+            arc.strokeStart = part.start
+            arc.strokeEnd = part.end
+        }
+        let font = total > 99 ? Self.fonts.small : Self.fonts.large
+        let text = "\(total)"
+        if countLayer.string as? String != text || countLayer.fontSize != font.pointSize {
+            countLayer.font = font
+            countLayer.fontSize = font.pointSize
+            countLayer.string = text
+            countLayer.frame = CGRect(x: 0, y: (diameter - font.lineHeight) / 2, width: diameter, height: font.lineHeight)
+        }
+    }
+
+    /// Velikost se meni jen u malych shluku (do 13 spotu), cesty se pocitaji jen pri zmene.
+    private func resize(to d: CGFloat) {
+        guard d != diameter else { return }
+        diameter = d
+        image = PinImages.clusterDisc(diameter: d)
+        let rect = CGRect(x: 0, y: 0, width: d, height: d)
+        // Oblouk po stredu okraje, od 12 hodin po smeru hodinovych rucicek.
+        let ring = UIBezierPath(arcCenter: CGPoint(x: d / 2, y: d / 2), radius: (d - Self.ringWidth) / 2,
+                                startAngle: -.pi / 2, endAngle: 1.5 * .pi, clockwise: true).cgPath
+        for arc in arcs {
+            arc.frame = rect
+            arc.path = ring
+        }
+        // Stin s pevnym tvarem (kolecko), at se nepocita z pruhlednosti obrazku.
+        layer.shadowPath = UIBezierPath(ovalIn: rect).cgPath
+        countLayer.string = nil
+    }
+
+    override var accessibilityLabel: String? {
+        get { CountText.spots(memberCount) }
+        set {}
     }
 }
 
@@ -167,34 +245,30 @@ enum PinImages {
         min(64, 38 + CGFloat(total) * 2)
     }
 
-    static func cluster(counts: [(SpotCategory, Int)], total: Int) -> UIImage {
-        let d = clusterDiameter(total: total)
-        let size = CGSize(width: d, height: d)
-        return UIGraphicsImageRenderer(size: size).image { ctx in
-            let cg = ctx.cgContext
-            let center = CGPoint(x: d / 2, y: d / 2)
-            var start = -CGFloat.pi / 2
-            for (cat, n) in counts where n > 0 {
-                let end = start + CGFloat(n) / CGFloat(max(total, 1)) * 2 * .pi
-                cg.move(to: center)
-                cg.addArc(center: center, radius: d / 2, startAngle: start, endAngle: end, clockwise: false)
-                cg.closePath()
-                cg.setFillColor(cat.uiColor.cgColor)
-                cg.fillPath()
-                start = end
-            }
-            let inner = CGRect(x: 5, y: 5, width: d - 10, height: d - 10)
-            cg.setFillColor(UIColor.white.cgColor)
-            cg.fillEllipse(in: inner)
+    private static var discs: [CGFloat: UIImage] = [:]
 
-            let font = UIFont.systemFont(ofSize: total > 99 ? 13 : 15, weight: .heavy).rounded
-            let text = "\(total)" as NSString
-            let attrs: [NSAttributedString.Key: Any] = [
-                .font: font,
-                .foregroundColor: UIColor(hex: 0x18212D),
-            ]
-            let ts = text.size(withAttributes: attrs)
-            text.draw(at: CGPoint(x: (d - ts.width) / 2, y: (d - ts.height) / 2), withAttributes: attrs)
+    /// Bile kolecko shluku dane velikosti (barevny okraj a pocet jsou vrstvy nad nim, `SpotClusterView`).
+    static func clusterDisc(diameter d: CGFloat) -> UIImage {
+        if let cached = discs[d] { return cached }
+        let image = UIGraphicsImageRenderer(size: CGSize(width: d, height: d)).image { ctx in
+            UIColor.white.setFill()
+            ctx.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: d, height: d))
+        }
+        discs[d] = image
+        return image
+    }
+}
+
+/// Podily barev na okraji shluku: pro kazdou kategorii zacatek a konec oblouku (0 az 1, od 12 hodin).
+enum ClusterPie {
+    static func parts(_ counts: [Int]) -> [(start: Double, end: Double)] {
+        let total = counts.reduce(0, +)
+        guard total > 0 else { return counts.map { _ in (0, 0) } }
+        var done = 0
+        return counts.map { n in
+            let start = Double(done) / Double(total)
+            done += n
+            return (start, Double(done) / Double(total))
         }
     }
 }

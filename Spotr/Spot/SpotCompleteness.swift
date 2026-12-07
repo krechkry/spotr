@@ -9,11 +9,21 @@ import SwiftUI
 struct SpotCompleteness {
     struct Item: Identifiable {
         let id: String
-        /// Co chybi, malym pismenem do vety "Chybi: fotka, nazev".
-        let label: String
         let isFilled: Bool
         /// Povinne pro hotovy spot. Ostatni jsou bonus.
         var isRequired = true
+
+        /// Co chybi, malym pismenem do vety "Chybi: fotka, nazev". Preklad az pri cteni: mapa se tisicem
+        /// spotu se pta jen na `isReady` a hledani prekladu ji brzdilo (2026-12-07).
+        var label: String {
+            switch id {
+            case "photo": String(localized: "photo")
+            case "name": String(localized: "name")
+            case "type": String(localized: "type")
+            case "description": String(localized: "description")
+            default: String(localized: "best time")
+            }
+        }
     }
 
     let items: [Item]
@@ -32,11 +42,11 @@ struct SpotCompleteness {
     /// Pro spot, ktery se teprve pridava (jeste neni v databazi).
     init(hasType: Bool, name: String, hasPhoto: Bool, note: String, hasBestTime: Bool) {
         items = [
-            Item(id: "photo", label: String(localized: "photo"), isFilled: hasPhoto),
-            Item(id: "name", label: String(localized: "name"), isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
-            Item(id: "type", label: String(localized: "type"), isFilled: hasType),
-            Item(id: "description", label: String(localized: "description"), isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, isRequired: false),
-            Item(id: "bestTime", label: String(localized: "best time"), isFilled: hasBestTime, isRequired: false),
+            Item(id: "photo", isFilled: hasPhoto),
+            Item(id: "name", isFilled: !name.trimmingCharacters(in: .whitespaces).isEmpty),
+            Item(id: "type", isFilled: hasType),
+            Item(id: "description", isFilled: !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, isRequired: false),
+            Item(id: "bestTime", isFilled: hasBestTime, isRequired: false),
         ]
     }
 
@@ -50,6 +60,11 @@ struct SpotCompleteness {
     var bonus: [Item] { items.filter { !$0.isRequired } }
     /// Hotovy spot: vsechno povinne. Jinak je rozpracovany.
     var isReady: Bool { required.allSatisfy(\.isFilled) }
+
+    /// Hotovy spot bez sestaveni vsech polozek (pro tisice pinu na mape). Musi sedet s `isReady`.
+    static func isReady(name: String, hasPhoto: Bool) -> Bool {
+        hasPhoto && !name.trimmingCharacters(in: .whitespaces).isEmpty
+    }
     var missingRequired: [String] { required.filter { !$0.isFilled }.map(\.label) }
     var missingBonus: [String] { bonus.filter { !$0.isFilled }.map(\.label) }
     var bonusFilled: Int { bonus.filter(\.isFilled).count }
