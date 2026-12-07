@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-07 (žebříček po hromadném nahrání)
+- **Hlášení:** kámoš nahrál stovky spotů najednou a body mu v žebříčku naskakovaly jen po stažení dolů.
+- **Příčina:** body, level a profil v žebříčku (`Community.refreshContributions`) se přepočítaly jen při spuštění appky a při otevření nebo stažení žebříčku. Nahrávání jde spot po spotu a trvá minuty, po něm se nic nepřepočítalo. Otevřený žebříček se načetl jednou.
+- **Oprava:** po každém nahraném spotu se přepočet naplánuje sám (`ContributionRefreshRule` v `Spotr/Community/ContributionRefresh.swift`): 8 s klidu po poslední změně, při nepřetržitém nahrávání nejdýl 45 s od první změny (body přibývají i během nahrávání, ale ne po každém spotu). Po konci kola za 3 s a ještě jednou za 20 s, protože CloudKit ukáže nové záznamy v dotazech až za chvíli. Jeden přepočet naráz, další se pustí hned po něm. Testy `ContributionRefreshTests`.
+- **Žebříček:** po každém dokončeném přepočtu se zvýší `Community.contributionsVersion` a otevřený žebříček podle toho znovu načte jen seznam (bez načítání, stejné řádky podle id, při chybě zůstane poslední seznam). Nahoře "Nahrává se, zbývá N spotů. Body ještě přibydou." ze stejného stavu jako v Účtu (`uploadBacklog`). Zvláštní časovač pro cizí body není: cizí body zapíše až telefon toho jezdce, obnoví se s mým přepočtem nebo stažením dolů.
+- **Ladění:** `-demoUpload [počet]` (s `-sampleSpots -demoCommunity`, třeba `-menuPage leaderboard`) předstírá nahrávání, body a pořadí v žebříčku přibývají stejnou cestou jako na telefonu.
+
 ## 2026-12-07 (ikonka oslavy moderátora)
 - **Krystof:** ikonka z buildu 31 (dvě kreslené ruce v modrofialovém kruhu) je špatná, pryč s kruhem, jen ruce. Ruční návrhy A až D zamítl ("nevypadá to ani jako ruce", "proč má místo rukou párky"): ruce kreslené v kódu nepůjdou, bere se hotová profesionální ikona.
 - **Apple SF Symbols** podání rukou nemají (ověřeno v iOS 27.2, `name_availability.plist`, žádný `handshake`).

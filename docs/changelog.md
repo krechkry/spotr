@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Žebříček se obnoví sám (do dalšího buildu, 2026-12-07)
+- Když nahráváš hodně spotů najednou (třeba stovky z importu), body, level a tvoje místo v žebříčku přibývají samy, i během nahrávání. Dřív naskočily, až když jsi žebříček stáhl dolů.
+- Otevřený žebříček se sám obnoví, jakmile ti přibudou body. Seznam neskáče ani nebliká, jen se posune pořadí.
+- Dokud se nahrává, žebříček nahoře ukazuje "Nahrává se, zbývá N spotů. Body ještě přibydou."
+
 ## Oslava moderátora: jde odkliknout a nová ikonka (build 34, 2026-12-07)
 - Okno "Gratulky, stal ses moderátorem!" jde zase zavřít. Dřív na telefonu nereagovalo ani Otevřít moderaci, ani Později, ťuknutí propadla do mapy pod oknem (mapa se hýbala) a pomohlo jen zavřít a znovu otevřít appku.
 - Nová ikonka podání rukou bez modrofialového kruhu: emoji Handshake z Microsoft Fluent Emoji. Vyskočí, potřese se, nahoře bliknou tři čárky a padají papírky.

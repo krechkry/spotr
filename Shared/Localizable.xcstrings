@@ -71,6 +71,16 @@
         }
       }
     },
+    "Uploading, %@ left. Your points will keep coming." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrává se, zbývá %@. Body ještě přibydou."
+          }
+        }
+      }
+    },
     "Uploading to the community: %lld spots left. Keep Spotr open." : {
       "localizations" : {
         "cs" : {

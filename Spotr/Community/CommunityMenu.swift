@@ -92,6 +92,8 @@ struct LeaderboardView: View {
     @State private var entries: [LeaderEntry] = []
     @State private var isLoading = true
     @State private var failed = false
+    /// Verze prepoctu mych bodu, ze ktere je seznam (`Community.contributionsVersion`).
+    @State private var shownVersion = 0
 
     private var community: Community { Community.shared }
 
@@ -99,6 +101,13 @@ struct LeaderboardView: View {
         List {
             Section {
                 MyPointsCard(points: BadgeTracker.shared.points, contributions: community.contributions ?? Contributions(), canContribute: community.canContribute)
+                if LeaderboardRefresh.showsUploading(backlog: community.uploadBacklog) {
+                    // Hromadne nahravani (od 2026-12-07): body pribyvaji samy, bez stazeni dolu.
+                    Label(String(localized: "Uploading, \(CountText.spots(community.uploadBacklog)) left. Your points will keep coming."), systemImage: "icloud.and.arrow.up")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .contentTransition(.numericText())
+                }
             }
             Section {
                 if isLoading {
@@ -141,17 +150,31 @@ struct LeaderboardView: View {
         .fontDesign(.rounded)
         .refreshable { await load() }
         .task { await load() }
+        // Body se prepocitaly samy (nahravani do komunity): seznam znovu, bez nacitani a skakani.
+        .onChange(of: community.contributionsVersion) { _, version in
+            guard !isLoading, LeaderboardRefresh.shouldReload(shown: shownVersion, current: version) else { return }
+            Task { await reloadEntries() }
+        }
     }
 
     private func load() async {
         await community.refreshContributions()
+        await reloadEntries()
+        isLoading = false
+    }
+
+    /// Jen seznam (body uz jsou prepocitane). Stejne radky podle id zustanou, posune se jen poradi.
+    private func reloadEntries() async {
+        let version = community.contributionsVersion
         do {
-            entries = try await community.leaderboard()
+            let loaded = try await community.leaderboard()
+            shownVersion = max(shownVersion, version)
+            if loaded != entries { withAnimation(.snappy) { entries = loaded } }
             failed = false
         } catch {
-            failed = community.isAvailable
+            // Pri automaticke obnove zustava posledni seznam, chyba jen kdyz neni co ukazat.
+            if entries.isEmpty { failed = community.isAvailable }
         }
-        isLoading = false
     }
 }
 

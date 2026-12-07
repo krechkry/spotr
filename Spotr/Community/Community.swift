@@ -61,6 +61,13 @@ final class Community {
     /// Kolik mych zverejnenych spotu se jeste nenahralo do verejne databaze (menu > Ucet). Ostatni je
     /// nevidi, dokud se nenahraji (Viden 2026-12-06: autor mel 490 spotu "verejnych" jen v telefonu).
     private(set) var uploadBacklog = 0
+    /// Zvysi se po kazdem dokoncenem prepoctu mych bodu (`refreshContributions`). Otevreny zebricek
+    /// se podle toho sam nacte znovu (od 2026-12-07).
+    private(set) var contributionsVersion = 0
+    @ObservationIgnored private var contributionsTimer = ContributionRefreshTimer()
+    @ObservationIgnored private var contributionsTask: Task<Void, Never>?
+    @ObservationIgnored private var isRefreshingContributions = false
+    @ObservationIgnored private var refreshContributionsAgain = false
     /// Nahlaseni podle obsahu: nahlasovatel -> kdy (po Nechat se pocitaji jen novejsi).
     @ObservationIgnored private var reporters: [String: [String: Date]] = [:]
     /// Rozhodnuti moderatoru podle obsahu.
@@ -558,9 +565,16 @@ final class Community {
         defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
         uploadBacklog = PublishBacklog.count(Self.publishedSpots(in: context))
 
+        var uploadedAny = false
         for id in ids {
+            let before = context.liveSpot(id)?.publicFingerprint
             await syncPublishedSpot(id, me: me, database: database, context: context, round: &round)
             uploadBacklog = PublishBacklog.count(Self.publishedSpots(in: context))
+            // Spot se nahral nebo zmenil: body, level a zebricek se po chvili klidu prepocitaji samy.
+            if let after = context.liveSpot(id)?.publicFingerprint, !after.isEmpty, after != before {
+                uploadedAny = true
+                contributionsChanged()
+            }
         }
 
         // Spoty, ktere uz nejsou verejne (zruseno zverejneni nebo smazane): pryc z verejne databaze.
@@ -584,6 +598,7 @@ final class Community {
         await syncPublicKnowledge()
         if !round.blockedReasons.isEmpty { notice = PhotoGate.notice(round.blockedReasons, keptLocally: true) }
         if round.failed, !ids.isEmpty { print("Some public changes will retry later") }
+        if uploadedAny { contributionsChanged(roundFinished: true) }
     }
 
     /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
@@ -1394,7 +1409,40 @@ final class Community {
     /// Od 2026-12-06 jsou body a level jen z verejne databaze (`PublicActivity`), stejne jak je spocita
     /// kdokoli jiny, at jde level overit (hlasy moderatoru s LVL 21+).
     func refreshContributions() async {
+        #if DEBUG
+        if demoUploadEntries != nil { demoRefreshContributions(); return }
+        #endif
         guard database != nil, !myID.isEmpty else { return }
+        // Jeden prepocet naraz, behem nej vyzadany se pusti hned po nem.
+        if isRefreshingContributions { refreshContributionsAgain = true; return }
+        isRefreshingContributions = true
+        await runRefreshContributions()
+        while refreshContributionsAgain {
+            refreshContributionsAgain = false
+            await runRefreshContributions()
+        }
+        isRefreshingContributions = false
+    }
+
+    /// Neco moje se nahralo do verejne databaze: po chvili klidu prepocitat body (`ContributionRefreshRule`).
+    func contributionsChanged(roundFinished: Bool = false) {
+        let fire = contributionsTimer.changed(at: .now, roundFinished: roundFinished)
+        contributionsTask?.cancel()
+        contributionsTask = Task {
+            try? await Task.sleep(for: .seconds(max(0, fire.timeIntervalSinceNow)))
+            guard !Task.isCancelled else { return }
+            let followUp = contributionsTimer.fired()
+            // Samotny prepocet mimo tenhle ukol: dalsi zmena ho uz nezrusi.
+            await Task { await self.refreshContributions() }.value
+            if let followUp, !contributionsTimer.isWaiting {
+                try? await Task.sleep(for: .seconds(followUp))
+                guard !Task.isCancelled else { return }
+                await Task { await self.refreshContributions() }.value
+            }
+        }
+    }
+
+    private func runRefreshContributions() async {
         let me = myID
         do {
             let (records, counts) = try await riderRecords(of: me)
@@ -1422,6 +1470,7 @@ final class Community {
             profile["updatedAt"] = Date()
             try await save(profile)
             await refreshRank(points: points)
+            contributionsVersion += 1
             // Po dosazeni LVL 21 odber novych spotu ke schvaleni.
             AlertCenter.shared.updateSubscriptions()
         } catch {
@@ -1443,6 +1492,13 @@ final class Community {
 
     /// Nejlepsi prispevatele (jen s prezdivkou a aspon jednim bodem).
     func leaderboard() async throws -> [LeaderEntry] {
+        #if DEBUG
+        if let demoUploadEntries {
+            let sorted = demoUploadEntries.sorted { $0.points > $1.points }
+            if let index = sorted.firstIndex(where: { $0.isMe }) { setRank(index + 1) }
+            return sorted
+        }
+        #endif
         let records = try await query(PublicRecord.profile, NSPredicate(format: "points > 0"), sort: [NSSortDescriptor(key: "points", ascending: false)], limit: 50)
         let entries: [LeaderEntry] = records.map { record -> LeaderEntry in
             // Zablokovani jezdci v zebricku zustavaji: poradi je pro vsechny stejne.
@@ -1505,6 +1561,54 @@ final class Community {
     /// Jen simulator: overene body hlasujicich a hlasy u ukazkovych spotu (`-demoVotes`).
     @ObservationIgnored var demoVoterPoints: [String: Int] = [:]
     @ObservationIgnored var demoVotes: [String: [ReviewVote]] = [:]
+
+    /// Jen simulator (`-demoUpload`): zebricek a body behem predstiraneho hromadneho nahravani.
+    @ObservationIgnored var demoUploadEntries: [LeaderEntry]?
+    @ObservationIgnored private var demoUploaded = 0
+    @ObservationIgnored private var demoUploadBase = 0
+    @ObservationIgnored private var demoUploadSpots = 0
+
+    /// `-demoUpload [pocet]`: predstira nahravani tolika spotu (spot za 0,7 s), body pribyvaji pres
+    /// `contributionsChanged` stejne jako pri skutecnem nahravani. Ostatni jezdci jsou vymysleni.
+    func startDemoUpload(count: Int) {
+        demoUploadBase = publicPoints
+        demoUploadSpots = contributions?.spots ?? 0
+        demoUploaded = 0
+        let me = LeaderEntry(id: "me", nickname: nickname.isEmpty ? "Me" : nickname, contributions: contributions ?? Contributions(), points: demoUploadBase, isMe: true)
+        demoUploadEntries = [
+            LeaderEntry(id: "demo-kuba", nickname: "Kuba", contributions: Contributions(), points: demoUploadBase + 260, isMe: false),
+            LeaderEntry(id: "demo-ema", nickname: "Ema", contributions: Contributions(), points: demoUploadBase + 120, isMe: false),
+            LeaderEntry(id: "demo-petr", nickname: "Petr", contributions: Contributions(), points: demoUploadBase + 40, isMe: false),
+            me,
+            LeaderEntry(id: "demo-anna", nickname: "Anna", contributions: Contributions(), points: max(1, demoUploadBase / 2), isMe: false),
+        ]
+        uploadBacklog = count
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            while uploadBacklog > 0 {
+                try? await Task.sleep(for: .seconds(0.7))
+                uploadBacklog -= 1
+                demoUploaded += 1
+                contributionsChanged()
+            }
+            contributionsChanged(roundFinished: true)
+        }
+    }
+
+    private func demoRefreshContributions() {
+        let points = demoUploadBase + demoUploaded * 8
+        demoPublicPoints = points
+        var counts = contributions ?? Contributions()
+        counts.spots = demoUploadSpots + demoUploaded
+        contributions = counts
+        demoUploadEntries = demoUploadEntries?.map {
+            $0.isMe ? LeaderEntry(id: $0.id, nickname: $0.nickname, contributions: counts, points: points, isMe: true) : $0
+        }
+        let sorted = (demoUploadEntries ?? []).sorted { $0.points > $1.points }
+        setRank(sorted.firstIndex(where: { $0.isMe }).map { $0 + 1 })
+        contributionsVersion += 1
+        print("Demo upload: refresh \(contributionsVersion), \(points) points, \(uploadBacklog) left")
+    }
 
     /// Jen simulator (`-demoCommunity`): ukazkova data bez verejne databaze.
     func setDemo(pending: [PendingPhoto], reports: [String: [String: Date]], contributions: Contributions, activity: PublicActivity? = nil,

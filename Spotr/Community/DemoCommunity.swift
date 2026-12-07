@@ -160,6 +160,11 @@ enum DemoCommunity {
         if args.contains("-roleModerator") { Community.shared.isModerator = true }
         if args.contains("-noRoleModerator") { Community.shared.isModerator = false }
         if args.contains("-demoVotes") { demoVotes(now: now) }
+        // `-demoUpload [pocet]`: predstirane hromadne nahravani, body a zebricek pribyvaji samy.
+        if let index = args.firstIndex(of: "-demoUpload") {
+            let count = args.indices.contains(index + 1) ? Int(args[index + 1]) ?? 30 : 30
+            Community.shared.startDemoUpload(count: count)
+        }
         let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isCommunity }.sorted { $0.name < $1.name }
         // `-demoWaiting`: muj zverejneny spot ceka na schvaleni (stitek na karte).
         if args.contains("-demoWaiting"), let spot = mine.first(where: \.isPublished) {
