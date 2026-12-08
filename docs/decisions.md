@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-08 (příprava vydání 1.0 v App Storu)
+- **Verze 1.0:** `MARKETING_VERSION` z 0.1 na 1.0, aby build šel připojit k verzi 1.0 v App Store Connect (verze buildu a verze v obchodě se musí shodovat). První build 1.0 je 37. TestFlight a Spotr Beta jedou dál stejně (nová verze = Apple ji při beta review kontroluje celou, může to trvat déle).
+- **Vyplněno přes App Store Connect API, ne kliknuto:** texty en-GB a cs, 7 screenshotů 6,9" v obou jazycích, kategorie Sports + Navigation, Content Rights (obsah třetích stran: jezdci, OpenStreetMap), věkový dotazník (jen User-Generated Content: ano), cena Free, poznámky pro App Review, build 37. App Privacy (štítky soukromí) API neumí, kontakt pro App Review jsou osobní údaje: obojí vyplní Krystof. Nic se neodeslalo ke kontrole.
+- **Ruční vydání:** verze má "Manually release this version". Po schválení nic nevyjde samo, Krystof vydá tlačítkem (může přepnout na automatické).
+- **Země:** všech 175 kromě pevninské Číny. Čína chce pro appky licenci ICP, kterou Spotr nemá a jako nekomerční projekt mít nebude. Nové země Apple zapne samy.
+- **Support URL** je stránka Spotru na GitHub Pages (`web/index.html`, bez "v betě", kontakt přes GitHub Issues, odkaz na zásady). Privacy Policy URL zůstává `docs/privacy.md` na GitHubu.
+- **Screenshoty z ukázkových dat:** simulátor iPhone 17 Pro Max (1320 × 2868), Debug argumenty `-sampleSpots -demoCommunity -demoParks`, kreslené fotky spotů, vymyšlení jezdci. Skutečná data ani osobní údaje tam nejsou. Ukládají se mimo git do `SPOTR/assets/store/<datum>/`.
+- **Privacy manifest:** doplněný důvod C617.1 (datum změny souboru) kvůli mazání nejstarších dlaždic v mezipaměti výškové mapy. Share Extension žádné API s povinným důvodem nepoužívá (bez UserDefaults a dat souborů), vlastní manifest nepotřebuje.
+- **Smazání účtu (pravidlo 5.1.1(v)):** Spotr nezakládá účty (jen iCloud a přezdívka), takže tlačítko Smazat účet podle pravidla povinné není. Smazání veřejných dat zatím jde přes zrušení zveřejnění a žádost přes GitHub Issues (do 30 dnů), zásady soukromí to popisují. Tlačítko "Smazat moje veřejná data" v Menu > Účet je otázka na Krystofa (riziko, že ho Apple při kontrole bude chtít).
+- **CloudKit:** Production = Development, obsahuje všechno z `Config/CloudKitSchema.ckdb` (`cktool export-schema`, 2026-12-08). Export do App Store Connect podepisuje s `iCloudContainerEnvironment = Production`.
+
 ## 2026-12-07 (výkon mapy s tisíci spotů a bubliny po startu)
 - **Hlášení:** Krystof: s hodně spoty (importy a komunita, tisíce) se mapa hrozně seká. Tester: po novém spuštění se barevné bubliny s čísly začnou načítat, až když mapou pohne.
 - **Měření:** Debug `-demoManySpots 5000` (vymyšlené spoty po Praze, Brně, Ostravě, Plzni a ČR, 40 % komunitních, část Nových a Top, nic skutečného), `-perfLog` (časy našeho kódu a zaseknuté snímky nad 50 ms do konzole každých 5 s, `Spotr/Map/MapPerf.swift`, i os_signpost pro Instruments), `-demoMapMove` (mapa se 25 s sama posouvá a zoomuje). Time Profiler přes `xctrace` v simulátoru (iPhone 17, iOS 27.2). Původní kód s měřením zvlášť, 3 běhy po 35 s každý.

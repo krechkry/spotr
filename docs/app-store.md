@@ -1,6 +1,161 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
+Stav (2026-12-08): **Spotr 1.0 připravený k vydání v App Storu, checklist [Vydání 1.0: Krystof klikne](#vydání-10-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
+
+## Vydání 1.0 v App Storu (připraveno 2026-12-08)
+Stav 2026-12-08: verze **1.0** v App Store Connect je vyplněná přes API (texty, screenshoty, kategorie, věk, cena, země, poznámky pro Apple) a má připojený **build 37** (Spotr 1.0, z `main`, zpracovaný, VALID). Build 37 je zároveň ve skupině Spotr Beta a čeká na beta review. **Nic není odeslané ke kontrole pro App Store.** Odeslání (Submit for Review) a vydání kliká Krystof, checklist hned níž.
+
+### Vydání 1.0: Krystof klikne
+Všechno v prohlížeči na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > **Spotr: Where to Ride**.
+
+1. [ ] **Vyzkoušej build 37 (Spotr 1.0) na telefonu z TestFlightu. Podmínka před odesláním:** buildy 33 až 36 zatím nikdo na telefonu nezkoušel a 1.0 je obsahuje všechny. Projdi aspoň: přidání spotu z fotky a uložení (zveřejní se?), mapa s komunitou (spoty se po startu ukážou samy), karta cizího spotu, Nahlásit se zapnutým Zároveň zablokovat jezdce, Menu > Moderace, Menu > Účet. Co nesedí, do inboxu, opravím a nahraju další build. Do App Storu jde jen build, který jsi vyzkoušel.
+2. [ ] **Dej si roli Moderator** (postup níž v [Role moderátora](#role-moderátora)). V poznámkách pro Apple stojí, že nahlášení řeší vývojář do 24 hodin. Ověř v appce z TestFlightu, že v menu vidíš **Moderace**. Upozornění na nahlášení ti přijdou jen s povolenými upozorněními pro Spotr.
+3. [ ] **App Privacy** (vlevo **App Privacy**, přes API to nejde): **Get Started** > Do you or your third-party partners collect data from this app? **Yes**. Zaškrtni jen tyhle tři a u každé odpověz stejně (účel **App Functionality**, Linked to the user **Yes**, Used for tracking **No**):
+   - **Identifiers > User ID** (anonymní iCloud id v rámci Spotru a přezdívka u veřejných příspěvků)
+   - **User Content > Photos or Videos** (fotky zveřejněných spotů)
+   - **User Content > Other User Content** (název, popis, hodnocení, stav, street knowledge, nahlášení)
+   - Nic dalšího: poloha jezdce se nikam neposílá (poloha spotu je obsah, ne tvoje poloha), žádné kontakty, analytika, diagnostika ani reklama. Odpovídá privacy manifestu `Spotr/PrivacyInfo.xcprivacy`. Nakonec vpravo nahoře **Publish**.
+4. [ ] **Verze 1.0 > App Review Information** (dole na stránce verze): **Contact Information** vyplň sám (jméno, příjmení, telefon, e-mail, do gitu nepatří). **Sign-in required** nech vypnuté. **Notes** už jsou vyplněné (text níž), přečti si je.
+5. [ ] **Verze 1.0 > Build:** má být **37** (připojený přes API 2026-12-08). Kdyby po testu přišel opravený build, Claude ho připojí místo 37.
+6. [ ] **Zkontroluj** (vyplnil Claude, změnit jde kdykoli před odesláním):
+   - **App Information:** kategorie **Sports**, druhá **Navigation**. Content Rights: appka ukazuje obsah třetích stran (obsah od jezdců, data OpenStreetMap) a práva k němu máme. Věk: dotazník vyplněný (všechno Ne / None, jen **User-Generated Content: Yes**), výsledné hodnocení ukáže App Store Connect.
+   - **Pricing and Availability:** **Free**, **175 zemí, všechny kromě pevninské Číny** (Čína chce pro appky zvláštní licenci ICP, bez ní by Apple appku vrátil). Nové země automaticky ano.
+   - **Verze 1.0:** screenshoty 6,9" anglicky a česky (7 kusů: mapa, karta, street knowledge, přidání, 3D, filtr, menu), popis, promo text, klíčová slova, Support URL, Marketing URL, Copyright **2026 Kryštof Krechler**.
+   - **Version Release:** nastavené **Manually release this version** (po schválení nic nevyjde samo, vydáš tlačítkem). Kdo chce hned po schválení, přepne na **Automatically release this version**.
+7. [ ] **Add for Review** (vpravo nahoře na stránce verze) > zkontrolovat souhrn > **Submit to App Review**. Apple obvykle odpoví do 1 až 2 dnů (mail a stav v App Store Connect).
+8. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**. Do pár hodin je Spotr v App Storu. Napiš Claudovi, doplní odkaz do App Storu na stránku Spotru.
+9. [ ] Kdyby Apple appku vrátil (Rejected), pošli Claudovi text z **Resolution Center** (nebo napiš "do inboxu"), připraví opravu nebo odpověď.
+
+Přes API nejde, proto je to v checklistu: App Privacy, kontakt pro App Review (osobní údaje), odeslání a vydání (dělá jen Krystof). What's New se u první verze nevyplňuje (App Store Connect ho u 1.0 nepovolí), text je níž pro 1.0.1.
+
+### Co je v App Store Connect (2026-12-08, přes API)
+- Jméno **Spotr: Where to Ride** / **Spotr: Kde se jezdí**, podtitul beze změny (od 2026-12-05).
+- Popis, promo text, klíčová slova, Support URL `https://krechkry.github.io/spotr/` (stránka Spotru s kontaktem, `web/index.html`), Marketing URL `https://github.com/krechkry/spotr`, Privacy Policy URL `https://github.com/krechkry/spotr/blob/main/docs/privacy.md`, en-GB i cs.
+- Screenshoty iPhone 6,9" (1320 × 2868, simulátor iPhone 17 Pro Max, ukázková data `-sampleSpots -demoCommunity -demoParks`, žádná skutečná data): `SPOTR/assets/store/2026-12-08/en` a `/cs` (mimo git). Menší iPhony si App Store zmenší sám. Fotky spotů jsou kreslené ukázky; až budou skutečné fotky od jezdců se svolením, jde screenshoty vyměnit bez nové verze.
+- Kategorie Sports + Navigation, Content Rights, věkový dotazník, cena Free, dostupnost 175 zemí bez Číny, Copyright, ruční vydání, poznámky pro App Review bez přihlášení (demo účet není potřeba), build 37 připojený.
+- Verze appky v kódu je od 2026-12-08 **1.0** (`MARKETING_VERSION` v `Config/Base.xcconfig`), build 37.
+- CloudKit: schéma v Production je stejné jako v Development a obsahuje všechno z `Config/CloudKitSchema.ckdb` (ověřeno `cktool export-schema` 2026-12-08). Build z TestFlightu a App Storu mluví s produkčním prostředím (`iCloudContainerEnvironment = Production` v `Config/ExportOptions.plist`).
+- Audit (2026-12-08): v Release buildu nejsou Debug argumenty ani ukázková data (ověřeno v binárce), privacy manifest doplněný o datum souboru (C617.1, mezipaměť výškových dlaždic), zásady soukromí v angličtině opravené (veřejné spoty jako výchozí, import, kontrola fotek, rozmazání obličejů, smazání dat), licence dat výšek a OpenStreetMap v `THIRD_PARTY_NOTICES.md`, stránka podpory bez "v betě".
+
+What to Test (build 37, nastavené u buildu 37 přes API 2026-12-08):
+
+> Spotr 1.0, the version that goes to the App Store. Same as build 36 (faster map, cluster bubbles right after launch), now numbered 1.0. Please give it one last full run: add a spot from a photo, browse and rate community spots, report a spot with Also block this rider, lists and crews. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+### Texty pro verzi 1.0
+Description (en-GB):
+
+> Spotr is a free community map of street spots for BMX, skate, scoot and inline riders. Find where to ride, save your own spots and share them with your crew or with everyone.
+>
+> FIND SPOTS
+> • Rails, ledges, stairs, gaps, banks, wallrides and more, each with its own icon and colour
+> • Skateparks and pumptracks next to street spots
+> • Filter by type, park or street, public or only yours
+> • Satellite, 3D and an elevation map that shows hills
+> • Look Around and Street View to check a spot before you go
+> • Directions in Apple Maps or Google Maps
+>
+> SAVE A SPOT IN SECONDS
+> • Pick a photo: Spotr reads the location from it, you just fine-tune the pin
+> • Share > Spotr straight from Photos, a whole album at once
+> • Import your Google My Maps map or KML, KMZ, GPX, GeoJSON and CSV files
+> • "Is it a skatepark?" fills in the name, surface and opening hours
+>
+> RIDE WITH YOUR CREW
+> • Lists and crews synced through iCloud, one invite for the whole crew
+> • Rate spots and add street knowledge: ABDs and video parts with YouTube or Vimeo links
+>
+> A COMMUNITY THAT LOOKS AFTER ITSELF
+> • Add photos to any spot, update its status (still there, skatestopped, demolished) and rate it
+> • Points, levels and achievements for what you share. From level 21 you help moderate new spots
+> • Report and block, faces are blurred in public photos and a photo check keeps out what isn't a spot
+>
+> PRIVATE BY DESIGN
+> • No account to create: Spotr uses your iCloud
+> • Your location is never saved or shared. Public spots show the spot, never the rider
+> • No ads, no tracking, no subscription, no locked features. Spot data belongs to the community
+>
+> Spotr is made by a rider and filmmaker from Prague. Non-commercial and open source (GPLv3).
+
+Popis (cs):
+
+> Spotr je komunitní mapa street spotů pro BMX, skate, scoot a inline, zdarma. Najdi, kde se jezdí, ulož si svoje spoty a sdílej je s crew nebo se všemi.
+>
+> NAJDI SPOTY
+> • Raily, bedny, schody, gapy, banky, wallridy a další, každý typ s vlastní ikonkou a barvou
+> • Skateparky a pumptracky vedle street spotů
+> • Filtr podle typu, parku nebo streetu, veřejné nebo jen tvoje
+> • Satelit, 3D a výšková mapa, která ukáže kopce
+> • Look Around a Street View, ať víš, jak spot vypadá, než vyrazíš
+> • Navigace v Apple Mapách nebo Google Mapách
+>
+> SPOT ULOŽÍŠ ZA PÁR VTEŘIN
+> • Vyber fotku: Spotr z ní vezme polohu, ty jen doladíš pin
+> • Sdílet > Spotr přímo z Fotek, i celé album najednou
+> • Import tvojí mapy z Google My Maps nebo souborů KML, KMZ, GPX, GeoJSON a CSV
+> • "Je to skatepark?" doplní název, povrch a otevírací dobu
+>
+> JEZDI S CREW
+> • Seznamy a crew přes iCloud, jedna pozvánka pro celou crew
+> • Hodnocení spotů a street knowledge: ABD a video party s odkazem na YouTube nebo Vimeo
+>
+> KOMUNITA, KTERÁ SI SAMA HLÍDÁ POŘÁDEK
+> • Přidej fotky k jakémukoli spotu, změň jeho stav (stojí, zmetalovaný, zbouraný) a ohodnoť ho
+> • Body, levely a úspěchy za to, co sdílíš. Od LVL 21 pomáháš schvalovat nové spoty
+> • Nahlášení a blokování, rozmazané obličeje ve veřejných fotkách a kontrola fotek, která pustí jen spoty
+>
+> SOUKROMÍ NA PRVNÍM MÍSTĚ
+> • Žádný účet navíc: Spotr používá tvůj iCloud
+> • Tvoje poloha se nikdy neukládá ani nesdílí. Veřejný je spot, nikdy jezdec
+> • Žádné reklamy, sledování, předplatné ani zamčené funkce. Data o spotech patří komunitě
+>
+> Spotr dělá jezdec a filmař z Prahy. Nekomerčně a s otevřeným kódem (GPLv3).
+
+Promotional Text (en-GB, nejvíc 170 znaků, jde měnit kdykoli bez nové verze):
+
+> Find where to ride. Street spots, skateparks and pumptracks on one map, shared by riders like you. Free, no ads, non-commercial.
+
+Promo text (cs):
+
+> Najdi, kde se jezdí. Street spoty, skateparky a pumptracky na jedné mapě, sdílené jezdci jako ty. Zdarma, bez reklam, nekomerčně.
+
+Keywords (en-GB, nejvíc 100 znaků, slova z jména a podtitulu se neopakují):
+
+> skatepark,skateboard,scooter,inline,street,map,pumptrack,rail,ledge,stairs,gap,diy,crew,freestyle
+
+Klíčová slova (cs):
+
+> skatepark,skateboard,koloběžka,inline,street,mapa,pumptrack,rail,zábradlí,schody,gap,crew
+
+What's New (až od verze 1.0.1, u 1.0 ho App Store Connect nepovolí):
+
+> First release of Spotr. Thanks to every rider who tested the beta and shared spots.
+
+> První vydání Spotru. Díky všem jezdcům, kteří testovali betu a sdíleli spoty.
+
+App Review Information > Notes (en-GB, vyplněné přes API):
+
+> Spotr is a free, non-commercial community map of street spots for BMX, skate, scoot and inline riders. There is no own account or sign-in: the app uses the device's iCloud account (CloudKit) to sync and to contribute to the public database. Browsing public spots works without iCloud.
+>
+> HOW TO TEST
+> 1. Open the app, pick a nickname and your sports (first launch).
+> 2. Move the map to Prague, Czech Republic, to see public spots shared by riders. Tap a pin to open the spot card (photos, rating, status, street knowledge, Look Around).
+> 3. Add a spot: + > From photos (the location is read from the photo) or + > Pin on the map. Add a photo, name and type and save. Complete spots are shared with the community by default, the switch "Don't share publicly" keeps a spot private.
+> 4. Contributing to the community needs the device to be signed in to iCloud.
+>
+> USER-GENERATED CONTENT (Guideline 1.2)
+> - Community rules with zero tolerance for objectionable content and abusive users must be accepted before the first public post. They can be read any time in Menu > Community rules.
+> - Filter: before a photo goes public, an on-device check (Apple Vision) stops screenshots and photos that are clearly not a spot. Faces are blurred in all public photos.
+> - Report: on a public spot card tap Report (spot or photo). Street knowledge notes are reported by holding a note.
+> - Block: the "Also block this rider" switch in the report sheet hides everything from that rider at once. Unblock in Menu > Blocked riders.
+> - Reported content is hidden for the reporter immediately and for everyone after 3 reports. Moderators (the developer has the CloudKit role Moderator) get a push notification and act within 24 hours in Menu > Moderation (keep or remove). New spots with a doubtful photo wait for moderator approval.
+> - Contact: GitHub Issues, linked in Menu > About Spotr and on the support page.
+>
+> OTHER NOTES
+> - Location permission is requested only when the user taps the location button. The location is never stored or sent.
+> - Photo library access is requested only for the optional "Pair" step after importing a map. Otherwise photos come from the system photo picker.
+> - The share extension "Spotr" accepts photos from the share sheet in Photos.
+> - Elevation tiles come from AWS Open Data (Terrain Tiles), skatepark details from OpenStreetMap (ODbL), both credited in the app.
+> - Menu > About Spotr: tapping the version 7 times rechecks the CloudKit Moderator role. It only matters for moderators and does nothing for other users.
 
 ## Build na vlastní iPhone (z Xcode)
 Jednou na začátku:
@@ -567,7 +722,7 @@ Anglicky (What to Test):
 > Spotr now has a community: you can share spots with everyone. Try this: 1) On one of your spot cards, tap Share with the community (agree to the rules the first time). Pick a nickname or share anonymously. 2) Your friend moves the map to the same place: does your spot show up within a minute? Does it have the New badge? 3) Your friend taps Add photos on your spot and sends a photo. Do you get a notification? Approve it in Menu > Photos to approve. Does your friend see it on the spot? 4) Your friend updates the status (Status > Update, e.g. Skatestopped). Do you see it with their nickname? 5) Both rate the spot. 6) Your friend reports the spot (Report, blocking the rider is an option there): it disappears for them. 7) Menu > Leaderboard and badges: do you have points? 8) Stop sharing: does the spot disappear for your friend? If something breaks, send a screenshot.
 
 ## Checklist: App Store (veřejné vydání), krok 3.7
-Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01.
+Odeslání ke kontrole a vydání dělá Krystof. Stav 2026-12-01, **nahrazený sekcí [Vydání 1.0](#vydání-10-v-app-storu-připraveno-2026-12-08) (2026-12-08)**: screenshoty, texty, věk, URL a poznámky jsou hotové, App Privacy, kontakt a role moderátora jsou v checklistu Krystofa.
 
 ### Hotovo v appce (Claude)
 - [x] Nahlašování spotů, fotek a street knowledge, blokování jezdců (od 2026-12-01 jen v okně nahlášení a při odmítnutí fotky, žebříček neovlivní), skrytí po 3 nahlášeních, moderátorský pohled (App Review pravidlo 1.2 pro obsah od lidí).

@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.0 pro App Store (build 37, 2026-12-08)
+- Verze 1.0, první, která půjde do App Storu. Obsahem stejná jako build 36.
+- Zásady ochrany soukromí v angličtině odpovídají appce (spoty veřejně jako výchozí, import, kontrola fotek, rozmazané obličeje) a nově popisují, jak smazat svoje data.
+- Stránka Spotru (krechkry.github.io/spotr) je stránka podpory: kontakt, zásady soukromí, už bez "v betě".
+
 ## Rychlejší mapa a bubliny hned po startu (build 36, 2026-12-08)
 - Mapa s tisíci spotů se míň seká. Bubliny s čísly se už nekreslí pořád znovu, ťuknutí na spot nebo otevření karty nepřepočítává všechny spoty a velké dávky pinů (start, přepnutí z bublin na tečky, stažené spoty komunity) se objeví bez skákací animace.
 - Po spuštění se spoty a bubliny s čísly ukážou samy, bez posunutí mapy. Když se spoty komunity napoprvé nestáhnou (třeba se po startu ještě probouzí síť), appka to za chvíli zkusí sama znovu.
