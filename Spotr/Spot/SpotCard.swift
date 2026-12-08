@@ -156,9 +156,12 @@ struct SpotCard: View {
             }
         }
         // Vyber fotek: galerie s fotkami z mista spotu nahore, bez pristupu systemovy vyber (`quickPick`).
-        .galleryPicker(isPresented: $isPickingPhotos, near: spot.coordinate, maxCount: 10, systemSelection: $quickPick) { ids in
+        // Od verze 1.1 i videa, nejvys 2 na spot (u ciziho spotu se pocitaji i moje cekajici na schvaleni).
+        .galleryPicker(isPresented: $isPickingPhotos, near: spot.coordinate, maxCount: 10,
+                       maxVideos: VideoRules.remaining(existing: spot.photoIDs + Community.shared.waitingSuggestions(for: spot)),
+                       systemSelection: $quickPick) { picks in
             isSavingPhotos = true
-            Task { await addPhotos(await GalleryExport.save(ids)) }
+            Task { await addPhotos(await GalleryExport.save(picks)) }
         }
         .onChange(of: quickPick) { _, items in
             guard !items.isEmpty else { return }

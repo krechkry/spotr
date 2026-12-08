@@ -459,6 +459,12 @@ struct ModCardView: View {
                 } else {
                     let index = min(photoIndex, card.photoIDs.count - 1)
                     StoredPhoto(id: card.photoIDs[index])
+                        // Video hraje potichu dokola, at moderator vidi cele (od verze 1.1).
+                        .overlay {
+                            if VideoRules.isVideo(card.photoIDs[index]) {
+                                SpotVideo(id: card.photoIDs[index], shown: .publicIfAvailable)
+                            }
+                        }
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .id(card.photoIDs[index])
                 }
@@ -509,7 +515,7 @@ struct ModCardView: View {
 
     private func reportInfo(count: Int) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label(CountText.reports(count) + " · " + ModerationView.kindName(card.kind), systemImage: "flag.fill")
+            Label(CountText.reports(count) + " · " + ModerationView.kindName(card.kind, targetID: card.id), systemImage: "flag.fill")
                 .font(.subheadline.weight(.heavy))
                 .foregroundStyle(.red)
             ForEach(card.reasons, id: \.0) { reason, n in

@@ -466,7 +466,7 @@ struct ReportSheet: View {
                     Section {
                         Picker("What", selection: $onlyPhoto) {
                             Text("The spot").tag(false)
-                            Text("This photo").tag(true)
+                            Text(VideoRules.isVideo(photoID ?? "") ? "This video" : "This photo").tag(true)
                         }
                         .pickerStyle(.segmented)
                     }

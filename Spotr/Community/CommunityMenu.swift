@@ -375,13 +375,13 @@ struct ModerationView: View {
     private func row(_ group: ReportGroup) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: Self.symbol(group.kind))
+                Image(systemName: Self.symbol(group.kind, targetID: group.targetID))
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(names[group.targetID] ?? names[group.spotID] ?? String(localized: "Spot"))
                         .font(.headline)
                         .lineLimit(2)
-                    Text(Self.kindName(group.kind))
+                    Text(Self.kindName(group.kind, targetID: group.targetID))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -443,17 +443,18 @@ struct ModerationView: View {
         }
     }
 
-    static func symbol(_ kind: String) -> String {
+    /// Nahlasene video je pro moderaci fotka (stejny zaznam), jen se jinak jmenuje (od verze 1.1).
+    static func symbol(_ kind: String, targetID: String = "") -> String {
         switch kind {
-        case "photo": "photo"
+        case "photo": VideoRules.isVideo(targetID) ? "video" : "photo"
         case "knowledge": "flame.fill"
         default: "mappin"
         }
     }
 
-    static func kindName(_ kind: String) -> String {
+    static func kindName(_ kind: String, targetID: String = "") -> String {
         switch kind {
-        case "photo": String(localized: "Photo")
+        case "photo": VideoRules.isVideo(targetID) ? String(localized: "Video") : String(localized: "Photo")
         case "knowledge": String(localized: "ABD or video part")
         default: String(localized: "Spot")
         }

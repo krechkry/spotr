@@ -98,6 +98,24 @@ enum VideoRules {
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
+    /// Poloha z metadat videa (ISO 6709, treba "+50.0875+014.4213+000.000/"). Jen na zalozeni spotu
+    /// z videa ze souboru (v galerii je poloha u videa primo), do ulozeneho videa se nedostane.
+    static func parseISO6709(_ text: String) -> (latitude: Double, longitude: Double)? {
+        var numbers: [Double] = []
+        var current = ""
+        for char in text {
+            if char == "+" || char == "-" || char == "/" {
+                if let value = Double(current) { numbers.append(value) }
+                current = char == "/" ? "" : String(char)
+            } else {
+                current.append(char)
+            }
+        }
+        if let value = Double(current) { numbers.append(value) }
+        guard numbers.count >= 2, abs(numbers[0]) <= 90, abs(numbers[1]) <= 180 else { return nil }
+        return (numbers[0], numbers[1])
+    }
+
     // MARK: Filtr pro komunitu
 
     /// Kdy v useku videa vzit snimky na kontrolu: rovnomerne, ne uplne na kraji.

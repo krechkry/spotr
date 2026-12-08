@@ -309,12 +309,13 @@ struct ContentView: View {
         }
         // Vyber fotek (od 1.0.1): vlastni galerie, ktera si pamatuje, kde jezdec skoncil (`GalleryPicker`).
         // Bez pristupu ke galerii systemovy vyber jako driv (`pickedItems`). Jde vybrat i vic fotek (cele album spotu).
-        .galleryPicker(isPresented: $isPickingPhoto, maxCount: 100, systemSelection: $pickedItems) { ids in
+        // Od verze 1.1 i videa (nejvys 2, delsi se orezou na 8 s), spot jde zalozit i z videa s polohou.
+        .galleryPicker(isPresented: $isPickingPhoto, maxCount: 100, maxVideos: VideoRules.maxPerSpot, systemSelection: $pickedItems) { picks in
             isLoadingPhoto = true
             Task {
                 var photos: [NewSpotPhoto] = []
-                for id in ids {
-                    if let photo = await GalleryExport.newSpotPhoto(id) { photos.append(photo) }
+                for pick in picks {
+                    if let photo = await GalleryExport.newSpotPhoto(pick) { photos.append(photo) }
                 }
                 isLoadingPhoto = false
                 receive(photos)
@@ -622,6 +623,15 @@ struct ContentView: View {
         } else if let i = args.firstIndex(of: "-addPhotos"), i + 1 < args.count {
             // Vsechny fotky ze slozky na Macu, jako by se vybraly najednou.
             addPhotos(fromFolder: URL(fileURLWithPath: args[i + 1]))
+        } else if let i = args.firstIndex(of: "-addVideos"), i + 1 < args.count {
+            // Videa ze slozky na Macu (nejvys 2, orezana na 8 s), jako by se vybrala v galerii. Od verze 1.1.
+            Task {
+                isLoadingPhoto = true
+                let clips = await VideoClip.clips(fromFolder: URL(fileURLWithPath: args[i + 1])).prefix(VideoRules.maxPerSpot)
+                let photos = clips.map { NewSpotPhoto(file: $0.file, thumbnail: PhotoLocation.thumbnail(of: $0.file), coordinate: $0.location) }
+                isLoadingPhoto = false
+                receive(Array(photos))
+            }
         }
         #endif
     }

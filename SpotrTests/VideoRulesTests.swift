@@ -113,4 +113,14 @@ final class VideoRulesTests: XCTestCase {
         XCTAssertEqual(VideoRules.combine([.blocked(.people), .blocked(.people), .blocked(.people), .blocked(.people)]), .ok)
         XCTAssertEqual(VideoRules.combine([.blocked(.people), .blocked(.portrait), .blocked(.people), .blocked(.people)]), .unsure(.portrait))
     }
+
+    func testLocationFromVideoMetadata() {
+        let prague = VideoRules.parseISO6709("+50.0875+014.4213+000.000/")
+        XCTAssertEqual(prague?.latitude ?? 0, 50.0875, accuracy: 0.0001)
+        XCTAssertEqual(prague?.longitude ?? 0, 14.4213, accuracy: 0.0001)
+        let west = VideoRules.parseISO6709("+40.7128-074.0060/")
+        XCTAssertEqual(west?.longitude ?? 0, -74.006, accuracy: 0.0001)
+        XCTAssertNil(VideoRules.parseISO6709(""))
+        XCTAssertNil(VideoRules.parseISO6709("+95.0+014.0/"))
+    }
 }

@@ -434,7 +434,10 @@ struct BatchAddView: View {
                         // Cizi verejny spot: fotky jdou autorovi ke schvaleni.
                         if !ids.isEmpty { Task { await Community.shared.suggestPhotos(ids, for: spot) } }
                     } else {
-                        spot.photoIDs.append(contentsOf: ids)
+                        // Nejvys 2 videa na spot (`VideoRules`).
+                        let limited = VideoRules.limit(existing: spot.photoIDs, adding: ids)
+                        PhotoStore.delete(limited.dropped)
+                        spot.photoIDs.append(contentsOf: limited.accepted)
                         if OnSiteCheck.isVerified(photos: located, pin: spot.coordinate) { spot.verifiedOnSite = true }
                     }
                     result.merged.append(spot)
@@ -448,7 +451,9 @@ struct BatchAddView: View {
                         longitude: c.longitude
                     )
                     item.details.apply(to: spot)
-                    spot.photoIDs = ids
+                    let limited = VideoRules.limit(existing: [], adding: ids)
+                    PhotoStore.delete(limited.dropped)
+                    spot.photoIDs = limited.accepted
                     spot.verifiedOnSite = OnSiteCheck.isVerified(photos: located, pin: c)
                     context.insert(spot)
                     result.added.append(spot)

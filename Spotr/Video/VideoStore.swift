@@ -1,5 +1,6 @@
 import AVFoundation
 import ImageIO
+import CoreLocation
 
 /// Videa spotu jako soubory vedle fotek (od verze 1.1). Video ma v `PhotoStore` i plakat (prvni snimek)
 /// jako fotku se stejnym id (`full` a `thumb`), takze nahledy, pin a starsi verze appky ukazou aspon ten.
@@ -121,4 +122,36 @@ enum VideoClip {
         try? FileManager.default.removeItem(at: clip)
         try? FileManager.default.removeItem(at: posterURL(for: clip))
     }
+
+    /// Poloha z metadat videa (jen soubor z Macu v Debug, v galerii je poloha u videa primo).
+    static func location(of asset: AVAsset) async -> CLLocationCoordinate2D? {
+        let items = (try? await asset.load(.metadata)) ?? []
+        for item in items where item.commonKey == .commonKeyLocation || item.identifier == .quickTimeMetadataLocationISO6709 {
+            if let text = try? await item.load(.stringValue), let found = VideoRules.parseISO6709(text) {
+                return CLLocationCoordinate2D(latitude: found.latitude, longitude: found.longitude)
+            }
+        }
+        return nil
+    }
+
+    #if DEBUG
+    /// Videa ze slozky na Macu jako by se vybrala v galerii (`-addVideos`, `-editAddPhotos`), orezana od
+    /// `-videoStart <s>` (jinak od zacatku). Jen zkouseni v simulatoru.
+    static func clips(fromFolder folder: URL) async -> [(file: URL, location: CLLocationCoordinate2D?)] {
+        let args = ProcessInfo.processInfo.arguments
+        let start = args.firstIndex(of: "-videoStart").flatMap { $0 + 1 < args.count ? Double(args[$0 + 1]) : nil } ?? 0
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .filter(VideoRules.isVideoFile)
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        var result: [(URL, CLLocationCoordinate2D?)] = []
+        for file in files {
+            let asset = AVURLAsset(url: file)
+            let duration = (try? await asset.load(.duration).seconds) ?? 0
+            if let clip = await make(from: asset, range: VideoRules.window(start: start, duration: duration)) {
+                result.append((clip, await location(of: asset)))
+            }
+        }
+        return result
+    }
+    #endif
 }

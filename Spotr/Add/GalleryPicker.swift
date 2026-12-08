@@ -4,6 +4,16 @@ import Photos
 import CoreLocation
 import ImageIO
 import UniformTypeIdentifiers
+import AVFoundation
+
+/// Vybrana polozka z galerie: fotka, nebo video s vybranym usekem (od verze 1.1).
+struct GalleryPick: Equatable, Sendable {
+    let assetID: String
+    /// Zacatek useku videa v sekundach (`VideoTrimView`), nil = fotka.
+    var videoStart: Double?
+
+    var isVideo: Bool { videoStart != nil }
+}
 
 // Vlastni vyber fotek z galerie (od 1.0.1, logika v `GalleryPickRules`). Mrizka fotek od nejnovejsi,
 // otazka "Pokracovat, kde jsi skoncil?" (datum posledni pridane fotky v telefonu) a u karty spotu
@@ -14,10 +24,12 @@ extension View {
     /// Vyber fotek: vlastni galerie (`GalleryPicker`), bez pristupu systemovy vyber do `systemSelection`.
     /// - Parameters:
     ///   - near: poloha spotu, fotky odtud se ukazou nahore (karta spotu). Nil = jen cela galerie.
-    ///   - onPick: id vybranych fotek v galerii (`PHAsset.localIdentifier`) v poradi vyberu.
-    func galleryPicker(isPresented: Binding<Bool>, near: CLLocationCoordinate2D? = nil, maxCount: Int,
-                       systemSelection: Binding<[PhotosPickerItem]>, onPick: @escaping ([String]) -> Void) -> some View {
-        modifier(GalleryPickerModifier(isPresented: isPresented, near: near, maxCount: maxCount,
+    ///   - maxVideos: kolik videi jde vybrat (od verze 1.1, 0 = jen fotky). Videa jen ve vlastni galerii,
+    ///     systemovy vyber bez pristupu ke galerii zustava jen na fotky.
+    ///   - onPick: vybrane fotky a videa (`PHAsset.localIdentifier`, u videa usek) v poradi vyberu.
+    func galleryPicker(isPresented: Binding<Bool>, near: CLLocationCoordinate2D? = nil, maxCount: Int, maxVideos: Int = 0,
+                       systemSelection: Binding<[PhotosPickerItem]>, onPick: @escaping ([GalleryPick]) -> Void) -> some View {
+        modifier(GalleryPickerModifier(isPresented: isPresented, near: near, maxCount: maxCount, maxVideos: maxVideos,
                                        systemSelection: systemSelection, onPick: onPick))
     }
 }
@@ -26,8 +38,9 @@ private struct GalleryPickerModifier: ViewModifier {
     @Binding var isPresented: Bool
     let near: CLLocationCoordinate2D?
     let maxCount: Int
+    let maxVideos: Int
     @Binding var systemSelection: [PhotosPickerItem]
-    let onPick: ([String]) -> Void
+    let onPick: ([GalleryPick]) -> Void
     @State private var showsGallery = false
     @State private var showsSystem = false
 
@@ -40,7 +53,7 @@ private struct GalleryPickerModifier: ViewModifier {
                 if GalleryAccess.step == .systemPicker { showsSystem = true } else { showsGallery = true }
             }
             .sheet(isPresented: $showsGallery) {
-                GalleryPicker(near: near, maxCount: maxCount) { ids in
+                GalleryPicker(near: near, maxCount: maxCount, maxVideos: maxVideos) { ids in
                     showsGallery = false
                     onPick(ids)
                 } onSystemPicker: {
@@ -67,7 +80,9 @@ enum GalleryAccess {
 struct GalleryPicker: View {
     let near: CLLocationCoordinate2D?
     let maxCount: Int
-    var onPick: ([String]) -> Void
+    /// Kolik videi jde vybrat (`VideoRules.remaining`), 0 = videa se neukazuji.
+    var maxVideos = 0
+    var onPick: ([GalleryPick]) -> Void
     var onSystemPicker: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -83,11 +98,16 @@ struct GalleryPicker: View {
     @State private var resumeDate: Date?
     @State private var asksResume = false
     @State private var scrollTarget: Int?
+    /// Videa: delka (sekundy) vybranych, videa k orezu a vybrane useky.
+    @State private var videoDurations: [String: Double] = [:]
+    @State private var trimPath: [String] = []
+    @State private var trimStarts: [String: Double] = [:]
+    @State private var showsVideoLimit = false
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 4)
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $trimPath) {
             Group {
                 switch step {
                 case .gallery: gallery
@@ -97,6 +117,24 @@ struct GalleryPicker: View {
             }
             .navigationTitle(near == nil ? "Choose photos" : "Add photos")
             .navigationBarTitleDisplayMode(.inline)
+            // Orez delsich videi na 8 s, jedno po druhem (`VideoTrimView`).
+            .navigationDestination(for: String.self) { assetID in
+                let queue = videosToTrim
+                let next = queue.firstIndex(of: assetID).map { $0 + 1 < queue.count } ?? false
+                VideoTrimView(assetID: assetID, hasNext: next) { start in
+                    trimStarts[assetID] = start
+                    if let index = queue.firstIndex(of: assetID), index + 1 < queue.count {
+                        trimPath.append(queue[index + 1])
+                    } else {
+                        deliver()
+                    }
+                }
+            }
+            .alert("Up to \(VideoRules.maxPerSpot) videos per spot", isPresented: $showsVideoLimit) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Spot videos are short, up to \(Int(VideoRules.maxDuration)) seconds, without sound. To add another one, remove a video in Edit.")
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -269,21 +307,35 @@ struct GalleryPicker: View {
         let id = asset.localIdentifier
         let number = selection.firstIndex(of: id).map { $0 + 1 }
         return Button {
-            toggle(id)
+            toggle(asset)
         } label: {
             GalleryCell(asset: asset, number: number, isResume: isResume)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(asset.creationDate?.formatted(date: .long, time: .shortened) ?? String(localized: "Photo")))
+        .accessibilityLabel(Text(asset.mediaType == .video
+                                 ? String(localized: "Video, \(VideoRules.durationText(asset.duration))")
+                                 : asset.creationDate?.formatted(date: .long, time: .shortened) ?? String(localized: "Photo")))
         .accessibilityAddTraits(number != nil ? .isSelected : [])
     }
 
-    private func toggle(_ id: String) {
+    private func toggle(_ asset: PHAsset) {
+        let id = asset.localIdentifier
         if let index = selection.firstIndex(of: id) {
             selection.remove(at: index)
+            videoDurations[id] = nil
         } else if selection.count < maxCount {
+            if asset.mediaType == .video {
+                // Nejvys 2 videa na spot (`VideoRules.maxPerSpot`).
+                guard videoDurations.count < maxVideos else { showsVideoLimit = true; return }
+                videoDurations[id] = asset.duration
+            }
             selection.append(id)
         }
+    }
+
+    /// Vybrana videa delsi nez 8 s v poradi vyberu: projdou orezem.
+    private var videosToTrim: [String] {
+        selection.filter { videoDurations[$0].map(VideoRules.needsTrim) ?? false }
     }
 
     // MARK: Nacteni
@@ -292,7 +344,10 @@ struct GalleryPicker: View {
         let status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
         isLimited = status == .limited
         let options = PHFetchOptions()
-        options.predicate = NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
+        // Videa jen tam, kde jdou pridat (od verze 1.1).
+        options.predicate = maxVideos > 0 || near != nil
+            ? NSPredicate(format: "mediaType == %d OR mediaType == %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+            : NSPredicate(format: "mediaType == %d", PHAssetMediaType.image.rawValue)
         options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
         let result = PHAsset.fetchAssets(with: options)
         assets = result
@@ -341,8 +396,17 @@ struct GalleryPicker: View {
         }
     }
 
-    /// Hotovo: zapamatovat datum posledni vybrane fotky (jen v telefonu) a vratit vyber.
+    /// Hotovo: napred orez delsich videi, pak vratit vyber.
     private func finish() {
+        if let first = videosToTrim.first(where: { trimStarts[$0] == nil }) {
+            trimPath = [first]
+        } else {
+            deliver()
+        }
+    }
+
+    /// Zapamatovat datum posledni vybrane fotky (jen v telefonu) a vratit vyber.
+    private func deliver() {
         let picked = selection
         let found = PHAsset.fetchAssets(withLocalIdentifiers: picked, options: nil)
         var dates: [String: Date] = [:]
@@ -350,7 +414,9 @@ struct GalleryPicker: View {
         if let date = GalleryResume.dateToRemember(selected: picked.map { dates[$0] }) {
             UserDefaults.standard.set(date, forKey: GalleryResume.key)
         }
-        onPick(picked)
+        onPick(picked.map { id in
+            GalleryPick(assetID: id, videoStart: videoDurations[id] == nil ? nil : (trimStarts[id] ?? 0))
+        })
     }
 
     #if DEBUG
@@ -370,7 +436,10 @@ struct GalleryPicker: View {
             try? await Task.sleep(for: .seconds(3))
             var ids = nearby.map(\.localIdentifier)
             if let assets { for index in 0..<min(assets.count, count) { ids.append(assets.object(at: index).localIdentifier) } }
-            for id in ids.prefix(count) where !selection.contains(id) { selection.append(id) }
+            let found = PHAsset.fetchAssets(withLocalIdentifiers: Array(ids.prefix(count)), options: nil)
+            found.enumerateObjects { asset, _, _ in
+                if !selection.contains(asset.localIdentifier) { toggle(asset) }
+            }
             try? await Task.sleep(for: .seconds(1.5))
             finish()
         }
@@ -415,6 +484,18 @@ private struct GalleryCell: View {
                 }
                 .frame(width: 24, height: 24)
                 .padding(5)
+            }
+            .overlay(alignment: .bottomTrailing) {
+                if asset.mediaType == .video {
+                    HStack(spacing: 3) {
+                        Image(systemName: "video.fill")
+                        Text(VideoRules.durationText(asset.duration))
+                    }
+                    .font(.caption2.weight(.heavy).monospacedDigit())
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 2)
+                    .padding(5)
+                }
             }
             .overlay(alignment: .bottomLeading) {
                 if isResume {
@@ -491,6 +572,40 @@ enum GalleryExport {
         return (data, ext, asset.location?.coordinate, asset.creationDate)
     }
 
+    /// Video z galerie pro prehrani a export (i z iCloudu). Nil, kdyz to nejde.
+    static func avAsset(_ assetID: String) async -> AVAsset? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [assetID], options: nil).firstObject,
+              asset.mediaType == .video else { return nil }
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.deliveryMode = .highQualityFormat
+        options.version = .current
+        return await withCheckedContinuation { continuation in
+            PHImageManager.default().requestAVAsset(forVideo: asset, options: options) { avAsset, _, _ in
+                continuation.resume(returning: avAsset)
+            }
+        }
+    }
+
+    /// Orezany klip videa (`VideoClip`, 8 s, 720p, bez zvuku a polohy) a poloha a datum z galerie
+    /// (poloha jen na porovnani s pinem a pro novy spot, do souboru videa se nedostane).
+    static func clip(_ pick: GalleryPick) async -> (file: URL, location: CLLocationCoordinate2D?, date: Date?)? {
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [pick.assetID], options: nil).firstObject,
+              let avAsset = await avAsset(pick.assetID) else { return nil }
+        let duration = (try? await avAsset.load(.duration).seconds) ?? asset.duration
+        guard let file = await VideoClip.make(from: avAsset, range: VideoRules.window(start: pick.videoStart ?? 0, duration: duration)) else { return nil }
+        return (file, asset.location?.coordinate, asset.creationDate)
+    }
+
+    /// Fotka nebo video pro novy spot. Spot jde zalozit i z videa s polohou, stejne jako z fotky.
+    static func newSpotPhoto(_ pick: GalleryPick) async -> NewSpotPhoto? {
+        guard pick.isVideo else { return await newSpotPhoto(pick.assetID) }
+        guard let clip = await clip(pick) else { return nil }
+        if clip.location != nil { PhotoLocationGuide.noteLocatedPhoto() }
+        return NewSpotPhoto(file: clip.file, thumbnail: PhotoLocation.thumbnail(of: clip.file), coordinate: clip.location,
+                            date: clip.date, origin: .camera)
+    }
+
     /// Fotka pro novy spot (docasna kopie originalu, jako z PhotosPickeru).
     static func newSpotPhoto(_ assetID: String) async -> NewSpotPhoto? {
         guard let original = await original(assetID) else { return nil }
@@ -507,9 +622,18 @@ enum GalleryExport {
     }
 
     /// Fotka k ulozenemu spotu (karta): ulozena pres `PhotoStore`, poloha jen na porovnani s pinem.
-    static func save(_ assetIDs: [String]) async -> [PhotoImport.Saved] {
+    static func save(_ picks: [GalleryPick]) async -> [PhotoImport.Saved] {
         var saved: [PhotoImport.Saved] = []
-        for assetID in assetIDs {
+        for pick in picks {
+            // Video (od verze 1.1): orezany klip se ulozi jako video s plakatem.
+            if pick.isVideo {
+                guard let clip = await clip(pick) else { continue }
+                let id = await Task.detached(priority: .userInitiated) { PhotoStore.saveVideo(clipAt: clip.file) }.value
+                VideoClip.discard(clip.file)
+                if let id { saved.append(PhotoImport.Saved(id: id, coordinate: clip.location)) }
+                continue
+            }
+            let assetID = pick.assetID
             guard let original = await original(assetID) else { continue }
             let result = await Task.detached(priority: .userInitiated) { () -> PhotoImport.Saved? in
                 guard let id = PhotoStore.save(imageData: original.data) else { return nil }

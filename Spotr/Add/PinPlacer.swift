@@ -850,9 +850,13 @@ struct PinPlacer: View {
             if !photos.isEmpty {
                 // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
                 let files = photos.map(\.file)
-                spot.photoIDs = await Task.detached(priority: .userInitiated) {
+                let saved = await Task.detached(priority: .userInitiated) {
                     files.compactMap { PhotoStore.save(imageAt: $0) }
                 }.value
+                // Nejvys 2 videa na spot (`VideoRules`).
+                let limited = VideoRules.limit(existing: [], adding: saved)
+                PhotoStore.delete(limited.dropped)
+                spot.photoIDs = limited.accepted
                 for photo in photos { photo.discard() }
             }
             context.insert(spot)

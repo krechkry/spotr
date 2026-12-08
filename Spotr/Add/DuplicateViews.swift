@@ -179,7 +179,10 @@ enum DuplicateActions {
         if spot.isCommunity {
             Task { await Community.shared.suggestPhotos(ids, for: spot) }
         } else {
-            spot.photoIDs.append(contentsOf: ids)
+            // Nejvys 2 videa na spot (`VideoRules`), video navic se nepouzije.
+            let limited = VideoRules.limit(existing: spot.photoIDs, adding: ids)
+            PhotoStore.delete(limited.dropped)
+            spot.photoIDs.append(contentsOf: limited.accepted)
             // Overeno na miste: fotka s polohou do 250 m od spotu (poloha fotky se nikam neuklada).
             if OnSiteCheck.isVerified(photos: adding.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
             try? context.save()
