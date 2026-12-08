@@ -73,3 +73,24 @@ enum TypeGuess {
         return found
     }
 }
+
+/// Typ vrstvy (skupiny) v importu podle jejiho jmena (od 1.0.1). Krystofa mate, ze kazda vrstva zacinala
+/// na Random jib: vrstva "Rails" ted rovnou dostane rail, "Ledges" ledge. Vrstva bez odhadu je "Podle jmena"
+/// (`nil`): typ dostane kazdy spot podle sveho jmena.
+enum LayerType {
+    /// Odhad typu vrstvy z jejiho jmena, `nil` = podle jmena kazdeho spotu.
+    static func guess(layer: String) -> SpotType? {
+        TypeGuess.types(for: layer).first
+    }
+
+    /// Typy spotu ve vrstve. `layer` je typ vrstvy (`nil` = podle jmena), `guessed` odhad ze jmena spotu.
+    /// Kdyz jmeno spotu rika presneji to same (vrstva Rail, spot "handrail" = upraill / downrail), vyhraje jmeno.
+    static func types(layer: SpotType?, guessed: [SpotType]) -> [SpotType] {
+        guard let layer else { return guessed.isEmpty ? [.other] : guessed }
+        if layer.isPark { return [layer] }
+        if let first = guessed.first, layer != .other, first.category == layer.category {
+            return guessed
+        }
+        return [layer] + guessed.filter { $0 != layer }
+    }
+}

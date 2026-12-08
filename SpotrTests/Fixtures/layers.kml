@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Test vrstvy</name>
+<Folder><name>Rails</name>
+<Placemark><name>Handrail u knihovny</name><Point><coordinates>14.40,50.08,0</coordinates></Point></Placemark>
+<Placemark><name>Kostel</name><Point><coordinates>14.41,50.08,0</coordinates></Point></Placemark></Folder>
+<Folder><name>Ledges</name>
+<Placemark><name>Mramor</name><Point><coordinates>14.42,50.08,0</coordinates></Point></Placemark></Folder>
+<Folder><name>Transitions</name>
+<Placemark><name>Banka u metra</name><Point><coordinates>14.43,50.08,0</coordinates></Point></Placemark></Folder>
+<Folder><name>Moje spoty</name>
+<Placemark><name>Gap u garazi</name><Point><coordinates>14.44,50.08,0</coordinates></Point></Placemark>
+<Placemark><name>Neco</name><Point><coordinates>14.45,50.08,0</coordinates></Point></Placemark></Folder>
+</Document></kml>

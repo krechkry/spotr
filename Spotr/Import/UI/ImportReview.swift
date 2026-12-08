@@ -28,6 +28,7 @@ struct ImportReview: View {
     }
 
     @State private var groups: [Group] = []
+    /// Typ vrstvy (skupiny). Chybi = "Podle jmena": kazdy spot dostane typ podle sveho jmena (od 1.0.1).
     @State private var groupTypes: [String: SpotType] = [:]
     /// Skupiny, ktere se nemaji importovat.
     @State private var skippedGroups: Set<String> = []
@@ -152,7 +153,7 @@ struct ImportReview: View {
         } header: {
             Text("Layers and colors to types")
         } footer: {
-            Text("You can give each group from the original map a spot type, like \"red = rail\", or not import it at all (like skateparks). A group set to Random jib gets its type from each spot's name, and if that doesn't work it stays Random jib. You can change the type of any spot later.")
+            Text("Each layer gets a type from its name, like Rails = rail. You can change it, like \"red = rail\", or not import a layer at all. By name means every spot gets its type from its own name, and Random jib if that doesn't work. You can change the type of any spot later.")
         }
     }
 
@@ -303,6 +304,10 @@ struct ImportReview: View {
             let (n, sample) = counts[key]!
             return Group(id: key, layer: sample.layer, colorHex: sample.colorHex, count: n)
         }.sorted { $0.count > $1.count }
+        // Typ vrstvy podle jejiho jmena (Rails = rail), jinak Podle jmena (od 1.0.1).
+        for group in groups {
+            if let type = LayerType.guess(layer: group.layer) { groupTypes[group.id] = type }
+        }
         // Odhad typu z nazvu, typu v souboru a vrstvy
         var g: [UUID: [SpotType]] = [:]
         for p in batch.places {
@@ -339,8 +344,8 @@ struct ImportReview: View {
         duplicateOverrides[id] ?? defaultDuplicateAction
     }
 
-    private func typeBinding(_ key: String) -> Binding<SpotType> {
-        Binding(get: { groupTypes[key] ?? .other }, set: { groupTypes[key] = $0 })
+    private func typeBinding(_ key: String) -> Binding<SpotType?> {
+        Binding(get: { groupTypes[key] }, set: { groupTypes[key] = $0 })
     }
 
     private func skipBinding(_ key: String) -> Binding<Bool> {
@@ -350,10 +355,8 @@ struct ImportReview: View {
     private func types(for p: ImportedPlace) -> [SpotType] {
         // Park je jen park (i ve skupine "cervena = rail"), street typy se k nemu nepridavaji.
         if let park = parkTypes[p.id] { return [park] }
-        let group = groupTypes[p.groupKey] ?? .other
         let guessed = guessFromNames ? (guesses[p.id] ?? []) : []
-        if group != .other { return [group] + guessed.filter { $0 != group } }
-        return guessed.isEmpty ? [.other] : guessed
+        return LayerType.types(layer: groupTypes[p.groupKey], guessed: guessed)
     }
 
     /// Skateparky mimo skupiny, ktere se neimportuji celé.
@@ -461,11 +464,23 @@ private struct FlowRow: View {
 
 /// Vyber typu pro skupinu: mala ikonka a nazev, v nabidce vsechny typy.
 private struct TypeMenu: View {
-    @Binding var selection: SpotType
+    /// `nil` = Podle jmena (typ podle jmena kazdeho spotu).
+    @Binding var selection: SpotType?
     @Binding var isSkipped: Bool
 
     var body: some View {
         Menu {
+            Button {
+                selection = nil
+                isSkipped = false
+            } label: {
+                if selection == nil && !isSkipped {
+                    Label("By name", systemImage: "checkmark")
+                } else {
+                    Label("By name", systemImage: "textformat")
+                }
+            }
+            Divider()
             ForEach(SpotGroup.pickerSections) { section in
                 Section(section.title ?? "") {
                     ForEach(section.types) { type in
@@ -504,12 +519,21 @@ private struct TypeMenu: View {
     private var typeLabel: some View {
         Group {
             HStack(spacing: 6) {
-                Image(selection.iconName)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 22, height: 26)
-                Text(selection.shortName)
-                    .font(.callout.weight(.semibold))
+                if let selection {
+                    Image(selection.iconName)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 22, height: 26)
+                    Text(selection.shortName)
+                        .font(.callout.weight(.semibold))
+                } else {
+                    Image(systemName: "textformat")
+                        .font(.callout.weight(.semibold))
+                    Text("By name")
+                        .font(.callout.weight(.semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.bold))
             }

@@ -10467,16 +10467,6 @@
         }
       }
     },
-    "You can give each group from the original map a spot type, like \"red = rail\", or not import it at all (like skateparks). A group set to Random jib gets its type from each spot's name, and if that doesn't work it stays Random jib. You can change the type of any spot later." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Každé skupině z původní mapy můžeš dát typ spotu, třeba \"červená = rail\", nebo ji vůbec neimportovat (třeba skateparky). Skupina s typem Random jib dostane typ podle názvu spotu, a když ho nepozná, zůstane Random jib. Typ jde později změnit u každého spotu."
-          }
-        }
-      }
-    },
     "You can't change this crew list." : {
       "localizations" : {
         "cs" : {
@@ -12457,6 +12447,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zmizí všem."
+          }
+        }
+      }
+    },
+    "By name" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podle jména"
+          }
+        }
+      }
+    },
+    "Each layer gets a type from its name, like Rails = rail. You can change it, like \"red = rail\", or not import a layer at all. By name means every spot gets its type from its own name, and Random jib if that doesn't work. You can change the type of any spot later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každá vrstva dostane typ podle svého jména, třeba Raily = rail. Jde ho změnit, třeba \"červená = rail\", nebo vrstvu vůbec neimportovat. Podle jména znamená, že každý spot dostane typ podle svého jména, a když to nejde, Random jib. Typ každého spotu jde později změnit."
           }
         }
       }

@@ -236,6 +236,33 @@ final class ImportTests: XCTestCase {
 
     // MARK: Typy a duplicity
 
+    /// Typ vrstvy podle jejiho jmena (od 1.0.1): misto Random jib rovnou rail, ledge..., jinak Podle jmena (nil).
+    func testLayerTypeGuess() {
+        XCTAssertEqual(LayerType.guess(layer: "Rails"), .railFlat)
+        XCTAssertEqual(LayerType.guess(layer: "Raily"), .railFlat)
+        XCTAssertEqual(LayerType.guess(layer: "Ledges"), .boxFlat)
+        XCTAssertEqual(LayerType.guess(layer: "Bedny"), .boxFlat)
+        XCTAssertEqual(LayerType.guess(layer: "Transitions"), .quarter)
+        XCTAssertEqual(LayerType.guess(layer: "Banks"), .bank)
+        XCTAssertEqual(LayerType.guess(layer: "Stairs & gaps"), .gap)
+        XCTAssertEqual(LayerType.guess(layer: "Skateparks"), .skatepark)
+        XCTAssertNil(LayerType.guess(layer: "Moje spoty"))
+        XCTAssertNil(LayerType.guess(layer: ""))
+    }
+
+    func testLayerTypeWithSpotNames() {
+        // Podle jmena: typ ze jmena spotu, bez odhadu Random jib.
+        XCTAssertEqual(LayerType.types(layer: nil, guessed: [.gap, .stairs]), [.gap, .stairs])
+        XCTAssertEqual(LayerType.types(layer: nil, guessed: []), [.other])
+        // Vrstva Rail: spot bez odhadu nebo s jinym typem je rail, ostatni typy za nim.
+        XCTAssertEqual(LayerType.types(layer: .railFlat, guessed: []), [.railFlat])
+        XCTAssertEqual(LayerType.types(layer: .railFlat, guessed: [.stairs]), [.railFlat, .stairs])
+        // Jmeno rika presneji to same (handrail ve vrstve Rails): vyhraje jmeno.
+        XCTAssertEqual(LayerType.types(layer: .railFlat, guessed: [.railDown, .stairs]), [.railDown, .stairs])
+        // Park je jen park.
+        XCTAssertEqual(LayerType.types(layer: .skatepark, guessed: [.quarter]), [.skatepark])
+    }
+
     func testTypeGuess() {
         XCTAssertEqual(TypeGuess.types(for: "habba 8 stairs"), [.boxDown, .stairs])
         XCTAssertEqual(TypeGuess.types(for: "ledge + 5 stairs"), [.boxFlat, .stairs])
