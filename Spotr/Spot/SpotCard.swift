@@ -151,7 +151,7 @@ struct SpotCard: View {
             let shown = ids.map(spot.photoShown)
             PhotoViewer(count: ids.count, startIndex: request.index, load: { i in
                 PhotoStore.load(ids[i], .full, shown: shown[i])
-            }) {
+            }, video: { i in .of(ids[i], shown: shown[i]) }) {
                 viewer = nil
             }
         }
@@ -271,6 +271,12 @@ struct SpotCard: View {
             TabView(selection: $photoIndex) {
                 ForEach(Array(photos.enumerated()), id: \.element) { index, id in
                     StoredPhoto(id: id, shown: spot.photoShown(id))
+                        // Video hraje samo potichu dokola, jen na zobrazene strance (`SpotVideo`).
+                        .overlay {
+                            if VideoRules.isVideo(id) {
+                                SpotVideo(id: id, shown: spot.photoShown(id), isActive: index == photoIndex)
+                            }
+                        }
                         .contentShape(Rectangle())
                         .onTapGesture { viewer = ViewerRequest(index: index) }
                         .tag(index)

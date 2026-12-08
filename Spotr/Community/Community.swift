@@ -755,6 +755,12 @@ final class Community {
     private func attachPublicCopy(_ id: String, to record: CKRecord) async throws {
         let made = await Task.detached(priority: .utility) { PhotoStore.makePublicCopy(id) }.value
         guard made else { throw CKError(.assetFileNotFound) }
+        // Video (od verze 1.1): rozmazane obliceje v kazdem snimku, plakat = prvni snimek rozmazaneho videa.
+        if VideoRules.isVideo(id) {
+            let video = await Task.detached(priority: .utility) { await PhotoStore.makePublicVideo(id) }.value
+            guard video else { throw CKError(.assetFileNotFound) }
+            record["video"] = CKAsset(fileURL: PhotoStore.publicVideoURL(id))
+        }
         record["full"] = CKAsset(fileURL: PhotoStore.publicURL(for: id, .full))
         let thumb = PhotoStore.publicURL(for: id, .thumb)
         if FileManager.default.fileExists(atPath: thumb.path) { record["thumb"] = CKAsset(fileURL: thumb) }
@@ -950,7 +956,15 @@ final class Community {
             return
         }
         // Filtr fotek: co nevypada jako spot, se neposle vubec (a smaze se, k cizimu spotu patrila jen tahle kopie).
-        let (allowed, blocked) = await PhotoGate.split(ids)
+        // Nejvys 2 videa na spot (`VideoRules`): pocitaji se i moje videa, ktera cekaji na schvaleni.
+        let waiting = (suggestions[spotID.uuidString] ?? []).filter { !spot.rejectedPhotoIDs.contains($0) }
+        let limited = VideoRules.limit(existing: spot.photoIDs + waiting.filter { !spot.photoIDs.contains($0) }, adding: ids)
+        if !limited.dropped.isEmpty {
+            PhotoStore.delete(limited.dropped)
+            notice = String(localized: "This spot already has 2 videos.")
+            if limited.accepted.isEmpty { return }
+        }
+        let (allowed, blocked) = await PhotoGate.split(limited.accepted)
         if !blocked.isEmpty {
             PhotoStore.delete(blocked.map(\.id))
             notice = PhotoGate.notice(blocked.map(\.reason), keptLocally: false)
@@ -1000,12 +1014,18 @@ final class Community {
 
     /// Schvali fotku: stahne ji ke mne, prida ke spotu a spot se znovu zverejni s ni.
     func approve(_ photo: PendingPhoto) async {
-        guard let context, spot(photo.spotID, in: context) != nil else { return }
+        guard let context, let target = spot(photo.spotID, in: context) else { return }
+        // Nejvys 2 videa na spot (`VideoRules`): treti video schvalit nejde.
+        if VideoRules.isVideo(photo.id), VideoRules.remaining(existing: target.photoIDs) == 0, !target.photoIDs.contains(photo.id) {
+            notice = String(localized: "This spot already has 2 videos. Remove one in Edit first.")
+            return
+        }
         await downloadPhoto(photo.id, .full)
         await downloadPhoto(photo.id, .thumb)
+        if VideoRules.isVideo(photo.id) { await downloadVideo(photo.id) }
         // Spot znovu po stahovani (mezitim ho mohl jezdec smazat).
         guard let spot = context.liveSpot(photo.spotID) else { return }
-        guard PhotoStore.exists(photo.id) else {
+        guard PhotoStore.exists(photo.id), !VideoRules.isVideo(photo.id) || PhotoStore.hasVideo(photo.id) else {
             notice = String(localized: "Couldn't download the photo. Try again.")
             return
         }
@@ -1013,6 +1033,7 @@ final class Community {
         for variant in [PhotoStore.Variant.full, .thumb] {
             PhotoStore.replacePublicCopy(photo.id, variant, with: PhotoStore.url(for: photo.id, variant))
         }
+        if VideoRules.isVideo(photo.id) { PhotoStore.replaceVideo(photo.id, with: PhotoStore.videoURL(photo.id), asPublicCopy: true) }
         if !spot.photoIDs.contains(photo.id) { spot.photoIDs.append(photo.id) }
         if !spot.publishedPhotoIDs.contains(photo.id) { spot.publishedPhotoIDs.append(photo.id) }
         pending.removeAll { $0.id == photo.id }
@@ -1092,6 +1113,45 @@ final class Community {
             }
         } catch {
             failedPhotos.insert("\(asPublicCopy ? "public|" : "")\(id)|\(variant == .full ? "f" : "t")")
+        }
+    }
+
+    /// Video verejneho spotu (nebo ke schvaleni) se stahuje az pri prvnim zobrazeni (od verze 1.1).
+    /// U mojeho zverejneneho videa bez verejne kopie v telefonu se stahne rozmazana kopie.
+    func requestVideo(_ id: String, shown: PhotoShown) {
+        guard database != nil else { return }
+        let asPublicCopy = shown == .publicCopy && PhotoStore.hasVideo(id)
+        if asPublicCopy {
+            guard PublicCopyRule.shouldFetch(shown, hasPublicCopy: FileManager.default.fileExists(atPath: PhotoStore.publicVideoURL(id).path),
+                                             reblurDone: UserDefaults.standard.bool(forKey: Keys.reblurDone)) else { return }
+        } else {
+            guard knownPhotos.contains(id) else { return }
+        }
+        let key = "\(asPublicCopy ? "public|" : "")\(id)|v"
+        guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
+        photoRequests.insert(key)
+        Task {
+            await downloadVideo(id, asPublicCopy: asPublicCopy)
+            photoRequests.remove(key)
+        }
+    }
+
+    private func downloadVideo(_ id: String, asPublicCopy: Bool = false) async {
+        guard let database else { return }
+        let recordID = CKRecord.ID(recordName: PublicRecord.photoName(id))
+        do {
+            let results = try await database.records(for: [recordID], desiredKeys: ["video", "authorID"])
+            let record = try results[recordID]?.get()
+            if let author = record?["authorID"] as? String, blockedUsers[author] != nil {
+                hiddenIDs.insert(id)
+                return
+            }
+            if let url = (record?["video"] as? CKAsset)?.fileURL {
+                PhotoStore.replaceVideo(id, with: url, asPublicCopy: asPublicCopy)
+                photoRevision += 1
+            }
+        } catch {
+            failedPhotos.insert("\(asPublicCopy ? "public|" : "")\(id)|v")
         }
     }
 

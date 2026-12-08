@@ -10,6 +10,8 @@ struct PhotoViewer: View {
     var startIndex = 0
     /// Nacte fotku s danym poradim (muze trvat, vola se mimo hlavni vlakno).
     let load: @Sendable (Int) -> UIImage?
+    /// Video na dane strance (id a jak ho ukazat), nil = fotka. Od verze 1.1.
+    var video: (Int) -> ViewerVideo? = { _ in nil }
     var onClose: () -> Void
 
     @State private var index = 0
@@ -26,6 +28,22 @@ struct PhotoViewer: View {
                 ForEach(0..<count, id: \.self) { i in
                     ViewerPage(index: i, load: load) { zoomed in
                         if i == index { isZoomed = zoomed }
+                    }
+                    // Video pres celou obrazovku: cele, potichu a dokola, hraje jen zobrazene.
+                    .overlay {
+                        switch video(i) {
+                        case .stored(let id, let shown):
+                            SpotVideo(id: id, shown: shown, gravity: .resizeAspect, isActive: i == index)
+                                .ignoresSafeArea()
+                        case .file(let url):
+                            if i == index {
+                                LoopingVideoPlayer(url: url, gravity: .resizeAspect)
+                                    .allowsHitTesting(false)
+                                    .ignoresSafeArea()
+                            }
+                        case nil:
+                            EmptyView()
+                        }
                     }
                     .tag(i)
                 }
@@ -76,6 +94,22 @@ struct PhotoViewer: View {
                     withAnimation(.spring(duration: 0.25)) { dragDown = 0 }
                 }
             }
+    }
+}
+
+/// Video v prohlizeci: ulozene u spotu, nebo docasny orezany klip pri pridani.
+enum ViewerVideo {
+    case stored(id: String, shown: PhotoShown)
+    case file(URL)
+
+    /// Video ze seznamu fotek spotu.
+    static func of(_ id: String, shown: PhotoShown) -> ViewerVideo? {
+        VideoRules.isVideo(id) ? .stored(id: id, shown: shown) : nil
+    }
+
+    /// Docasny klip pri pridani spotu.
+    static func of(file: URL) -> ViewerVideo? {
+        VideoRules.isVideoFile(file) ? .file(file) : nil
     }
 }
 

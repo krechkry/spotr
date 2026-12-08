@@ -592,6 +592,8 @@ final class CloudSync: CKSyncEngineDelegate {
         let thumb = (record["thumb"] as? CKAsset)?.fileURL
         if let full { PhotoStore.replace(id, .full, with: full) }
         if let thumb { PhotoStore.replace(id, .thumb, with: thumb) }
+        // Video (od verze 1.1) je u zaznamu fotky navic, plakat je `full` a `thumb`.
+        if let video = (record["video"] as? CKAsset)?.fileURL { PhotoStore.replaceVideo(id, with: video) }
         ledger[ref.key] = record["spotID"] as? String ?? ""
         photoRevision += 1
     }
@@ -1312,6 +1314,11 @@ private struct RecordBuilder {
             record["full"] = CKAsset(fileURL: PhotoStore.url(for: name, .full))
             if FileManager.default.fileExists(atPath: PhotoStore.url(for: name, .thumb).path) {
                 record["thumb"] = CKAsset(fileURL: PhotoStore.url(for: name, .thumb))
+            }
+            if VideoRules.isVideo(name) {
+                // Video bez souboru (jeste se stahuje) se nenahrava, at se v iCloudu neprepise jen plakatem.
+                guard PhotoStore.hasVideo(name) else { return nil }
+                record["video"] = CKAsset(fileURL: PhotoStore.videoURL(name))
             }
             record["spotID"] = spot.id.uuidString
             record["addedByID"] = CloudSync.shared.myID

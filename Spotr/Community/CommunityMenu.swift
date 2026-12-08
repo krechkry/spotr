@@ -72,7 +72,7 @@ struct PendingPhotosView: View {
         .fullScreenCover(item: $viewer) { photo in
             PhotoViewer(count: 1, startIndex: 0, load: { _ in
                 PhotoStore.load(photo.id, .full) ?? PhotoStore.load(photo.id, .thumb)
-            }) {
+            }, video: { _ in .of(photo.id, shown: .original) }) {
                 viewer = nil
             }
         }

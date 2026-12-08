@@ -51,8 +51,11 @@ struct NewSpotPhoto {
 
     /// Smaze docasnou kopii originalu.
     func discard() {
-        try? FileManager.default.removeItem(at: file)
+        if VideoRules.isVideoFile(file) { VideoClip.discard(file) } else { try? FileManager.default.removeItem(at: file) }
     }
+
+    /// Spot z videa (od verze 1.1): `file` je orezany klip, nahled jeho plakat, poloha z galerie.
+    var isVideo: Bool { VideoRules.isVideoFile(file) }
 
     /// Smaze vsechny zapomenute docasne kopie (treba po padu appky).
     static func cleanTempFolder() {

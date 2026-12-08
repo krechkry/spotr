@@ -46,6 +46,11 @@ enum PhotoLocation {
 
     /// Maly nahled fotky (spravne otoceny), bez nacitani cele fotky do pameti.
     static func thumbnail(of url: URL, maxPixels: CGFloat = 360) -> UIImage? {
+        // Orezany klip videa (od verze 1.1): nahled z plakatu vedle nej (`VideoClip.posterURL`).
+        var url = url
+        if ["mp4", "mov", "m4v"].contains(url.pathExtension.lowercased()) {
+            url = url.deletingPathExtension().appendingPathExtension("poster.jpg")
+        }
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

@@ -26,6 +26,13 @@ struct StoredPhoto: View {
                 }
             }
             .clipped()
+            // Video (od verze 1.1): plakat se znackou, video samo hraje jen na karte a v prohlizeci (`SpotVideo`).
+            .overlay(alignment: variant == .thumb ? .bottomTrailing : .bottomLeading) {
+                if VideoRules.isVideo(id) {
+                    VideoBadge(compact: variant == .thumb)
+                        .padding(variant == .thumb ? 5 : 10)
+                }
+            }
             // Fotka z iCloudu muze dorazit pozdeji: po kazde stazene fotce se zkusi nacist znovu.
             .task(id: "\(key)|\(loadedKey == key ? 0 : CloudSync.shared.photoRevision + Community.shared.photoRevision)") {
                 guard loadedKey != key else { return }
@@ -45,7 +52,7 @@ struct StoredPhoto: View {
                     loadedKey = key
                 }
             }
-            .accessibilityLabel("Spot photo")
+            .accessibilityLabel(VideoRules.isVideo(id) ? "Spot video" : "Spot photo")
     }
 }
 

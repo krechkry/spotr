@@ -60,6 +60,7 @@ DEFINE SCHEMA
         full            ASSET,
         spotID          STRING,
         thumb           ASSET,
+        video           ASSET,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
@@ -217,6 +218,8 @@ DEFINE SCHEMA
         GRANT READ TO "_world"
     );
 
+    // Video ze spotu (od verze 1.1): pole video u Photo a PublicPhoto (8 s, 720p, bez zvuku a polohy,
+    // verejne s rozmazanymi obliceji). Plakat videa je full a thumb, starsi verze appky ukazou ten.
     RECORD TYPE PublicPhoto (
         "___createTime" TIMESTAMP,
         "___createdBy"  REFERENCE,
@@ -231,6 +234,7 @@ DEFINE SCHEMA
         spotID          STRING QUERYABLE,
         spotOwnerID     STRING QUERYABLE,
         thumb           ASSET,
+        video           ASSET,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT WRITE TO Moderator,

@@ -192,7 +192,7 @@ struct BatchAddView: View {
             let files = request.files
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
                 PhotoLocation.thumbnail(of: files[i], maxPixels: 3000)
-            }) {
+            }, video: { i in .of(file: files[i]) }) {
                 viewer = nil
             }
         }

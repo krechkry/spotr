@@ -192,7 +192,7 @@ struct PinPlacer: View {
             let files = photos.map(\.file)
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
                 PhotoLocation.thumbnail(of: files[i], maxPixels: 3000)
-            }) {
+            }, video: { i in .of(file: files[i]) }) {
                 viewer = nil
             }
         }
