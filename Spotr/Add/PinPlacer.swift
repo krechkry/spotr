@@ -734,6 +734,10 @@ struct PinPlacer: View {
     private func bannerImage(_ i: Int, _ photo: NewSpotPhoto) -> some View {
         if let image = previews[photo.file] ?? photo.thumbnail {
             Image(uiImage: image).resizable().scaledToFill()
+                // Video (od verze 1.1): plakat se znackou, tuk prehraje video pres celou obrazovku.
+                .overlay(alignment: .bottomLeading) {
+                    if photo.isVideo { VideoBadge(compact: true).padding(6) }
+                }
         } else {
             Color(uiColor: .tertiarySystemFill)
         }

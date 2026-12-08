@@ -32,7 +32,8 @@ enum DemoVideoMaker {
             spot.photoIDs.insert(id, at: spot === mine ? 0 : min(1, spot.photoIDs.count))
             if !spot.isCommunity && spot.isPublished {
                 spot.publishedPhotoIDs.append(id)
-                _ = await PhotoStore.makePublicVideo(id, debugRegions: [CGRect(x: 0.3, y: 0.3, width: 0.4, height: 0.4)])
+                let made = await PhotoStore.makePublicVideo(id, debugRegions: [CGRect(x: 0.3, y: 0.3, width: 0.4, height: 0.4)])
+                print("Demo video: public copy for \(spot.name): \(made)")
             }
         }
         try? context.save()
