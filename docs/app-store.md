@@ -20,7 +20,7 @@ Všechno v prohlížeči na [appstoreconnect.apple.com](https://appstoreconnect.
 6. [ ] **Zkontroluj** (vyplnil Claude, změnit jde kdykoli před odesláním):
    - **App Information:** kategorie **Sports**, druhá **Navigation**. Content Rights: appka ukazuje obsah třetích stran (obsah od jezdců, data OpenStreetMap) a práva k němu máme. Věk: dotazník vyplněný (všechno Ne / None, jen **User-Generated Content: Yes**), výsledné hodnocení ukáže App Store Connect.
    - **Pricing and Availability:** **Free**, **175 zemí, všechny kromě pevninské Číny** (Čína chce pro appky zvláštní licenci ICP, bez ní by Apple appku vrátil). Nové země automaticky ano.
-   - **Verze 1.0:** screenshoty 6,9" anglicky a česky (7 kusů: mapa, karta, street knowledge, přidání, 3D, filtr, menu), popis, promo text, klíčová slova, Support URL, Marketing URL, Copyright **2026 Kryštof Krechler**.
+   - **Verze 1.0:** screenshoty 6,9" anglicky a česky (7 kusů v pořadí: 1 mapa, 2 karta spotu, 3 filtr, 4 menu s levelem, 5 street knowledge, 6 přidání spotu, 7 3D satelit; pořadí podle Krystofa 2026-12-08, soubory v `assets/store` očíslované stejně), popis, promo text, klíčová slova, Support URL, Marketing URL, Copyright **2026 Kryštof Krechler**.
    - **Version Release:** nastavené **Manually release this version** (po schválení nic nevyjde samo, vydáš tlačítkem). Kdo chce hned po schválení, přepne na **Automatically release this version**.
 7. [ ] **Add for Review** (vpravo nahoře na stránce verze) > zkontrolovat souhrn > **Submit to App Review**. Apple obvykle odpoví do 1 až 2 dnů (mail a stav v App Store Connect).
 8. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**. Do pár hodin je Spotr v App Storu. Napiš Claudovi, doplní odkaz do App Storu na stránku Spotru.
