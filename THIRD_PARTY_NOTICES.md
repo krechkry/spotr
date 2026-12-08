@@ -1,6 +1,18 @@
 # Third-party notices
 
-Spotr has no external code libraries. A few third-party assets are used under their own licences.
+Spotr has no external code libraries. A few third-party assets and data sources are used under their own licences.
+
+## Elevation map data
+
+- Source: Terrain Tiles by Mapzen (a Linux Foundation project), hosted on AWS Open Data (Registry of Open Data on AWS, `elevation-tiles-prod`). Tiles are downloaded only while the Elevation map is on.
+- The tiles combine public elevation data sets (for example SRTM, GMTED, ETOPO1, NED, EU-DEM and others). Attribution as required by the data providers: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+- Shown in the app under the map switcher > Elevation > data sources.
+
+## OpenStreetMap data (skateparks and pumptracks)
+
+- When adding a spot of the skatepark, pumptrack or bikepark type, Spotr may ask OpenStreetMap (Overpass API) for the name, surface, lighting and opening hours at the pin.
+- Data © OpenStreetMap contributors, available under the Open Database License (ODbL): https://www.openstreetmap.org/copyright
+- Shown in the app as "© OpenStreetMap contributors" next to data taken from OpenStreetMap.
 
 ## Moderator handshake icon
 
