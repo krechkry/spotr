@@ -2,6 +2,28 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.0.1 (2026-12-08, zatím bez buildu)
+- Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.
+- Na kartě spotu mají tvoje zápisy street knowledge tužku, upravit a smazat je jde i bez podržení prstu.
+- Vybraný spot na mapě: když je otevřená karta, pin spotu se lehce zvětší a je navrch, ať je jasné, který spot to je. Po zavření karty se vrátí. Platí i pro tečku a pro spot vybraný ze seznamu "spoty na stejném místě".
+- Import mapy: vrstvy dostanou typ podle svého jména (Rails = rail, Ledges = ledge, Transitions = transition). Vrstva bez jasného jména ukáže "Podle jména": každý spot dostane typ podle svého jména. Dřív všechny vrstvy začínaly na Random jib.
+- Přidání spotů z fotek si pamatuje, kde jsi skončil: galerie se zeptá "Pokračovat, kde jsi skončil?" a posune se k poslední přidané fotce (i tlačítkem nahoře). Datum se pamatuje jen v telefonu. Spotr k tomu poprvé vysvětlí a požádá o přístup k fotkám, kdo ho nedá, má systémový výběr jako dřív.
+- Přidat fotky na kartě spotu ukáže nahoře fotky vyfocené kousek od spotu, pod nimi celou galerii. Fotky přidané z karty k tvému spotu projdou stejnou kontrolou jako v Upravit (Tohle nevypadá jako spot: Odebrat, nebo Přidat jen pro mě).
+
+What's New (EN):
+- Fixed: editing street knowledge. Tap an ABD or video part to edit or delete it, also at community spots.
+- The spot you opened is bigger on the map, so you always know which one it is.
+- Map import: each layer gets a type from its name (Rails = rail), or "By name" for every spot.
+- Adding spots from photos picks up where you left off in your gallery.
+- Add photos on a spot shows photos taken right there first.
+
+Co je nového (CZ):
+- Oprava: úprava street knowledge. Ťukni na ABD nebo video part a uprav ho nebo smaž, i u komunitních spotů.
+- Otevřený spot je na mapě větší, ať víš, který to je.
+- Import mapy: každá vrstva dostane typ podle jména (Raily = rail), nebo "Podle jména" pro každý spot.
+- Přidání spotů z fotek pokračuje v galerii tam, kde jsi skončil.
+- Přidat fotky u spotu ukáže napřed fotky vyfocené přímo tam.
+
 ## Spotr 1.0 pro App Store (build 37, 2026-12-08)
 - Verze 1.0, první, která půjde do App Storu. Obsahem stejná jako build 36.
 - Zásady ochrany soukromí v angličtině odpovídají appce (spoty veřejně jako výchozí, import, kontrola fotek, rozmazané obličeje) a nově popisují, jak smazat svoje data.
