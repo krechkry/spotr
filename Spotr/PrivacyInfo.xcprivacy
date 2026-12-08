@@ -3,7 +3,8 @@
 <!-- Privacy manifest pro App Store Connect: Spotr nic nesleduje. Od faze 3 (komunita) lezi ve verejne
      databazi CloudKitu to, co uzivatel sam zverejni: anonymni id uctu v ramci appky, fotky a obsah spotu
      (nazev, popis, hodnoceni, stav, nahlaseni). Jen pro funkci appky, nic pro reklamu ani analytiku.
-     UserDefaults jen pro nastaveni uvnitr appky (filtr, letecka mapa), duvod CA92.1. -->
+     UserDefaults jen pro nastaveni uvnitr appky (filtr, letecka mapa), duvod CA92.1.
+     Datum zmeny souboru jen u mezipameti vyskovych dlazdic ve slozce appky (mazani nejstarsich), duvod C617.1. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -57,6 +58,14 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>C617.1</string>
 			</array>
 		</dict>
 	</array>
