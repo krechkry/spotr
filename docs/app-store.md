@@ -1,8 +1,38 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-12-08): **Spotr 1.0 připravený k vydání v App Storu, checklist [Vydání 1.0: Krystof klikne](#vydání-10-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
+Stav (2026-12-08): **Spotr 1.0 je v App Storu (schválený a vydaný 2026-12-08). Verze 1.0.1 s buildem 38 je v App Store Connect připravená, checklist [Vydání 1.0.1: Krystof klikne](#vydání-101-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
 
-## Vydání 1.0 v App Storu (připraveno 2026-12-08)
+## Vydání 1.0.1 v App Storu (připraveno 2026-12-08)
+Stav 2026-12-08: verze **1.0.1** v App Store Connect je založená přes API, má připojený **build 38** (Spotr 1.0.1, z `main` 2e24968, zpracovaný, VALID) a vydání **ručně** (Manually release this version). What's New je vyplněné pro en-GB, en-US (stejný anglický text) a cs, zkrácené z [changelog.md](changelog.md). Popis, promo text, klíčová slova, URL, 10 screenshotů a Header a Search Results převzala 1.0.1 z verze 1.0 sama (ověřeno přes API, všechno stejné a aktivní). Build 38 je ve Spotr Beta a čeká na beta review. **Nic není odeslané ke kontrole pro App Store.**
+
+### Vydání 1.0.1: Krystof klikne
+Na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > **Spotr: Where to Ride** > vlevo **iOS App 1.0.1**.
+
+1. [ ] **Vyzkoušej build 38 (Spotr 1.0.1) na telefonu z TestFlightu.** Bez toho Add for Review nedělej. Co projít je v [Co testovat (build 38)](#co-testovat-build-38-verze-101). Co nesedí, do inboxu, opravím, nahraju další build a připojím ho místo 38.
+2. [ ] **Zkontroluj What's New** (Co je nového) u English (UK), English (U.S.) a češtiny. Build má být **38**, Version Release **Manually release this version**.
+3. [ ] **Add for Review** (vpravo nahoře) > zkontrolovat souhrn > **Submit to App Review**.
+4. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**. Kdo má Spotr, dostane aktualizaci.
+5. [ ] Kdyby Apple verzi vrátil (Rejected), pošli Claudovi text z **Resolution Center**.
+
+What's New 1.0.1 (EN, en-GB i en-US):
+
+> - Fixed: editing street knowledge. Tap an ABD or video part to edit or delete it, also at community spots.
+> - The spot you opened is bigger on the map, so you always know which one it is.
+> - Map import: each layer gets a type from its name (Rails = rail), or "By name" for every spot.
+> - Adding spots from photos picks up where you left off in your gallery.
+> - Add photos on a spot shows photos taken right there first.
+
+Co je nového 1.0.1 (cs):
+
+> - Oprava: úprava street knowledge. Ťukni na ABD nebo video part a uprav ho nebo smaž, i u komunitních spotů.
+> - Otevřený spot je na mapě větší, ať víš, který to je.
+> - Import mapy: každá vrstva dostane typ podle jména (Raily = rail), nebo "Podle jména" pro každý spot.
+> - Přidání spotů z fotek pokračuje v galerii tam, kde jsi skončil.
+> - Přidat fotky u spotu ukáže napřed fotky vyfocené přímo tam.
+
+## Vydání 1.0 v App Storu (vydáno 2026-12-08)
+Spotr 1.0 (build 37) Apple schválil a od 2026-12-08 je v App Storu. Níž původní příprava a checklist.
+
 Stav 2026-12-08: verze **1.0** v App Store Connect je vyplněná přes API (texty, screenshoty, kategorie, věk, cena, země, poznámky pro Apple) a má připojený **build 37** (Spotr 1.0, z `main`, zpracovaný, VALID). Build 37 je zároveň ve skupině Spotr Beta a čeká na beta review. **Nic není odeslané ke kontrole pro App Store.** Odeslání (Submit for Review) a vydání kliká Krystof, checklist hned níž.
 
 ### Vydání 1.0: Krystof klikne

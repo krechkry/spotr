@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-08 (Spotr 1.0 v App Storu, příprava 1.0.1)
+- **Spotr 1.0 (build 37) je v App Storu od 2026-12-08.** Apple ho schválil napoprvé.
+- **Verze 1.0.1 v App Store Connect** založená přes API s buildem 38 a ručním vydáním, stejně jako 1.0: po schválení nic nevyjde samo, Release klikne Krystof, až bude chtít. Popis, screenshoty a Header a Search Results zůstávají z 1.0 (App Store Connect je do nové verze převzal sám). What's New zkrácené z changelogu na pět řádků pro jezdce, en-US stejné jako en-GB. Do review nic neodesláno, Submit a Release kliká Krystof.
+
 ## 2026-12-08 (verze 1.0.1)
 - **Tag `v1.0`** na 691d096 (build 37, odeslaný do App Storu). Kdyby Apple 1.0 vrátil, oprava půjde z tohohle tagu, ne z `main`. Na `main` je od teď `MARKETING_VERSION = 1.0.1`.
 - **Street knowledge v Upravit (FIX):** okno úpravy zápisu bylo `.sheet` na řádcích uvnitř `Form` (přes `Group`). SwiftUI takový modifikátor rozdá každému řádku zvlášť, okno se pak neotevřelo (simulátor) nebo zavřelo celou úpravu spotu (Krystofův telefon). Okno teď otevírá `SpotEditor` (`knowledgeEditing`), řádky jen nastaví, co otevřít. Pravidlo: v `Form` nedávat `.sheet` na řádky.
