@@ -126,6 +126,22 @@ extension Community {
         UserDefaults.standard.set(pushed, forKey: Self.pushedKey)
     }
 
+    /// Muj smazany zapis smaze hned i z verejne databaze (od 1.0.1). Bez toho by se zapis, ktery telefon
+    /// nemel v seznamu nahranych (treba obnoveny z jineho telefonu), pri dalsim stazeni karty vratil.
+    func deletePublicKnowledge(_ id: UUID) {
+        var pushed = UserDefaults.standard.dictionary(forKey: Self.pushedKey) as? [String: String] ?? [:]
+        pushed[id.uuidString] = nil
+        UserDefaults.standard.set(pushed, forKey: Self.pushedKey)
+        guard let database else { return }
+        Task {
+            do {
+                _ = try await database.modifyRecords(saving: [], deleting: [CKRecord.ID(recordName: PublicRecord.knowledgeName(id))])
+            } catch {
+                print("Public knowledge delete failed: \(error)")
+            }
+        }
+    }
+
     /// Stahne zapisy k verejnemu spotu (pri otevreni karty, nejvys jednou za minutu).
     func loadKnowledge(for spot: Spot) async {
         guard database != nil, let context, !spot.isDeleted, spot.modelContext != nil, spot.isPublic else { return }

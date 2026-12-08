@@ -38,6 +38,8 @@ struct SpotEditor: View {
     @State private var notSpot: EditorNotSpot?
     /// Fotky "jen pro me" z teto upravy: pri Ulozit k `Spot.privatePhotoIDs`.
     @State private var keptPrivateIDs: [String] = []
+    /// Otevreny zapis street knowledge (novy nebo uprava). Okno je na cele uprave, ne na radku formulare.
+    @State private var knowledgeEditing: KnowledgeEditRequest?
 
     init(spot: Spot, onDelete: @escaping () -> Void) {
         self.spot = spot
@@ -135,7 +137,7 @@ struct SpotEditor: View {
                 }
                 if !draft.type.isPark {
                     Section {
-                        KnowledgeEditorRows(spot: spot)
+                        KnowledgeEditorRows(spot: spot, editing: $knowledgeEditing)
                     } header: {
                         OptionalHeader(title: "Street knowledge")
                     } footer: {
@@ -196,6 +198,26 @@ struct SpotEditor: View {
             isSavingPhotos = true
             Task { await checkAdded(await PhotoImport.saveWithLocation(items)) }
         }
+        .sheet(item: $knowledgeEditing) { request in
+            KnowledgeEditor(spot: spot, item: request.item)
+        }
+        #if DEBUG
+        // `-editKnowledge [add|<cislo>]`: v uprave samo otevre novy zapis street knowledge, nebo n-ty muj zapis.
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-editKnowledge") else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            let which = i + 1 < args.count ? Int(args[i + 1]) : nil
+            if let which {
+                let id = spot.id
+                let mine = ((try? context.fetch(FetchDescriptor<SpotKnowledge>(predicate: #Predicate { $0.spotID == id })))) ?? []
+                let list = mine.filter { KnowledgeActions.canModify($0, spot: spot) }.sorted { $0.title < $1.title }
+                if which < list.count { knowledgeEditing = KnowledgeEditRequest(item: list[which]) }
+            } else {
+                knowledgeEditing = KnowledgeEditRequest(item: nil)
+            }
+        }
+        #endif
         // Nova fotka nevypada jako spot: stejna otazka jako pri pridani spotu (od 2026-12-06).
         .sheet(item: $notSpot) { question in
             NotSpotSheet(content: question.content) {

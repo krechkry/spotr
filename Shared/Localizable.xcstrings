@@ -12410,6 +12410,56 @@
           }
         }
       }
+    },
+    "Delete ABD" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat ABD"
+          }
+        }
+      }
+    },
+    "Delete video part" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat video part"
+          }
+        }
+      }
+    },
+    "Delete this ABD?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat tohle ABD?"
+          }
+        }
+      }
+    },
+    "Delete this video part?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat tenhle video part?"
+          }
+        }
+      }
+    },
+    "It disappears for everyone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmizí všem."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -45,8 +45,23 @@ struct KnowledgeSection: View {
                 VStack(alignment: .leading, spacing: 8) {
                     SportHeader(sport: sport)
                     ForEach(list) { item in
-                        KnowledgeRow(item: item)
-                            .contextMenu { menu(for: item) }
+                        HStack(alignment: .top, spacing: 6) {
+                            KnowledgeRow(item: item)
+                            // Muj zapis jde upravit a smazat i bez podrzeni prstu (od 1.0.1).
+                            if KnowledgeActions.canModify(item, spot: spot) {
+                                Button {
+                                    editing = KnowledgeEditRequest(item: item)
+                                } label: {
+                                    Image(systemName: "pencil.circle.fill")
+                                        .font(.system(size: 22))
+                                        .symbolRenderingMode(.hierarchical)
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text("Edit"))
+                            }
+                        }
+                        .contextMenu { menu(for: item) }
                     }
                 }
                 .padding(.leading, 34)
@@ -114,7 +129,7 @@ struct KnowledgeSection: View {
         }
         if KnowledgeActions.canModify(item, spot: spot) {
             Button { editing = KnowledgeEditRequest(item: item) } label: { Label("Edit", systemImage: "pencil") }
-            Button(role: .destructive) { KnowledgeActions.delete(item, in: context) } label: { Label("Delete", systemImage: "trash") }
+            Button(role: .destructive) { KnowledgeActions.delete(item, spot: spot, in: context) } label: { Label("Delete", systemImage: "trash") }
         } else if spot.isPublic && item.zone == .community {
             if community.canRemoveAsOwner(item, at: spot) {
                 Button(role: .destructive) { confirmRemove = item } label: { Label("Remove from my spot", systemImage: "eye.slash") }
@@ -210,46 +225,52 @@ struct KnowledgeRow: View {
 }
 
 /// Street knowledge v uprave spotu: seznam zapisu (tuk = upravit) a pridani.
+/// Okno upravy zapisu otevira cela uprava spotu (`SpotEditor`), ne radky formulare: `.sheet` na radcich
+/// uvnitr `Form` se rozdal kazdemu radku zvlast a okno se neotevrelo nebo zavrelo celou upravu (Krystof 2026-12-08).
 struct KnowledgeEditorRows: View {
     let spot: Spot
+    @Binding var editing: KnowledgeEditRequest?
     @Environment(\.modelContext) private var context
     @Query private var items: [SpotKnowledge]
-    @State private var editing: KnowledgeEditRequest?
 
-    init(spot: Spot) {
+    init(spot: Spot, editing: Binding<KnowledgeEditRequest?>) {
         self.spot = spot
+        _editing = editing
         let id = spot.id
         _items = Query(filter: #Predicate<SpotKnowledge> { $0.spotID == id })
     }
 
     var body: some View {
-        Group {
-            ForEach(KnowledgeOrder.groups(items.filter { !Community.shared.isHidden($0) }, mySports: CloudSync.shared.sports).flatMap(\.1)) { item in
-                Button {
-                    if KnowledgeActions.canModify(item, spot: spot) { editing = KnowledgeEditRequest(item: item) }
-                } label: {
-                    HStack(spacing: 8) {
-                        SportIcon(sport: item.sport, size: 22)
-                            .foregroundStyle(.secondary)
-                            .frame(width: 26)
-                        KnowledgeRowLabel(item: item)
-                    }
-                }
-                .buttonStyle(.plain)
-                .swipeActions {
-                    if KnowledgeActions.canModify(item, spot: spot) {
-                        Button("Delete", role: .destructive) { KnowledgeActions.delete(item, in: context) }
-                    }
-                }
-            }
+        ForEach(KnowledgeOrder.groups(items.filter { !Community.shared.isHidden($0) }, mySports: CloudSync.shared.sports).flatMap(\.1)) { item in
+            let canModify = KnowledgeActions.canModify(item, spot: spot)
             Button {
-                editing = KnowledgeEditRequest(item: nil)
+                if canModify { editing = KnowledgeEditRequest(item: item) }
             } label: {
-                Label("Add ABD or video part", systemImage: "plus.circle.fill")
+                HStack(spacing: 8) {
+                    SportIcon(sport: item.sport, size: 22)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26)
+                    KnowledgeRowLabel(item: item)
+                    Spacer(minLength: 0)
+                    if canModify {
+                        Image(systemName: "pencil")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .swipeActions {
+                if canModify {
+                    Button("Delete", role: .destructive) { KnowledgeActions.delete(item, spot: spot, in: context) }
+                }
             }
         }
-        .sheet(item: $editing) { request in
-            KnowledgeEditor(spot: spot, item: request.item)
+        Button {
+            editing = KnowledgeEditRequest(item: nil)
+        } label: {
+            Label("Add ABD or video part", systemImage: "plus.circle.fill")
         }
     }
 }
@@ -290,9 +311,15 @@ enum KnowledgeActions {
         return item.authorID.isEmpty || item.authorID == "me" || item.authorID == me
     }
 
-    static func delete(_ item: SpotKnowledge, in context: ModelContext) {
+    /// Smaze zapis. Muj zapis ve verejne databazi se smaze i tam (u verejneho spotu hned, ne az pri dalsim
+    /// kole zverejnovani, at se pri dalsim stazeni karty nevrati).
+    static func delete(_ item: SpotKnowledge, spot: Spot?, in context: ModelContext) {
+        let id = item.id
+        let wasPublic = (spot?.isPublic ?? false) || item.zone == .community
+        let mine = isMine(item) || item.authorID == Community.shared.myID
         context.delete(item)
         try? context.save()
+        if wasPublic && mine { Community.shared.deletePublicKnowledge(id) }
     }
 
     /// Druhy radek: "Honza, 2019" u ABD, "YouTube, od 1:23, Honza" u videa, plus kdo zapis pridal (crew).
@@ -366,6 +393,7 @@ struct KnowledgeEditor: View {
     @State private var url: String
     @State private var time: String
     @State private var anonymous: Bool
+    @State private var isConfirmingDelete = false
 
     init(spot: Spot, item: SpotKnowledge?) {
         self.spot = spot
@@ -488,6 +516,17 @@ struct KnowledgeEditor: View {
                              : "This spot is shared, everyone will see it with your nickname.")
                     }
                 }
+                // Smazat muj zapis (od 1.0.1, Krystof nemohl smazat spatne ABD). U verejneho spotu i z komunity.
+                if let item, let spot, KnowledgeActions.canModify(item, spot: spot) {
+                    Section {
+                        Button(role: .destructive) {
+                            isConfirmingDelete = true
+                        } label: {
+                            Text(item.kind == .abd ? "Delete ABD" : "Delete video part")
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .keyboardHideButton()
@@ -501,6 +540,18 @@ struct KnowledgeEditor: View {
                     Button("Save") { save() }
                         .fontWeight(.bold)
                         .disabled(!canSave)
+                }
+            }
+            .confirmationDialog(item?.kind == .video ? "Delete this video part?" : "Delete this ABD?",
+                                isPresented: $isConfirmingDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    if let item { KnowledgeActions.delete(item, spot: spot, in: context) }
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                if spot?.isPublic == true {
+                    Text("It disappears for everyone.")
                 }
             }
             .onChange(of: url) { _, value in
