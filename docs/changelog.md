@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.0.1 (2026-12-08, zatím bez buildu)
+## Spotr 1.0.1 (build 38, 2026-12-08)
 - Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.
 - Na kartě spotu mají tvoje zápisy street knowledge tužku, upravit a smazat je jde i bez podržení prstu.
 - Vybraný spot na mapě: když je otevřená karta, pin spotu se lehce zvětší a je navrch, ať je jasné, který spot to je. Po zavření karty se vrátí. Platí i pro tečku a pro spot vybraný ze seznamu "spoty na stejném místě".

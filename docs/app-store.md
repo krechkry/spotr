@@ -38,6 +38,10 @@ Přes API nejde, proto je to v checklistu: App Privacy, kontakt pro App Review (
 - CloudKit: schéma v Production je stejné jako v Development a obsahuje všechno z `Config/CloudKitSchema.ckdb` (ověřeno `cktool export-schema` 2026-12-08). Build z TestFlightu a App Storu mluví s produkčním prostředím (`iCloudContainerEnvironment = Production` v `Config/ExportOptions.plist`).
 - Audit (2026-12-08): v Release buildu nejsou Debug argumenty ani ukázková data (ověřeno v binárce), privacy manifest doplněný o datum souboru (C617.1, mezipaměť výškových dlaždic), zásady soukromí v angličtině opravené (veřejné spoty jako výchozí, import, kontrola fotek, rozmazání obličejů, smazání dat), licence dat výšek a OpenStreetMap v `THIRD_PARTY_NOTICES.md`, stránka podpory bez "v betě".
 
+What to Test (build 38, verze 1.0.1, nastavené u buildu 38 přes API 2026-12-08):
+
+> Spotr 1.0.1. Please try: edit and delete an ABD or video part in Edit (also at a community spot). Tap a spot: its pin gets bigger while the card is open. Import a map: each layer gets a type from its name (Rails = rail), or "By name". Add spots from photos: Spotr's own gallery asks "Continue where you left off?". Add photos on a spot shows photos taken right there first. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
 What to Test (build 37, nastavené u buildu 37 přes API 2026-12-08):
 
 > Spotr 1.0, the version that goes to the App Store. Same as build 36 (faster map, cluster bubbles right after launch), now numbered 1.0. Please give it one last full run: add a spot from a photo, browse and rate community spots, report a spot with Also block this rider, lists and crews. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -559,6 +563,15 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (build 38, verze 1.0.1)
+Schéma se od buildu 37 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-08). Build jde do skupiny Spotr Beta k beta review. Verze 1.0 (build 37) pro App Store zůstává beze změny.
+
+- **Street knowledge v Upravit:** ťukni na ABD nebo video part, uprav ho a smaž, i u veřejného spotu. Na kartě mají moje zápisy tužku.
+- **Vybraný pin:** ťukni na spot, pin otevřené karty je větší a navrch, po zavření karty se vrátí.
+- **Import:** importuj svoji mapu, vrstvy Rails, Ledges, Transitions mají sedět na typ, ostatní "Podle jména".
+- **Galerie při přidání z fotek:** první otázka na přístup k fotkám, pak "Pokračovat, kde jsi skončil?" a posun na poslední přidanou fotku. Rychlost scrollu s 5000+ fotkami. Bez přístupu systémový výběr.
+- **Přidat fotky na kartě:** nahoře fotky vyfocené u spotu, pod nimi celá galerie, kontrola fotek jako v Upravit.
 
 ### Co testovat (build 36)
 Schéma se od buildu 35 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-08). Info.plist a entitlements beze změny. Build jde do skupiny Spotr Beta k beta review.
