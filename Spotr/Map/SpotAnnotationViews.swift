@@ -6,10 +6,17 @@ final class SpotAnnotationView: MKAnnotationView {
     static let reuseID = "spot"
     static let clusterID = "spots"
 
+    /// Obal tecky, ikonky a stitku: zvetsuje se u vybraneho spotu (otevrena karta, od 1.0.1).
+    /// Zvetseni je na obalu, ne na celem pinu: `transform` pinu pouziva doskoceni a `frame` pinu se meni.
+    private let content = UIView()
     private let dot = UIView()
     private let icon = UIImageView()
     /// Stitek Novy / Top vpravo nahore u ikonky.
     private let badgeView = UIImageView()
+    /// Spot je vybrany (otevrena karta): pin je o kousek vetsi a navrch.
+    private(set) var isPicked = false
+    /// O kolik se vybrany spot zvetsi.
+    static let pickedScale: CGFloat = 1.3
     private(set) var level: MapZoomLevel = .mid
     /// Ukazuje se ikonka (jinak tecka).
     private(set) var showsIcon = false
@@ -35,12 +42,13 @@ final class SpotAnnotationView: MKAnnotationView {
         dot.layer.shadowOffset = CGSize(width: 0, height: 2)
         // Stin s pevnym tvarem: bez nej ho system u kazde tecky dopocitava pri kazdem snimku.
         dot.layer.shadowPath = UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: Self.dotSize, height: Self.dotSize)).cgPath
-        addSubview(dot)
+        addSubview(content)
+        content.addSubview(dot)
 
         icon.contentMode = .scaleAspectFit
-        addSubview(icon)
+        content.addSubview(icon)
         badgeView.contentMode = .center
-        addSubview(badgeView)
+        content.addSubview(badgeView)
         isAccessibilityElement = true
     }
 
@@ -73,7 +81,8 @@ final class SpotAnnotationView: MKAnnotationView {
             icon.isHidden = false
             icon.image = PinImages.icon(for: spot.type)
             frame.size = Self.pinSize
-            icon.frame = bounds
+            layoutContent(anchor: CGPoint(x: 0.5, y: Self.pinTipY / Self.pinSize.height))
+            icon.frame = content.bounds
             badgeView.image = PinImages.badge(spot.badge)
             badgeView.isHidden = badgeView.image == nil
             badgeView.frame = CGRect(x: bounds.width - 16, y: -4, width: 20, height: 20)
@@ -87,6 +96,7 @@ final class SpotAnnotationView: MKAnnotationView {
             dot.backgroundColor = spot.type.category.uiColor
             let side = level == .far ? Self.farCollisionSize : Self.dotSize
             frame.size = CGSize(width: side, height: side)
+            layoutContent(anchor: CGPoint(x: 0.5, y: 0.5))
             dot.frame = CGRect(
                 x: (side - Self.dotSize) / 2, y: (side - Self.dotSize) / 2,
                 width: Self.dotSize, height: Self.dotSize
@@ -97,7 +107,43 @@ final class SpotAnnotationView: MKAnnotationView {
         // Spoty nize na obrazovce (jizneji) prekryvaji ty vys, jako v nahledu. Nove a Top jsou navrch vsech.
         // Rozsah zPriority je 0 az 1000.
         let base = 300 - spot.coordinate.latitude
-        zPriority = MKAnnotationViewZPriority(rawValue: Float(base + (spot.badge.isHighlight ? 400 : 0)))
+        zPriority = isPicked ? .max : MKAnnotationViewZPriority(rawValue: Float(base + (spot.badge.isHighlight ? 400 : 0)))
+    }
+
+    /// Obal pres cely pin. Zvetsuje se kolem hrotu ikonky (spot zustane na miste), u tecky kolem stredu.
+    private func layoutContent(anchor: CGPoint) {
+        let scale = content.transform
+        content.transform = .identity
+        content.layer.anchorPoint = anchor
+        content.bounds = CGRect(origin: .zero, size: bounds.size)
+        content.center = CGPoint(x: bounds.width * anchor.x, y: bounds.height * anchor.y)
+        content.transform = scale
+    }
+
+    /// Vybrany spot (otevrena karta): lehce zvetsit s kratkou animaci, po zavreni karty zpet.
+    func setPicked(_ picked: Bool, animated: Bool) {
+        guard picked != isPicked else { return }
+        isPicked = picked
+        if let spot = annotation as? SpotAnnotation {
+            let base = 300 - spot.coordinate.latitude
+            zPriority = picked ? .max : MKAnnotationViewZPriority(rawValue: Float(base + (spot.badge.isHighlight ? 400 : 0)))
+        }
+        let target = picked ? CGAffineTransform(scaleX: Self.pickedScale, y: Self.pickedScale) : .identity
+        guard animated, !UIAccessibility.isReduceMotionEnabled else {
+            content.transform = target
+            return
+        }
+        UIView.animate(withDuration: 0.32, delay: 0, usingSpringWithDamping: 0.62, initialSpringVelocity: 0.6,
+                       options: [.allowUserInteraction, .beginFromCurrentState]) {
+            self.content.transform = target
+        }
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        isPicked = false
+        content.layer.removeAllAnimations()
+        content.transform = .identity
     }
 }
 

@@ -121,4 +121,32 @@ final class MapPerformanceTests: XCTestCase {
         let ratings: [(UUID, Int)] = [(top, 5), (top, 5), (top, 4), (few, 5), (few, 5), (low, 3), (low, 4), (low, 4)]
         XCTAssertEqual(MapPins.topIDs(ratings), [top])
     }
+
+    // MARK: Vybrany spot (od 1.0.1)
+
+    func testSelectionNotifiesOnlyOnChange() {
+        let selection = MapSelection()
+        var calls: [UUID?] = []
+        selection.onChange = { calls.append($0) }
+        let a = UUID(), b = UUID()
+        selection.spotID = a
+        selection.spotID = a
+        selection.spotID = b
+        selection.spotID = nil
+        XCTAssertEqual(calls, [a, b, nil])
+    }
+
+    func testPickedPinGrowsAndShrinks() {
+        let view = SpotAnnotationView(annotation: SpotAnnotation(pin()), reuseIdentifier: SpotAnnotationView.reuseID)
+        view.configure(level: .close, showsIcon: true)
+        let size = view.frame.size
+        view.setPicked(true, animated: false)
+        XCTAssertTrue(view.isPicked)
+        XCTAssertEqual(view.zPriority, .max)
+        // Pin sam velikost nemeni (MapKit podle ni pocita srazky), zvetsuje se jen obsah.
+        view.configure(level: .close, showsIcon: true)
+        XCTAssertEqual(view.frame.size, size)
+        view.prepareForReuse()
+        XCTAssertFalse(view.isPicked)
+    }
 }

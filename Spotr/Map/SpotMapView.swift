@@ -58,6 +58,11 @@ struct SpotMapView: UIViewRepresentable {
         MapCameraState.shared.perform = { [weak coordinator = context.coordinator] command in
             coordinator?.perform(command)
         }
+        // Vybrany spot (otevrena karta) se zvetsi primo na pinu, bez prepoctu pinu (od 1.0.1).
+        context.coordinator.pickedID = MapSelection.shared.spotID
+        MapSelection.shared.onChange = { [weak coordinator = context.coordinator] id in
+            coordinator?.pick(id)
+        }
 
         map.register(SpotAnnotationView.self, forAnnotationViewWithReuseIdentifier: SpotAnnotationView.reuseID)
         map.register(SpotClusterView.self, forAnnotationViewWithReuseIdentifier: SpotClusterView.reuseID)
@@ -103,6 +108,8 @@ struct SpotMapView: UIViewRepresentable {
         /// Barevna vyskova vrstva (jen u vyskove mapy).
         let elevation = ElevationController()
         var level: MapZoomLevel = .far
+        /// Vybrany spot (otevrena karta): jeho pin je o kousek vetsi (`SpotAnnotationView.setPicked`).
+        var pickedID: UUID?
         /// Mapa uz ma velikost (po prvnim rozvrzeni). Do te doby se piny jen pamatuji.
         private var hasSize = false
         private var waitingPins: [SpotPin]?
@@ -378,10 +385,24 @@ struct SpotMapView: UIViewRepresentable {
             }
             guard annotation is SpotAnnotation else { return nil }
             let view = map.dequeueReusableAnnotationView(withIdentifier: SpotAnnotationView.reuseID, for: annotation)
-            if let spot = annotation as? SpotAnnotation {
-                (view as? SpotAnnotationView)?.configure(level: level, showsIcon: showsIcon(spot))
+            if let spot = annotation as? SpotAnnotation, let view = view as? SpotAnnotationView {
+                view.setPicked(spot.id == pickedID, animated: false)
+                view.configure(level: level, showsIcon: showsIcon(spot))
             }
             return view
+        }
+
+        /// Novy vybrany spot: stary pin zpet, novy zvetsit. Jen dva piny, nic se neprepocitava.
+        func pick(_ id: UUID?) {
+            guard id != pickedID else { return }
+            let old = pickedID
+            pickedID = id
+            guard let map else { return }
+            for (spotID, picked) in [(old, false), (id, true)] {
+                guard let spotID, let annotation = annotations[spotID],
+                      let view = map.view(for: annotation) as? SpotAnnotationView else { continue }
+                view.setPicked(picked, animated: true)
+            }
         }
 
         /// Pin pri objeveni "doskoci" na mapu.
@@ -442,6 +463,17 @@ struct SpotMapView: UIViewRepresentable {
             }
             return ids
         }
+    }
+}
+
+/// Ktery spot ma otevrenou kartu. Hlavni obrazovka ho sem jen zapise a mapa zvetsi jeho pin.
+/// Schvalne ne SwiftUI stav: zmena nesmi prekreslit `SpotMapLayer` ani prepocitat piny (vykon s tisici spotu).
+@MainActor
+final class MapSelection {
+    static let shared = MapSelection()
+    var onChange: ((UUID?) -> Void)?
+    var spotID: UUID? {
+        didSet { if spotID != oldValue { onChange?(spotID) } }
     }
 }
 

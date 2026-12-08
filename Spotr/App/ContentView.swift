@@ -147,6 +147,8 @@ struct ContentView: View {
         )
         .equatable()
         .ignoresSafeArea()
+        // Vybrany spot: mapa zvetsi jeho pin sama, bez prekresleni pinu (od 1.0.1).
+        .onChange(of: selectedID, initial: true) { _, id in MapSelection.shared.spotID = id }
         // Legenda barev a hlaska komunity vlevo dole, nad logem Apple Map a odkazem Licence.
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
@@ -447,6 +449,17 @@ struct ContentView: View {
         if let i = args.firstIndex(of: "-tapSpotNamed"), i + 1 < args.count {
             let name = args[i + 1]
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { MapCameraState.shared.perform(.demoSelect(name)) }
+        }
+        // `-pickSpotNamed <text>`: po 4 s zvetsi pin spotu jako pri otevrene karte, ale bez karty (na screenshot, od 1.0.1).
+        // S `-pickToggle` se pin kazde 2 s vrati a znovu zvetsi (na video animace).
+        if let i = args.firstIndex(of: "-pickSpotNamed"), i + 1 < args.count {
+            let id = spots.first { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }?.id
+            let rounds = args.contains("-pickToggle") ? 6 : 1
+            for round in 0..<rounds {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4 + Double(round) * 2) {
+                    MapSelection.shared.spotID = round % 2 == 0 ? id : nil
+                }
+            }
         }
         // `-demoZoomToggle`: mapa se sama priblizi ze shluku na tecky (4 s), oddali zpet (9 s) a znovu priblizi (14 s).
         if args.contains("-demoZoomToggle") {
