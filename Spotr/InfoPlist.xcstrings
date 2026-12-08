@@ -92,13 +92,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jen když po importu ťukneš na Spárovat: Spotr najde tvoje fotky vyfocené u tvých spotů a ty vybereš, které přidat. Poloha fotek se porovnává jen v tomhle iPhonu a nikam se neukládá ani neposílá."
+            "value" : "Jen když ve Spotru vybíráš fotky: galerie se otevře, kde jsi skončil, u spotu ukáže napřed fotky z místa a po importu najde fotky vyfocené u tvých spotů. Které přidat, vybereš sám. Poloha fotek se porovnává jen v tomhle iPhonu a nikam se neukládá ani neposílá."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only when you tap Pair after an import: Spotr finds your photos taken near your spots, and you pick which ones to add. Photo locations are compared only on this iPhone and never saved or sent."
+            "value" : "Only when you choose photos in Spotr: the gallery opens where you left off, shows photos taken at a spot first, and after an import finds your photos taken near your spots. You pick which photos to add. Photo locations are compared only on this iPhone and never saved or sent."
           }
         }
       }

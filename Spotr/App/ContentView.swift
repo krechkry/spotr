@@ -307,16 +307,19 @@ struct ContentView: View {
             .presentationCornerRadius(28)
             .presentationDragIndicator(.visible)
         }
-        // Systemovy vyber fotek: appka nepotrebuje pristup ke galerii. `.current` = original bez prevodu,
-        // aby zustala poloha v EXIF. Jde vybrat i vic fotek (cele album spotu).
-        .photosPicker(
-            isPresented: $isPickingPhoto,
-            selection: $pickedItems,
-            maxSelectionCount: 100,
-            selectionBehavior: .ordered,
-            matching: .images,
-            preferredItemEncoding: .current
-        )
+        // Vyber fotek (od 1.0.1): vlastni galerie, ktera si pamatuje, kde jezdec skoncil (`GalleryPicker`).
+        // Bez pristupu ke galerii systemovy vyber jako driv (`pickedItems`). Jde vybrat i vic fotek (cele album spotu).
+        .galleryPicker(isPresented: $isPickingPhoto, maxCount: 100, systemSelection: $pickedItems) { ids in
+            isLoadingPhoto = true
+            Task {
+                var photos: [NewSpotPhoto] = []
+                for id in ids {
+                    if let photo = await GalleryExport.newSpotPhoto(id) { photos.append(photo) }
+                }
+                isLoadingPhoto = false
+                receive(photos)
+            }
+        }
         .onChange(of: pickedItems) { _, items in
             guard !items.isEmpty else { return }
             pickedItems = []
@@ -449,6 +452,14 @@ struct ContentView: View {
         if let i = args.firstIndex(of: "-tapSpotNamed"), i + 1 < args.count {
             let name = args[i + 1]
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { MapCameraState.shared.perform(.demoSelect(name)) }
+        }
+        // `-galleryResumeDaysAgo <dny>`: vyber fotek si "pamatuje" posledni pridanou fotku z doby pred tolika dny
+        // (otazka Pokracovat, kde jsi skoncil?). `-galleryOpen` rovnou otevre vyber fotek pro novy spot (od 1.0.1).
+        if let i = args.firstIndex(of: "-galleryResumeDaysAgo"), i + 1 < args.count, let days = Double(args[i + 1]) {
+            UserDefaults.standard.set(Date().addingTimeInterval(-days * 86_400), forKey: GalleryResume.key)
+        }
+        if args.contains("-galleryOpen") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { isPickingPhoto = true }
         }
         // `-pickSpotNamed <text>`: po 4 s zvetsi pin spotu jako pri otevrene karte, ale bez karty (na screenshot, od 1.0.1).
         // S `-pickToggle` se pin kazde 2 s vrati a znovu zvetsi (na video animace).

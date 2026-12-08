@@ -12470,6 +12470,216 @@
           }
         }
       }
+    },
+    "Choose photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyber fotky"
+          }
+        }
+      }
+    },
+    "Add (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat (%lld)"
+          }
+        }
+      }
+    },
+    "Pick up where you left off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračuj, kde jsi skončil"
+          }
+        }
+      }
+    },
+    "Photos from this spot first" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napřed fotky z tohohle spotu"
+          }
+        }
+      }
+    },
+    "With access to your photos, Spotr opens the gallery at the last photo you added, so you don't have to scroll through thousands of photos again. It also shows photos taken at a spot first." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S přístupem k fotkám otevře Spotr galerii u poslední přidané fotky, takže už nemusíš znovu scrollovat tisíci fotek. U spotu taky ukáže napřed fotky vyfocené na místě."
+          }
+        }
+      }
+    },
+    "With access to your photos, Spotr shows the photos you took at this spot first. It also opens the gallery at the last photo you added." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S přístupem k fotkám ukáže Spotr napřed fotky, které jsi vyfotil na tomhle spotu. Galerii taky otevře u poslední přidané fotky."
+          }
+        }
+      }
+    },
+    "Photos and their location stay on this iPhone. Spotr only saves the photos you pick, without location." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky i jejich poloha zůstávají v tomhle iPhonu. Spotr si uloží jen fotky, které vybereš, a to bez polohy."
+          }
+        }
+      }
+    },
+    "Allow access to photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit přístup k fotkám"
+          }
+        }
+      }
+    },
+    "Not now, use the system picker" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ne, použít systémový výběr"
+          }
+        }
+      }
+    },
+    "Continue where you left off, %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračovat, kde jsi skončil, %@"
+          }
+        }
+      }
+    },
+    "All photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všechny fotky"
+          }
+        }
+      }
+    },
+    "No photos in the gallery." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V galerii nejsou žádné fotky."
+          }
+        }
+      }
+    },
+    "Continue where you left off?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračovat, kde jsi skončil?"
+          }
+        }
+      }
+    },
+    "Start from the newest" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od nejnovějších"
+          }
+        }
+      }
+    },
+    "The last photo you added is from %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední přidaná fotka je z %@."
+          }
+        }
+      }
+    },
+    "Spotr only sees the photos you allowed." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr vidí jen fotky, které jsi povolil."
+          }
+        }
+      }
+    },
+    "Choose more" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat další"
+          }
+        }
+      }
+    },
+    "Taken at this spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyfoceno na tomhle spotu"
+          }
+        }
+      }
+    },
+    "Looking for photos taken here..." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledám fotky vyfocené tady..."
+          }
+        }
+      }
+    },
+    "No photos with location from this spot. Pick from all photos below." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné fotky s polohou z tohohle spotu. Vyber ze všech fotek níž."
+          }
+        }
+      }
+    },
+    "Last added" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naposledy"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
