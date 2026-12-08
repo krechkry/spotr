@@ -191,6 +191,14 @@ struct SpotCard: View {
             try? await Task.sleep(for: .seconds(1.5))
             pickPhotos()
         }
+        // `-cardViewer [n]`: po 2 s otevre n-tou fotku nebo video pres celou obrazovku (od verze 1.1).
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-cardViewer") else { return }
+            try? await Task.sleep(for: .seconds(2))
+            let index = i + 1 < args.count ? Int(args[i + 1]) ?? 0 : 0
+            if photos.indices.contains(index) { viewer = ViewerRequest(index: index) }
+        }
         #endif
     }
 
@@ -279,6 +287,9 @@ struct SpotCard: View {
                             if VideoRules.isVideo(id) {
                                 SpotVideo(id: id, shown: spot.photoShown(id), isActive: index == photoIndex)
                             }
+                        }
+                        .overlay(alignment: .bottomLeading) {
+                            if VideoRules.isVideo(id) { VideoBadge().padding(10) }
                         }
                         .contentShape(Rectangle())
                         .onTapGesture { viewer = ViewerRequest(index: index) }

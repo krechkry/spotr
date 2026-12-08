@@ -115,7 +115,7 @@ struct GalleryPicker: View {
                 case .systemPicker: Color.clear.onAppear(perform: onSystemPicker)
                 }
             }
-            .navigationTitle(near == nil ? "Choose photos" : "Add photos")
+            .navigationTitle(near != nil ? "Add photos and videos" : maxVideos > 0 ? "Choose photos and videos" : "Choose photos")
             .navigationBarTitleDisplayMode(.inline)
             // Orez delsich videi na 8 s, jedno po druhem (`VideoTrimView`).
             .navigationDestination(for: String.self) { assetID in

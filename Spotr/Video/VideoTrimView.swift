@@ -61,7 +61,22 @@ struct VideoTrimView: View {
                 .disabled(asset == nil)
             }
         }
-        .task(id: assetID) { await load() }
+        .task(id: assetID) {
+            await load()
+            #if DEBUG
+            // `-trimAutoDone [s]`: po 3 s posune ramecek na tolik sekund a sam potvrdi (zkouseni v simulatoru).
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-trimAutoDone") {
+                let wanted = i + 1 < args.count ? Double(args[i + 1]) ?? 0 : 0
+                try? await Task.sleep(for: .seconds(1.5))
+                start = VideoRules.clampStart(wanted, duration: duration)
+                loop.play(window: VideoRules.window(start: start, duration: duration))
+                try? await Task.sleep(for: .seconds(2.5))
+                loop.stop()
+                onDone(start)
+            }
+            #endif
+        }
         .onDisappear { loop.stop() }
     }
 

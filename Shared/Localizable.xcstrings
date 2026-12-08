@@ -12680,6 +12680,186 @@
           }
         }
       }
+    },
+    "Couldn't load the video." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video se nepodařilo načíst."
+          }
+        }
+      }
+    },
+    "%@ to %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ až %2$@"
+          }
+        }
+      }
+    },
+    "Drag the frame to choose up to %lld seconds. Videos go without sound." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posuň rámeček a vyber až %lld sekund. Videa jsou bez zvuku."
+          }
+        }
+      }
+    },
+    "Choose %lld seconds" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyber %lld sekund"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další"
+          }
+        }
+      }
+    },
+    "Part of the video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úsek videa"
+          }
+        }
+      }
+    },
+    "Video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        }
+      }
+    },
+    "Spot video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video ze spotu"
+          }
+        }
+      }
+    },
+    "Video, %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video, %@"
+          }
+        }
+      }
+    },
+    "Up to %lld videos per spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejvýš %lld videa na spot"
+          }
+        }
+      }
+    },
+    "Spot videos are short, up to %lld seconds, without sound. To add another one, remove a video in Edit." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videa ze spotu jsou krátká, nejvýš %lld sekund a bez zvuku. Když chceš přidat další, odeber nějaké video v Upravit."
+          }
+        }
+      }
+    },
+    "The first photo is the cover. Hold a photo and drag it to change the order. Photos stay on your phone and their location is never saved. Up to %lld videos, %lld seconds each, without sound." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První fotka je titulní. Pořadí změníš, když fotku podržíš a posuneš. Fotky zůstávají jen v telefonu, poloha z nich se neukládá. Nejvýš %1$lld videa, každé %2$lld sekund, bez zvuku."
+          }
+        }
+      }
+    },
+    "The first photo is the cover. Photos stay on your phone and their location is never saved. Up to %lld videos, %lld seconds each, without sound." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První fotka je titulní. Fotky zůstávají jen v telefonu, poloha z nich se neukládá. Nejvýš %1$lld videa, každé %2$lld sekund, bez zvuku."
+          }
+        }
+      }
+    },
+    "This spot already has 2 videos. Remove one in Edit first." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle spot už má 2 videa. Napřed jedno odeber v Upravit."
+          }
+        }
+      }
+    },
+    "This spot already has 2 videos." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle spot už má 2 videa."
+          }
+        }
+      }
+    },
+    "This video" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle video"
+          }
+        }
+      }
+    },
+    "Add photos and videos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat fotky a videa"
+          }
+        }
+      }
+    },
+    "Choose photos and videos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyber fotky a videa"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

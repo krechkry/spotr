@@ -494,6 +494,8 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
+        // `-demoVideos`: ukazkova videa u prvniho mojeho spotu, u Letne a u zverejneneho spotu (od verze 1.1).
+        if args.contains("-demoVideos") { Task { await DemoVideoMaker.attachDemo(in: context) } }
         // `-demoNotifications`: ukazkova upozorneni (hodnoceni, fotka ke schvaleni, crew...), `-openNotifications` otevre seznam.
         if args.contains("-demoNotifications") {
             let allSpots = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
