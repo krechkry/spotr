@@ -20,7 +20,7 @@ Všechno v prohlížeči na [appstoreconnect.apple.com](https://appstoreconnect.
 6. [ ] **Zkontroluj** (vyplnil Claude, změnit jde kdykoli před odesláním):
    - **App Information:** kategorie **Sports**, druhá **Navigation**. Content Rights: appka ukazuje obsah třetích stran (obsah od jezdců, data OpenStreetMap) a práva k němu máme. Věk: dotazník vyplněný (všechno Ne / None, jen **User-Generated Content: Yes**), výsledné hodnocení ukáže App Store Connect.
    - **Pricing and Availability:** **Free**, **175 zemí, všechny kromě pevninské Číny** (Čína chce pro appky zvláštní licenci ICP, bez ní by Apple appku vrátil). Nové země automaticky ano.
-   - **Verze 1.0:** screenshoty 6,9" anglicky a česky (9 kusů v pořadí: 1 mapa, 2 karta spotu, 3 filtr, 4 menu s levelem, 5 víc spotů z fotek najednou (8 fotek = 6 spotů), 6 import celé mapy (vymyšlená KML mapa s 27 spoty), 7 street knowledge, 8 3D satelit, 9 přidání spotu s Je to skatepark?; pořadí podle Krystofa 2026-12-08, 5 a 6 přidané na jeho přání, ať je vidět rychlé přidávání z fotek a map, soubory v `assets/store` očíslované stejně. Karta spotu (jen en-GB) a 3D satelit (en-GB i cs) jsou od 2026-12-08 Krystofovy screenshoty z telefonu u Výstaviště: zvětšené na 1320 × 2868, horní lišta ze simulátoru (09:41, plná baterka, bez Dynamic Islandu), na kartě neutrální anglický popis místo původního, vymyšlená přezdívka Kuba místo skutečné, ABD Ride down místo českého názvu a rozmazaní lidé na fotce. Česká karta je zatím ze simulátoru. Původní screenshoty ze simulátoru jsou v `assets/store/2026-12-08/_puvodni-simulator`), popis, promo text, klíčová slova, Support URL, Marketing URL, Copyright **2026 Kryštof Krechler**.
+   - **Verze 1.0:** screenshoty 6,9" ve stylu v3 (schválil Krystof 2026-12-08: lomená bílá, velký černý nadpis s červeným koncem, telefon s modrým obrysem, bez podtržení), 10 kusů pro en-GB, en-US (anglické) a cs (české): 1 mapa (FIND WHERE TO RIDE.), 2 karta (EVERY SPOT. EVERY DETAIL.), 3 víc spotů z fotek (IMPORT ALL YOUR SPOTS WITH ONE CLICK.), 4 oslava moderátora (COMMUNITY MODERATED.), 5 filtr, 6 menu s levelem, 7 import mapy, 8 street knowledge, 9 3D, 10 Je to skatepark?. Hotové obrázky v `assets/store/2026-12-08-v3/en` a `/cs`, zdrojové screenshoty v `assets/store/2026-12-08/`, hlavička 1200 × 630 pro web a sociální sítě `assets/store/hlavicka-1200x630.png`. Popis, promo text, klíčová slova, Support URL, Marketing URL, Copyright **2026 Kryštof Krechler**. Jazyky: English (UK) hlavní, English (U.S.) a čeština.
    - **Version Release:** nastavené **Manually release this version** (po schválení nic nevyjde samo, vydáš tlačítkem). Kdo chce hned po schválení, přepne na **Automatically release this version**.
 7. [ ] **Add for Review** (vpravo nahoře na stránce verze) > zkontrolovat souhrn > **Submit to App Review**. Apple obvykle odpoví do 1 až 2 dnů (mail a stav v App Store Connect).
 8. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**. Do pár hodin je Spotr v App Storu. Napiš Claudovi, doplní odkaz do App Storu na stránku Spotru.
@@ -42,23 +42,23 @@ What to Test (build 37, nastavené u buildu 37 přes API 2026-12-08):
 > Spotr 1.0, the version that goes to the App Store. Same as build 36 (faster map, cluster bubbles right after launch), now numbered 1.0. Please give it one last full run: add a spot from a photo, browse and rate community spots, report a spot with Also block this rider, lists and crews. If something breaks or feels off, send a screenshot and a few words through TestFlight.
 
 ### Texty pro verzi 1.0
-Description (en-GB):
+Description (en-GB, upravil Krystof v App Store Connect 2026-12-08, en-US stejně, jen color místo colour):
 
 > Spotr is a free community map of street spots for BMX, skate, scoot and inline riders. Find where to ride, save your own spots and share them with your crew or with everyone.
 >
 > FIND SPOTS
 > • Rails, ledges, stairs, gaps, banks, wallrides and more, each with its own icon and colour
 > • Skateparks and pumptracks next to street spots
-> • Filter by type, park or street, public or only yours
+> • Filter by type of spot, public or only yours
 > • Satellite, 3D and an elevation map that shows hills
 > • Look Around and Street View to check a spot before you go
 > • Directions in Apple Maps or Google Maps
 >
-> SAVE A SPOT IN SECONDS
-> • Pick a photo: Spotr reads the location from it, you just fine-tune the pin
-> • Share > Spotr straight from Photos, a whole album at once
+> ADD A SPOT IN SECONDS
+> • Pick a photo in gallery: Spotr reads the location from it, you just fine-tune the pin
+> • Share > Spotr straight from Photos, even a whole album at once
 > • Import your Google My Maps map or KML, KMZ, GPX, GeoJSON and CSV files
-> • "Is it a skatepark?" fills in the name, surface and opening hours
+> • When the app recognizes a skatepark it asks "Is it a skatepark?" and fills in the name, surface and opening hours
 >
 > RIDE WITH YOUR CREW
 > • Lists and crews synced through iCloud, one invite for the whole crew
@@ -66,33 +66,33 @@ Description (en-GB):
 >
 > A COMMUNITY THAT LOOKS AFTER ITSELF
 > • Add photos to any spot, update its status (still there, skatestopped, demolished) and rate it
-> • Points, levels and achievements for what you share. From level 21 you help moderate new spots
-> • Report and block, faces are blurred in public photos and a photo check keeps out what isn't a spot
+> • Points, levels and achievements for what you share.
+> • Faces are blurred in public photos and a photo check keeps out what isn't a spot
 >
 > PRIVATE BY DESIGN
 > • No account to create: Spotr uses your iCloud
 > • Your location is never saved or shared. Public spots show the spot, never the rider
-> • No ads, no tracking, no subscription, no locked features. Spot data belongs to the community
+> • No ads, no tracking, no subscription, no locked features. Spot data belongs to the community.
 >
 > Spotr is made by a rider and filmmaker from Prague. Non-commercial and open source (GPLv3).
 
-Popis (cs):
+Popis (cs, překlad Krystofovy en-GB verze, 2026-12-08):
 
 > Spotr je komunitní mapa street spotů pro BMX, skate, scoot a inline, zdarma. Najdi, kde se jezdí, ulož si svoje spoty a sdílej je s crew nebo se všemi.
 >
 > NAJDI SPOTY
 > • Raily, bedny, schody, gapy, banky, wallridy a další, každý typ s vlastní ikonkou a barvou
 > • Skateparky a pumptracky vedle street spotů
-> • Filtr podle typu, parku nebo streetu, veřejné nebo jen tvoje
+> • Filtr podle typu spotu, veřejné nebo jen tvoje
 > • Satelit, 3D a výšková mapa, která ukáže kopce
 > • Look Around a Street View, ať víš, jak spot vypadá, než vyrazíš
 > • Navigace v Apple Mapách nebo Google Mapách
 >
-> SPOT ULOŽÍŠ ZA PÁR VTEŘIN
-> • Vyber fotku: Spotr z ní vezme polohu, ty jen doladíš pin
-> • Sdílet > Spotr přímo z Fotek, i celé album najednou
+> PŘIDEJ SPOT ZA PÁR VTEŘIN
+> • Vyber fotku z galerie: Spotr z ní vezme polohu, ty jen doladíš pin
+> • Sdílet > Spotr přímo z Fotek, klidně i celé album najednou
 > • Import tvojí mapy z Google My Maps nebo souborů KML, KMZ, GPX, GeoJSON a CSV
-> • "Je to skatepark?" doplní název, povrch a otevírací dobu
+> • Když appka pozná skatepark, zeptá se "Je to skatepark?" a doplní název, povrch a otevírací dobu
 >
 > JEZDI S CREW
 > • Seznamy a crew přes iCloud, jedna pozvánka pro celou crew
@@ -100,25 +100,25 @@ Popis (cs):
 >
 > KOMUNITA, KTERÁ SI SAMA HLÍDÁ POŘÁDEK
 > • Přidej fotky k jakémukoli spotu, změň jeho stav (stojí, zmetalovaný, zbouraný) a ohodnoť ho
-> • Body, levely a úspěchy za to, co sdílíš. Od LVL 21 pomáháš schvalovat nové spoty
-> • Nahlášení a blokování, rozmazané obličeje ve veřejných fotkách a kontrola fotek, která pustí jen spoty
+> • Body, levely a úspěchy za to, co sdílíš.
+> • Obličeje ve veřejných fotkách se rozmažou a kontrola fotek pustí jen to, co je spot
 >
 > SOUKROMÍ NA PRVNÍM MÍSTĚ
 > • Žádný účet navíc: Spotr používá tvůj iCloud
 > • Tvoje poloha se nikdy neukládá ani nesdílí. Veřejný je spot, nikdy jezdec
-> • Žádné reklamy, sledování, předplatné ani zamčené funkce. Data o spotech patří komunitě
+> • Žádné reklamy, sledování, předplatné ani zamčené funkce. Data o spotech patří komunitě.
 >
 > Spotr dělá jezdec a filmař z Prahy. Nekomerčně a s otevřeným kódem (GPLv3).
 
-Promotional Text (en-GB, nejvíc 170 znaků, jde měnit kdykoli bez nové verze):
+Promotional Text (en-GB a en-US, nejvíc 170 znaků, jde měnit kdykoli bez nové verze):
 
-> Find where to ride. Street spots, skateparks and pumptracks on one map, shared by riders like you. Free, no ads, non-commercial.
+> Find where to ride. Street spots, skateparks and pumptracks on one map, shared by riders like you. Free, no ads, non-commercial. By riders for riders.
 
 Promo text (cs):
 
-> Najdi, kde se jezdí. Street spoty, skateparky a pumptracky na jedné mapě, sdílené jezdci jako ty. Zdarma, bez reklam, nekomerčně.
+> Najdi, kde se jezdí. Street spoty, skateparky a pumptracky na jedné mapě, sdílené jezdci jako ty. Zdarma, bez reklam, nekomerčně. Od jezdců pro jezdce.
 
-Keywords (en-GB, nejvíc 100 znaků, slova z jména a podtitulu se neopakují):
+Keywords (en-GB a en-US, nejvíc 100 znaků, slova z jména a podtitulu se neopakují):
 
 > skatepark,skateboard,scooter,inline,street,map,pumptrack,rail,ledge,stairs,gap,diy,crew,freestyle
 
