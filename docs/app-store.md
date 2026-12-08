@@ -38,6 +38,14 @@ Přes API nejde, proto je to v checklistu: App Privacy, kontakt pro App Review (
 - CloudKit: schéma v Production je stejné jako v Development a obsahuje všechno z `Config/CloudKitSchema.ckdb` (ověřeno `cktool export-schema` 2026-12-08). Build z TestFlightu a App Storu mluví s produkčním prostředím (`iCloudContainerEnvironment = Production` v `Config/ExportOptions.plist`).
 - Audit (2026-12-08): v Release buildu nejsou Debug argumenty ani ukázková data (ověřeno v binárce), privacy manifest doplněný o datum souboru (C617.1, mezipaměť výškových dlaždic), zásady soukromí v angličtině opravené (veřejné spoty jako výchozí, import, kontrola fotek, rozmazání obličejů, smazání dat), licence dat výšek a OpenStreetMap v `THIRD_PARTY_NOTICES.md`, stránka podpory bez "v betě".
 
+What to Test (build 39, verze 1.1, nastavené u buildu 39 přes API 2026-12-08, en-GB):
+
+> Spotr 1.1: short videos from spots. Please try: pick a video in the gallery (+ > From photos, Edit > Add, Add photos on a spot). Longer than 8 s: move the yellow frame to trim. A video with location places the pin there. On the card it plays silently on a loop and doesn't stop your music, tap for full screen. Max 2 videos per spot. Try it in a crew on a second phone, publish a spot with a video (faces get blurred), and report a video. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 39, cs):
+
+> Spotr 1.1: krátká videa ze spotu. Vyzkoušej: vyber video v galerii (+ > Z fotky, Upravit > Přidat, Přidat fotky u spotu). Delší než 8 s: posuň žlutý rámeček a ořízni. Video s polohou dá pin na místo videa. Na kartě hraje potichu dokola a nezastaví hudbu, ťuknutí přes celou obrazovku. Nejvýš 2 videa na spot. Zkus i crew na druhém telefonu, zveřejnění spotu s videem (obličeje se rozmažou) a nahlášení videa. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
 What to Test (build 38, verze 1.0.1, nastavené u buildu 38 přes API 2026-12-08):
 
 > Spotr 1.0.1. Please try: edit and delete an ABD or video part in Edit (also at a community spot). Tap a spot: its pin gets bigger while the card is open. Import a map: each layer gets a type from its name (Rails = rail), or "By name". Add spots from photos: Spotr's own gallery asks "Continue where you left off?". Add photos on a spot shows photos taken right there first. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -163,7 +171,7 @@ App Review Information > Notes (en-GB, vyplněné přes API):
 > - Menu > About Spotr: tapping the version 7 times rechecks the CloudKit Moderator role. It only matters for moderators and does nothing for other users.
 
 ## Verze 1.1: schéma (videa)
-Verze 1.1 (větev `v1.1`) posílá u typů **Photo** (můj iCloud a crew) a **PublicPhoto** (komunita) nové pole **video** (typ Asset). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-08). **Před prvním buildem 1.1 do TestFlightu** ho nasaď do produkce. Bez nasazení by se fotky s videem neuložily do iCloudu ani do komunity (verze 1.0.x nic nepoužívá, nasazení jim nevadí).
+Verze 1.1 (větev `v1.1`) posílá u typů **Photo** (můj iCloud a crew) a **PublicPhoto** (komunita) nové pole **video** (typ Asset). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-08). **Před prvním buildem 1.1 do TestFlightu** ho nasaď do produkce. Hotovo: nasazeno do produkce 2026-12-08 (Krystof), ověřeno `cktool export-schema`, první build 1.1 je build 39. Bez nasazení by se fotky s videem neuložily do iCloudu ani do komunity (verze 1.0.x nic nepoužívá, nasazení jim nevadí).
 
 1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
 2. Dlaždice **CloudKit Database**.
@@ -581,6 +589,11 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (build 39, verze 1.1)
+Schéma: pole `video` u Photo a PublicPhoto je v produkci (Deploy Schema Changes udělal Krystof 2026-12-08), Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-08). Build je z větve `v1.1`, jde do skupiny Spotr Beta k beta review. Verze 1.0.1 (build 38) v App Store Connect zůstává beze změny.
+
+Co přesně zkoušet: [Co testovat (verze 1.1, videa)](#co-testovat-verze-11-videa).
 
 ### Co testovat (build 38, verze 1.0.1)
 Schéma se od buildu 37 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-08). Build jde do skupiny Spotr Beta k beta review. Verze 1.0 (build 37) pro App Store zůstává beze změny.
