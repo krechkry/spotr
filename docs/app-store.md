@@ -162,6 +162,24 @@ App Review Information > Notes (en-GB, vyplněné přes API):
 > - Elevation tiles come from AWS Open Data (Terrain Tiles), skatepark details from OpenStreetMap (ODbL), both credited in the app.
 > - Menu > About Spotr: tapping the version 7 times rechecks the CloudKit Moderator role. It only matters for moderators and does nothing for other users.
 
+## Verze 1.1: schéma (videa)
+Verze 1.1 (větev `v1.1`) posílá u typů **Photo** (můj iCloud a crew) a **PublicPhoto** (komunita) nové pole **video** (typ Asset). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-08). **Před prvním buildem 1.1 do TestFlightu** ho nasaď do produkce. Bez nasazení by se fotky s videem neuložily do iCloudu ani do komunity (verze 1.0.x nic nepoužívá, nasazení jim nevadí).
+
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr**, prostředí **Development**.
+4. Vlevo dole **Deploy Schema Changes...**
+5. V okně mají být jen dvě změny: pole **video** u **Photo** a pole **video** u **PublicPhoto**. Kdyby tam bylo něco dalšího, nedeployuj a napiš Claudovi.
+6. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+### Co testovat (verze 1.1, videa)
+- + > Z fotky: v galerii jsou i videa s délkou. Vyber video delší než 8 s: ořez (posuň žlutý rámeček, nahoře se úsek přehrává), Hotovo. Spot z videa s polohou má pin na místě videa.
+- Video na výšku i na šířku: na kartě rovně, hraje samo potichu dokola, nezastaví hudbu. Ťuknutí = přes celou obrazovku.
+- Upravit > Přidat: galerie s fotkami a videi (z místa spotu nahoře), třetí video nejde (hláška Nejvýš 2 videa na spot). Pořadí podržením, video jako titulní.
+- Crew: video na druhém telefonu v crew se stáhne a hraje.
+- Zveřejněný spot s videem: v komunitě je video s rozmazanými obličeji (zkus video, kde je vidět obličej). Video k cizímu spotu jde autorovi ke schválení.
+- Nahlásit > Tohle video, Moderace: video na kartě hraje.
+
 ## Build na vlastní iPhone (z Xcode)
 Jednou na začátku:
 1. iPhone připoj kabelem k Macu a odemkni ho. Když se zeptá "Důvěřovat tomuto počítači?", dej Důvěřovat.

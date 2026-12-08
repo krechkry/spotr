@@ -2,6 +2,28 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.1 (větev `v1.1`, rozpracované, 2026-12-08)
+- Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
+- Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
+- Delší video si zkrátíš: rámeček 8 sekund posuneš po pásu snímků a nahoře se vybraný úsek přehrává dokola.
+- Spot jde založit i z videa s polohou, stejně jako z fotky.
+- Videa jdou stejnou cestou jako fotky: do tvého iCloudu, do crew i do komunity (k tvému veřejnému spotu, nebo jako návrh autorovi cizího spotu). Ve veřejné verzi jsou rozmazané obličeje v každém snímku, filtr zkontroluje pár snímků z videa a sporné video uvidí moderátor. Video jde nahlásit stejně jako fotku.
+- Ve videu nikdy není zvuk ani poloha, ukládá se jen nová kopie vybraného úseku.
+
+What's New (EN):
+- Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound.
+- Videos play silently on the spot card, tap for full screen.
+- Pick videos in the same gallery as photos, also in Edit, and trim longer ones to 8 seconds.
+- Start a new spot from a video with location, just like from a photo.
+- Videos go to your crew and the community too, with faces blurred.
+
+Co je nového (CZ):
+- Videa ze spotu: ke spotu přidáš až 2 krátká videa, každé 8 sekund, 720p, bez zvuku.
+- Video na kartě spotu hraje samo potichu, ťuknutím ho zvětšíš.
+- Videa vybereš ve stejné galerii jako fotky, i v Upravit, a delší zkrátíš na 8 sekund.
+- Spot založíš i z videa s polohou, stejně jako z fotky.
+- Videa jdou i do crew a do komunity, s rozmazanými obličeji.
+
 ## Spotr 1.0.1 (build 38, 2026-12-08)
 - Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.
 - Na kartě spotu mají tvoje zápisy street knowledge tužku, upravit a smazat je jde i bez podržení prstu.
