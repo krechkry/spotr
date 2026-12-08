@@ -19,8 +19,12 @@ struct SpotCard: View {
     @State private var photoIndex = 0
     /// Fotky otevrene pres celou obrazovku.
     @State private var viewer: ViewerRequest?
-    /// Fotky k cizimu spotu cekaji na odsouhlaseni pravidel komunity.
-    @State private var waitingForRules: [PhotosPickerItem]?
+    /// Pridat fotky k cizimu spotu: napred pravidla komunity.
+    @State private var isAskingRules = false
+    /// Vyber fotek z galerie s fotkami z mista spotu nahore (od 1.0.1, `GalleryPicker`).
+    @State private var isPickingPhotos = false
+    /// Nova fotka nevypada jako spot: stejna otazka jako v Upravit (od 1.0.1).
+    @State private var notSpot: EditorNotSpot?
     @Query private var ratings: [SpotRating]
     /// Zapisy street knowledge (kvuli prekladu, zobrazuje je `KnowledgeSection`).
     @Query private var knowledge: [SpotKnowledge]
@@ -151,42 +155,109 @@ struct SpotCard: View {
                 viewer = nil
             }
         }
+        // Vyber fotek: galerie s fotkami z mista spotu nahore, bez pristupu systemovy vyber (`quickPick`).
+        .galleryPicker(isPresented: $isPickingPhotos, near: spot.coordinate, maxCount: 10, systemSelection: $quickPick) { ids in
+            isSavingPhotos = true
+            Task { await addPhotos(await GalleryExport.save(ids)) }
+        }
         .onChange(of: quickPick) { _, items in
             guard !items.isEmpty else { return }
             quickPick = []
-            if spot.isCommunity && !Community.shared.rulesAccepted {
-                waitingForRules = items
-            } else {
-                savePhotos(items)
+            isSavingPhotos = true
+            Task { await addPhotos(await PhotoImport.saveWithLocation(items)) }
+        }
+        .sheet(isPresented: $isAskingRules, onDismiss: {
+            if Community.shared.rulesAccepted { isPickingPhotos = true }
+        }) {
+            CommunityRulesSheet {
+                isAskingRules = false
             }
         }
-        .sheet(isPresented: Binding(get: { waitingForRules != nil }, set: { if !$0 { waitingForRules = nil } })) {
-            CommunityRulesSheet {
-                let items = waitingForRules ?? []
-                waitingForRules = nil
-                savePhotos(items)
+        // Nova fotka nevypada jako spot: Odebrat fotku / Pridat jen pro me, jako v Upravit.
+        .sheet(item: $notSpot) { question in
+            NotSpotSheet(content: question.content) {
+                answerNotSpot(question, keepPrivate: false)
+            } onKeepPrivate: {
+                answerNotSpot(question, keepPrivate: true)
             }
+        }
+        #if DEBUG
+        // `-cardAddPhotos`: rovnou Pridat fotky u otevrene karty (s `-galleryAutoAdd <pocet>` samo prida).
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-cardAddPhotos") else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            pickPhotos()
+        }
+        #endif
+    }
+
+    /// Pridat fotky: k cizimu verejnemu spotu napred pravidla komunity, pak vyber fotek.
+    private func pickPhotos() {
+        if spot.isCommunity && !Community.shared.rulesAccepted {
+            isAskingRules = true
+        } else {
+            isPickingPhotos = true
         }
     }
 
-    /// Fotky k mojemu spotu se rovnou pridaji, k cizimu verejnemu spotu jdou autorovi ke schvaleni.
-    private func savePhotos(_ items: [PhotosPickerItem]) {
-        isSavingPhotos = true
-        Task {
-            let saved = await PhotoImport.saveWithLocation(items)
-            let ids = saved.map(\.id)
-            if spot.isCommunity {
-                await Community.shared.suggestPhotos(ids, for: spot)
-            } else {
-                spot.photoIDs.append(contentsOf: ids)
-                // Fotka s polohou u spotu: Overeno na miste (poloha fotky se nikam neuklada).
-                if OnSiteCheck.isVerified(photos: saved.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
-                try? context.save()
-                // Fotka mohla rozpracovany spot dokoncit: zverejni se sam.
-                await Community.shared.publishReadySpots(explain: true)
-            }
+    /// Fotky k mojemu spotu projdou stejnym filtrem jako v Upravit (`EditorPhotoRule`, od 1.0.1) a pridaji se.
+    /// K cizimu verejnemu spotu jdou autorovi ke schvaleni (filtr je v `suggestPhotos`).
+    private func addPhotos(_ saved: [PhotoImport.Saved]) async {
+        guard !saved.isEmpty else { isSavingPhotos = false; return }
+        if spot.isCommunity {
+            await Community.shared.suggestPhotos(saved.map(\.id), for: spot)
             isSavingPhotos = false
+            return
         }
+        var blocked: [(id: String, reason: PhotoBlockReason)] = []
+        if EditorPhotoRule.shouldAsk(isCommunity: spot.isCommunity, inCrew: !spot.zoneName.isEmpty) {
+            for photo in saved {
+                if let reason = await PhotoGate.verdict(for: photo.id).reason { blocked.append((photo.id, reason)) }
+            }
+            #if DEBUG
+            // `-editNotSpot`: kazda nova fotka "nevypada jako spot" (Vision v simulatoru nefunguje).
+            if ProcessInfo.processInfo.arguments.contains("-editNotSpot") { blocked = saved.map { ($0.id, .drawing) } }
+            #endif
+        }
+        if blocked.isEmpty {
+            await finishAdding(EditorPhotoRule.Outcome(added: saved.map(\.id), discarded: [], keptPrivate: []), passing: saved)
+        } else {
+            isSavingPhotos = false
+            let question = EditorNotSpot(saved: saved, blocked: blocked)
+            notSpot = question
+            #if DEBUG
+            // `-notSpotPrivate`: sam odpovi Pridat jen pro me.
+            if ProcessInfo.processInfo.arguments.contains("-notSpotPrivate") {
+                try? await Task.sleep(for: .seconds(1.5))
+                answerNotSpot(question, keepPrivate: true)
+            }
+            #endif
+        }
+    }
+
+    private func answerNotSpot(_ question: EditorNotSpot, keepPrivate: Bool) {
+        notSpot = nil
+        let outcome = EditorPhotoRule.resolve(saved: question.saved.map(\.id), blocked: Set(question.blocked.map(\.id)), keepPrivate: keepPrivate)
+        let passing = question.saved.filter { photo in !question.blocked.contains { $0.id == photo.id } }
+        Task { await finishAdding(outcome, passing: passing) }
+    }
+
+    /// Ulozit vysledek: odebrane fotky pryc, "jen pro me" k soukromym fotkam spotu, Overeno na miste podle
+    /// fotek, ktere filtrem prosly (poloha fotky se nikam neuklada).
+    private func finishAdding(_ outcome: EditorPhotoRule.Outcome, passing: [PhotoImport.Saved]) async {
+        PhotoStore.delete(outcome.discarded)
+        guard !spot.isDeleted, spot.modelContext != nil else {
+            PhotoStore.delete(outcome.added)
+            isSavingPhotos = false
+            return
+        }
+        withAnimation { spot.photoIDs.append(contentsOf: outcome.added) }
+        spot.privatePhotoIDs = EditorPhotoRule.privatePhotos(existing: spot.privatePhotoIDs, keptPrivate: outcome.keptPrivate, photoIDs: spot.photoIDs)
+        if OnSiteCheck.isVerified(photos: passing.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
+        try? context.save()
+        isSavingPhotos = false
+        // Fotka mohla rozpracovany spot dokoncit: zverejni se sam.
+        await Community.shared.publishReadySpots(explain: true)
     }
 
     // MARK: Fotky nahore
@@ -194,7 +265,7 @@ struct SpotCard: View {
     @ViewBuilder
     private var header: some View {
         if photos.isEmpty {
-            NoPhotoHeader(type: spot.type, isSaving: isSavingPhotos, selection: $quickPick)
+            NoPhotoHeader(type: spot.type, isSaving: isSavingPhotos, onAdd: pickPhotos)
         } else {
             // Vic fotek se posouva do stran, tuk otevre fotku pres celou obrazovku se zoomem.
             TabView(selection: $photoIndex) {
@@ -259,8 +330,8 @@ struct SpotCard: View {
                     ActionLabel(title: "Edit", systemImage: "pencil")
                 }
             } else {
-                // Cizi verejny spot: jen pridat fotky, autor je schvali.
-                PhotosPicker(selection: $quickPick, maxSelectionCount: 10, matching: .images) {
+                // Cizi verejny spot: jen pridat fotky, autor je schvali. Fotky z mista spotu nahore (od 1.0.1).
+                Button(action: pickPhotos) {
                     ActionLabel(title: "Add photos", systemImage: isSavingPhotos ? "hourglass" : "camera.fill")
                 }
                 .disabled(isSavingPhotos)
@@ -378,7 +449,7 @@ extension SpotCard {
 private struct NoPhotoHeader: View {
     let type: SpotType
     let isSaving: Bool
-    @Binding var selection: [PhotosPickerItem]
+    var onAdd: () -> Void
 
     var body: some View {
         HStack(spacing: 16) {
@@ -388,7 +459,7 @@ private struct NoPhotoHeader: View {
                 .frame(width: 58, height: 68)
                 .accessibilityHidden(true)
             Spacer(minLength: 0)
-            PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
+            Button(action: onAdd) {
                 HStack(spacing: 6) {
                     if isSaving {
                         ProgressView().controlSize(.small)
