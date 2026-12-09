@@ -6,6 +6,8 @@ import CoreLocation
 /// "Sdilet > Spotr" z Galerie a jinych appek. Prevezme jednu nebo vic fotek, precte z nich polohu,
 /// polozi je do sdilene slozky (App Group) a otevre appku Spotr. U jedne fotky appka ukaze
 /// dolazovani pinu, u vic fotek se zepta, jestli je to jeden spot, nebo vic spotu.
+/// Od 2026-12-09 i odkaz nebo text z Google a Apple Map: misto (`PlaceLink`) otevre pridani spotu,
+/// My Maps nebo seznam otevre import. Rozbaleni zkraceneho odkazu dela az appka.
 ///
 /// Extension sama nic neuklada do databaze spotu, jen predava fotky. Kdyz se appku otevrit
 /// nepodari, fotky pockaji a Spotr si je vezme pri dalsim otevreni.
@@ -69,6 +71,8 @@ final class ShareModel: ObservableObject {
         case loading
         /// `count` fotek predano, `withLocation` z nich ma polohu.
         case ready(count: Int, withLocation: Int)
+        /// Odkaz na misto nebo mapu je predany (od 2026-12-09).
+        case linkReady
         case openManually
         case failed(String)
     }
@@ -79,16 +83,27 @@ final class ShareModel: ObservableObject {
     @Published var state: State = .loading
     @Published var thumbnail: UIImage?
     @Published var count = 0
+    /// Sdili se odkaz nebo text, ne fotky.
+    @Published var isLink = false
+
+    /// Predano, jde otevrit appku.
+    var isReady: Bool {
+        switch state {
+        case .ready, .linkReady: true
+        default: false
+        }
+    }
     var onOpenApp: () -> Void = {}
     var onCancel: () -> Void = {}
 
     func load(from context: NSExtensionContext?) {
-        let providers = (context?.inputItems as? [NSExtensionItem] ?? [])
-            .flatMap { $0.attachments ?? [] }
+        let items = context?.inputItems as? [NSExtensionItem] ?? []
+        let attachments = items.flatMap { $0.attachments ?? [] }
+        let providers = attachments
             .filter { $0.hasItemConformingToTypeIdentifier(UTType.image.identifier) }
             .prefix(Self.maxPhotos)
         guard !providers.isEmpty else {
-            state = .failed(String(localized: "That's not a photo. Spotr only accepts photos."))
+            loadLink(items: items, attachments: attachments)
             return
         }
         count = providers.count
@@ -100,6 +115,76 @@ final class ShareModel: ObservableObject {
                 if let file = await Self.copy(box.provider) { files.append(file) }
             }
             received(files)
+        }
+    }
+
+    // MARK: Odkaz nebo text (od 2026-12-09)
+
+    /// Google Mapy posilaji jmeno mista a odkaz, Apple Mapy odkaz (a vizitku). Vse se spoji do jednoho
+    /// textu, appka z nej vezme polohu a jmeno (`PlaceLink`).
+    private func loadLink(items: [NSExtensionItem], attachments: [NSItemProvider]) {
+        isLink = true
+        let contentTexts = items.compactMap { $0.attributedContentText?.string }
+        let boxes = attachments.map(ProviderBox.init)
+        Task {
+            var texts = contentTexts
+            var links: [String] = []
+            var cards: [String] = []
+            for box in boxes {
+                let p = box.provider
+                if p.hasItemConformingToTypeIdentifier(UTType.url.identifier), let url = await Self.loadURL(box), !url.isFileURL {
+                    links.append(url.absoluteString)
+                } else if p.hasItemConformingToTypeIdentifier(UTType.vCard.identifier), let card = await Self.loadText(box, type: .vCard) {
+                    cards.append(card)
+                } else if p.hasItemConformingToTypeIdentifier(UTType.plainText.identifier), let text = await Self.loadText(box, type: .plainText) {
+                    texts.append(text)
+                }
+            }
+            received(texts: texts, links: links, cards: cards)
+        }
+    }
+
+    private func received(texts: [String], links: [String], cards: [String]) {
+        var parts = texts.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        for link in links where !parts.contains(where: { $0.contains(link) }) { parts.append(link) }
+        // Vizitka z Apple Map jen kdyz nic jineho neni: vezme se z ni odkaz na mapu.
+        if parts.isEmpty {
+            parts = cards.flatMap { PlaceLink.urls(in: $0) }.filter(PlaceLink.isMapLink).map(\.absoluteString)
+        }
+        let text = parts.joined(separator: "\n")
+        let understood = PlaceLink.parse(text) != nil || PlaceLink.urls(in: text).contains(where: PlaceLink.isMapLink)
+        guard understood else {
+            state = .failed(String(localized: "Spotr takes photos and links to places or maps from Google Maps and Apple Maps. Share the place from the map app."))
+            return
+        }
+        guard SharedInbox.put(text: text) else {
+            state = .failed(String(localized: "Couldn't hand the link over to Spotr. Copy the link and paste it in Spotr under + > Import map."))
+            return
+        }
+        state = .linkReady
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, self.state == .linkReady else { return }
+            self.onOpenApp()
+        }
+    }
+
+    nonisolated private static func loadURL(_ box: ProviderBox) async -> URL? {
+        await withCheckedContinuation { continuation in
+            _ = box.provider.loadObject(ofClass: URL.self) { url, _ in continuation.resume(returning: url) }
+        }
+    }
+
+    nonisolated private static func loadText(_ box: ProviderBox, type: UTType) async -> String? {
+        await withCheckedContinuation { continuation in
+            if type == .plainText, box.provider.canLoadObject(ofClass: String.self) {
+                _ = box.provider.loadObject(ofClass: String.self) { text, _ in
+                    continuation.resume(returning: text.map { String($0.prefix(SharedInbox.maxTextLength)) })
+                }
+            } else {
+                _ = box.provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { data, _ in
+                    continuation.resume(returning: data.map { String(String(decoding: $0, as: UTF8.self).prefix(SharedInbox.maxTextLength)) })
+                }
+            }
         }
     }
 
@@ -190,6 +275,8 @@ struct ShareView: View {
     @ViewBuilder
     private var status: some View {
         switch model.state {
+        case .loading where model.isLink:
+            ProgressView("Loading the link")
         case .loading:
             ProgressView(model.count > 1 ? String(localized: "Loading \(CountText.photos(model.count))") : String(localized: "Loading the photo"))
         case .ready(let count, let withLocation):
@@ -197,8 +284,14 @@ struct ShareView: View {
                   systemImage: withLocation > 0 ? "location.fill" : "location.slash.fill")
             .font(.headline)
             .multilineTextAlignment(.center)
+        case .linkReady:
+            Label("Got the link, opening Spotr", systemImage: "mappin.and.ellipse")
+                .font(.headline)
+                .multilineTextAlignment(.center)
         case .openManually:
-            Text(model.count > 1
+            Text(model.isLink
+                 ? "The link is ready. Open the Spotr app and it will pick up from there."
+                 : model.count > 1
                  ? "The photos are ready. Open the Spotr app and it will pick up from there."
                  : "The photo is ready. Open the Spotr app and pin placing will show up by itself.")
                 .font(.headline)
@@ -224,7 +317,7 @@ struct ShareView: View {
     @ViewBuilder
     private var buttons: some View {
         VStack(spacing: 10) {
-            if case .ready = model.state {
+            if model.isReady {
                 Button {
                     model.onOpenApp()
                 } label: {
