@@ -2,13 +2,16 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.1 (větev `v1.1`, build 39, 2026-12-08)
+## Spotr 1.1 (větev `v1.1`, build 39, 2026-12-08, odkaz na místo do buildu 40)
 - Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
 - Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
 - Delší video si zkrátíš: rámeček 8 sekund posuneš po pásu snímků a nahoře se vybraný úsek přehrává dokola.
 - Spot jde založit i z videa s polohou, stejně jako z fotky.
 - Videa jdou stejnou cestou jako fotky: do tvého iCloudu, do crew i do komunity (k tvému veřejnému spotu, nebo jako návrh autorovi cizího spotu). Ve veřejné verzi jsou rozmazané obličeje v každém snímku, filtr zkontroluje pár snímků z videa a sporné video uvidí moderátor. Video jde nahlásit stejně jako fotku.
 - Ve videu nikdy není zvuk ani poloha, ukládá se jen nová kopie vybraného úseku.
+- Odkaz na jedno místo z Google Map nebo Apple Map (ne seznam) udělá nový spot: v + > Import mapy ho vlož, nebo v mapách ťukni na Sdílet > Spotr. Otevře se přidání spotu s pinem přímo na místě, satelit přiblížený a název předvyplněný jménem místa. Doplníš fotku, typ a uložíš jako obvykle. Když tam už spot je, Spotr se napřed zeptá Není to tenhle spot?
+- Funguje i se zkráceným odkazem (maps.app.goo.gl), s odkazem jen se jménem nebo adresou, s pinem bez jména, s geo: odkazem a se souřadnicemi v textu (třeba 50.0875, 14.4213 nebo 50°05'15"N 14°25'17"E).
+- Sdílet > Spotr s odkazem na My Maps nebo na seznam z Google Map otevře import. Z odkazu, ve kterém není poloha, ukáže Spotr hlášku, co sdílet.
 
 What's New (EN):
 - Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound.
@@ -16,6 +19,7 @@ What's New (EN):
 - Pick videos in the same gallery as photos, also in Edit, and trim longer ones to 8 seconds.
 - Start a new spot from a video with location, just like from a photo.
 - Videos go to your crew and the community too, with faces blurred.
+- Share a single place from Google Maps or Apple Maps to Spotr, or paste the link in Import map, and it opens a new spot right there.
 
 Co je nového (CZ):
 - Videa ze spotu: ke spotu přidáš až 2 krátká videa, každé 8 sekund, 720p, bez zvuku.
@@ -23,6 +27,7 @@ Co je nového (CZ):
 - Videa vybereš ve stejné galerii jako fotky, i v Upravit, a delší zkrátíš na 8 sekund.
 - Spot založíš i z videa s polohou, stejně jako z fotky.
 - Videa jdou i do crew a do komunity, s rozmazanými obličeji.
+- Místo z Google Map nebo Apple Map pošli přes Sdílet > Spotr, nebo vlož odkaz v Import mapy, a otevře se nový spot přímo na něm.
 
 ## Spotr 1.0.1 (build 38, 2026-12-08)
 - Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.

@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-09 (verze 1.1: odkaz na jedno místo z Map)
+- **Zadání (Krystof):** "Když někdo prostě sdílí z map link na konkrétní místo (ne seznam) tak by to měl import mapy taky požrat a přidat to jako jednotlivý místo, kde pak týpek vyplní fotku a název." Jde do 1.1 na `v1.1`, ne na `main`.
+- **Jedno místo = přidání spotu, ne import:** import je pro hodně spotů s kontrolou vrstev a typů. U jednoho místa se import zavře a otevře se běžné přidání spotu bez fotky (`PinPlacer`) s pinem na místě (výřez 140 m jako u fotky s polohou), satelit a panel rozbalený, název = jméno místa. Před otevřením proběhne kontrola duplicit (okruh 40 m) jako u fotky s polohou, ne až při Uložit.
+- **Čtení odkazu je čistá logika ve `Shared/PlaceLink.swift`** (appka i extension, testy jen s vymyšlenými odkazy bez sítě). Pořadí: v Google odkazu má přednost přesná poloha místa `!3d!4d` před středem mapy `@`, pak souřadnice v `q`, `ll`, `query`, nakonec `@`. Jméno: z odkazu (`/place/<jméno>`, Apple `name`, `q`), jinak první řádek textu sdílení, který není odkaz, souřadnice ani "Umístěný špendlík" / "Dropped pin". Souřadnice v textu se hledají jen mimo odkazy (My Maps má v odkazu taky `ll=`).
+- **Zkrácené odkazy** (`maps.app.goo.gl`, `goo.gl/maps`, `maps.apple/p/`) appka rozbalí sama: HEAD bez následování přesměrování (nestáhne se stránka), když server HEAD neumí, GET bez následování. Ověřeno na skutečném zkráceném odkazu (jen lokálně): Google odpoví na HEAD 302 s plnou adresou. Rozbalený odkaz na My Maps nebo seznam jde do importu jako dřív. `maps.apple/p/` bez skutečného odkazu neověřené: když rozbalená adresa nemá polohu ani jméno, ukáže se hláška.
+- **Jen jméno nebo adresa** (třeba `?q=Název,+adresa&ftid=...`, Apple `address=`): dohledá se přes Apple `MKLocalSearch` (místa a adresy, s okolím z odkazu, když ho má). Jméno ze sdílení má přednost před jménem z hledání.
+- **Sdílet > Spotr bere i odkaz a text** (`NSExtensionActivationSupportsWebURLWithMaxCount` 1, `NSExtensionActivationSupportsText`). Spotr se tak nabízí i u odkazů z prohlížeče, ale extension sama pozná, jestli jde o mapu (`PlaceLink`), a jiný odkaz odmítne hláškou bez otevření appky. Text se předá jako soubor `.txt` přes stejnou schránku `SharedInbox` jako fotky. Fotky mají přednost, když sdílení obsahuje obojí. Vizitka z Apple Map se použije jen bez jiného odkazu.
+- **Soukromí:** odkaz se rozbaluje a hledá až po akci jezdce (Načíst v importu, Sdílet > Spotr), nic z odkazu se neukládá kromě polohy a názvu nového spotu, které jezdec potvrdí. Poloha jezdce se nepoužívá.
+
 ## 2026-12-08 (verze 1.1: videa ze spotu)
 - **Zadání (Krystof):** "Dal bych 8s a 720p. Bez zvuku a max 2 videa na spot. Postav to rovnou pro veřejnost." Dřív "K fotkám": video funguje jako fotka a jde stejnou cestou. Všechna čísla jsou na jednom místě `VideoRules` (testy `VideoRulesTests`).
 - **Verze a větev:** novinka jde do 1.1 na větev `v1.1` (z `main` s 1.0.1, build 38). `MARKETING_VERSION = 1.1`, číslo buildu se nemění, nastaví ho TestFlight session. Na `main` se nemerguje, dokud 1.0.1 nevyjde.
