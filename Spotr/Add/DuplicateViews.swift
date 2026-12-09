@@ -120,10 +120,12 @@ struct DuplicatePrecheck {
     /// Krystof (build 17): "nemelo by vubec vyjet to pridavaci menu, prvne check na shodu - teprve pak
     /// pridavaci okno, pokud o shodu nejde." Fotka s polohou: blizke spoty i stejna fotka,
     /// fotka bez polohy jen stejna fotka (poloha se zna az po posunuti pinu).
-    static func run(photos: [NewSpotPhoto], known: [KnownSpot], reference: CLLocationCoordinate2D) async -> DuplicatePrecheck {
+    /// `place` = misto z odkazu (od 2026-12-09): poloha je znama i bez fotky, hledaji se blizke spoty.
+    static func run(photos: [NewSpotPhoto], known: [KnownSpot], reference: CLLocationCoordinate2D,
+                    place: CLLocationCoordinate2D? = nil) async -> DuplicatePrecheck {
         let hashes = await PhotoFingerprint.hashes(of: photos.map(\.file))
         let pool = await PhotoFingerprint.existing(known, latitude: reference.latitude, longitude: reference.longitude)
-        let located = photos.first?.coordinate
+        let located = photos.first?.coordinate ?? place
         let at = located ?? reference
         var found = DuplicateCheck.candidates(
             latitude: at.latitude, longitude: at.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool

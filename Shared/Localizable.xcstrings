@@ -923,16 +923,6 @@
         }
       }
     },
-    "**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "**Google My Maps:** odkaz na mapu (Sdílet > kopírovat odkaz). Mapa musí být sdílená pro kohokoli s odkazem.\n**Seznam uložených míst z Google Map:** Uložené > seznam > Sdílet. *Experimentální:* Google na to nemá oficiální cestu a může ji kdykoli zavřít."
-          }
-        }
-      }
-    },
     "+%lld" : {
       "localizations" : {
         "cs" : {
@@ -5516,16 +5506,6 @@
         }
       }
     },
-    "Link to a Google map" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odkaz na Google mapu"
-          }
-        }
-      }
-    },
     "List" : {
       "localizations" : {
         "cs" : {
@@ -9365,16 +9345,6 @@
         }
       }
     },
-    "That's not a photo. Spotr only accepts photos." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tohle není fotka. Spotr umí přijmout jen fotky."
-          }
-        }
-      }
-    },
     "The code is open source under GPLv3. The name, icon and art are reserved." : {
       "localizations" : {
         "cs" : {
@@ -9723,16 +9693,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stahují se na pozadí po importu, spoty jsou na mapě hned. Fotky z cizí mapy jsou jen pro tebe, bez souhlasu autora je nezveřejňuj."
-          }
-        }
-      }
-    },
-    "This doesn't look like a link to a Google map. Paste a link to My Maps (google.com/maps/d/...) or a shared list from Google Maps." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tohle nevypadá jako odkaz na Google mapu. Vlož odkaz na My Maps (google.com/maps/d/...) nebo sdílený seznam z Google Map."
           }
         }
       }
@@ -12857,6 +12817,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vyber fotky a videa"
+          }
+        }
+      }
+    },
+    "Link to a map or a place" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz na mapu nebo místo"
+          }
+        }
+      }
+    },
+    "**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time.\n**One place from Google Maps or Apple Maps:** open the place > Share > Copy link. Spotr opens adding a new spot right there." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Google My Maps:** odkaz na mapu (Sdílet > kopírovat odkaz). Mapa musí být sdílená pro kohokoli s odkazem.\n**Seznam uložených míst z Google Map:** Uložené > seznam > Sdílet. *Experimentální:* Google na to nemá oficiální cestu a může ji kdykoli zavřít.\n**Jedno místo z Google Map nebo Apple Map:** otevři místo > Sdílet > kopírovat odkaz. Spotr otevře přidání nového spotu přímo na něm."
+          }
+        }
+      }
+    },
+    "This doesn't look like a map link. Paste a link to My Maps, a shared list from Google Maps, or a single place from Google Maps or Apple Maps." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle nevypadá jako odkaz na mapu. Vlož odkaz na My Maps, sdílený seznam z Google Map nebo jedno místo z Google Map či Apple Map."
+          }
+        }
+      }
+    },
+    "Couldn't find where this place is. In Google Maps or Apple Maps, open the place, tap Share and copy the link. Coordinates like 50.0875, 14.4213 work too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se zjistit, kde to místo je. V Google Mapách nebo Apple Mapách otevři místo, ťukni na Sdílet a zkopíruj odkaz. Fungují i souřadnice, třeba 50.0875, 14.4213."
+          }
+        }
+      }
+    },
+    "Finding the place..." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hledám místo…"
+          }
+        }
+      }
+    },
+    "Couldn't open the link" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz nejde otevřít"
+          }
+        }
+      }
+    },
+    "Spotr takes photos and links to places or maps from Google Maps and Apple Maps. Share the place from the map app." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spotr bere fotky a odkazy na místa nebo mapy z Google Map a Apple Map. Sdílej místo přímo z appky s mapou."
+          }
+        }
+      }
+    },
+    "Couldn't hand the link over to Spotr. Copy the link and paste it in Spotr under + > Import map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz se nepodařilo předat Spotru. Zkopíruj ho a vlož ve Spotru přes + > Import mapy."
+          }
+        }
+      }
+    },
+    "Got the link, opening Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz je tu, otevírám Spotr"
+          }
+        }
+      }
+    },
+    "Loading the link" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítám odkaz"
+          }
+        }
+      }
+    },
+    "The link is ready. Open the Spotr app and it will pick up from there." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz je připravený. Otevři appku Spotr a ta si ho vezme."
           }
         }
       }

@@ -78,6 +78,8 @@ enum ImportError: LocalizedError, Equatable {
     case noPlaces
     case noCoordinates(String)
     case notALink
+    /// Odkaz do map, ale neda se z nej zjistit poloha (od 2026-12-09).
+    case noPlace
     case privateMap
     case download(String)
     case googleList(String)
@@ -91,7 +93,9 @@ enum ImportError: LocalizedError, Equatable {
         case .noCoordinates(let detail):
             detail
         case .notALink:
-            String(localized: "This doesn't look like a link to a Google map. Paste a link to My Maps (google.com/maps/d/...) or a shared list from Google Maps.")
+            String(localized: "This doesn't look like a map link. Paste a link to My Maps, a shared list from Google Maps, or a single place from Google Maps or Apple Maps.")
+        case .noPlace:
+            String(localized: "Couldn't find where this place is. In Google Maps or Apple Maps, open the place, tap Share and copy the link. Coordinates like 50.0875, 14.4213 work too.")
         case .privateMap:
             String(localized: "The map isn't public. In My Maps, share it with \"Anyone with the link\", or export it as KMZ and open the file.")
         case .download(let detail):

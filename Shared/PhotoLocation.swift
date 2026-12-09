@@ -107,6 +107,30 @@ enum SharedInbox {
         }
     }
 
+    /// Odkaz nebo text ze sdileni (od 2026-12-09): jeden soubor `.txt` misto fotek.
+    static let textExtension = "txt"
+    /// Nejdelsi predavany text (sdileni mista je par radku).
+    static let maxTextLength = 2000
+
+    /// Polozi do schranky text nebo odkaz ze sdileni. Vraci false, kdyz to nejde.
+    @discardableResult
+    static func put(text: String) -> Bool {
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTextLength))
+        guard !trimmed.isEmpty else { return false }
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).\(textExtension)")
+        guard (try? trimmed.write(to: temp, atomically: true, encoding: .utf8)) != nil else { return false }
+        defer { try? FileManager.default.removeItem(at: temp) }
+        return put([temp])
+    }
+
+    /// Text ze sdileni, kdyz sdileni neni fotka, ale odkaz nebo text.
+    static func text(in files: [URL]) -> String? {
+        guard files.count == 1, let file = files.first, file.pathExtension.lowercased() == textExtension,
+              let text = try? String(contentsOf: file, encoding: .utf8)
+        else { return nil }
+        return text
+    }
+
     /// Vezme nejnovejsi sdileni ze schranky: presune jeho fotky do `destination` a vrati je v poradi.
     /// Starsi sdileni (treba z prerusenych pokusu) smaze, aby se schranka neplnila.
     static func takeNewest(into destination: URL) -> [URL] {

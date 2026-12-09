@@ -32,6 +32,10 @@ struct ContentView: View {
     @State private var isPickingPhoto = false
     @State private var pickedItems: [PhotosPickerItem] = []
     @State private var isLoadingPhoto = false
+    /// Odkaz ze "Sdilet > Spotr" se rozbaluje a hleda se misto (od 2026-12-09).
+    @State private var isFindingPlace = false
+    /// Odkaz ze sdileni, ze ktereho neslo zjistit misto: hlaska.
+    @State private var placeLinkError: String?
     /// Vybrano vic fotek: ceka se na odpoved "Jeden spot, nebo vic spotu?".
     @State private var choosingBatch: [NewSpotPhoto]?
     /// Vic spotu z vic fotek, kontrola pred ulozenim.
@@ -161,8 +165,8 @@ struct ContentView: View {
         }
         .overlay(alignment: .bottomTrailing) {
             VStack(alignment: .trailing, spacing: 10) {
-            if isCheckingPhoto {
-                Label("Checking the photo...", systemImage: "eye")
+            if isCheckingPhoto || isFindingPlace {
+                Label(isFindingPlace ? "Finding the place..." : "Checking the photo...", systemImage: isFindingPlace ? "mappin.and.ellipse" : "eye")
                     .font(.footnote.weight(.bold))
                     .padding(.horizontal, 12)
                     .frame(height: 34)
@@ -170,7 +174,7 @@ struct ContentView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
             }
             MapCompassButton()
-            AddSpotButton(isLoading: isLoadingPhoto) {
+            AddSpotButton(isLoading: isLoadingPhoto || isFindingPlace) {
                 isPickingPhoto = true
             } fromMap: {
                 startAdding(photo: nil)
@@ -180,7 +184,7 @@ struct ContentView: View {
                 openSheet { startBulkSelect(selectAll: false) }
             }
             }
-            .animation(.snappy(duration: 0.2), value: isCheckingPhoto)
+            .animation(.snappy(duration: 0.2), value: isCheckingPhoto || isFindingPlace)
             .padding(.trailing, 18)
             .padding(.bottom, 12)
         }
@@ -285,9 +289,18 @@ struct ContentView: View {
         }
         // Import: odkaz nebo soubor, pak kontrola a ulozeni.
         .sheet(item: $importRequest) { request in
-            ImportSheet(initialFile: request.file, initialLink: request.link) { summary in
+            ImportSheet(initialFile: request.file, initialLink: request.link, onPlace: { place in
+                // Jedno misto z odkazu: az import zmizi, otevre se pridani spotu na nem.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { startAdding(photos: [], place: place) }
+            }) { summary in
                 finishImport(summary)
             }
+        }
+        // Odkaz ze sdileni, ze ktereho neslo zjistit misto.
+        .alert("Couldn't open the link", isPresented: Binding(get: { placeLinkError != nil }, set: { if !$0 { placeLinkError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(placeLinkError ?? "")
         }
         // Karta zustava otevrena a pri tuknuti na jiny spot jen vymeni obsah.
         .sheet(isPresented: isCardPresented, onDismiss: deletePending) {
@@ -620,6 +633,15 @@ struct ContentView: View {
             startImport(file: nil)
         } else if let i = args.firstIndex(of: "-importURL"), i + 1 < args.count {
             importRequest = ImportRequest(file: nil, link: args[i + 1])
+        } else if let i = args.firstIndex(of: "-placeLink"), i + 1 < args.count {
+            // `-placeLink <odkaz nebo text>`: jako vlozeny odkaz v Import mapy (jedno misto otevre pridani spotu).
+            importRequest = ImportRequest(file: nil, link: args[i + 1])
+        } else if let i = args.firstIndex(of: "-shareText"), i + 1 < args.count {
+            // `-shareText <text>`: jako text nebo odkaz ze "Sdilet > Spotr" (pres sdilenou slozku, jako extension).
+            let text = args[i + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                if SharedInbox.put(text: text) { takeSharedPhoto() } else { openSharedLink(text) }
+            }
         } else if let i = args.firstIndex(of: "-importFile"), i + 1 < args.count {
             importRequest = ImportRequest(file: URL(fileURLWithPath: args[i + 1]))
         } else if let i = args.firstIndex(of: "-addPhotos"), i + 1 < args.count {
@@ -896,21 +918,24 @@ struct ContentView: View {
     }
 
     /// Jeden spot z jedne nebo vic fotek. Titulni je prvni fotka s polohou (podle ni se otevre mapa).
-    private func startAdding(photos: [NewSpotPhoto]) {
+    /// `place` = misto z odkazu (od 2026-12-09): pin zacne na nem, bez fotky.
+    private func startAdding(photos: [NewSpotPhoto], place: PlaceLink.Place? = nil) {
         let region = regionKeeper.region
         var ordered = photos
         if let i = ordered.firstIndex(where: { $0.coordinate != nil }), i > 0 {
             ordered.insert(ordered.remove(at: i), at: 0)
         }
         let photo = ordered.first
-        let around = photo?.coordinate ?? region.center
+        let placeCoordinate = place.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+        let around = photo?.coordinate ?? placeCoordinate ?? region.center
         // Spoty do zhruba 3 km kolem mista, at jsou na satelitu videt (a nevznikaji duplicity).
         let nearbyRegion = MKCoordinateRegion.around(around, meters: 6000)
         let nearby = spots.lazy
             .filter { nearbyRegion.contains($0.coordinate) }
             .prefix(400)
             .map { SpotPin($0) }
-        let request = AddRequest(photo: photo, morePhotos: Array(ordered.dropFirst()), fallbackRegion: region, nearby: Array(nearby), known: KnownSpot.all(spots))
+        var request = AddRequest(photo: photo, morePhotos: Array(ordered.dropFirst()), fallbackRegion: region, nearby: Array(nearby), known: KnownSpot.all(spots))
+        request.place = place
         if selectedID != nil {
             // Karta je nad vsim, musi napred zmizet.
             selectedID = nil
@@ -926,12 +951,15 @@ struct ContentView: View {
     /// Bez fotky se poloha zna az po posunuti pinu: tam se appka zepta pri Ulozit (primo v panelu).
     private func checkThenPresent(_ request: AddRequest) {
         let photos = request.allPhotos
-        guard !photos.isEmpty else { return present(request) }
+        // Misto z odkazu bez fotky: poloha je znama, shoda se hleda hned (od 2026-12-09).
+        guard !photos.isEmpty || request.place != nil else { return present(request) }
         isLoadingPhoto = true
-        isCheckingPhoto = true
+        isCheckingPhoto = !photos.isEmpty
         Task {
             async let duplicates = DuplicatePrecheck.run(
-                photos: photos, known: request.known, reference: request.photo?.coordinate ?? request.fallbackRegion.center
+                photos: photos, known: request.known,
+                reference: request.photo?.coordinate ?? request.placeCoordinate ?? request.fallbackRegion.center,
+                place: request.placeCoordinate
             )
             let verdicts = await PhotoGate.verdicts(newPhotos: photos)
             let check = await duplicates
@@ -999,15 +1027,44 @@ struct ContentView: View {
     }
 
     private func takeSharedPhoto() {
-        guard addRequest == nil, pendingDuplicate == nil, pendingNotSpot == nil, batchRequest == nil, choosingBatch == nil, !isLoadingPhoto else { return }
+        guard addRequest == nil, pendingDuplicate == nil, pendingNotSpot == nil, batchRequest == nil, choosingBatch == nil,
+              !isLoadingPhoto, !isFindingPlace else { return }
         let files = SharedInbox.takeNewest(into: NewSpotPhoto.tempFolder)
         guard !files.isEmpty else { return }
+        // Odkaz nebo text ze sdileni (od 2026-12-09): jedno misto, nebo seznam do importu.
+        if let text = SharedInbox.text(in: files) {
+            for file in files { try? FileManager.default.removeItem(at: file) }
+            openSharedLink(text)
+            return
+        }
         isLoadingPhoto = true
         Task {
             var photos: [NewSpotPhoto] = []
             for file in files { photos.append(await NewSpotPhoto.read(file: file)) }
             isLoadingPhoto = false
             receive(photos)
+        }
+    }
+
+    /// Odkaz ze "Sdilet > Spotr" (od 2026-12-09): jedno misto otevre pridani spotu, My Maps nebo
+    /// seznam z Google Map otevre import. Odkaz se rozbaluje az ted, po sdileni jezdcem.
+    private func openSharedLink(_ text: String) {
+        isFindingPlace = true
+        Task {
+            do {
+                let target = try await LinkImporter.target(of: text)
+                isFindingPlace = false
+                switch target {
+                case .mapList(let link):
+                    startImport(file: nil, link: link)
+                case .place(let place):
+                    startAdding(photos: [], place: place)
+                }
+            } catch {
+                isFindingPlace = false
+                if isMenuOpen { setMenu(open: false) }
+                placeLinkError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
         }
     }
 
@@ -1160,8 +1217,8 @@ struct ContentView: View {
 
     // MARK: Import
 
-    private func startImport(file: URL?) {
-        let request = ImportRequest(file: file)
+    private func startImport(file: URL?, link: String? = nil) {
+        let request = ImportRequest(file: file, link: link)
         addRequest = nil
         if isMenuOpen { setMenu(open: false) }
         if selectedID != nil || importRequest != nil {

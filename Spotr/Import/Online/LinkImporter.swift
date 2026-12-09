@@ -138,7 +138,8 @@ enum LinkImporter {
         return current
     }
 
-    private final class RedirectStopper: NSObject, URLSessionTaskDelegate {
+    /// Nenasleduje presmerovani (adresu z nej si appka precte sama).
+    final class RedirectStopper: NSObject, URLSessionTaskDelegate {
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                         newRequest request: URLRequest) async -> URLRequest? {
             nil

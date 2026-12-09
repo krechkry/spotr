@@ -24,6 +24,13 @@ struct AddRequest: Identifiable {
     var photoVerdicts: [URL: PhotoVerdict] = [:]
     /// "Pridat jen pro me" u fotky, ktera nevypada jako spot: zacina se s Nesdilet verejne.
     var startPrivate = false
+    /// Misto z odkazu (Import mapy nebo Sdilet > Spotr, od 2026-12-09): pin zacne na nem, nazev je jmeno mista.
+    var place: PlaceLink.Place?
+
+    /// Poloha mista z odkazu.
+    var placeCoordinate: CLLocationCoordinate2D? {
+        place.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+    }
 
     /// Vsechny fotky spotu, titulni prvni.
     var allPhotos: [NewSpotPhoto] { (photo.map { [$0] } ?? []) + morePhotos }
@@ -129,6 +136,8 @@ struct PinPlacer: View {
                 region.center.latitude += km / 111
             }
             #endif
+        } else if let place = request.placeCoordinate {
+            region = .around(place, meters: Self.photoSpanMeters)
         } else {
             region = request.fallbackRegion
         }
@@ -136,7 +145,7 @@ struct PinPlacer: View {
         _center = State(initialValue: region.center)
         _visibleRegion = State(initialValue: region)
         // Bez polohy je napred potreba najit misto: velka mapa a hledani, panel jen jako radek.
-        _isCollapsed = State(initialValue: request.photo?.coordinate == nil)
+        _isCollapsed = State(initialValue: request.photo?.coordinate == nil && request.place == nil)
         #if DEBUG
         // `-addExpanded`: panel rozbaleny i bez polohy (screenshoty nabidky "Je to <nazev>?").
         if ProcessInfo.processInfo.arguments.contains("-addExpanded") { _isCollapsed = State(initialValue: false) }
@@ -147,11 +156,13 @@ struct PinPlacer: View {
         _photoHashes = State(initialValue: request.photoHashes)
         _photoVerdicts = State(initialValue: request.photoVerdicts)
         _shareChoice = State(initialValue: request.startPrivate ? .onlyMe : .everyone)
+        // Jmeno mista z odkazu jako nazev spotu (jezdec ho muze prepsat).
+        _name = State(initialValue: TextLimits.clean(request.place?.name ?? "", .spotName))
     }
 
     private var type: SpotType? { details.type }
 
-    private var hasLocation: Bool { request.photo?.coordinate != nil }
+    private var hasLocation: Bool { request.photo?.coordinate != nil || request.place != nil }
 
     var body: some View {
         GeometryReader { geo in
@@ -1011,7 +1022,7 @@ struct PinPlacer: View {
     /// jde jen o vzdalenost, otisky se nepocitaji.
     private func prepareDuplicateCheck() async {
         guard duplicatePool == nil else { return }
-        let reference = request.photo?.coordinate ?? request.fallbackRegion.center
+        let reference = request.photo?.coordinate ?? request.placeCoordinate ?? request.fallbackRegion.center
         let byFile = await PhotoFingerprint.hashes(of: photos.map(\.file))
         let pool = await PhotoFingerprint.existing(request.known, latitude: reference.latitude, longitude: reference.longitude)
         photoHashes = byFile
