@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-09 (vydání 1.1 v App Store Connect)
+- **Spotr 1.0 (build 37) je v App Storu od 2026-12-08.**
+- **1.0.1 samostatně nevychází.** Větev `v1.1` obsahuje všechny opravy z 1.0.1, App Store Connect dovolí jen jednu rozpracovanou verzi. Rozpracovaná 1.0.1 je proto přejmenovaná na **1.1** a místo buildu 38 má **build 40**. Ruční vydání jako u 1.0.
+- **What's New 1.1** spojuje novinky 1.1 (videa, místo z Map) a opravy z 1.0.1 ve třech blocích (Nově, Lépe, Opraveno), en-US stejné jako en-GB.
+- **Poznámky pro Apple** doplněné, protože by jinak byly v rozporu s appkou: videa (filtr snímků, rozmazání obličejů, nahlášení), přístup ke galerii i pro vlastní výběr fotek a videí, odkazy z Map v Sdílet > Spotr. Popis, screenshoty a Header zůstávají z 1.0.
+- **App Privacy:** videa spadají pod už vyplněné User Content > Photos or Videos, nic nového. Přes API to ověřit nejde, proto bod v checklistu.
+- Po vydání 1.1 se `v1.1` mergne do `main`.
+
 ## 2026-12-09 (verze 1.1: odkaz na jedno místo z Map)
 - **Zadání (Krystof):** "Když někdo prostě sdílí z map link na konkrétní místo (ne seznam) tak by to měl import mapy taky požrat a přidat to jako jednotlivý místo, kde pak týpek vyplní fotku a název." Jde do 1.1 na `v1.1`, ne na `main`.
 - **Jedno místo = přidání spotu, ne import:** import je pro hodně spotů s kontrolou vrstev a typů. U jednoho místa se import zavře a otevře se běžné přidání spotu bez fotky (`PinPlacer`) s pinem na místě (výřez 140 m jako u fotky s polohou), satelit a panel rozbalený, název = jméno místa. Před otevřením proběhne kontrola duplicit (okruh 40 m) jako u fotky s polohou, ne až při Uložit.

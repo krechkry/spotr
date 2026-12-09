@@ -1,8 +1,58 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-12-08): **Spotr 1.0 připravený k vydání v App Storu, checklist [Vydání 1.0: Krystof klikne](#vydání-10-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
+Stav (2026-12-09): **Spotr 1.0 je v App Storu od 2026-12-08. Verze 1.1 s buildem 40 je v App Store Connect připravená, checklist [Vydání 1.1: Krystof klikne](#vydání-11-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
 
-## Vydání 1.0 v App Storu (připraveno 2026-12-08)
+## Vydání 1.1 v App Storu (připraveno 2026-12-09)
+Stav 2026-12-09: rozpracovaná verze **1.0.1** v App Store Connect je přejmenovaná na **1.1** (1.0.1 samostatně nevychází, všechny její opravy jsou v 1.1) a má připojený **build 40** (Spotr 1.1 z větve `v1.1`, zpracovaný, VALID) místo buildu 38. Vydání **ručně** (Manually release this version). What's New je vyplněné pro en-GB, en-US (stejný anglický text) a cs: novinky 1.1 (videa, místo z Google a Apple Map) a opravy z 1.0.1. Poznámky pro Apple doplněné o videa (filtr, rozmazání obličejů v každém snímku, nahlášení), přístup ke galerii pro vlastní výběr fotek a videí a odkazy z Map v Sdílet > Spotr. Popis, promo text, klíčová slova, URL, 10 screenshotů a Header a Search Results zůstávají z 1.0 (v rozporu s 1.1 nejsou). Schéma s polem `video` je v Production. **Nic není odeslané ke kontrole pro App Store.**
+
+### Vydání 1.1: Krystof klikne
+Na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > **Spotr: Where to Ride** > vlevo **iOS App 1.1**.
+
+1. [ ] **Vyzkoušej build 40 (Spotr 1.1) na telefonu z TestFlightu.** Bez toho Add for Review nedělej. Projdi hlavně: video ke spotu (přidání, zkrácení na 8 s, přehrávání na kartě, spot z videa s polohou), **rozmazání obličejů ve videu** u zveřejněného spotu (podívej se na video, jak ho uvidí ostatní), Sdílet > Spotr s místem z **Google Map** i **Apple Map** (a vložený odkaz v Import mapy), plus opravy z 1.0.1 (úprava ABD, galerie Pokračovat, kde jsi skončil). Co nesedí, do inboxu, opravím, nahraju další build a připojím ho místo 40.
+2. [ ] **App Privacy** (vlevo App Privacy): zkontroluj, že je zaškrtnuté **User Content > Photos or Videos** (vyplněné u 1.0, videa spadají pod stejnou položku, nic nového se nepřidává). Kdyby chybělo, doplň se stejnými odpověďmi jako u 1.0 (App Functionality, Linked Yes, Tracking No) a **Publish**. Privacy manifest v appce tuhle položku už má.
+3. [ ] **Zkontroluj na stránce verze 1.1:** What's New u English (UK), English (U.S.) a češtiny, Build **40**, Version Release **Manually release this version**, App Review Information > Notes (doplněné o videa a odkazy z Map).
+4. [ ] **Add for Review** (vpravo nahoře) > zkontrolovat souhrn > **Submit to App Review**.
+5. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**.
+6. [ ] Po vydání: Claude **mergne `v1.1` do `main`** (napiš "1.1 je venku").
+7. [ ] Kdyby Apple verzi vrátil (Rejected), pošli Claudovi text z **Resolution Center**.
+
+What's New 1.1 (EN, en-GB i en-US):
+
+> NEW
+> - Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound. They play silently on the spot card, tap for full screen.
+> - Pick videos in the same gallery as photos, also in Edit, and trim longer ones to 8 seconds. You can start a new spot from a video with location too.
+> - Videos go to your crew and the community, with faces blurred.
+> - Share a single place from Google Maps or Apple Maps to Spotr, or paste the link in Import map, and a new spot opens right there.
+>
+> IMPROVED
+> - Adding spots from photos picks up where you left off in your gallery.
+> - Add photos on a spot shows photos and videos taken right there first.
+> - The spot you opened is bigger on the map, so you always know which one it is.
+> - Map import: each layer gets a type from its name (Rails = rail), or "By name" for every spot.
+>
+> FIXED
+> - Editing street knowledge. Tap an ABD or video part to edit or delete it, also at community spots.
+
+Co je nového 1.1 (cs):
+
+> NOVĚ
+> - Videa ze spotu: ke spotu přidáš až 2 krátká videa, každé 8 sekund, 720p, bez zvuku. Na kartě spotu hrají samy potichu, ťuknutím je zvětšíš.
+> - Videa vybereš ve stejné galerii jako fotky, i v Upravit, a delší zkrátíš na 8 sekund. Spot založíš i z videa s polohou.
+> - Videa jdou i do crew a do komunity, s rozmazanými obličeji.
+> - Místo z Google Map nebo Apple Map pošli přes Sdílet > Spotr, nebo vlož odkaz v Import mapy, a otevře se nový spot přímo na něm.
+>
+> LÉPE
+> - Přidání spotů z fotek pokračuje v galerii tam, kde jsi skončil.
+> - Přidat fotky u spotu ukáže napřed fotky a videa natočená přímo tam.
+> - Otevřený spot je na mapě větší, ať víš, který to je.
+> - Import mapy: každá vrstva dostane typ podle jména (Raily = rail), nebo "Podle jména" pro každý spot.
+>
+> OPRAVENO
+> - Úprava street knowledge. Ťukni na ABD nebo video part a uprav ho nebo smaž, i u komunitních spotů.
+
+## Vydání 1.0 v App Storu (vydáno 2026-12-08)
+Spotr 1.0 (build 37) Apple schválil a od 2026-12-08 je v App Storu. Níž původní příprava a checklist.
+
 Stav 2026-12-08: verze **1.0** v App Store Connect je vyplněná přes API (texty, screenshoty, kategorie, věk, cena, země, poznámky pro Apple) a má připojený **build 37** (Spotr 1.0, z `main`, zpracovaný, VALID). Build 37 je zároveň ve skupině Spotr Beta a čeká na beta review. **Nic není odeslané ke kontrole pro App Store.** Odeslání (Submit for Review) a vydání kliká Krystof, checklist hned níž.
 
 ### Vydání 1.0: Krystof klikne
