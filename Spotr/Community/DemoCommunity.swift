@@ -263,10 +263,12 @@ enum DemoCommunity {
             ("Demo skatehala", .skatepark, 50.1035, 14.4480, ParkInfo(cover: .indoor, fee: .paid, hours: "Po-Pá 14:00-21:00")),
             ("Demo pumptrack Hostivař", .pumptrackAsphalt, 50.0590, 14.5330, ParkInfo(cover: .outdoor, fee: .free)),
             ("Demo dirt pumptrack", .pumptrackDirt, 50.0330, 14.4110, ParkInfo()),
-            ("Demo bikepark", .bikepark, 50.0750, 14.3600, ParkInfo(fee: .paid)),
+            ("Demo bikepark", .skatepark, 50.0750, 14.3600, ParkInfo(fee: .paid)),
         ]
         for (index, park) in parks.enumerated() {
             let spot = Spot(name: park.0, type: park.1, latitude: park.2, longitude: park.3)
+            // Ulozeny jako ve verzi 1.0: ma se sam ukazat jako Skate/bikepark.
+            if park.0 == "Demo bikepark" { spot.typeRaw = SpotType.legacyBikepark }
             spot.park = park.4
             spot.note = index == 0 ? "Bowl, street sekce a ledge. Večer svítí světla." : ""
             if index < 3, let photo = makePhoto(hue: 0.05 + CGFloat(index) * 0.15) { spot.photoIDs = [photo] }

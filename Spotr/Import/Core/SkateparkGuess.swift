@@ -2,7 +2,7 @@ import Foundation
 
 /// Pozna skateparky, haly, pumptracky a bikeparky podle nazvu, popisu, vrstvy nebo typu v souboru
 /// (cesky i anglicky). Do 2026-12-04 se pri importu neimportovaly (Spotr byl jen street), od 2026-12-05
-/// maji vlastni typy (`SpotGroup`) a importuji se jako skatepark, pumptrack nebo bikepark (`parkType`).
+/// maji vlastni typy (`SpotGroup`). Bikepark je od verze 1.1 Skate/bikepark, dirt jumpy jsou dirt pumptrack (`parkType`).
 enum SkateparkGuess {
     /// Slovo zacina timhle: skatepark, skateparky, skateparku, skejtpark...
     private static let prefixes = ["skatepark", "skejtpark", "skateplaz", "bikepark", "pumptrack", "pumptrac", "skatehal", "skatehall", "dirtjump"]
@@ -24,7 +24,8 @@ enum SkateparkGuess {
 
     static func isSkatepark(text: String) -> Bool { parkType(text: text) != nil }
 
-    /// Druh parku z textu: pumptrack (asfalt, nebo dirt kdyz text rika hlina / dirt), bikepark, jinak skatepark.
+    /// Druh parku z textu: pumptrack (asfalt, nebo dirt kdyz text rika hlina / dirt), dirt jumpy = dirt pumptrack,
+    /// jinak Skate/bikepark.
     /// Nil = neni to park (nebo je to street spot u parku, treba "Ledge u skateparku").
     static func parkType(text: String) -> SpotType? {
         let tokens = ImportText.words(text).split(separator: " ").map(String.init)
@@ -47,8 +48,8 @@ enum SkateparkGuess {
         if found.contains(where: { $0.hasPrefix("pump") }) {
             return tokens.contains(where: { dirtWords.contains($0) || $0.hasPrefix("hlin") }) ? .pumptrackDirt : .pumptrackAsphalt
         }
-        if found.contains(where: { $0.hasPrefix("bike") || $0.hasPrefix("dirtjump") }) { return .bikepark }
-        return .skatepark
+        // "Bikepark s dirt jumpy" je porad bikepark, samotne dirt jumpy patri k hlinenym pumptrackum.
+        return found.allSatisfy { $0.hasPrefix("dirtjump") } ? .pumptrackDirt : .skatepark
     }
 
     /// Slova, podle kterych je pumptrack hlineny (dirt).

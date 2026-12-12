@@ -12,7 +12,7 @@ struct ParkCandidate: Equatable, Identifiable {
     var info: ParkInfo
 }
 
-/// Cista logika hledani skateparku, pumptracku a bikeparku u pinu (od 2026-12-05, testy v `ParkTests`).
+/// Cista logika hledani Skate/bikeparku a pumptracku u pinu (od 2026-12-05, testy v `ParkTests`).
 ///
 /// Zdroje bez klicu a bez placeni: Apple MapKit (kategorie Skatepark od iOS 18 a hledani textem)
 /// a OpenStreetMap pres Overpass API (tagy leisure, sport, surface, covered, fee, opening_hours,
@@ -71,9 +71,13 @@ enum ParkLookupRules {
         let isPump = named == .pumptrackAsphalt || named == .pumptrackDirt || sport.contains("pump")
             || (tags["track"] ?? "").lowercased().contains("pump")
         if isPump { return pumptrack(surface: tags["surface"]) ?? named ?? .pumptrackAsphalt }
-        if named == .bikepark { return .bikepark }
         if tags["leisure"] == "skatepark" || sport.contains("skateboard") || named == .skatepark { return .skatepark }
-        if sport.contains("bmx") || sport.contains("mtb") { return .bikepark }
+        // Bez nazvu jen sport BMX nebo MTB: dirt jumpy a trate = dirt pumptrack. S tvrdym povrchem je to
+        // asfaltova trat (v OSM casto pumptrack), nebo Skate/bikepark.
+        if sport.contains("bmx") || sport.contains("mtb") {
+            guard pumptrack(surface: tags["surface"]) == .pumptrackAsphalt else { return .pumptrackDirt }
+            return tags["leisure"] == "track" ? .pumptrackAsphalt : .skatepark
+        }
         if sport.contains("roller_skating"), tags["leisure"] == "pitch" || tags["leisure"] == "sports_centre" { return .skatepark }
         return nil
     }
@@ -109,7 +113,7 @@ enum ParkLookupRules {
 
     // MARK: Apple
 
-    /// Druh parku z vysledku Apple Map. Kategorie Skatepark (iOS 18) = skatepark, jinak podle nazvu.
+    /// Druh parku z vysledku Apple Map. Kategorie Skatepark (iOS 18) = Skate/bikepark, jinak podle nazvu.
     static func appleType(name: String, isSkateParkCategory: Bool) -> SpotType? {
         if let named = SkateparkGuess.parkType(text: name) { return named }
         return isSkateParkCategory ? .skatepark : nil

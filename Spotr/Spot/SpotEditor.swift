@@ -83,7 +83,7 @@ struct SpotEditor: View {
                         .limitedText($draft.name, .spotName)
                 }
                 Section("Type") {
-                    // Po hlavnich kategoriich (od 2026-12-05): Skateparky, Pumptracky, Street spoty.
+                    // Po hlavnich kategoriich (od 2026-12-05): Skate/bikeparky, Pumptracky, Street spoty.
                     Picker("Main type", selection: $draft.type) {
                         ForEach(SpotGroup.allCases) { group in
                             Section(group.name) {
@@ -94,7 +94,8 @@ struct SpotEditor: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
-                    if !SpotGroup.extraChoices(for: draft.type).isEmpty {
+                    // I kdyz skupina dalsi typy nema, starsi spot je mit muze (bikepark s pumptrackem): jdou odebrat.
+                    if !SpotGroup.extraChoices(for: draft.type).isEmpty || !draft.extraTypes.isEmpty {
                         NavigationLink {
                             ExtraTypesPicker(mainType: draft.type, selection: $draft.extraTypes)
                         } label: {
@@ -523,11 +524,22 @@ private struct TypeRow: View {
 private struct ExtraTypesPicker: View {
     let mainType: SpotType
     @Binding var selection: [SpotType]
+    /// Uz vybrany typ z jine skupiny (starsi spot): v nabidce zustane, dokud je stranka otevrena.
+    @State private var foreign: [SpotType]
+
+    init(mainType: SpotType, selection: Binding<[SpotType]>) {
+        self.mainType = mainType
+        _selection = selection
+        let allowed = SpotGroup.extraChoices(for: mainType)
+        _foreign = State(initialValue: selection.wrappedValue.filter { !allowed.contains($0) && $0 != mainType })
+    }
+
+    private var choices: [SpotType] { SpotGroup.extraChoices(for: mainType) + foreign }
 
     var body: some View {
         List {
             Section {
-                ForEach(SpotGroup.extraChoices(for: mainType)) { type in
+                ForEach(choices) { type in
                     Button {
                         toggle(type)
                     } label: {

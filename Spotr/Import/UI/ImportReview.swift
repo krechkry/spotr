@@ -165,7 +165,7 @@ struct ImportReview: View {
     private var skateparksSection: some View {
         Section {
             if !skateparkPlaces.isEmpty {
-                Toggle("Don't import skateparks and pumptracks (\(skateparkPlaces.count))", isOn: $skipSkateparks)
+                Toggle("Don't import skate/bikeparks and pumptracks (\(skateparkPlaces.count))", isOn: $skipSkateparks)
                 if skipSkateparks {
                     DisclosureGroup("Show \(CountText.spots(skateparkPlaces.count))") {
                         ForEach(skateparkPlaces) { place in
@@ -187,9 +187,9 @@ struct ImportReview: View {
                 }
             }
         } header: {
-            Text("Skateparks and pumptracks")
+            Text("Skate/bikeparks and pumptracks")
         } footer: {
-            Text("The app spots skateparks, indoor parks, pumptracks and bikeparks by name, description or layer. They come in as their own type, in the filter under Skateparks and Pumptracks.")
+            Text("The app spots skateparks, indoor parks, pumptracks and bikeparks by name, description or layer. They come in as their own type, in the filter under Skate/bikeparks and Pumptracks.")
         }
     }
 

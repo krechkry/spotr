@@ -113,14 +113,16 @@ struct TypePickerSection: Identifiable {
     let id: Int
     let title: String?
     let types: [SpotType]
+    /// Kolik dlazdic vedle sebe. Parky jsou jen tri a "Skate/bikepark" se do uzke dlazdice nevejde.
+    var columns = 7
 }
 
 extension SpotGroup {
     /// Vyber typu pri pridani: napred street spoty (bez nadpisu), pod nimi parky s nadpisem.
     static var pickerSections: [TypePickerSection] {
         [TypePickerSection(id: 0, title: nil, types: SpotGroup.street.types),
-         TypePickerSection(id: 1, title: String(localized: "Skatepark and pumptrack"),
-                           types: SpotGroup.skatepark.types + SpotGroup.pumptrack.types)]
+         TypePickerSection(id: 1, title: String(localized: "Skate/bikepark and pumptrack"),
+                           types: SpotGroup.skatepark.types + SpotGroup.pumptrack.types, columns: 3)]
     }
 }
 

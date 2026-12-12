@@ -10,13 +10,13 @@ final class ParkTests: XCTestCase {
     func testGroups() {
         XCTAssertEqual(SpotGroup.allCases, [.skatepark, .pumptrack, .street])
         XCTAssertEqual(SpotGroup.skatepark.types, [.skatepark])
-        XCTAssertEqual(SpotGroup.pumptrack.types, [.pumptrackAsphalt, .pumptrackDirt, .bikepark])
+        XCTAssertEqual(SpotGroup.pumptrack.types, [.pumptrackAsphalt, .pumptrackDirt])
         XCTAssertEqual(SpotGroup.street.types.count, 13)
         XCTAssertTrue(SpotGroup.street.types.allSatisfy { !$0.isPark })
         // Kazdy typ je prave v jedne skupine.
         XCTAssertEqual(SpotGroup.allCases.flatMap(\.types).count, SpotType.allCases.count)
         XCTAssertEqual(SpotType.skatepark.category, .skatepark)
-        XCTAssertEqual(SpotType.bikepark.category, .pumptrack)
+        XCTAssertEqual(SpotType.pumptrackDirt.category, .pumptrack)
         XCTAssertEqual(SpotType.railDown.group, .street)
     }
 
@@ -25,12 +25,55 @@ final class ParkTests: XCTestCase {
         XCTAssertEqual(SpotType.skatepark.rawValue, "skatepark")
         XCTAssertEqual(SpotType.pumptrackAsphalt.rawValue, "pumptrack-asphalt")
         XCTAssertEqual(SpotType.pumptrackDirt.rawValue, "pumptrack-dirt")
-        XCTAssertEqual(SpotType.bikepark.rawValue, "bikepark")
+        for type in SpotType.allCases { XCTAssertEqual(SpotType(rawValue: type.rawValue), type) }
+        XCTAssertNil(SpotType(rawValue: "kicker-ramp-2030"))
+    }
+
+    /// Bikepark z verze 1.0 (telefon, iCloud, crew, verejna databaze, odkaz) je od 1.1 Skate/bikepark.
+    func testOldBikeparkIsSkateBikepark() throws {
+        XCTAssertEqual(SpotType(rawValue: "bikepark"), .skatepark)
+        XCTAssertFalse(SpotType.allCases.contains { $0.rawValue == "bikepark" })
+        XCTAssertEqual(try JSONDecoder().decode([SpotType].self, from: Data(#"["bikepark","bank"]"#.utf8)), [.skatepark, .bank])
+
+        let spot = Spot(name: "Old", type: .other, latitude: 50, longitude: 14)
+        spot.typeRaw = "bikepark"
+        XCTAssertEqual(spot.type, .skatepark)
+        XCTAssertEqual(spot.type.group, .skatepark)
+        XCTAssertTrue(spot.type.isPark)
+        // Zverejneny spot se jen kvuli nazvu znovu nenahrava, uprava ulozi nove id (starsi verze ho znaji).
+        XCTAssertEqual(PublicSpotFields.make(from: spot, authorID: "", authorName: "").typeRaw, "bikepark")
+        spot.type = .skatepark
+        XCTAssertEqual(spot.typeRaw, "skatepark")
+
+        // Dalsi typ: pumptrack s bikeparkem.
+        let pump = Spot(name: "Pump", type: .pumptrackDirt, latitude: 50, longitude: 14)
+        pump.extraTypesRaw = ["bikepark"]
+        XCTAssertEqual(pump.extraTypes, [.skatepark])
+        // Hlavni typ bikepark se mezi dalsimi neopakuje.
+        spot.typeRaw = "bikepark"
+        spot.extraTypesRaw = ["skatepark", "pumptrack-dirt"]
+        XCTAssertEqual(spot.extraTypes, [.pumptrackDirt])
+    }
+
+    func testSavedFilterWithBikepark() throws {
+        func load(_ types: String) throws -> Set<SpotType> {
+            try JSONDecoder().decode(SpotFilter.self, from: Data(#"{"types":[\#(types)],"sources":[]}"#.utf8)).types
+        }
+        XCTAssertEqual(try load(#""bikepark""#), [.skatepark])
+        XCTAssertEqual(try load(#""bikepark","rail-flat""#), [.skatepark, .railFlat])
+        // Cele Pumptracky z 1.0 zustanou jen Pumptracky.
+        XCTAssertEqual(try load(#""pumptrack-asphalt","pumptrack-dirt","bikepark""#), [.pumptrackAsphalt, .pumptrackDirt])
+        XCTAssertEqual(try load(#""pumptrack-asphalt","pumptrack-dirt","bikepark","skatepark""#), [.pumptrackAsphalt, .pumptrackDirt, .skatepark])
+        // Neznamy typ z novejsi verze filtr nerozbije.
+        XCTAssertEqual(try load(#""future","gap""#), [.gap])
+        var filter = SpotFilter()
+        filter.types = [.skatepark, .bank]
+        XCTAssertEqual(try JSONDecoder().decode(SpotFilter.self, from: JSONEncoder().encode(filter)), filter)
     }
 
     func testExtraTypesOnlyFromSameGroup() {
         XCTAssertEqual(SpotGroup.extraChoices(for: .skatepark), [])
-        XCTAssertEqual(SpotGroup.extraChoices(for: .pumptrackDirt), [.pumptrackAsphalt, .bikepark])
+        XCTAssertEqual(SpotGroup.extraChoices(for: .pumptrackDirt), [.pumptrackAsphalt])
         XCTAssertFalse(SpotGroup.extraChoices(for: .railFlat).contains(.skatepark))
         XCTAssertEqual(SpotGroup.extraChoices(for: nil), SpotGroup.street.types)
 
@@ -62,13 +105,13 @@ final class ParkTests: XCTestCase {
         var filter = SpotFilter()
         XCTAssertEqual(filter.state(of: .pumptrack), .allByDefault)
         filter.toggle(SpotGroup.pumptrack)
-        XCTAssertEqual(filter.types, [.pumptrackAsphalt, .pumptrackDirt, .bikepark])
+        XCTAssertEqual(filter.types, [.pumptrackAsphalt, .pumptrackDirt])
         XCTAssertEqual(filter.state(of: .pumptrack), .selected)
         XCTAssertEqual(filter.state(of: .street), .off)
         XCTAssertEqual(filter.activeCount, 1)
-        filter.toggle(SpotType.bikepark)
+        filter.toggle(SpotType.pumptrackDirt)
         XCTAssertEqual(filter.state(of: .pumptrack), .partial)
-        XCTAssertEqual(filter.activeCount, 2)
+        XCTAssertEqual(filter.activeCount, 1)
         // Cast vybrana: tuk vybere celou skupinu.
         filter.toggle(SpotGroup.pumptrack)
         XCTAssertEqual(filter.state(of: .pumptrack), .selected)
@@ -140,8 +183,10 @@ final class ParkTests: XCTestCase {
         XCTAssertEqual(TypeGuess.types(for: "Pumptrack Braník"), [.pumptrackAsphalt])
         XCTAssertEqual(TypeGuess.types(for: "Hliněný pumptrack u lesa"), [.pumptrackDirt])
         XCTAssertEqual(TypeGuess.types(for: "pump track dirt"), [.pumptrackDirt])
-        XCTAssertEqual(TypeGuess.types(for: "Bike park Klínovec"), [.bikepark])
-        XCTAssertEqual(TypeGuess.types(for: "dirt jumps"), [.bikepark])
+        XCTAssertEqual(TypeGuess.types(for: "Bike park Klínovec"), [.skatepark])
+        XCTAssertEqual(TypeGuess.types(for: "Bikepark a dirt jumpy"), [.skatepark])
+        XCTAssertEqual(TypeGuess.types(for: "dirt jumps"), [.pumptrackDirt])
+        XCTAssertEqual(TypeGuess.types(for: "Dirtjumpy u řeky"), [.pumptrackDirt])
         XCTAssertEqual(TypeGuess.types(for: "Skatepark Štvanice with rails"), [.skatepark])
         XCTAssertEqual(TypeGuess.types(for: "Ledge u skateparku"), [.boxFlat])
         XCTAssertEqual(TypeGuess.types(for: "rail next to pumptrack"), [.railFlat])
@@ -183,8 +228,11 @@ final class ParkTests: XCTestCase {
         XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "skatepark"]), .skatepark)
         XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "track", "sport": "bmx", "name": "Pumptrack Hostivař", "surface": "asphalt"]), .pumptrackAsphalt)
         XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "track", "sport": "bmx;pumptrack", "surface": "dirt"]), .pumptrackDirt)
-        XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "track", "sport": "bmx"]), .bikepark)
-        XCTAssertEqual(ParkLookupRules.osmType(tags: ["name": "Bikepark Test"]), .bikepark)
+        XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "track", "sport": "bmx"]), .pumptrackDirt)
+        XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "track", "sport": "bmx", "surface": "asphalt"]), .pumptrackAsphalt)
+        XCTAssertEqual(ParkLookupRules.osmType(tags: ["leisure": "pitch", "sport": "bmx", "surface": "concrete"]), .skatepark)
+        XCTAssertEqual(ParkLookupRules.osmType(tags: ["sport": "mtb", "name": "Dirt jumps"]), .pumptrackDirt)
+        XCTAssertEqual(ParkLookupRules.osmType(tags: ["name": "Bikepark Test"]), .skatepark)
         XCTAssertNil(ParkLookupRules.osmType(tags: ["shop": "bicycle", "name": "Bike park shop"]))
         XCTAssertNil(ParkLookupRules.osmType(tags: ["leisure": "park", "name": "Letná"]))
 

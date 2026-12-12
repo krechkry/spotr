@@ -50,7 +50,7 @@ struct SpotFilter: Equatable, Codable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        types = try c.decodeIfPresent(Set<SpotType>.self, forKey: .types) ?? []
+        types = Self.types(fromStored: try c.decodeIfPresent([String].self, forKey: .types) ?? [])
         sources = try c.decodeIfPresent(Set<String>.self, forKey: .sources) ?? []
         listID = try c.decodeIfPresent(UUID.self, forKey: .listID)
         crewID = try c.decodeIfPresent(UUID.self, forKey: .crewID)
@@ -58,6 +58,14 @@ struct SpotFilter: Equatable, Codable {
         showPrivate = try c.decodeIfPresent(Bool.self, forKey: .showPrivate) ?? true
         // Obe vypnute by schovaly vsechno: radsi obe zapnout.
         if !showPublic && !showPrivate { showPublic = true; showPrivate = true }
+    }
+
+    /// Typy z ulozeneho filtru. Bikepark je od verze 1.1 soucast Skate/bikeparku. Kdo mel vybrane cele Pumptracky
+    /// (i s bikeparkem), tomu zustanou jen Pumptracky, at mu nepribudou vsechny skateparky. Neznamy typ se vynecha.
+    static func types(fromStored stored: [String]) -> Set<SpotType> {
+        var ids = Set(stored)
+        if ids.isSuperset(of: SpotGroup.pumptrack.types.map(\.rawValue)) { ids.remove(SpotType.legacyBikepark) }
+        return Set(ids.compactMap(SpotType.init(rawValue:)))
     }
 
     // MARK: Pamatovani
@@ -89,7 +97,7 @@ struct SpotFilter: Equatable, Codable {
 
     // MARK: Hlavni kategorie (od 2026-12-05)
 
-    /// Tuknuti na hlavni kategorii (Skateparky, Pumptracky, Street spoty): kdyz je cela vybrana, zrusi ji,
+    /// Tuknuti na hlavni kategorii (Skate/bikeparky, Pumptracky, Street spoty): kdyz je cela vybrana, zrusi ji,
     /// jinak vybere vsechny jeji typy.
     mutating func toggle(_ group: SpotGroup) {
         let all = Set(group.types)

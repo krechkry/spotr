@@ -539,6 +539,12 @@ struct PinPlacer: View {
                     try? await Task.sleep(for: .milliseconds(600))
                     proxy.scrollTo(FormRow.share, anchor: .bottom)
                 }
+                // `-addFormTypes`: formular odscrollovany na typy spotu.
+                .task {
+                    guard ProcessInfo.processInfo.arguments.contains("-addFormTypes") else { return }
+                    try? await Task.sleep(for: .milliseconds(600))
+                    proxy.scrollTo(FormRow.name, anchor: .top)
+                }
                 #endif
             }
             .frame(height: formHeight)
@@ -613,7 +619,7 @@ struct PinPlacer: View {
                     if let title = section.title {
                         TypeGroupCaption(title: title)
                     }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: section.columns), spacing: 5) {
                         ForEach(section.types) { t in
                             TypeButton(type: t, isSelected: type == t) {
                                 withAnimation(.spring(duration: 0.25)) { details.setType(t) }

@@ -73,6 +73,16 @@
         }
       }
     },
+    "Don't import skate/bikeparks and pumptracks (%lld)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skate/bikeparky a pumptracky neimportovat (%lld)"
+          }
+        }
+      }
+    },
     "First every photo, then the whole spot." : {
       "localizations" : {
         "cs" : {
@@ -225,12 +235,72 @@
         }
       }
     },
+    "Skate/bikepark" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skate/bikepark"
+          }
+        }
+      }
+    },
+    "Skate/bikepark and pumptrack" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skate/bikepark a pumptrack"
+          }
+        }
+      }
+    },
+    "Skate/bikepark or pumptrack shared with the community" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skate/bikepark nebo pumptrack zveřejněný pro komunitu"
+          }
+        }
+      }
+    },
+    "Skate/bikeparks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skate/bikeparky"
+          }
+        }
+      }
+    },
+    "Skate/bikeparks and pumptracks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skate/bikeparky a pumptracky"
+          }
+        }
+      }
+    },
     "Some photos didn't pass" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Některé fotky neprošly"
+          }
+        }
+      }
+    },
+    "The app spots skateparks, indoor parks, pumptracks and bikeparks by name, description or layer. They come in as their own type, in the filter under Skate/bikeparks and Pumptracks." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appka pozná skateparky, haly, pumptracky a bikeparky podle názvu, popisu nebo vrstvy. Naimportují se jako vlastní typ, ve filtru pod Skate/bikeparky a Pumptracky."
           }
         }
       }
@@ -2246,16 +2316,6 @@
         }
       }
     },
-    "Bikepark" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bikepark"
-          }
-        }
-      }
-    },
     "Blocked riders" : {
       "localizations" : {
         "cs" : {
@@ -3255,16 +3315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skateparky neimportovat (%lld)"
-          }
-        }
-      }
-    },
-    "Don't import skateparks and pumptracks (%lld)" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skateparky a pumptracky neimportovat (%lld)"
           }
         }
       }
@@ -4662,36 +4712,6 @@
         }
       }
     },
-    "Skatepark" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skatepark"
-          }
-        }
-      }
-    },
-    "Skatepark and pumptrack" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skatepark a pumptrack"
-          }
-        }
-      }
-    },
-    "Skatepark or pumptrack shared with the community" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skatepark nebo pumptrack zveřejněný pro komunitu"
-          }
-        }
-      }
-    },
     "Skatepark or pumptrack with your own photo" : {
       "localizations" : {
         "cs" : {
@@ -4708,16 +4728,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skatepark nebo pumptrack bez fotky"
-          }
-        }
-      }
-    },
-    "Skateparks and pumptracks" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skateparky a pumptracky"
           }
         }
       }
@@ -4858,16 +4868,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terrain Tiles"
-          }
-        }
-      }
-    },
-    "The app spots skateparks, indoor parks, pumptracks and bikeparks by name, description or layer. They come in as their own type, in the filter under Skateparks and Pumptracks." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appka pozná skateparky, haly, pumptracky a bikeparky podle názvu, popisu nebo vrstvy. Naimportují se jako vlastní typ, ve filtru pod Skateparky a Pumptracky."
           }
         }
       }
@@ -8822,16 +8822,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pro update komunitních spotů se přihlas k iCloudu."
-          }
-        }
-      }
-    },
-    "Skateparks" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skateparky"
           }
         }
       }
