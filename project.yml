@@ -38,6 +38,10 @@ targets:
           - iCloud.cz.krechler.spotr
         com.apple.developer.icloud-services:
           - CloudKit
+        # Universal Links (od verze 1.2): odkaz na sdileny spot a pozvanku do crew otevre rovnou appku.
+        # Soubor pro Apple je v repu krechkry/krechkry.github.io (jen /spotr/spot a /spotr/crew).
+        com.apple.developer.associated-domains:
+          - applinks:krechkry.github.io
         aps-environment: development
     settings:
       base:
