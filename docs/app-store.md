@@ -15,7 +15,7 @@ Stav 2026-12-12: verze **1.1** v App Store Connect má připojený **build 42** 
 Na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > **Spotr: Where to Ride** > vlevo **iOS App 1.1**.
 
 1. [ ] **Vyzkoušej build 42 (Spotr 1.1) na telefonu z TestFlightu.** Bez toho Add for Review nedělej. Podrobně [Co testovat (build 42)](#co-testovat-build-42-verze-11). Projdi hlavně:
-   - **Sdílení spotu:** pošli veřejný a soukromý spot kamarádovi přes Messenger, Instagram a Zprávy. Veřejný mu otevře kartu ve Spotru, soukromý přidání spotu s názvem, typem a místem. Bez Spotru se otevře stránka se spotem a App Storem.
+   - **Sdílení spotu:** pošli veřejný a soukromý spot kamarádovi přes Messenger, Instagram a Zprávy. Veřejný mu otevře kartu ve Spotru, soukromý přidání spotu s názvem, typem a místem. Bez Spotru se otevře stránka s App Storem. Po buildu s krátkým odkazem viz [Co testovat (krátký odkaz na spot)](#co-testovat-krátký-odkaz-na-spot-build-po-42).
    - **Pozvánka do crew** otevře rovnou Spotr.
    - **Videa:** přidání, zkrácení na 8 s, přehrávání na kartě, spot z videa s polohou a **rozmazání obličejů ve videu** u zveřejněného spotu (podívej se na video, jak ho uvidí ostatní).
    - **Místo z Map:** Sdílet > Spotr z **Google Map** i **Apple Map** a vložený odkaz v Import mapy.
@@ -24,12 +24,19 @@ Na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > *
    - **Skate/bikepark:** ve filtru i ve výběru typu je jedna kategorie, v Pumptracích jen Asfalt a Hlína. Dřív uložený bikepark je pod Skate/bikeparky.
    - **Opravy z 1.0.1:** úprava ABD, galerie Pokračovat, kde jsi skončil.
    - Co nesedí, do inboxu, opravím, nahraju další build a připojím ho místo 42.
-2. [ ] **App Privacy** (vlevo App Privacy): zkontroluj, že je zaškrtnuté **User Content > Photos or Videos** (vyplněné u 1.0, videa spadají pod stejnou položku). Kdyby chybělo, doplň se stejnými odpověďmi jako u 1.0 (App Functionality, Linked Yes, Tracking No) a **Publish**. Kvůli sdílení se nic nemění: odkaz vzniká v telefonu, posílá ho jezdec sám a údaje o spotu jsou za #, na server nejdou.
+2. [ ] **App Privacy** (vlevo App Privacy): zkontroluj, že je zaškrtnuté **User Content > Photos or Videos** (vyplněné u 1.0, videa spadají pod stejnou položku). Kdyby chybělo, doplň se stejnými odpověďmi jako u 1.0 (App Functionality, Linked Yes, Tracking No) a **Publish**. Kvůli sdílení se nic nemění: odkaz vzniká v telefonu a posílá ho jezdec sám. U veřejného spotu je v něm jen id veřejného záznamu, údaje soukromého spotu jsou za # a na server nejdou.
 3. [ ] **Zkontroluj na stránce verze 1.1:** What's New u English (UK), English (U.S.) a češtiny, Build **42**, Version Release **Manually release this version**, App Review Information > Notes (doplněné o videa, odkazy z Map, sdílení spotu a moderaci po fotkách).
 4. [ ] **Add for Review** (vpravo nahoře) > zkontrolovat souhrn > **Submit to App Review**.
 5. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**.
 6. [ ] Po vydání: Claude **mergne `v1.1` do `main`** (napiš "1.1 je venku").
 7. [ ] Kdyby Apple verzi vrátil (Rejected), pošli Claudovi text z **Resolution Center**.
+
+### Texty 1.1 ke změně s dalším buildem
+Build po 42 posílá krátký odkaz na veřejný spot. Dokud je u verze 1.1 připojený build 42, texty v App Store Connect platí a nic se nemění. **Spolu s novým buildem nastavit (nastaví Claude přes API):**
+- **What's New** en-GB, en-US a cs: jen věta o kamarádech bez Spotru. Znění níž je už nové, v App Store Connect je zatím staré ("a simple page with the spot and a link to the App Store", "jednoduchou stránku se spotem a odkazem do App Storu").
+- **Poznámky pro Apple**, odstavec Sharing a spot, dvě věty. Vyjde to na 3997 ze 4000 znaků:
+  - "without Spotr it opens a simple web page with the spot name and type, the App Store and links to maps." nahradit "without Spotr a simple web page with the App Store link (private and crew spots also show name, type and maps)."
+  - "The link data sits after the # in the URL, so it is not sent to the web server, and the page has no analytics." nahradit "A public link holds only the spot ID. Private data sits after the #, not sent to the server. No analytics."
 
 What's New 1.1 (EN, en-GB i en-US):
 
@@ -38,7 +45,7 @@ What's New 1.1 (EN, en-GB i en-US):
 > - Pick videos in the same gallery as photos, also in Edit, and trim longer ones to 8 seconds. You can start a new spot from a video with location too.
 > - Videos go to your crew and the community, with faces blurred.
 > - Share a single place from Google Maps or Apple Maps to Spotr, or paste the link in Import map, and a new spot opens right there.
-> - Share a spot and your friends open it right in Spotr, not in a maps app. Friends without Spotr see a simple page with the spot and a link to the App Store.
+> - Share a spot and your friends open it right in Spotr, not in a maps app. Friends without Spotr see a simple page with a link to the App Store.
 > - Private and crew spots share only the name, type and place. Your friend can save the spot to their own map, even without a photo.
 >
 > IMPROVED
@@ -61,7 +68,7 @@ Co je nového 1.1 (cs):
 > - Videa vybereš ve stejné galerii jako fotky, i v Upravit, a delší zkrátíš na 8 sekund. Spot založíš i z videa s polohou.
 > - Videa jdou i do crew a do komunity, s rozmazanými obličeji.
 > - Místo z Google Map nebo Apple Map pošli přes Sdílet > Spotr, nebo vlož odkaz v Import mapy, a otevře se nový spot přímo na něm.
-> - Nasdílej spot a kamarádům se otevře rovnou ve Spotru, ne v mapách. Kdo Spotr nemá, uvidí jednoduchou stránku se spotem a odkazem do App Storu.
+> - Nasdílej spot a kamarádům se otevře rovnou ve Spotru, ne v mapách. Kdo Spotr nemá, uvidí jednoduchou stránku s odkazem do App Storu.
 > - Soukromý spot a spot z crew pošle jen název, typ a místo. Kamarád si ho uloží na svoji mapu, i bez fotky.
 >
 > LÉPE
@@ -693,6 +700,14 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (krátký odkaz na spot, build po 42)
+Kód je na větvi `v1.1`, schéma beze změny. Web je živý od 2026-12-12 večer. Build 41 a 42 krátký odkaz neumí, **na obou telefonech musí být nový build**.
+1. Veřejný spot: Sdílet do Messengeru. Odkaz je krátký (`.../spotr/spot?` a 22 znaků). Ťukni na **samotný odkaz** i na **náhled pod ním**, obojí má otevřít kartu spotu. Totéž Instagram, WhatsApp a Zprávy.
+2. Soukromý spot a pozvánka do crew v Messengeru: ťukni na odkaz i na náhled. Odkaz fungovat musí. Náhled buď taky, nebo Spotr poradí ťuknout na samotný odkaz.
+3. Starý dlouhý odkaz na veřejný spot z dřívější zprávy pořád otevře spot.
+4. Bez Spotru (nebo na počítači): stránka "Spot ve Spotru" s App Storem, u veřejného spotu bez názvu a bez map.
+- Posílej vždy **nový odkaz**: Messenger si náhled staršího odkazu může pamatovat.
 
 ### Co testovat (build 42, verze 1.1)
 Build je z větve `v1.1` (b3601d3), nahraný 2026-12-12 kolem 22:12, ve skupině Spotr Beta, beta review schválená týž den. Associated Domains je v archivu i v nahraném buildu. Schéma CloudKitu beze změny, Development a Production jsou shodné, Deploy Schema Changes netřeba (moderace po fotkách používá typy Moderation a ReviewVote tak, jak v Production jsou, ověřeno `cktool export-schema` 2026-12-12). V App Store Connect je od 2026-12-12 připojený k verzi 1.1 místo buildu 41.

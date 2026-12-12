@@ -10,21 +10,81 @@ final class SpotLinkTests: XCTestCase {
 
     // MARK: Slozeni a cteni zpatky
 
-    func testPublicLinkRoundTrip() {
-        let target = SpotLink.Target.publicSpot(id, info: info)
-        let url = SpotLink.pageURL(target)
-        XCTAssertTrue(url.absoluteString.hasPrefix("https://krechkry.github.io/spotr/spot#id=3F2504E0-4F89-41D3-9A0C-0305E82C3301&"))
-        // Udaje jsou jen za #, na server nejdou.
-        XCTAssertEqual(url.path, "/spotr/spot")
-        XCTAssertNil(url.query)
-        XCTAssertEqual(SpotLink.target(of: url), target)
+    private let shortID = UUID(uuidString: "A929C4EB-356C-4CDC-858F-4A736C9C05ED")!
+    private let code = "qSnE6zVsTNyFj0pzbJwF7Q"
+
+    private func page(_ tail: String) -> URL { URL(string: "https://krechkry.github.io/spotr/spot\(tail)")! }
+
+    func testPublicLinkIsShort() {
+        let url = SpotLink.pageURL(.publicSpot(shortID))
+        XCTAssertEqual(url.absoluteString, "https://krechkry.github.io/spotr/spot?\(code)")
+        XCTAssertEqual(SpotLink.target(of: url), .publicSpot(shortID))
+        XCTAssertEqual(SpotLink.target(of: appLink(code)), .publicSpot(shortID))
+        // Cely odkaz zustane jeden klikaci odkaz i ve zprave.
+        XCTAssertEqual(PlaceLink.urls(in: "Rail (Rail)\n\(url.absoluteString)").map(\.absoluteString), [url.absoluteString])
+        for id in (0..<300).map({ _ in UUID() }) + [UUID(uuidString: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF")!, UUID(uuidString: "FBEFBEFB-EFBE-4FBE-BBEF-BEFBEFBEFBEF")!] {
+            let code = SpotLink.shortCode(id)
+            XCTAssertNotNil(code.wholeMatch(of: /[A-Za-z0-9_\-]{22}/), code)
+            XCTAssertEqual(SpotLink.target(of: SpotLink.pageURL(.publicSpot(id))), .publicSpot(id))
+        }
+    }
+
+    func testShortLinkWithSocialTails() {
+        for tail in ["&fbclid=IwAR0x-y_z", "&utm_source=ig&utm_medium=share", "&igsh=MzRlODBiNWFlZA==", "?fbclid=abc", "=", "=&fbclid=abc", ".", ")", "%29", "&", "#", "#:~:text=x", "&fbclid=a%ZZ"] {
+            XCTAssertEqual(SpotLink.target(of: page("?" + code + tail)), .publicSpot(shortID), tail)
+            XCTAssertEqual(SpotLink.target(of: appLink(code + tail)), .publicSpot(shortID), tail)
+        }
+        XCTAssertEqual(SpotLink.target(of: page("?fbclid=abc&" + code)), .publicSpot(shortID))
+        XCTAssertEqual(SpotLink.target(of: page(".html?" + code)), .publicSpot(shortID))
+        XCTAssertEqual(SpotLink.target(of: page("/?" + code)), .publicSpot(shortID))
+    }
+
+    func testBrokenShortCode() {
+        let start = String(code.dropLast())
+        // Kratky, dlouhy, jiny zapis stejneho spotu (posledni znak), cizi znaky.
+        for bad in [start, code + "a", code + "-", start + "R", start + "B", "abc", "qSnE6zVsTNyFj0pzbJw+7Q", "qSnE6zVsTNyFj0pzbJw%2F7Q", "%00" + code, "../" + code, start + "?fbclid=abc"] {
+            XCTAssertEqual(SpotLink.read(page("?" + bad)), .broken, bad)
+            XCTAssertEqual(SpotLink.read(appLink(bad)), .broken, bad)
+            // Neplatny kod se nikdy nebere jako soukromy spot.
+            XCTAssertEqual(SpotLink.read(page("?" + bad + "#n=Rail&t=rail-flat&ll=50.1,14.4")), .broken, bad)
+            XCTAssertEqual(SpotLink.read(appLink(bad + "&n=Rail&t=rail-flat&ll=50.1,14.4")), .broken, bad)
+        }
+        // 22 znaku dlouhy cizi parametr neni kod.
+        XCTAssertEqual(SpotLink.read(page("?" + code + "=1")), .empty)
+    }
+
+    /// Odkaz uplne bez udaju (nahled v Messengeru): appka poradi tuknout na samotny odkaz. Poskozene udaje ne.
+    func testEmptyLink() {
+        for tail in ["", "#", "?", "?fbclid=abc", "?fbclid=abc&utm_source=ig", ".html", "/", "#_=_"] {
+            XCTAssertEqual(SpotLink.read(page(tail)), .empty, tail)
+        }
+        XCTAssertEqual(SpotLink.read(URL(string: "spotr://spot")!), .empty)
+        for tail in ["#id=123", "#n=Rail", "#ll=", "#abc", "#n=Rail&t=rail-flat&ll=91,14"] {
+            XCTAssertEqual(SpotLink.read(page(tail)), .broken, tail)
+        }
+        XCTAssertEqual(SpotLink.read(appLink("id=")), .broken)
+    }
+
+    /// Odkazy z buildu 41 a 42 a z tlacitka na strance, i s tim, co pred # prilepi socialni site.
+    func testOldPublicLinks() {
+        let data = "id=3F2504E0-4F89-41D3-9A0C-0305E82C3301&n=Rail&t=rail-flat&ll=50.087500,14.421300"
+        for link in ["#" + data, ".html#" + data, "/#" + data, "?fbclid=abc#" + data] {
+            XCTAssertEqual(SpotLink.target(of: page(link)), .publicSpot(id), link)
+        }
+        XCTAssertEqual(SpotLink.target(of: appLink(data)), .publicSpot(id))
+        XCTAssertEqual(SpotLink.target(of: appLink("id=\(id.uuidString.lowercased())")), .publicSpot(id))
     }
 
     func testPrivateLinkHasOnlyNameTypeAndLocation() {
         let url = SpotLink.pageURL(.privateSpot(info))
         let keys = url.fragment(percentEncoded: true)!.split(separator: "&").map { $0.split(separator: "=")[0] }
         XCTAssertEqual(keys, ["n", "t", "ll"])
+        // Udaje jsou jen za #, na server nejdou.
+        XCTAssertEqual(url.path, "/spotr/spot")
+        XCTAssertNil(url.query)
         XCTAssertEqual(SpotLink.target(of: url), .privateSpot(info))
+        XCTAssertEqual(SpotLink.target(of: page("?fbclid=abc#\(url.fragment(percentEncoded: true)!)")), .privateSpot(info))
+        XCTAssertEqual(SpotLink.target(of: appLink(url.fragment(percentEncoded: true)!)), .privateSpot(info))
     }
 
     func testLinkSurvivesMessengers() {
@@ -37,21 +97,11 @@ final class SpotLinkTests: XCTestCase {
         XCTAssertEqual(PlaceLink.urls(in: text).map(\.absoluteString), [url.absoluteString])
     }
 
-    func testAppLinkFromPage() {
-        let fragment = SpotLink.pageURL(.publicSpot(id, info: info)).fragment(percentEncoded: true)!
-        XCTAssertEqual(SpotLink.target(of: appLink(fragment)), .publicSpot(id, info: info))
-        // Stranka i s .html a s lomitkem na konci.
-        XCTAssertEqual(SpotLink.target(of: URL(string: "https://krechkry.github.io/spotr/spot.html#\(fragment)")!), .publicSpot(id, info: info))
-        XCTAssertEqual(SpotLink.target(of: URL(string: "https://krechkry.github.io/spotr/spot/#\(fragment)")!), .publicSpot(id, info: info))
-        // Verejny spot staci s id, poloha je jen zaloha pro stranku.
-        XCTAssertEqual(SpotLink.target(of: appLink("id=\(id.uuidString.lowercased())")), .publicSpot(id, info: nil))
-    }
-
     // MARK: Cizi vstup
 
     func testOtherLinksAreNotSpots() {
         for link in ["spotr://shared", "spotr://crew?share=0abcdefgh", "https://krechkry.github.io/spotr/", "https://krechkry.github.io/spotr/crew#0abcdefgh",
-                     "https://krechkry.github.io/spot#ll=50,14", "https://evil.example/spotr/spot#ll=50,14", "http://krechkry.github.io/spotr/spot#ll=50,14",
+                     "https://krechkry.github.io/spot#ll=50,14", "https://evil.example/spotr/spot#ll=50,14", "http://krechkry.github.io/spotr/spot#ll=50,14", "https://evil.example/spotr/spot?qSnE6zVsTNyFj0pzbJwF7Q",
                      "https://krechkry.github.io.evil.example/spotr/spot#ll=50,14", "https://krechkry.github.io@evil.example/spotr/spot#ll=50,14"] {
             let url = URL(string: link)!
             XCTAssertFalse(SpotLink.isLink(url), link)
@@ -136,13 +186,13 @@ final class SpotLinkTests: XCTestCase {
         // Zverejneny, ale jeste nenahrany nebo cekajici spot ostatni nevidi: sdili se jako soukromy.
         spot.zoneName = ""
         spot.publishedAt = Date()
-        XCTAssertFalse(Navigation.shareText(spot).contains(spot.id.uuidString))
+        XCTAssertEqual(Navigation.shareText(spot), text)
         spot.publicFingerprint = "x"
         spot.reviewRaw = ReviewState.pending.rawValue
-        XCTAssertFalse(Navigation.shareText(spot).contains(spot.id.uuidString))
+        XCTAssertEqual(Navigation.shareText(spot), text)
+        // Verejny spot: jen kratky kod, v odkazu zadny nazev, typ ani poloha.
         spot.reviewRaw = ""
-        XCTAssertTrue(Navigation.shareText(spot).contains("spot#id=\(spot.id.uuidString)&"))
-        XCTAssertFalse(Navigation.shareText(spot).contains("maps"))
+        XCTAssertEqual(Navigation.shareText(spot), "Mramor (\(SpotType.boxFlat.name))\nhttps://krechkry.github.io/spotr/spot?\(SpotLink.shortCode(spot.id))")
     }
 
     /// Soukromy spot z odkazu jde ulozit bez fotky, nazev a typ jsou dal povinne.

@@ -109,7 +109,11 @@ struct ContentView: View {
             } else if CrewInvite.isLink(url) {
                 // Pozvanka do crew: ze stranky Spotru (`spotr://crew?share=<kod>`, od 2026-12-06),
                 // nebo primo odkaz na stranku (Universal Links, od verze 1.1).
-                CloudSync.shared.acceptInvite(code: CrewInvite.code(fromLink: url))
+                if CrewInvite.isMissingCode(url) {
+                    placeLinkError = String(localized: "The invite code is missing from this link. Tap the link itself in the message, not the preview below it.")
+                } else {
+                    CloudSync.shared.acceptInvite(code: CrewInvite.code(fromLink: url))
+                }
             } else if SpotLink.isLink(url) {
                 // Sdileny spot (od verze 1.1), taky z tlacitka na strance nebo primo.
                 receiveSpotLink(url)
@@ -462,7 +466,7 @@ struct ContentView: View {
                 let all = (try? context.fetch(FetchDescriptor<Spot>(sortBy: [SortDescriptor(\.name)]))) ?? []
                 guard let spot = all.first(where: { $0.name.localizedCaseInsensitiveContains(text) }) else { return }
                 var link = SpotLink.pageURL(spot.linkTarget).absoluteString
-                if args.contains("-asAppLink") { link = link.replacingOccurrences(of: SpotrWeb.base + "spot#", with: "spotr://spot?") }
+                if args.contains("-asAppLink") { link = "spotr://spot?" + link.dropFirst((SpotrWeb.base + "spot?").count) }
                 print("SpotLink: \(link)")
                 if let url = URL(string: link) { receiveSpotLink(url) }
             }
@@ -1105,11 +1109,15 @@ struct ContentView: View {
     // MARK: Sdileny spot z odkazu (od verze 1.1)
 
     private func receiveSpotLink(_ url: URL) {
-        guard let target = SpotLink.target(of: url) else {
+        switch SpotLink.read(url) {
+        case .target(let target): pendingSpotLink = target
+        case .empty:
+            placeLinkError = String(localized: "The spot is missing from this link. Tap the link itself in the message, not the preview below it.")
+            return
+        case .broken:
             placeLinkError = String(localized: "This spot link is broken. Ask for a new one.")
             return
         }
-        pendingSpotLink = target
         if canOpenSpotLink { openPendingSpotLink() }
     }
 
@@ -1125,7 +1133,7 @@ struct ContentView: View {
         switch target {
         case .privateSpot(let info):
             closeOverMap { startAdding(photos: [], shared: info) }
-        case .publicSpot(let id, _):
+        case .publicSpot(let id):
             isOpeningSpotLink = true
             Task {
                 let result = await Community.shared.openLinkedSpot(id)

@@ -63,6 +63,16 @@ enum CrewInvite {
         return code
     }
 
+    /// Pozvanka uplne bez kodu: otevrel se jen nahled pod odkazem (Messenger), ne odkaz sam.
+    static func isMissingCode(_ url: URL) -> Bool {
+        guard isLink(url) else { return false }
+        if isAppLink(url) {
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            return (items.first { $0.name == "share" }?.value ?? "").isEmpty
+        }
+        return (url.fragment(percentEncoded: true) ?? "").isEmpty
+    }
+
     /// iCloud odkaz na sdileni slozeny z kodu.
     static func iCloudURL(code: String) -> URL? {
         guard isValid(code: code) else { return nil }

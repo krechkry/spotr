@@ -3,13 +3,15 @@ import Foundation
 /// Odkaz na jeden spot (od verze 1.1). Krystof 2026-12-12: "Chci aby kdyz dam sdilet spot ve Spotr jeho
 /// odkaz odkazoval do aplikace a ne na apple/google maps." Cista logika bez site (testy `SpotLinkTests`).
 ///
-/// Sdili se stranka Spotru `https://krechkry.github.io/spotr/spot#<udaje>`. Udaje jsou za #, takze je
-/// prohlizec neposila na server (GitHub je nevidi). Stranka ma tlacitko `spotr://spot?<stejne udaje>`.
-/// - Verejny spot: `id` verejneho zaznamu. Nazev, typ a poloha jsou jen pro stranku (odkaz do map),
-///   appka si spot stahne podle id a ukaze jen ten, ktery je opravdu videt i ostatnim.
-/// - Soukromy a crew spot: jen nazev, typ a poloha. Zadna fotka, id, jmeno jezdce ani crew.
+/// Sdili se stranka Spotru, jeji tlacitko vede na `spotr://spot?<stejny kod nebo udaje>`.
+/// - Verejny spot: `https://krechkry.github.io/spotr/spot?<kod>`, kod je id verejneho zaznamu (`shortCode`,
+///   22 znaku). Zadny nazev, typ ani poloha. Appka si spot stahne podle id a ukaze jen ten, ktery je opravdu
+///   videt i ostatnim.
+/// - Soukromy a crew spot: `spot#n=<nazev>&t=<typ>&ll=<poloha>`. Udaje jsou za #, takze je prohlizec neposila
+///   na server (GitHub je nevidi). Pred # nic soukromeho nesmi. Zadna fotka, id, jmeno jezdce ani crew.
+/// - Starsi odkaz na verejny spot (do buildu 42): `spot#id=<id>&n=...&t=...&ll=...`, porad se cte.
 ///
-/// Odkaz muze napsat kdokoli: pri cteni se overi id, rozsah souradnic a typ a nazev se orizne (`TextLimits`).
+/// Odkaz muze napsat kdokoli: pri cteni se overi kod a id, rozsah souradnic a typ a nazev se orizne (`TextLimits`).
 enum SpotLink {
     static let appScheme = "spotr"
     static let appHost = "spot"
@@ -26,41 +28,52 @@ enum SpotLink {
     }
 
     enum Target: Equatable {
-        /// Spot ve verejne databazi. `info` je jen zaloha pro stranku, appka ukazuje stazeny spot.
-        case publicSpot(UUID, info: Info?)
+        /// Spot ve verejne databazi, appka ho stahne podle id.
+        case publicSpot(UUID)
         /// Soukromy spot: nabidne se k ulozeni na vlastni mapu.
         case privateSpot(Info)
     }
 
+    /// Co vyslo ze cteni odkazu.
+    enum Reading: Equatable {
+        case target(Target)
+        /// Zadne udaje: otevrel se jen nahled pod odkazem (Messenger), ne odkaz sam.
+        case empty
+        /// Udaje tu jsou, ale neplati.
+        case broken
+    }
+
     private enum Key {
         static let id = "id", name = "n", type = "t", location = "ll"
+        static let all = [id, name, type, location]
     }
 
     // MARK: Slozeni odkazu
 
-    /// Odkaz ke sdileni (stranka Spotru, udaje za #).
+    /// Odkaz ke sdileni (stranka Spotru). Verejny spot = kratky kod za ?, soukromy = udaje za #.
     static func pageURL(_ target: Target) -> URL {
-        URL(string: SpotrWeb.base + SpotrWeb.Page.spot.rawValue + "#" + query(target))!
+        let data = switch target {
+        case .publicSpot(let id): "?" + shortCode(id)
+        case .privateSpot(let info): "#" + query(info)
+        }
+        return URL(string: SpotrWeb.base + SpotrWeb.Page.spot.rawValue + data)!
     }
 
-    /// Udaje odkazu `klic=hodnota&...`. Vsechno krome pismen bez hacku, cislic a `-_.~` je zakodovane,
+    /// 16 bajtu id jako base64url bez `=`: 22 znaku, jen pismena, cisla, `-` a `_`.
+    static func shortCode(_ id: UUID) -> String {
+        withUnsafeBytes(of: id.uuid) { Data($0) }.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    /// Udaje soukromeho spotu `klic=hodnota&...`. Vsechno krome pismen bez hacku, cislic a `-_.~` je zakodovane,
     /// at odkaz cely prezije Messenger, WhatsApp i SMS.
-    private static func query(_ target: Target) -> String {
+    private static func query(_ info: Info) -> String {
         var parts: [(String, String)] = []
-        let info: Info?
-        switch target {
-        case .publicSpot(let id, let backup):
-            parts.append((Key.id, id.uuidString))
-            info = backup
-        case .privateSpot(let own):
-            info = own
-        }
-        if let info {
-            let name = cleanName(info.name)
-            if !name.isEmpty { parts.append((Key.name, name)) }
-            if let type = info.type { parts.append((Key.type, type.rawValue)) }
-            parts.append((Key.location, String(format: "%.6f,%.6f", info.latitude, info.longitude)))
-        }
+        let name = cleanName(info.name)
+        if !name.isEmpty { parts.append((Key.name, name)) }
+        if let type = info.type { parts.append((Key.type, type.rawValue)) }
+        parts.append((Key.location, String(format: "%.6f,%.6f", info.latitude, info.longitude)))
         return parts.map { "\($0.0)=\(encode($0.1))" }.joined(separator: "&")
     }
 
@@ -81,19 +94,68 @@ enum SpotLink {
         url.scheme?.lowercased() == appScheme && url.host?.lowercased() == appHost
     }
 
-    /// Precte odkaz. Neuplny nebo rozbity = nil (appka rekne, ze odkaz nefunguje).
+    /// Precte odkaz. Neuplny nebo rozbity = nil.
     static func target(of url: URL) -> Target? {
-        guard isLink(url), url.absoluteString.count <= maxLength,
-              let raw = isAppLink(url) ? url.query(percentEncoded: true) : url.fragment(percentEncoded: true)
-        else { return nil }
+        if case .target(let target) = read(url) { target } else { nil }
+    }
+
+    /// Precte odkaz i s duvodem, kdyz to nejde.
+    static func read(_ url: URL) -> Reading {
+        guard isLink(url), url.absoluteString.count <= maxLength else { return .broken }
+        let query = url.query(percentEncoded: true) ?? ""
+        // Tlacitko na strance dava za ? i udaje `klic=hodnota`, u stranky jsou jen za #.
+        switch code(in: query, stopAtKeys: isAppLink(url)) {
+        case .id(let id): return .target(.publicSpot(id))
+        case .broken: return .broken
+        case .none: break
+        }
+        let raw = isAppLink(url) ? query : url.fragment(percentEncoded: true) ?? ""
         let values = values(in: raw)
-        let info = info(from: values)
         if let text = values[Key.id] {
             // Rozbite id: odkaz neplati, nebere se potichu jako soukromy spot.
-            guard let id = UUID(uuidString: text) else { return nil }
-            return .publicSpot(id, info: info)
+            return UUID(uuidString: text).map { .target(.publicSpot($0)) } ?? .broken
         }
-        return info.map { .privateSpot($0) }
+        if let info = info(from: values) { return .target(.privateSpot(info)) }
+        return hasData(raw) ? .broken : .empty
+    }
+
+    private enum Code {
+        case id(UUID), broken, none
+    }
+
+    /// Kratky kod z casti za ?. Rozhoduje prvni kus, ktery neni cizi parametr: co pridaji socialni site
+    /// (`fbclid=...`, `utm_source=...`, `igsh=...`), se preskoci. Stejna pravidla ma `readCode` ve `web/spot.js`.
+    private static func code(in query: String, stopAtKeys: Bool) -> Code {
+        for part in query.split(separator: "&") {
+            let text = String(part).removingPercentEncoding ?? String(part)
+            if let id = id(fromCode: text) { return .id(id) }
+            guard let key = foreignKey(text) else { return .broken }
+            if stopAtKeys, Key.all.contains(key) { return .none }
+        }
+        return .none
+    }
+
+    /// Id z kratkeho kodu: presne 22 znaku base64url, 16 bajtu a jediny platny zapis (zpatky vyjde stejny kod).
+    /// Co je za kodem prilepene (tecka, zavorka, `?utm=...`), se zahodi.
+    private static func id(fromCode text: String) -> UUID? {
+        guard let match = text.prefixMatch(of: /([A-Za-z0-9_\-]{22})(?![A-Za-z0-9_\-]|=.)/) else { return nil }
+        let code = String(match.1)
+        let base64 = code.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/") + "=="
+        guard let data = Data(base64Encoded: base64), data.count == 16 else { return nil }
+        let id = data.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)) }
+        return shortCode(id) == code ? id : nil
+    }
+
+    /// Klic parametru `klic=...`. Cokoli jineho (treba useknuty kod) = nil.
+    private static func foreignKey(_ text: String) -> String? {
+        text.prefixMatch(of: /([A-Za-z0-9_.\[\]\-]+)=/).map { String($0.1) }
+    }
+
+    /// Je v udajich neco od Spotru, nebo aspon kus, ktery neni cizi parametr?
+    private static func hasData(_ raw: String) -> Bool {
+        raw.split(separator: "&").contains { part in
+            foreignKey(String(part)).map { Key.all.contains($0) } ?? true
+        }
     }
 
     /// `klic=hodnota` oddelene &. Z opakovaneho klice plati prvni.
@@ -172,6 +234,6 @@ extension Spot {
             isCommunity: isCommunity, isPublished: isPublished, isUploaded: !publicFingerprint.isEmpty,
             review: ReviewState(rawValue: reviewRaw), isHidden: Community.shared.isRemoved(self) || Community.shared.hiddenIDs.contains(id.uuidString)
         )
-        return sharesID ? .publicSpot(id, info: info) : .privateSpot(info)
+        return sharesID ? .publicSpot(id) : .privateSpot(info)
     }
 }

@@ -8,6 +8,11 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Krátký odkaz na veřejný spot** `/spotr/spot?<kód>`: kód je id spotu (16 bajtů) jako base64url, 22 znaků. Krystof: "nešlo by aby ten link nevypadal tak crazy?" a "pusť obojí". Stránka z něj nezná název, typ ani polohu, proto obecný nadpis a žádné odkazy do map, spot si stáhne až appka.
 - **Před # jde jen tenhle kód.** Id veřejného spotu je ve veřejné databázi i tak. GitHub z něj může poznat, který veřejný spot někdo otevírá, soukromý spot, polohu ani kód pozvánky nevidí nikdy.
 - **Kód se přísně kontroluje** (22 znaků, jediný platný zápis). Co přilepí sociální sítě (`fbclid`, `utm_...`, `igsh`, tečka), se zahodí. Neplatný kód je rozbitý odkaz. Stejná pravidla má appka v `SpotLink.swift` (větev `v1.1`).
+- **Appka (verze 1.1, build po 42):** Sdílet u veřejného spotu posílá krátký odkaz, kdy se id smí sdílet, rozhoduje dál `SpotLinkRule.sharesID`. Soukromý a crew spot beze změny za #. Čtou se všechny starší tvary. Build 41 a 42 a verze 1.0 krátký odkaz neumí: 41 a 42 řeknou, že je rozbitý, 1.0 otevře stránku na webu a tlačítko jen mapu.
+- **Neplatný kód se nikdy nebere jako soukromý spot**, ani když za ním jsou platné údaje. Rozhoduje první kus za ?, který není parametr `klíč=hodnota`.
+- **Odkaz úplně bez údajů má vlastní hlášku** (spot i pozvánka do crew): ťukni na samotný odkaz ve zprávě, ne na náhled pod ním. Poškozené údaje mají dál hlášku, že odkaz je poškozený.
+- **Soubor pro Apple se nemění.** Cesty `/spotr/spot` a `/spotr/crew` nemají podmínku na část za ?, Apple tak bere adresu s čímkoli za ním (ověřeno v simulátoru).
+- **Texty u Applu je potřeba upravit s dalším buildem:** stránka veřejného spotu už neukáže název, typ ani mapy a kód je před #. Nové znění je v [app-store.md](app-store.md#texty-11-ke-změně-s-dalším-buildem).
 
 ## 2026-12-12 (verze 1.1: moderace po fotkách, swipe jen listuje, Skate/bikepark)
 - **Swipe nerozhoduje (Krystof):** "Remove the swiping yes/no and make it instead swipe between photos. The approval should just be the clicking at the bottom of the screen." Platí i pro nahlášení a pro hlasující. Swipe přes text karty listuje taky, ťuknutí na kraj fotky zůstalo.
@@ -41,7 +46,7 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
 ## 2026-12-12 (verze 1.1: sdílení spotu odkazem a moderace)
 - **Zadání (Krystof):** "Chci aby když dám sdílet spot ve Spotr jeho odkaz odkazoval do aplikace a ne na apple/google maps." Návrh (Universal Links, veřejné repo s Apple Team ID, soukromý spot jen s názvem, typem a polohou) schválil. Vzniklo na větvi `v1.2` z `v1.1`, vyjde v 1.1.
-- **Tvar odkazu:** `https://krechkry.github.io/spotr/spot#id=…&n=…&t=…&ll=…`, stejně jako pozvánka do crew má všechno za #, takže GitHub nevidí, který spot kdo otevírá. Všechno kromě základních znaků je zakódované, ať odkaz celý přežije Messenger a WhatsApp.
+- **Tvar odkazu (u veřejného spotu nahrazený krátkým odkazem, viz nahoře):** `https://krechkry.github.io/spotr/spot#id=…&n=…&t=…&ll=…`, stejně jako pozvánka do crew má všechno za #, takže GitHub nevidí, který spot kdo otevírá. Všechno kromě základních znaků je zakódované, ať odkaz celý přežije Messenger a WhatsApp.
 - **Veřejný spot = id.** Appka ho stáhne podle id i s celou dlaždicí mapy, takže platí úplně stejná pravidla jako na mapě (blokování, 3 nahlášení, rozhodnutí moderátora, hlasy po 48 h). Název, typ a poloha v odkazu jsou jen pro stránku, appka z nich nikdy nic neukáže, i když spot nejde stáhnout. Bez internetu hláška, ne záloha z odkazu: jinak by šel ukázat i skrytý spot.
 - **Id jde do odkazu, jen když spot ostatní opravdu vidí.** Můj zveřejněný spot, který se ještě nenahrál, čeká na schválení nebo ho skryla moderace, se sdílí jako soukromý. Kamarád by jinak dostal jen hlášku, že spot není dostupný.
 - **Soukromý spot u příjemce začíná s Nesdílet veřejně.** Kamarád ho poslal jen jemu, výchozí zveřejnění by cizí soukromý spot vyneslo ven. Jezdec to může přepnout.

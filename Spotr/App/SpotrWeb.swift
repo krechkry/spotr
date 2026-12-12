@@ -2,7 +2,8 @@ import Foundation
 
 /// Stranky Spotru na GitHub Pages (slozka `web/`), na ktere vedou sdilene odkazy (od verze 1.1).
 /// Od 1.1 je iPhone otevre rovnou v appce (Universal Links, `applinks:krechkry.github.io`),
-/// bez appky se otevre stranka v prohlizeci. Data odkazu jsou vzdy za #, takze nejdou na server.
+/// bez appky se otevre stranka v prohlizeci. Pozvanka a soukromy spot maji data za #, takze nejdou na server.
+/// Pred # smi jen kratky kod verejneho spotu (`SpotLink`).
 enum SpotrWeb {
     static let host = "krechkry.github.io"
     static let base = "https://krechkry.github.io/spotr/"

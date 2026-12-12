@@ -45,6 +45,16 @@ final class CrewInviteTests: XCTestCase {
         // Stranka bez kodu nebo s rozbitym kodem: appka rekne, ze je odkaz rozbity.
         XCTAssertNil(CrewInvite.code(fromLink: URL(string: "https://krechkry.github.io/spotr/crew")!))
         XCTAssertNil(CrewInvite.code(fromLink: URL(string: "https://krechkry.github.io/spotr/crew#../x")!))
+        // Uplne bez kodu (nahled v Messengeru): jina rada nez u poskozeneho kodu.
+        for link in ["https://krechkry.github.io/spotr/crew", "https://krechkry.github.io/spotr/crew#", "https://krechkry.github.io/spotr/crew?fbclid=abc", "spotr://crew", "spotr://crew?share="] {
+            XCTAssertTrue(CrewInvite.isMissingCode(URL(string: link)!), link)
+            XCTAssertNil(CrewInvite.code(fromLink: URL(string: link)!), link)
+        }
+        for link in ["https://krechkry.github.io/spotr/crew#../x", "spotr://crew?share=abc", "https://krechkry.github.io/spotr/crew#0aBcD_e-FgH123xyz", "https://krechkry.github.io/spotr/spot"] {
+            XCTAssertFalse(CrewInvite.isMissingCode(URL(string: link)!), link)
+        }
+        // Co socialni site prilepi pred #, nevadi.
+        XCTAssertEqual(CrewInvite.code(fromLink: URL(string: "https://krechkry.github.io/spotr/crew?fbclid=abc#0aBcD_e-FgH123xyz")!), "0aBcD_e-FgH123xyz")
         XCTAssertFalse(CrewInvite.isLink(URL(string: "https://krechkry.github.io/spotr/spot#0aBcD_e-FgH123xyz")!))
         XCTAssertFalse(CrewInvite.isLink(URL(string: "https://evil.example/spotr/crew#0aBcD_e-FgH123xyz")!))
     }
