@@ -7,7 +7,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.
 - Odkaz bez kódu pozvánky jasně řekne, co udělat, a už nevypadá jako červené tlačítko.
 
-## Spotr 1.1 (větev `v1.1`, build 41, 2026-12-12)
+## Spotr 1.1 (větev `v1.1`, build 42, 2026-12-12)
 - Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
 - Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
 - Delší video si zkrátíš: rámeček 8 sekund posuneš po pásu snímků a nahoře se vybraný úsek přehrává dokola.
@@ -22,11 +22,11 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Soukromý spot a spot z crew pošle jen název, typ a místo: žádné fotky, jméno ani crew. Kamarádovi se otevře přidání spotu s vyplněným místem, názvem a typem a zapnutým Nesdílet veřejně. Uložit si ho může i bez fotky. Když tam spot už má, Spotr se napřed zeptá Není to tenhle spot?
 - Pozvánka do crew se otevře rovnou ve Spotru, bez zastávky na stránce v prohlížeči.
 - Moderace: když není co schvalovat nebo je hotovo, zmizí dole křížek i fajfka a zůstane jen zpráva uprostřed. Poslední rozhodnutí jde po dokončení ještě vrátit malým Zpět pod zprávou.
-- Moderace (do dalšího buildu po 41): swipe doleva a doprava jen listuje fotkami a videi, nic neschválí ani nezamítne. Rozhoduje se jen tlačítky dole.
-- Moderace po fotkách (do dalšího buildu po 41): u nového spotu se napřed rozhodne o každé fotce a videu zvlášť (nahoře Fotka 2 ze 3, po rozhodnutí sama další), pak o celém spotu. Je vidět, která fotka projde a která ne, Zpět vrací i rozhodnutí o fotce. Spot s jednou fotkou má jen jeden krok.
+- Moderace (od buildu 42): swipe doleva a doprava jen listuje fotkami a videi, nic neschválí ani nezamítne. Rozhoduje se jen tlačítky dole.
+- Moderace po fotkách (od buildu 42): u nového spotu se napřed rozhodne o každé fotce a videu zvlášť (nahoře Fotka 2 ze 3, po rozhodnutí sama další), pak o celém spotu. Je vidět, která fotka projde a která ne, Zpět vrací i rozhodnutí o fotce. Spot s jednou fotkou má jen jeden krok.
 - Zamítnutá fotka se nezveřejní, spot může projít s ostatními. Když neprojde žádná, neprojde ani spot. U hlasů od LVL 21 rozhoduje i u fotek většina po 48 hodinách.
 - Autorovi zamítnutá fotka zůstane v telefonu se štítkem Vidíš ji jen ty a přijde mu upozornění. Sama se už nikdy nezveřejní.
-- Skate/bikepark (do dalšího buildu po 41): skateparky a bikeparky jsou jedna kategorie a jeden typ. Bikepark už není pod Pumptracky. Dřív uložené bikeparky se přesunou samy, nic není potřeba dělat. Dirt jumpy z importu a z nabídky Je to …? jsou pod Pumptracky > Hlína.
+- Skate/bikepark (od buildu 42): skateparky a bikeparky jsou jedna kategorie a jeden typ. Bikepark už není pod Pumptracky. Dřív uložené bikeparky se přesunou samy, nic není potřeba dělat. Dirt jumpy z importu a z nabídky Je to …? jsou pod Pumptracky > Hlína.
 
 What's New (EN):
 - Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound.

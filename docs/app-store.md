@@ -109,6 +109,14 @@ Přes API nejde, proto je to v checklistu: App Privacy, kontakt pro App Review (
 - CloudKit: schéma v Production je stejné jako v Development a obsahuje všechno z `Config/CloudKitSchema.ckdb` (ověřeno `cktool export-schema` 2026-12-08). Build z TestFlightu a App Storu mluví s produkčním prostředím (`iCloudContainerEnvironment = Production` v `Config/ExportOptions.plist`).
 - Audit (2026-12-08): v Release buildu nejsou Debug argumenty ani ukázková data (ověřeno v binárce), privacy manifest doplněný o datum souboru (C617.1, mezipaměť výškových dlaždic), zásady soukromí v angličtině opravené (veřejné spoty jako výchozí, import, kontrola fotek, rozmazání obličejů, smazání dat), licence dat výšek a OpenStreetMap v `THIRD_PARTY_NOTICES.md`, stránka podpory bez "v betě".
 
+What to Test (build 42, verze 1.1, nastavené u buildu 42 přes API 2026-12-12, en-GB):
+
+> Spotr 1.1, new in this build: in Moderation, swiping left and right only flips through photos and videos. You decide with the buttons at the bottom. A new spot now goes photo by photo: first every photo and video, then the whole spot. A rejected photo stays hidden from everyone else and the author gets a notification. Skateparks and bike parks are now one category, Skate/bikepark. Please also keep testing from build 41: send a spot link and a crew invite via Messenger, Instagram and Messages and tap them on another phone. Does Spotr open? If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 42, cs):
+
+> Spotr 1.1, novinky v tomhle buildu: v moderaci swipe doleva a doprava jen listuje fotkami a videi. Rozhodují tlačítka dole. U nového spotu se napřed rozhodne o každé fotce a videu, pak o celém spotu. Zamítnutá fotka se ostatním neukáže a autor dostane upozornění. Skatepark a bikepark jsou jedna kategorie, Skate/bikepark. Dál prosím zkoušej z buildu 41: pošli odkaz na spot a pozvánku do crew přes Messenger, Instagram a Zprávy a ťukni na ně na jiném telefonu. Otevře se Spotr? Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
 What to Test (build 41, verze 1.1, nastavené u buildu 41 přes API 2026-12-12, en-GB):
 
 > Spotr 1.1, new in this build: Share on a spot now sends a link that opens Spotr, not a maps app. A public spot opens right on its card, a private one can be saved to your own map. Crew invites open right in the app too. Please send a spot link and a crew invite via Messenger, Instagram and Messages and tap them on another phone: does Spotr open? Moderation no longer shows the cross and tick when there is nothing to review or you are done. Also in 1.1, please keep testing: short videos (max 2 per spot, 8 s each, faces blurred once the spot is public) and sharing a single place from Google Maps or Apple Maps to Spotr. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -680,13 +688,14 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
 
-### Co testovat (další build po 41, verze 1.1)
-Schéma CloudKitu beze změny, Deploy Schema Changes netřeba (moderace po fotkách používá typy Moderation a ReviewVote tak, jak v Production jsou, ověřeno `cktool export-schema` 2026-12-12).
+### Co testovat (build 42, verze 1.1)
+Build je z větve `v1.1` (b3601d3), nahraný 2026-12-12 kolem 22:12, ve skupině Spotr Beta, beta review schválená týž den. Associated Domains je v archivu i v nahraném buildu. Schéma CloudKitu beze změny, Development a Production jsou shodné, Deploy Schema Changes netřeba (moderace po fotkách používá typy Moderation a ReviewVote tak, jak v Production jsou, ověřeno `cktool export-schema` 2026-12-12).
 1. Moderace: swipe doleva a doprava listuje fotkami a videi, nic se tím nerozhodne. Rozhodují jen tlačítka dole.
 2. Nový spot s víc fotkami: napřed každá fotka (Fotka 1 ze 3...), pak Celý spot. Jednu fotku zamítni a spot schval. Z druhého telefonu: spot je vidět bez té fotky.
 3. Autor spotu: přijde mu Fotka neprošla, fotku má na kartě se štítkem Vidíš ji jen ty. Uprav spot a ulož: fotka se ostatním nevrátí.
 4. Zamítni všechny fotky: spot neprojde a vybereš důvod. Zpět vrací i rozhodnutí o fotce.
 5. Filtr a výběr typu: Skate/bikepark je jedna kategorie, v Pumptracích je jen Asfalt a Hlína. Dřív uložený bikepark je pod Skate/bikeparky.
+6. Dál z buildu 41: odkaz na spot a pozvánka do crew přes Messenger, Instagram a Zprávy.
 
 ### Co testovat (build 41, verze 1.1)
 Schéma se od buildu 40 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-12). Nové oprávnění Associated Domains je v archivu i v nahraném buildu (ověřeno `codesign` a přes API), soubor pro Apple je živý. Build je z větve `v1.1`, od 2026-12-12 ve skupině Spotr Beta, beta review schválená týž den. V App Store Connect je od 2026-12-12 připojený k verzi 1.1 místo buildu 40.
