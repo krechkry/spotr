@@ -1130,6 +1130,11 @@ struct ContentView: View {
             Task {
                 let result = await Community.shared.openLinkedSpot(id)
                 isOpeningSpotLink = false
+                // Behem stahovani jezdec zacal pridavat spot nebo importovat: odkaz pocka, az skonci.
+                guard canOpenSpotLink else {
+                    if pendingSpotLink == nil { pendingSpotLink = target }
+                    return
+                }
                 closeOverMap {
                     switch result {
                     case .show: showLinkedSpot(id)
