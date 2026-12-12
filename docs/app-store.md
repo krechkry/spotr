@@ -94,6 +94,14 @@ Přes API nejde, proto je to v checklistu: App Privacy, kontakt pro App Review (
 - CloudKit: schéma v Production je stejné jako v Development a obsahuje všechno z `Config/CloudKitSchema.ckdb` (ověřeno `cktool export-schema` 2026-12-08). Build z TestFlightu a App Storu mluví s produkčním prostředím (`iCloudContainerEnvironment = Production` v `Config/ExportOptions.plist`).
 - Audit (2026-12-08): v Release buildu nejsou Debug argumenty ani ukázková data (ověřeno v binárce), privacy manifest doplněný o datum souboru (C617.1, mezipaměť výškových dlaždic), zásady soukromí v angličtině opravené (veřejné spoty jako výchozí, import, kontrola fotek, rozmazání obličejů, smazání dat), licence dat výšek a OpenStreetMap v `THIRD_PARTY_NOTICES.md`, stránka podpory bez "v betě".
 
+What to Test (build 41, verze 1.1, nastavené u buildu 41 přes API 2026-12-12, en-GB):
+
+> Spotr 1.1, new in this build: Share on a spot now sends a link that opens Spotr, not a maps app. A public spot opens right on its card, a private one can be saved to your own map. Crew invites open right in the app too. Please send a spot link and a crew invite via Messenger, Instagram and Messages and tap them on another phone: does Spotr open? Moderation no longer shows the cross and tick when there is nothing to review or you are done. Also in 1.1, please keep testing: short videos (max 2 per spot, 8 s each, faces blurred once the spot is public) and sharing a single place from Google Maps or Apple Maps to Spotr. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 41, cs):
+
+> Spotr 1.1, novinka v tomhle buildu: Sdílet u spotu teď posílá odkaz, který otevře Spotr, ne mapy. Veřejný spot se otevře rovnou na své kartě, soukromý si jde uložit k sobě na mapu. Pozvánka do crew se taky otevře přímo v appce. Pošli prosím odkaz na spot a pozvánku do crew přes Messenger, Instagram a Zprávy a ťukni na ně na jiném telefonu: otevře se Spotr? Moderace už neukazuje křížek a fajfku, když není co schvalovat nebo je hotovo. Dál ve verzi 1.1 zkoušej: krátká videa (nejvýš 2 na spot po 8 s, u veřejného spotu s rozmazanými obličeji) a sdílení jednoho místa z Google Map nebo Apple Map do Spotru. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
 What to Test (build 40, verze 1.1, nastavené u buildu 40 přes API 2026-12-12, en-GB):
 
 > Spotr 1.1, new in this build: share a single place to Spotr. Please try: in Google Maps or Apple Maps open a place or drop a pin, tap Share > Spotr. Or copy the link and paste it in + > Import map. Add spot should open with the pin right there and the name filled in. Short links work too. Also keep testing videos: max 2 per spot, 8 s each, trimming, playing on the card, and blurred faces once the spot is public. If something breaks or feels off, send a screenshot and a few words through TestFlight.
@@ -656,6 +664,15 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Upozornění:** otevři zvonek, nová jsou tučně s modrou tečkou. Zavři a otevři znovu: všechna normálně a šedá, tečka na zvonku zmizela. Ťuk na nové ho hned zešedí.
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
+
+### Co testovat (build 41, verze 1.1)
+Schéma se od buildu 40 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-12). Nové oprávnění Associated Domains je v archivu i v nahraném buildu (ověřeno `codesign` a přes API), soubor pro Apple je živý. Build je z větve `v1.1`, od 2026-12-12 ve skupině Spotr Beta, beta review schválená týž den. V App Store Connect je u verze 1.1 zatím build 40, výměnu za 41 řeší jiná session.
+
+- **Sdílet spot:** pošli veřejný i soukromý spot přes Messenger, Instagram a Zprávy a ťukni na odkaz na druhém telefonu. Veřejný otevře svoji kartu, soukromý přidání spotu s místem, názvem a typem (jde uložit i bez fotky).
+- **Bez Spotru:** odkaz otevře stránku se spotem, App Storem a mapami.
+- **Pozvánka do crew:** odkaz otevře rovnou Spotr a okno Jsi členem crew.
+- **Moderace:** když není co schvalovat nebo je hotovo, křížek a fajfka dole nejsou, jen zpráva a malé Zpět.
+- Dál z buildů 39 a 40: videa ([Co testovat (verze 1.1, videa)](#co-testovat-verze-11-videa)) a odkaz na jedno místo z Map.
 
 ### Co testovat (build 39, verze 1.1)
 Schéma: pole `video` u Photo a PublicPhoto je v produkci (Deploy Schema Changes udělal Krystof 2026-12-08), Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-08). Build je z větve `v1.1`, jde do skupiny Spotr Beta k beta review. Verze 1.0.1 (build 38) v App Store Connect zůstává beze změny.
