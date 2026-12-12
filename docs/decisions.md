@@ -7,6 +7,10 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - Větev `v1.2` je začleněná do `v1.1`, `MARKETING_VERSION` je zpátky 1.1. Větev `v1.2` zůstává, nic se nemaže, dál se pracuje na `v1.1`.
 - Build 1.2 (41) se zastavil při archivu, do App Store Connect se nic nenahrálo. Build 41 je verze 1.1 a v App Store Connect nahradí build 40.
 
+## 2026-12-12 (build 41 u verze 1.1 v App Store Connect)
+- **Build 41 místo 40**, ruční vydání zůstává. What's New a poznámky pro Apple doplněné o sdílení spotu odkazem, pozvánku do crew a moderaci. Popis a screenshoty beze změny, v rozporu nejsou.
+- **App Privacy se kvůli sdílení nemění:** odkaz vzniká v telefonu, posílá ho jezdec sám přes svoji appku, údaje o spotu jsou za # (na server nejdou) a stránka nemá analytiku. Nic nového nesbíráme.
+
 ## 2026-12-12 (verze 1.1: sdílení spotu odkazem a moderace)
 - **Zadání (Krystof):** "Chci aby když dám sdílet spot ve Spotr jeho odkaz odkazoval do aplikace a ne na apple/google maps." Návrh (Universal Links, veřejné repo s Apple Team ID, soukromý spot jen s názvem, typem a polohou) schválil. Vzniklo na větvi `v1.2` z `v1.1`, vyjde v 1.1.
 - **Tvar odkazu:** `https://krechkry.github.io/spotr/spot#id=…&n=…&t=…&ll=…`, stejně jako pozvánka do crew má všechno za #, takže GitHub nevidí, který spot kdo otevírá. Všechno kromě základních znaků je zakódované, ať odkaz celý přežije Messenger a WhatsApp.
