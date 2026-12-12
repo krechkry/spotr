@@ -2,6 +2,25 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.2 (větev `v1.2`, rozpracováno, 2026-12-12)
+- Sdílet u spotu posílá odkaz do Spotru, ne do map. Kdo má Spotr, tomu se spot otevře rovnou v appce. Kdo ho nemá, uvidí stránku s názvem a typem spotu, App Storem a malým odkazem do Apple Map a Google Map.
+- Veřejný spot z odkazu otevře svoji kartu a mapa se na něj posune, i když ho v telefonu ještě nemáš. Smazaný, skrytý nebo neschválený spot se neukáže, jen hláška proč.
+- Soukromý spot a spot z crew pošle jen název, typ a místo: žádné fotky, jméno ani crew. Kamarádovi se otevře přidání spotu s vyplněným místem, názvem a typem a zapnutým Nesdílet veřejně. Uložit si ho může i bez fotky. Když tam spot už má, Spotr se napřed zeptá Není to tenhle spot?
+- Pozvánka do crew se otevře rovnou ve Spotru, bez zastávky na stránce v prohlížeči.
+- Moderace: když není co schvalovat nebo je hotovo, zmizí dole křížek i fajfka a zůstane jen zpráva uprostřed. Poslední rozhodnutí jde po dokončení ještě vrátit malým Zpět pod zprávou.
+
+What's New (EN):
+- Share a spot and your friends open it right in Spotr, not in a maps app.
+- Friends without Spotr see a simple page with the spot and a link to the App Store.
+- Private and crew spots share only the name, type and place. Your friend can save the spot to their own map, even without a photo.
+- Crew invites open right in Spotr.
+
+Co je nového (CZ):
+- Nasdílej spot a kamarádům se otevře rovnou ve Spotru, ne v mapách.
+- Kdo Spotr nemá, uvidí jednoduchou stránku se spotem a odkazem do App Storu.
+- Soukromý spot a spot z crew pošle jen název, typ a místo. Kamarád si ho uloží na svoji mapu, i bez fotky.
+- Pozvánka do crew se otevře rovnou ve Spotru.
+
 ## Web Spotru (2026-12-12, hned živě, bez nového buildu)
 - Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
 - Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.

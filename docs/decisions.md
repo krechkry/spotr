@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-12 (verze 1.2: sdílení spotu odkazem a moderace)
+- **Zadání (Krystof):** "Chci aby když dám sdílet spot ve Spotr jeho odkaz odkazoval do aplikace a ne na apple/google maps." Návrh (Universal Links, veřejné repo s Apple Team ID, soukromý spot jen s názvem, typem a polohou) schválil. Jde do 1.2 na větev `v1.2` z `v1.1`.
+- **Tvar odkazu:** `https://krechkry.github.io/spotr/spot#id=…&n=…&t=…&ll=…`, stejně jako pozvánka do crew má všechno za #, takže GitHub nevidí, který spot kdo otevírá. Všechno kromě základních znaků je zakódované, ať odkaz celý přežije Messenger a WhatsApp.
+- **Veřejný spot = id.** Appka ho stáhne podle id i s celou dlaždicí mapy, takže platí úplně stejná pravidla jako na mapě (blokování, 3 nahlášení, rozhodnutí moderátora, hlasy po 48 h). Název, typ a poloha v odkazu jsou jen pro stránku, appka z nich nikdy nic neukáže, i když spot nejde stáhnout. Bez internetu hláška, ne záloha z odkazu: jinak by šel ukázat i skrytý spot.
+- **Id jde do odkazu, jen když spot ostatní opravdu vidí.** Můj zveřejněný spot, který se ještě nenahrál, čeká na schválení nebo ho skryla moderace, se sdílí jako soukromý. Kamarád by jinak dostal jen hlášku, že spot není dostupný.
+- **Soukromý spot u příjemce začíná s Nesdílet veřejně.** Kamarád ho poslal jen jemu, výchozí zveřejnění by cizí soukromý spot vyneslo ven. Jezdec to může přepnout.
+- **Uložit jde bez fotky** (jen pro mě nebo crew): příjemce na místě většinou ještě nebyl. Spot zůstane rozpracovaný s tužkou jako spot z importu. Pro veřejný spot je fotka povinná jako dřív.
+- **Vstup z odkazu je nedůvěryhodný** (`SpotLink`, `web/spot.js`, stejná pravidla): id musí být UUID, souřadnice v rozsahu, neznámý typ se zahodí, název na jeden řádek do limitu a bez neviditelných znaků. Rozbité id znamená rozbitý odkaz, nebere se potichu jako soukromý spot. Na stránce jen `textContent` a Content-Security-Policy bez výjimek.
+- **Universal Links:** Apple chce soubor na `krechkry.github.io/.well-known/`, tedy v kořenu domény, kam repo `spotr` nedosáhne. Proto malé repo `krechkry/krechkry.github.io` jen s tímhle souborem. Míří jen na `/spotr/spot` a `/spotr/crew` (i s `.html`), zbytek webu zůstává v prohlížeči. Team ID je jen tam, v repu `spotr` ne.
+- **Rozdělané věci odkaz nezavře:** onboarding, rozdělané přidání spotu, import nebo výběr do seznamu. Odkaz počká a otevře se hned potom.
+- **Moderace:** křížek a fajfka jen s kartou, i během načítání a při chybě. Hláška, že se rozhodnutí neuložilo, je mimo tlačítka, ať je vidět i po poslední kartě.
+
 ## 2026-12-12 (web: pozvánka v prohlížeči uvnitř appky, App Store)
 - **Příčina nefunkčního tlačítka.** Ověřeno v simulátoru (iOS 27.2, vlastní zkušební appka s `WKWebView` a nainstalovaný Spotr): prostý vložený prohlížeč odkaz `spotr://` zahodí (chyba "unsupported URL") a stránka se o tom nedozví. Safari a `SFSafariViewController` se zeptají a Spotr otevřou. Jak se chová skutečný Instagram a Messenger, ověřené není (v simulátoru nejsou), podle hlášení vývojářů vlastní odkazy blokují. Druhá možnost: Krystof viděl stránku bez kódu, kde byl velký červený obdélník "Odkaz je neúplný", který vypadal jako tlačítko. Opravené je obojí.
 - **Nápověda místo drobného textu.** Po ťuknutí se 1,5 s čeká. Schová se stránka = appka se otevřela, nic se neukáže. Safari se ptá "Otevřít ve Spotr?" = stránka dostane `blur`, čeká se, až otázka zmizí. Jinak se ukáže, co dál. V prohlížeči uvnitř appky (podle user agentu: známé appky, na iPhonu každý bez `Safari/`) je nápověda vidět hned, velké tlačítko ale zůstává první, kdyby ho appka pustila.
