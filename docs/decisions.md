@@ -12,7 +12,7 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Neplatný kód se nikdy nebere jako soukromý spot**, ani když za ním jsou platné údaje. Rozhoduje první kus za ?, který není parametr `klíč=hodnota`.
 - **Odkaz úplně bez údajů má vlastní hlášku** (spot i pozvánka do crew): ťukni na samotný odkaz ve zprávě, ne na náhled pod ním. Poškozené údaje mají dál hlášku, že odkaz je poškozený.
 - **Soubor pro Apple se nemění.** Cesty `/spotr/spot` a `/spotr/crew` nemají podmínku na část za ?, Apple tak bere adresu s čímkoli za ním (ověřeno v simulátoru).
-- **Texty u Applu je potřeba upravit s dalším buildem:** stránka veřejného spotu už neukáže název, typ ani mapy a kód je před #. Nové znění je v [app-store.md](app-store.md#texty-11-ke-změně-s-dalším-buildem).
+- **Texty u Applu je potřeba upravit s dalším buildem:** stránka veřejného spotu už neukáže název, typ ani mapy a kód je před #. Hotovo 2026-12-13 s buildem 43, znění je v [app-store.md](app-store.md#texty-11-v-app-store-connect).
 
 ## 2026-12-12 (verze 1.1: moderace po fotkách, swipe jen listuje, Skate/bikepark)
 - **Swipe nerozhoduje (Krystof):** "Remove the swiping yes/no and make it instead swipe between photos. The approval should just be the clicking at the bottom of the screen." Platí i pro nahlášení a pro hlasující. Swipe přes text karty listuje taky, ťuknutí na kraj fotky zůstalo.
