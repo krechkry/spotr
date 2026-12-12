@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Sdileny spot ze Spotru (od verze 1.2). Udaje o spotu jsou za # v odkazu, na server (GitHub) nikdy nejdou.
+<!-- Sdileny spot ze Spotru (od verze 1.1). Verejny spot: jen kratky kod za ?, zadny nazev ani poloha.
+     Soukromy spot a starsi odkazy: udaje jsou za #, na server (GitHub) nikdy nejdou.
+     og:url tu schvalne neni: nahled v Messengeru by vedl na adresu bez udaju o spotu.
      Text z odkazu se na stranku pise jen pres textContent. Zadne externi skripty, fonty ani analytika. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -15,7 +17,6 @@
 <meta property="og:site_name" content="Spotr">
 <meta property="og:title" content="Spot ve Spotru">
 <meta property="og:description" content="Otevři spot na mapě ve Spotru. Open the spot on the map in Spotr.">
-<meta property="og:url" content="https://krechkry.github.io/spotr/spot">
 <meta property="og:image" content="https://krechkry.github.io/spotr/icon.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
@@ -26,7 +27,7 @@
 <!-- Cislo ve ?v= zvedni pri kazde zmene souboru (style.css i v crew.html a index.html), jinak prohlizec chvili drzi stare. -->
 <link rel="stylesheet" href="style.css?v=2">
 <link rel="stylesheet" href="spot.css?v=1">
-<script src="spot.js?v=1" defer></script>
+<script src="spot.js?v=2" defer></script>
 </head>
 <body>
 <main class="card">
@@ -56,7 +57,10 @@
         <a class="button blue" href="https://apps.apple.com/app/id6841061028" data-t="download">Stáhnout z App Storu</a>
       </div>
 
-      <p id="help-other" data-t="other" hidden>Spotr je appka pro iPhone. Zkopíruj odkaz a otevři ho na iPhonu, nebo se na místo podívej v mapách níž.</p>
+      <div id="help-other" hidden>
+        <p data-t="other">Spotr je appka pro iPhone. Zkopíruj odkaz a otevři ho na iPhonu.</p>
+        <p id="help-maps" data-t="otherMaps" hidden>Nebo se na místo podívej v mapách níž.</p>
+      </div>
 
       <button id="copy" class="secondary" type="button" data-t="copy">Zkopírovat odkaz</button>
       <input id="link" class="link" type="text" readonly hidden aria-label="Odkaz na spot">
@@ -67,7 +71,7 @@
     <h1 data-t="title">Spot ve Spotru</h1>
     <div class="broken">
       <h2 data-t="brokenTitle">Odkaz na spot není celý</h2>
-      <p data-t="broken">Otevři znovu celý odkaz ze zprávy. Když to nepomůže, odkaz ve zprávě podrž, zkopíruj a vlož do Safari, nebo si řekni o nový.</p>
+      <p data-t="broken">Ťukni na samotný odkaz ve zprávě, ne na náhled pod ním. Když to nepomůže, odkaz ve zprávě podrž, zkopíruj a vlož do Safari, nebo si řekni o nový.</p>
     </div>
   </div>
 

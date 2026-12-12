@@ -27,7 +27,7 @@ var TEXTS = {
     copy: "Copy link",
     copied: "Link copied",
     brokenTitle: "The invite code is missing from this link",
-    broken: "Open the whole link from the message again. If that doesn't help, hold the link in the message, copy it and paste it into Safari, or ask for a new one.",
+    broken: "Tap the link itself in the message, not the preview below it. If that doesn't help, hold the link in the message, copy it and paste it into Safari, or ask for a new one.",
     noapp: "No Spotr yet? It's free for iPhone.",
     download: "Get it on the App Store",
     icloud: "Open via iCloud",

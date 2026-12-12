@@ -1,8 +1,10 @@
-// Sdileny spot ze Spotru (od verze 1.2).
-// Odkaz: https://krechkry.github.io/spotr/spot#id=<id>&n=<nazev>&t=<typ>&ll=<sirka>,<delka>.
-// Verejny spot ma id, soukromy jen nazev, typ a polohu. Vsechno je za #, takze to prohlizec na server neposila.
+// Sdileny spot ze Spotru (od verze 1.1).
+// Verejny spot: https://krechkry.github.io/spotr/spot?<kod>, kod = id spotu (16 bajtu) jako base64url, 22 znaku.
+// Stranka z nej nezna nazev, typ ani polohu, spot si stahne az appka.
+// Soukromy spot: spot#n=<nazev>&t=<typ>&ll=<sirka>,<delka>. Je za #, takze to prohlizec na server neposila.
+// Starsi dlouhe odkazy na verejny spot (#id=<id>&n=...&t=...&ll=...) funguji dal.
 // Odkaz muze napsat kdokoli: pouzije se jen to, co projde kontrolou, a text jde na stranku jen pres textContent.
-// Tlacitko otevre appku: spotr://spot?<stejne udaje>. Stejna pravidla cteni ma appka v SpotLink.swift.
+// Tlacitko otevre appku: spotr://spot?<kod nebo stejne udaje>. Stejna pravidla cteni ma appka v SpotLink.swift.
 // Prohlizece uvnitr appek (Instagram, Messenger) odkaz spotr:// casto zahodi: rada, co dal, je jako v crew.js.
 "use strict";
 
@@ -48,11 +50,12 @@ var TEXTS = {
     safari: "Open in Safari",
     manual: "Still stuck? Tap ⋯ or the share icon and choose Open in browser. Or copy the link and paste it into Safari.",
     iphone: "No Spotr yet? Get it on the App Store, then come back here and tap Open in Spotr again.",
-    other: "Spotr is an iPhone app. Copy the link and open it on an iPhone, or see the place in the maps below.",
+    other: "Spotr is an iPhone app. Copy the link and open it on an iPhone.",
+    otherMaps: "Or see the place in the maps below.",
     copy: "Copy link",
     copied: "Link copied",
     brokenTitle: "This spot link is incomplete",
-    broken: "Open the whole link from the message again. If that doesn't help, hold the link in the message, copy it and paste it into Safari, or ask for a new one.",
+    broken: "Tap the link itself in the message, not the preview below it. If that doesn't help, hold the link in the message, copy it and paste it into Safari, or ask for a new one.",
     noapp: "No Spotr yet? It's free for iPhone.",
     download: "Get it on the App Store",
     maps: "Just the place on a map:",
@@ -98,6 +101,21 @@ function translate() {
 
 // --- Cteni odkazu ---
 
+// Kratky kod verejneho spotu z casti za ?. Vraci null = zadny tu neni, "" = je rozbity.
+// Co pridaji socialni site (fbclid=..., utm_...=..., igsh=...), se preskoci, i tecka nebo neco jineho za kodem.
+// Posledni znak nese jen 2 bity, proto jen A, Q, g, w: jeden spot ma jediny platny kod.
+function readCode() {
+  var parts = location.search.replace(/^\?/, "").split("&");
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    try { part = decodeURIComponent(part); } catch (e) { /* zustane, jak prislo */ }
+    var match = /^([A-Za-z0-9_-]{21}[AQgw])(?![A-Za-z0-9_-]|=.)/.exec(part);
+    if (match) return match[1];
+    if (part && !/^[A-Za-z0-9_.\[\]-]+=/.test(part)) return "";
+  }
+  return null;
+}
+
 // klic=hodnota oddelene &. Z opakovaneho klice plati prvni, rozbite kodovani se preskoci.
 function readValues() {
   var values = Object.create(null);
@@ -129,8 +147,10 @@ function readPlace(text) {
 
 // Overeny spot z odkazu, nebo null. Id, ktere neni cele, znamena rozbity odkaz (ne soukromy spot).
 function readSpot() {
+  var code = readCode();
+  if (code !== null) return code ? { code: code, id: null, name: "", type: null, place: null } : null;
   var values = readValues();
-  var spot = { id: null, name: cleanName(values.n), type: null, place: readPlace(values.ll) };
+  var spot = { code: null, id: null, name: cleanName(values.n), type: null, place: readPlace(values.ll) };
   if ("id" in values) {
     if (!/^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$/.test(values.id)) return null;
     spot.id = values.id;
@@ -141,6 +161,7 @@ function readSpot() {
 
 // Udaje odkazu slozene znovu jen z overenych hodnot.
 function spotData(spot) {
+  if (spot.code) return spot.code;
   var parts = [];
   if (spot.id) parts.push("id=" + spot.id);
   if (spot.name) parts.push("n=" + encode(spot.name));
@@ -273,14 +294,15 @@ function setup() {
   document.title = spot && spot.name ? spot.name + " · Spotr" : texts.title;
   if (!spot) return;
   var data = spotData(spot);
-  // Cisty odkaz bez toho, co za adresu prilepi socialni site. Udaje zustavaji za #.
-  var link = location.origin + location.pathname + "#" + data;
+  // Cisty odkaz bez toho, co za adresu prilepi socialni site. Pred # jde jen kratky kod, udaje zustavaji za #.
+  var link = location.origin + location.pathname + (spot.code ? "?" : "#") + data;
   byId("name").textContent = spot.name || texts.title;
   show("type", !!spot.type);
   if (spot.type) byId("type").textContent = TYPES[spot.type][lang === "cs" ? 0 : 1];
   byId("open").href = "spotr://spot?" + data;
   byId("safari").href = "x-safari-" + link; // x-safari-https://..., otevre Safari (iOS 17+)
   byId("link").value = link;
+  show("help-maps", !!spot.place);
   if (spot.place) {
     byId("apple").href = "https://maps.apple.com/?ll=" + spot.place + "&q=" + encode(spot.name || "Spot");
     byId("google").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(spot.place);

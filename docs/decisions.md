@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
+- **`og:url` pryč** ze `spot.html` i `crew.html`. Krystof na telefonu: v Messengeru ťuknutí na samotný odkaz spot otevře, ťuknutí na náhled pod ním otevře Spotr s hláškou, že odkaz je rozbitý. Náhled vedl na adresu z `og:url`, kde údaje o spotu chybí. Značku tam nevracet.
+- **Část za # náhled vzít nemusí** (pozvánky do crew, soukromé spoty, starší odkazy). Ověřit to jde jen na telefonu, proto stránka u neúplného odkazu radí ťuknout na samotný odkaz, ne na náhled.
+- **Krátký odkaz na veřejný spot** `/spotr/spot?<kód>`: kód je id spotu (16 bajtů) jako base64url, 22 znaků. Krystof: "nešlo by aby ten link nevypadal tak crazy?" a "pusť obojí". Stránka z něj nezná název, typ ani polohu, proto obecný nadpis a žádné odkazy do map, spot si stáhne až appka.
+- **Před # jde jen tenhle kód.** Id veřejného spotu je ve veřejné databázi i tak. GitHub z něj může poznat, který veřejný spot někdo otevírá, soukromý spot, polohu ani kód pozvánky nevidí nikdy.
+- **Kód se přísně kontroluje** (22 znaků, jediný platný zápis). Co přilepí sociální sítě (`fbclid`, `utm_...`, `igsh`, tečka), se zahodí. Neplatný kód je rozbitý odkaz. Stejná pravidla má appka v `SpotLink.swift` (větev `v1.1`).
+
 ## 2026-12-12 (web: pozvánka v prohlížeči uvnitř appky, App Store)
 - **Příčina nefunkčního tlačítka.** Ověřeno v simulátoru (iOS 27.2, vlastní zkušební appka s `WKWebView` a nainstalovaný Spotr): prostý vložený prohlížeč odkaz `spotr://` zahodí (chyba "unsupported URL") a stránka se o tom nedozví. Safari a `SFSafariViewController` se zeptají a Spotr otevřou. Jak se chová skutečný Instagram a Messenger, ověřené není (v simulátoru nejsou), podle hlášení vývojářů vlastní odkazy blokují. Druhá možnost: Krystof viděl stránku bez kódu, kde byl velký červený obdélník "Odkaz je neúplný", který vypadal jako tlačítko. Opravené je obojí.
 - **Nápověda místo drobného textu.** Po ťuknutí se 1,5 s čeká. Schová se stránka = appka se otevřela, nic se neukáže. Safari se ptá "Otevřít ve Spotr?" = stránka dostane `blur`, čeká se, až otázka zmizí. Jinak se ukáže, co dál. V prohlížeči uvnitř appky (podle user agentu: známé appky, na iPhonu každý bez `Safari/`) je nápověda vidět hned, velké tlačítko ale zůstává první, kdyby ho appka pustila.
