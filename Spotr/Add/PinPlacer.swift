@@ -26,6 +26,11 @@ struct AddRequest: Identifiable {
     var startPrivate = false
     /// Misto z odkazu (Import mapy nebo Sdilet > Spotr, od 2026-12-09): pin zacne na nem, nazev je jmeno mista.
     var place: PlaceLink.Place?
+    /// Typ ze sdileneho odkazu na soukromy spot (`SpotLink`, od verze 1.2), rovnou vybrany.
+    var type: SpotType?
+    /// Spot od kamarada z odkazu: jen pro me nebo crew jde ulozit i bez fotky (jezdec tam jeste nebyl).
+    /// Zustane rozpracovany s tuzkou, stejne jako spot z importu bez fotky. Pro verejny spot je fotka dal povinna.
+    var isSharedSpot = false
 
     /// Poloha mista z odkazu.
     var placeCoordinate: CLLocationCoordinate2D? {
@@ -158,6 +163,11 @@ struct PinPlacer: View {
         _shareChoice = State(initialValue: request.startPrivate ? .onlyMe : .everyone)
         // Jmeno mista z odkazu jako nazev spotu (jezdec ho muze prepsat).
         _name = State(initialValue: TextLimits.clean(request.place?.name ?? "", .spotName))
+        if let type = request.type {
+            var details = SpotDetails()
+            details.setType(type)
+            _details = State(initialValue: details)
+        }
     }
 
     private var type: SpotType? { details.type }
@@ -628,9 +638,13 @@ struct PinPlacer: View {
     /// Fotka, nazev (sam se doplni) a typ jsou potreba. Popis a nejlepsi doba jsou bonus.
     private var completeness: SpotCompleteness { details.completeness(hasPhoto: !photos.isEmpty) }
 
+    private var isReadyToSave: Bool {
+        completeness.canSave(withoutPhoto: request.isSharedSpot && !shareChoice.isPublic)
+    }
+
     private var saveButton: some View {
         // Neuplny spot nejde ulozit: tlacitko rika, co chybi (pole je videt i v ukazateli nad nim).
-        let ready = completeness.isReady
+        let ready = isReadyToSave
         let active = canSave && ready
         return Button(action: canSave ? save : zoomCloser) {
             HStack(spacing: 8) {
@@ -842,7 +856,7 @@ struct PinPlacer: View {
             farQuestion = FarPhotoQuestion(coordinate: far)
             return
         }
-        guard completeness.isReady else { return }
+        guard isReadyToSave else { return }
         if shareChoice.isPublic && !Community.shared.rulesAccepted {
             isAskingRules = true
             return

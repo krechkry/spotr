@@ -289,6 +289,107 @@ final class Community {
         }
     }
 
+    // MARK: - Spot z odkazu (od verze 1.2)
+
+    enum LinkedSpot: Equatable {
+        /// Spot je v telefonu a jde ukazat.
+        case show
+        /// Smazany, skryty nebo ceka na schvaleni.
+        case unavailable
+        /// Pridal ho jezdec, ktereho mam zablokovaneho.
+        case blocked
+        /// Bez internetu nebo iCloud neodpovida.
+        case failed
+    }
+
+    /// Verejny spot z odkazu: stahne ho podle id (i s okolni dlazdici: stav, hodnoceni, nahlaseni) a rekne,
+    /// jestli se smi ukazat. Plati stejna pravidla jako na mape, odkaz nesmi ukazat skryty ani neschvaleny spot.
+    func openLinkedSpot(_ id: UUID) async -> LinkedSpot {
+        guard let context else { return .failed }
+        // Muj nebo crew spot: mam ho u sebe cely.
+        if let own = context.liveSpot(id), !own.isCommunity { return .show }
+        guard let database else {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-demoCommunity") { return await demoLinkedSpot(id) }
+            #endif
+            return .failed
+        }
+        isLoading = true
+        defer { isLoading = false }
+        let spotRecord = CKRecord.ID(recordName: PublicRecord.spotName(id))
+        let decisionRecord = CKRecord.ID(recordName: PublicRecord.moderationName(id.uuidString))
+        do {
+            let found = try await database.records(for: [spotRecord, decisionRecord])
+            let record: CKRecord
+            switch found[spotRecord] {
+            case .success(let value): record = value
+            case .failure(let error as CKError) where error.code == .unknownItem: return .unavailable
+            case .failure(let error): throw error
+            case nil: return .unavailable
+            }
+            // Cerstve rozhodnuti moderatora o tomhle spotu. Bez nej (chyba site) se spot neukaze.
+            switch found[decisionRecord] {
+            case .success(let value):
+                if let decision = Self.decision(from: value) { remember(decision, for: id.uuidString) }
+            case .failure(let error as CKError) where error.code == .unknownItem: break
+            case .failure(let error): throw error
+            case nil: break
+            }
+            let fields = PublicSpotFields(record: record)
+            tiles.begin([fields.geohash])
+            let loaded = await fetch(tiles: [fields.geohash])
+            tiles.finish([fields.geohash], success: loaded, now: Date())
+            guard loaded else { return .failed }
+            let creator = Self.creatorID(record, me: myID)
+            let approved = await approvedByVotes([record])
+            let access = SpotLinkRule.access(
+                isBlocked: blockedUsers[creator] != nil,
+                isHidden: hiddenIDs.contains(id.uuidString),
+                isWaiting: creator != myID && !approved.contains(id)
+                    && ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString])
+            )
+            switch access {
+            case .unavailable: return .unavailable
+            case .blocked: return .blocked
+            case .show: break
+            }
+            // Cerstve zverejneny spot jeste nemusi byt v dotazu podle dlazdice: pridat ho rovnou ze zaznamu.
+            if context.liveSpot(id) == nil { merge(tiles: [], spots: [record], approvedByVotes: approved, ratings: [], updates: [], reports: []) }
+            return context.liveSpot(id) == nil ? .failed : .show
+        } catch {
+            print("Linked spot failed: \(error)")
+            return .failed
+        }
+    }
+
+    #if DEBUG
+    /// Jen simulator (`-demoCommunity`): spot v telefonu podle pravidel mapy, neznamy spot se s `-demoLinkedSpot`
+    /// "stahne" (cizi spot v Brne), jinak jako smazany.
+    private func demoLinkedSpot(_ id: UUID) async -> LinkedSpot {
+        try? await Task.sleep(for: .seconds(1.2))
+        guard let context else { return .failed }
+        if let spot = context.liveSpot(id) {
+            switch SpotLinkRule.access(isBlocked: blockedUsers[spot.addedByID] != nil, isHidden: hiddenIDs.contains(id.uuidString), isWaiting: false) {
+            case .show: return .show
+            case .unavailable: return .unavailable
+            case .blocked: return .blocked
+            }
+        }
+        guard ProcessInfo.processInfo.arguments.contains("-demoLinkedSpot") else { return .unavailable }
+        let spot = Spot(name: "Demo linked ledge", type: .boxFlat, note: "Marble ledge, shared by a link.", latitude: 49.1951, longitude: 16.6068)
+        spot.id = id
+        spot.isCommunity = true
+        spot.zone = .community
+        spot.addedByID = "_demoRider0"
+        spot.addedByName = "Kuba"
+        spot.publishedAt = Date().addingTimeInterval(-3 * 86_400)
+        spot.geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
+        context.insert(spot)
+        try? context.save()
+        return .show
+    }
+    #endif
+
     /// Ulozi stazene zaznamy do mezipameti v telefonu.
     private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], approvedByVotes: Set<UUID> = [], ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
         guard let context else { return }
@@ -1378,9 +1479,8 @@ final class Community {
             let records = try await query(PublicRecord.moderation, NSPredicate(value: true), desiredKeys: ["targetID", "action", "createdAt", "reason"])
             var result: [String: ModerationDecision] = [:]
             for record in records {
-                guard let target = record["targetID"] as? String, let action = ModerationAction(rawValue: record["action"] as? String ?? "") else { continue }
-                result[target] = ModerationDecision(action: action, date: record["createdAt"] as? Date ?? record.modificationDate ?? Date(),
-                                                    reason: ReportReason(rawValue: record["reason"] as? String ?? ""))
+                guard let target = record["targetID"] as? String, let decision = Self.decision(from: record) else { continue }
+                result[target] = decision
             }
             moderation = result
             moderationFetched = Date()
@@ -1390,6 +1490,12 @@ final class Community {
             print("Moderation fetch failed: \(error)")
         }
         await refreshReviewConfig()
+    }
+
+    private static func decision(from record: CKRecord) -> ModerationDecision? {
+        guard let action = ModerationAction(rawValue: record["action"] as? String ?? "") else { return nil }
+        return ModerationDecision(action: action, date: record["createdAt"] as? Date ?? record.modificationDate ?? Date(),
+                                  reason: ReportReason(rawValue: record["reason"] as? String ?? ""))
     }
 
     /// Zapamatuje rozhodnuti moderatora hned (obrazovka moderace, bez cekani na dalsi stazeni).

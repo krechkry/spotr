@@ -6,7 +6,7 @@ import Foundation
 /// `spotr://crew?share=<kod>`, appka z kodu zase slozi iCloud odkaz a pozvanku prijme sama.
 /// Tak to funguje i z vestavenych prohlizecu (Messenger, Instagram), kde se iCloud odkaz do appky neotevre.
 enum CrewInvite {
-    static let pageBase = "https://krechkry.github.io/spotr/crew"
+    static let pageBase = SpotrWeb.base + SpotrWeb.Page.crew.rawValue
     static let iCloudBase = "https://www.icloud.com/share/"
     static let appScheme = "spotr"
     static let appHost = "crew"
@@ -49,6 +49,18 @@ enum CrewInvite {
               !raw.isEmpty else { return nil }
         if raw.contains("/"), let shareURL = URL(string: raw) { return code(fromShareURL: shareURL) }
         return isValid(code: raw) ? raw : nil
+    }
+
+    /// Je to pozvanka: `spotr://crew...`, nebo primo stranka pozvanky (Universal Links, od verze 1.2)?
+    static func isLink(_ url: URL) -> Bool {
+        isAppLink(url) || SpotrWeb.isPage(url, .crew)
+    }
+
+    /// Kod z pozvanky v obou podobach. Na strance je kod za #.
+    static func code(fromLink url: URL) -> String? {
+        if isAppLink(url) { return code(fromAppLink: url) }
+        guard SpotrWeb.isPage(url, .crew), let code = url.fragment(percentEncoded: false), isValid(code: code) else { return nil }
+        return code
     }
 
     /// iCloud odkaz na sdileni slozeny z kodu.

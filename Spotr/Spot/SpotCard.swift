@@ -651,18 +651,9 @@ enum Navigation {
         if let url = parts.url { UIApplication.shared.open(url) }
     }
 
-    /// Odkaz na polohu spotu v Apple Maps (funguje i bez appky, otevre se web).
-    static func appleMapsURL(_ spot: Spot) -> URL {
-        var parts = URLComponents(string: "https://maps.apple.com/")!
-        parts.queryItems = [
-            URLQueryItem(name: "ll", value: coordinateText(spot)),
-            URLQueryItem(name: "q", value: spot.name),
-        ]
-        return parts.url!
-    }
-
-    static func shareText(_ spot: Spot) -> String {
-        "\(spot.name) (\(spot.type.name))\n\(appleMapsURL(spot).absoluteString)"
+    /// Nazev, typ a odkaz do Spotru (`SpotLink`, od verze 1.2, driv odkaz do Apple Map).
+    @MainActor static func shareText(_ spot: Spot) -> String {
+        "\(spot.name) (\(spot.type.name))\n\(SpotLink.pageURL(spot.linkTarget).absoluteString)"
     }
 
     private static func coordinateText(_ spot: Spot) -> String {

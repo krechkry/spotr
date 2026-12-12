@@ -35,6 +35,20 @@ final class CrewInviteTests: XCTestCase {
         XCTAssertEqual(CrewInvite.code(fromAppLink: full), "0aBcD_e-FgH123xyz")
     }
 
+    /// Universal Links (od verze 1.2): iPhone otevre primo stranku pozvanky, kod je za #.
+    func testPageLinkOpenedInApp() {
+        let page = CrewInvite.pageURL(forShareURL: share)
+        XCTAssertTrue(CrewInvite.isLink(page))
+        XCTAssertEqual(CrewInvite.code(fromLink: page), "0aBcD_e-FgH123xyz")
+        XCTAssertEqual(CrewInvite.code(fromLink: URL(string: "https://krechkry.github.io/spotr/crew.html#0aBcD_e-FgH123xyz")!), "0aBcD_e-FgH123xyz")
+        XCTAssertEqual(CrewInvite.code(fromLink: URL(string: "spotr://crew?share=0aBcD_e-FgH123xyz")!), "0aBcD_e-FgH123xyz")
+        // Stranka bez kodu nebo s rozbitym kodem: appka rekne, ze je odkaz rozbity.
+        XCTAssertNil(CrewInvite.code(fromLink: URL(string: "https://krechkry.github.io/spotr/crew")!))
+        XCTAssertNil(CrewInvite.code(fromLink: URL(string: "https://krechkry.github.io/spotr/crew#../x")!))
+        XCTAssertFalse(CrewInvite.isLink(URL(string: "https://krechkry.github.io/spotr/spot#0aBcD_e-FgH123xyz")!))
+        XCTAssertFalse(CrewInvite.isLink(URL(string: "https://evil.example/spotr/crew#0aBcD_e-FgH123xyz")!))
+    }
+
     func testBrokenCodes() {
         XCTAssertFalse(CrewInvite.isAppLink(URL(string: "spotr://shared")!))
         XCTAssertNil(CrewInvite.code(fromAppLink: URL(string: "spotr://crew")!))

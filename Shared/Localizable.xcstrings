@@ -71,6 +71,46 @@
         }
       }
     },
+    "Opening the spot..." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvírám spot..."
+          }
+        }
+      }
+    },
+    "The spot couldn't be loaded. Check your internet connection and open the link again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot se nepodařilo načíst. Zkontroluj internet a otevři odkaz znovu."
+          }
+        }
+      }
+    },
+    "This spot isn't available. It may have been deleted or hidden, or it's still waiting for approval." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenhle spot není dostupný. Možná je smazaný nebo skrytý, nebo ještě čeká na schválení."
+          }
+        }
+      }
+    },
+    "This spot link is broken. Ask for a new one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odkaz na spot je poškozený. Řekni si o nový."
+          }
+        }
+      }
+    },
     "Uploading, %@ left. Your points will keep coming." : {
       "localizations" : {
         "cs" : {
@@ -4811,6 +4851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ano, doplnit"
+          }
+        }
+      }
+    },
+    "You blocked the rider who added this spot, so it stays hidden." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdce, který tenhle spot přidal, máš zablokovaného, proto zůstává skrytý."
           }
         }
       }
