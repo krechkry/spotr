@@ -2,6 +2,31 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-12 (všechno jde do verze 1.1, verze 1.2 samostatně nevyjde)
+- **Krystof:** "nech to na 1.1, ještě jsem ji neposílal, rád bych to hodil všechno vjednom". Sdílení spotu odkazem, pozvánka do crew rovnou v appce a moderace bez tlačítek jdou do 1.1 spolu s videi a odkazem na místo z Map.
+- Větev `v1.2` je začleněná do `v1.1`, `MARKETING_VERSION` je zpátky 1.1. Větev `v1.2` zůstává, nic se nemaže, dál se pracuje na `v1.1`.
+- Build 1.2 (41) se zastavil při archivu, do App Store Connect se nic nenahrálo. Build 41 je verze 1.1 a v App Store Connect nahradí build 40.
+
+## 2026-12-12 (verze 1.1: sdílení spotu odkazem a moderace)
+- **Zadání (Krystof):** "Chci aby když dám sdílet spot ve Spotr jeho odkaz odkazoval do aplikace a ne na apple/google maps." Návrh (Universal Links, veřejné repo s Apple Team ID, soukromý spot jen s názvem, typem a polohou) schválil. Vzniklo na větvi `v1.2` z `v1.1`, vyjde v 1.1.
+- **Tvar odkazu:** `https://krechkry.github.io/spotr/spot#id=…&n=…&t=…&ll=…`, stejně jako pozvánka do crew má všechno za #, takže GitHub nevidí, který spot kdo otevírá. Všechno kromě základních znaků je zakódované, ať odkaz celý přežije Messenger a WhatsApp.
+- **Veřejný spot = id.** Appka ho stáhne podle id i s celou dlaždicí mapy, takže platí úplně stejná pravidla jako na mapě (blokování, 3 nahlášení, rozhodnutí moderátora, hlasy po 48 h). Název, typ a poloha v odkazu jsou jen pro stránku, appka z nich nikdy nic neukáže, i když spot nejde stáhnout. Bez internetu hláška, ne záloha z odkazu: jinak by šel ukázat i skrytý spot.
+- **Id jde do odkazu, jen když spot ostatní opravdu vidí.** Můj zveřejněný spot, který se ještě nenahrál, čeká na schválení nebo ho skryla moderace, se sdílí jako soukromý. Kamarád by jinak dostal jen hlášku, že spot není dostupný.
+- **Soukromý spot u příjemce začíná s Nesdílet veřejně.** Kamarád ho poslal jen jemu, výchozí zveřejnění by cizí soukromý spot vyneslo ven. Jezdec to může přepnout.
+- **Uložit jde bez fotky** (jen pro mě nebo crew): příjemce na místě většinou ještě nebyl. Spot zůstane rozpracovaný s tužkou jako spot z importu. Pro veřejný spot je fotka povinná jako dřív.
+- **Vstup z odkazu je nedůvěryhodný** (`SpotLink`, `web/spot.js`, stejná pravidla): id musí být UUID, souřadnice v rozsahu, neznámý typ se zahodí, název na jeden řádek do limitu a bez neviditelných znaků. Rozbité id znamená rozbitý odkaz, nebere se potichu jako soukromý spot. Na stránce jen `textContent` a Content-Security-Policy bez výjimek.
+- **Universal Links:** Apple chce soubor na `krechkry.github.io/.well-known/`, tedy v kořenu domény, kam repo `spotr` nedosáhne. Proto malé repo `krechkry/krechkry.github.io` jen s tímhle souborem. Míří jen na `/spotr/spot` a `/spotr/crew` (i s `.html`), zbytek webu zůstává v prohlížeči. Team ID je jen tam, v repu `spotr` ne.
+- **Rozdělané věci odkaz nezavře:** onboarding, rozdělané přidání spotu, import nebo výběr do seznamu. Odkaz počká a otevře se hned potom.
+- **Moderace:** křížek a fajfka jen s kartou, i během načítání a při chybě. Hláška, že se rozhodnutí neuložilo, je mimo tlačítka, ať je vidět i po poslední kartě.
+
+## 2026-12-12 (web: pozvánka v prohlížeči uvnitř appky, App Store)
+- **Příčina nefunkčního tlačítka.** Ověřeno v simulátoru (iOS 27.2, vlastní zkušební appka s `WKWebView` a nainstalovaný Spotr): prostý vložený prohlížeč odkaz `spotr://` zahodí (chyba "unsupported URL") a stránka se o tom nedozví. Safari a `SFSafariViewController` se zeptají a Spotr otevřou. Jak se chová skutečný Instagram a Messenger, ověřené není (v simulátoru nejsou), podle hlášení vývojářů vlastní odkazy blokují. Druhá možnost: Krystof viděl stránku bez kódu, kde byl velký červený obdélník "Odkaz je neúplný", který vypadal jako tlačítko. Opravené je obojí.
+- **Nápověda místo drobného textu.** Po ťuknutí se 1,5 s čeká. Schová se stránka = appka se otevřela, nic se neukáže. Safari se ptá "Otevřít ve Spotr?" = stránka dostane `blur`, čeká se, až otázka zmizí. Jinak se ukáže, co dál. V prohlížeči uvnitř appky (podle user agentu: známé appky, na iPhonu každý bez `Safari/`) je nápověda vidět hned, velké tlačítko ale zůstává první, kdyby ho appka pustila.
+- **Otevřít v Safari přes `x-safari-https://`.** Není oficiálně zdokumentované. V simulátoru Safari otevře, když ho appka pustí dál, prostý vložený prohlížeč ho zahodí stejně jako `spotr://`. Proto vždy i Zkopírovat odkaz a návod na ⋯. Když se Safari neotevře, návod se zvýrazní. Spolehlivá cesta jsou až Universal Links (verze 1.2).
+- **Kód pozvánky** zůstává za #, i v odkazu do Safari a ve zkopírovaném. Co za kód přilepí jiná appka (`?utm=...`), se zahodí.
+- **Číslo verze u souborů** (`style.css?v=2`, `crew.js?v=2`): GitHub Pages dovolí prohlížeči držet starý soubor 10 minut, nová stránka se starým skriptem by nápovědu neukázala. Při každé změně stylu nebo skriptu číslo zvednout na všech stránkách.
+- **App Store:** obyčejné tlačítko ve stylu stránky, ne odznak Apple. Odkaz `https://apps.apple.com/app/id6841061028` je přímo v HTML, `DOWNLOAD_URL` v `crew.js` zrušené. Content-Security-Policy beze změny.
+
 ## 2026-12-09 (vydání 1.1 v App Store Connect)
 - **Spotr 1.0 (build 37) je v App Storu od 2026-12-08.**
 - **1.0.1 samostatně nevychází.** Větev `v1.1` obsahuje všechny opravy z 1.0.1, App Store Connect dovolí jen jednu rozpracovanou verzi. Rozpracovaná 1.0.1 je proto přejmenovaná na **1.1** a místo buildu 38 má **build 40**. Ruční vydání jako u 1.0.
@@ -32,6 +57,10 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Body a odznaky:** video = fotka. Je to stejný záznam `PublicPhoto`, takže body z veřejných dat (`PublicActivity`) i odznaky v telefonu ho počítají jako fotku, žádné body navíc. Proč: jednoduché a férové, video má víc práce, ale je omezené na 2 na spot, extra body by vedly k rozsekávání jednoho videa. Video se taky počítá jako fotka spotu pro hotový spot (typ, název, fotka) a zveřejnění.
 - **Výběr:** videa jen ve vlastní galerii Spotru (s přístupem i omezeným). Kdo přístup ke galerii nedal, má dál systémový výběr jen s fotkami (ořez by tam potřeboval vlastní okno navíc, nápad do roadmap). Upravit má nově vlastní galerii (fotky i videa, okno na celé úpravě, ne na řádku formuláře). Doladění pinu (Přidat další fotky) zůstává systémové jen pro fotky.
 - **Výkon:** video se načítá a hraje jen na zobrazené stránce karty nebo prohlížeče (`SpotVideo`, `AVPlayerLooper`, potichu), jinde plakát. Video z komunity se stahuje až při zobrazení (`Community.requestVideo`). Mapa ani piny se nemění.
+
+## 2026-12-08 (Spotr 1.0 v App Storu, příprava 1.0.1)
+- **Spotr 1.0 (build 37) je v App Storu od 2026-12-08.** Apple ho schválil napoprvé.
+- **Verze 1.0.1 v App Store Connect** založená přes API s buildem 38 a ručním vydáním, stejně jako 1.0: po schválení nic nevyjde samo, Release klikne Krystof, až bude chtít. Popis, screenshoty a Header a Search Results zůstávají z 1.0 (App Store Connect je do nové verze převzal sám). What's New zkrácené z changelogu na pět řádků pro jezdce, en-US stejné jako en-GB. Do review nic neodesláno, Submit a Release kliká Krystof.
 
 ## 2026-12-08 (verze 1.0.1)
 - **Tag `v1.0`** na 691d096 (build 37, odeslaný do App Storu). Kdyby Apple 1.0 vrátil, oprava půjde z tohohle tagu, ne z `main`. Na `main` je od teď `MARKETING_VERSION = 1.0.1`.

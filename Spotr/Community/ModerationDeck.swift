@@ -56,10 +56,12 @@ struct ModerationDeckView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                buttons
+                // Krizek a fajfka jen kdyz je karta na rozhodnuti (od verze 1.1, Krystof 2026-12-12).
+                if deck.current != nil { buttons }
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 8)
+            .overlay(alignment: .bottom) { saveErrorBanner }
             if askReason, let card = deck.current {
                 reasonPanel(card)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -70,6 +72,7 @@ struct ModerationDeckView: View {
             await load()
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-demoSwipe") { await playDemo() }
+            if ProcessInfo.processInfo.arguments.contains("-demoSwipeAll") { await swipeAll() }
             #endif
         }
         .onDisappear { if let last = deck.finish() { commit(last) } }
@@ -177,18 +180,19 @@ struct ModerationDeckView: View {
             roundButton("checkmark", color: .green, size: 66) { approve() }
                 .accessibilityLabel(deck.current?.isNewSpot == false ? Text("Keep") : Text("Approve"))
         }
-        .disabled(isLoading)
-        .overlay(alignment: .top) {
-            if let saveError {
-                Text(saveError)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(.black.opacity(0.75), in: Capsule())
-                    .offset(y: -54)
-                    .transition(.opacity)
-            }
+    }
+
+    /// Hlaska, ze se rozhodnuti neulozilo. Mimo tlacitka, at je videt i po posledni karte.
+    @ViewBuilder private var saveErrorBanner: some View {
+        if let saveError {
+            Text(saveError)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(.black.opacity(0.75), in: Capsule())
+                .padding(.bottom, deck.current == nil ? 24 : 92)
+                .transition(.opacity)
         }
     }
 
@@ -268,6 +272,20 @@ struct ModerationDeckView: View {
                 .tint(.white)
                 .foregroundStyle(.black)
                 .padding(.top, 8)
+            // Posledni rozhodnuti jde jeste vratit, proto tu zustava jen male Zpet.
+            if deck.canUndo {
+                Button {
+                    undo()
+                } label: {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .opacity(0.85)
+            }
         }
         .foregroundStyle(.white)
         .multilineTextAlignment(.center)
@@ -371,9 +389,22 @@ struct ModerationDeckView: View {
         undo()
         await wait(1.5)
     }
+
+    /// Jen simulator (`-demoSwipeAll`): schvali vsechny karty, at je videt obrazovka Hotovo s malym Zpet.
+    private func swipeAll() async {
+        while deck.current != nil {
+            try? await Task.sleep(for: .seconds(0.6))
+            approve()
+            try? await Task.sleep(for: .seconds(0.4))
+        }
+    }
     #endif
 
     private func load() async {
+        #if DEBUG
+        // Jen simulator (`-demoReviewEmpty`): nic neceka.
+        if ProcessInfo.processInfo.arguments.contains("-demoReviewEmpty") { isLoading = false; return }
+        #endif
         do {
             deck = ModDeck(try await community.fetchModCards())
             loadError = nil

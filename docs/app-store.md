@@ -2,6 +2,11 @@
 
 Stav (2026-12-09): **Spotr 1.0 je v App Storu od 2026-12-08. Verze 1.1 s buildem 40 je v App Store Connect připravená, checklist [Vydání 1.1: Krystof klikne](#vydání-11-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
 
+## Verze 1.1 od buildu 41: co je jinak při buildu
+- Nové oprávnění **Associated Domains** (`applinks:krechkry.github.io`). `scripts/testflight.sh` ho u App ID zapne a profil vyrobí sám přes API klíč (ověřeno 2026-12-12: `--jen-archiv` i export pro App Store bez nahrání prošly, v podepsané appce oprávnění je). Ručně v portálu nic.
+- Před buildem 41 musí být živý soubor pro Apple v repu `krechkry/krechkry.github.io`. iPhone si ho stáhne při instalaci appky, když ho nenajde, zkusí to až později.
+- Schéma CloudKitu beze změny.
+
 ## Vydání 1.1 v App Storu (připraveno 2026-12-09)
 Stav 2026-12-09: rozpracovaná verze **1.0.1** v App Store Connect je přejmenovaná na **1.1** (1.0.1 samostatně nevychází, všechny její opravy jsou v 1.1) a má připojený **build 40** (Spotr 1.1 z větve `v1.1`, zpracovaný, VALID) místo buildu 38. Vydání **ručně** (Manually release this version). What's New je vyplněné pro en-GB, en-US (stejný anglický text) a cs: novinky 1.1 (videa, místo z Google a Apple Map) a opravy z 1.0.1. Poznámky pro Apple doplněné o videa (filtr, rozmazání obličejů v každém snímku, nahlášení), přístup ke galerii pro vlastní výběr fotek a videí a odkazy z Map v Sdílet > Spotr. Popis, promo text, klíčová slova, URL, 10 screenshotů a Header a Search Results zůstávají z 1.0 (v rozporu s 1.1 nejsou). Schéma s polem `video` je v Production. **Nic není odeslané ke kontrole pro App Store.**
 

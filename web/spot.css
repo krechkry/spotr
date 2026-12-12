@@ -1,0 +1,31 @@
+/* Jen stranka sdileneho spotu (spot.html), zaklad je ve style.css. */
+#name { overflow-wrap: anywhere; }
+
+.type {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(47, 125, 225, 0.12);
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.maps {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.maps [data-t] { display: block; }
+
+.maps a {
+  display: inline-block;
+  padding: 6px 2px;
+  color: inherit;
+}
+
+@media (prefers-color-scheme: dark) {
+  .type { background: rgba(47, 125, 225, 0.22); color: #8CBBF5; }
+}

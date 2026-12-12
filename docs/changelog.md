@@ -2,7 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.1 (větev `v1.1`, build 39, 2026-12-08, odkaz na místo do buildu 40)
+## Web Spotru (2026-12-12, hned živě, bez nového buildu)
+- Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
+- Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.
+- Odkaz bez kódu pozvánky jasně řekne, co udělat, a už nevypadá jako červené tlačítko.
+
+## Spotr 1.1 (větev `v1.1`, build 41, 2026-12-12)
 - Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
 - Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
 - Delší video si zkrátíš: rámeček 8 sekund posuneš po pásu snímků a nahoře se vybraný úsek přehrává dokola.
@@ -12,6 +17,11 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Odkaz na jedno místo z Google Map nebo Apple Map (ne seznam) udělá nový spot: v + > Import mapy ho vlož, nebo v mapách ťukni na Sdílet > Spotr. Otevře se přidání spotu s pinem přímo na místě, satelit přiblížený a název předvyplněný jménem místa. Doplníš fotku, typ a uložíš jako obvykle. Když tam už spot je, Spotr se napřed zeptá Není to tenhle spot?
 - Funguje i se zkráceným odkazem (maps.app.goo.gl), s odkazem jen se jménem nebo adresou, s pinem bez jména, s geo: odkazem a se souřadnicemi v textu (třeba 50.0875, 14.4213 nebo 50°05'15"N 14°25'17"E).
 - Sdílet > Spotr s odkazem na My Maps nebo na seznam z Google Map otevře import. Z odkazu, ve kterém není poloha, ukáže Spotr hlášku, co sdílet.
+- Sdílet u spotu posílá odkaz do Spotru, ne do map. Kdo má Spotr, tomu se spot otevře rovnou v appce. Kdo ho nemá, uvidí stránku s názvem a typem spotu, App Storem a malým odkazem do Apple Map a Google Map.
+- Veřejný spot z odkazu otevře svoji kartu a mapa se na něj posune, i když ho v telefonu ještě nemáš. Smazaný, skrytý nebo neschválený spot se neukáže, jen hláška proč.
+- Soukromý spot a spot z crew pošle jen název, typ a místo: žádné fotky, jméno ani crew. Kamarádovi se otevře přidání spotu s vyplněným místem, názvem a typem a zapnutým Nesdílet veřejně. Uložit si ho může i bez fotky. Když tam spot už má, Spotr se napřed zeptá Není to tenhle spot?
+- Pozvánka do crew se otevře rovnou ve Spotru, bez zastávky na stránce v prohlížeči.
+- Moderace: když není co schvalovat nebo je hotovo, zmizí dole křížek i fajfka a zůstane jen zpráva uprostřed. Poslední rozhodnutí jde po dokončení ještě vrátit malým Zpět pod zprávou.
 
 What's New (EN):
 - Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound.
@@ -20,6 +30,10 @@ What's New (EN):
 - Start a new spot from a video with location, just like from a photo.
 - Videos go to your crew and the community too, with faces blurred.
 - Share a single place from Google Maps or Apple Maps to Spotr, or paste the link in Import map, and it opens a new spot right there.
+- Share a spot and your friends open it right in Spotr, not in a maps app.
+- Friends without Spotr see a simple page with the spot and a link to the App Store.
+- Private and crew spots share only the name, type and place. Your friend can save the spot to their own map, even without a photo.
+- Crew invites open right in Spotr.
 
 Co je nového (CZ):
 - Videa ze spotu: ke spotu přidáš až 2 krátká videa, každé 8 sekund, 720p, bez zvuku.
@@ -28,6 +42,10 @@ Co je nového (CZ):
 - Spot založíš i z videa s polohou, stejně jako z fotky.
 - Videa jdou i do crew a do komunity, s rozmazanými obličeji.
 - Místo z Google Map nebo Apple Map pošli přes Sdílet > Spotr, nebo vlož odkaz v Import mapy, a otevře se nový spot přímo na něm.
+- Nasdílej spot a kamarádům se otevře rovnou ve Spotru, ne v mapách.
+- Kdo Spotr nemá, uvidí jednoduchou stránku se spotem a odkazem do App Storu.
+- Soukromý spot a spot z crew pošle jen název, typ a místo. Kamarád si ho uloží na svoji mapu, i bez fotky.
+- Pozvánka do crew se otevře rovnou ve Spotru.
 
 ## Spotr 1.0.1 (build 38, 2026-12-08)
 - Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.
