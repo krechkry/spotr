@@ -9,7 +9,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Náhled odkazu na spot a pozvánky do crew už nemá napevno adresu bez spotu nebo kódu. Když se i tak otevře neúplný odkaz, stránka poradí ťuknout na samotný odkaz ve zprávě, ne na náhled pod ním.
 - Stránka spotu umí nový krátký odkaz na veřejný spot (posílá ho Spotr 1.1). Dřívější dlouhé odkazy fungují dál.
 
-## Spotr 1.1 (větev `v1.1`, build 42, 2026-12-12)
+## Spotr 1.1 (větev `v1.1`, build 43, 2026-12-13)
 - Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
 - Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
 - Delší video si zkrátíš: rámeček 8 sekund posuneš po pásu snímků a nahoře se vybraný úsek přehrává dokola.
@@ -20,8 +20,8 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Funguje i se zkráceným odkazem (maps.app.goo.gl), s odkazem jen se jménem nebo adresou, s pinem bez jména, s geo: odkazem a se souřadnicemi v textu (třeba 50.0875, 14.4213 nebo 50°05'15"N 14°25'17"E).
 - Sdílet > Spotr s odkazem na My Maps nebo na seznam z Google Map otevře import. Z odkazu, ve kterém není poloha, ukáže Spotr hlášku, co sdílet.
 - Sdílet u spotu posílá odkaz do Spotru, ne do map. Kdo má Spotr, tomu se spot otevře rovnou v appce. Kdo ho nemá, uvidí stránku s tlačítkem do App Storu, u soukromého spotu i s názvem, typem a malým odkazem do Apple Map a Google Map.
-- Odkaz na veřejný spot je krátký (od dalšího buildu po 42): místo dlouhé adresy s názvem a polohou jen krátký kód. Dřív poslané dlouhé odkazy fungují dál.
-- Když se otevře odkaz bez spotu nebo bez kódu pozvánky (třeba náhled pod odkazem v Messengeru), Spotr poradí ťuknout na samotný odkaz ve zprávě (od dalšího buildu po 42).
+- Odkaz na veřejný spot je krátký (od buildu 43): místo dlouhé adresy s názvem a polohou jen krátký kód. Dřív poslané dlouhé odkazy fungují dál.
+- Když se otevře odkaz bez spotu nebo bez kódu pozvánky (třeba náhled pod odkazem v Messengeru), Spotr poradí ťuknout na samotný odkaz ve zprávě (od buildu 43).
 - Veřejný spot z odkazu otevře svoji kartu a mapa se na něj posune, i když ho v telefonu ještě nemáš. Smazaný, skrytý nebo neschválený spot se neukáže, jen hláška proč.
 - Soukromý spot a spot z crew pošle jen název, typ a místo: žádné fotky, jméno ani crew. Kamarádovi se otevře přidání spotu s vyplněným místem, názvem a typem a zapnutým Nesdílet veřejně. Uložit si ho může i bez fotky. Když tam spot už má, Spotr se napřed zeptá Není to tenhle spot?
 - Pozvánka do crew se otevře rovnou ve Spotru, bez zastávky na stránce v prohlížeči.
