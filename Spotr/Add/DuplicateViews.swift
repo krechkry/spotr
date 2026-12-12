@@ -18,14 +18,16 @@ struct KnownSpot: Identifiable {
     let isCommunity: Bool
     let authorName: String
 
+    @MainActor
     init(_ spot: Spot) {
         id = spot.id
         name = spot.name
         type = spot.type
         latitude = spot.latitude
         longitude = spot.longitude
-        photoIDs = spot.photoIDs
-        coverShown = spot.photoIDs.first.map(spot.photoShown) ?? .original
+        // Bez nahlasenych a zamitnutych fotek (u verejnych spotu).
+        photoIDs = Community.shared.visiblePhotos(of: spot)
+        coverShown = photoIDs.first.map(spot.photoShown) ?? .original
         isCommunity = spot.isCommunity
         authorName = spot.addedByName
     }

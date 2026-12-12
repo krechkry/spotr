@@ -294,9 +294,9 @@ struct ModerationView: View {
                 .buttonStyle(.plain)
             } footer: {
                 if community.isModerator {
-                    Text("Swipe just flips through the photos. You decide with the buttons at the bottom: the check approves or keeps, the cross rejects or takes down.")
+                    Text("First you decide about every photo of a new spot, then about the whole spot. A rejected photo never goes public, the spot can go without it. Swipe just flips through the photos, you decide with the buttons at the bottom.")
                 } else {
-                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your decision is a vote. The check is yes, the cross is no with a reason. Swipe just flips through the photos. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators.")
+                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your decision is a vote: first about every photo, then about the whole spot. Swipe just flips through the photos, you vote with the buttons at the bottom. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. The same goes for every photo, and a spot with no approved photo stays hidden. If nobody votes, the spot stays hidden and comes back to all moderators.")
                 }
             }
             if community.isModerator {

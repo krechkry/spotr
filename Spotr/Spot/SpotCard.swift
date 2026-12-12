@@ -291,6 +291,18 @@ struct SpotCard: View {
                         .overlay(alignment: .bottomLeading) {
                             if VideoRules.isVideo(id) { VideoBadge().padding(10) }
                         }
+                        // Moje fotka, ktera neprosla moderaci: ostatni ji nevidi (od verze 1.1).
+                        .overlay(alignment: .topTrailing) {
+                            if !spot.isCommunity, Community.shared.isPhotoRejected(id) {
+                                Label("Only you can see it", systemImage: "eye.slash.fill")
+                                    .font(.caption.weight(.heavy))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(.black.opacity(0.6), in: Capsule())
+                                    .padding(10)
+                            }
+                        }
                         .contentShape(Rectangle())
                         .onTapGesture { viewer = ViewerRequest(index: index) }
                         .tag(index)

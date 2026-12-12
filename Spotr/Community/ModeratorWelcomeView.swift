@@ -81,7 +81,7 @@ struct ModeratorWelcomeView: View {
             VStack(alignment: .leading, spacing: 12) {
                 row("checkmark.seal.fill", color: SpotrColors.other,
                     title: String(localized: "Approve new and questionable spots"),
-                    detail: String(localized: "Look at the photos and decide: on the map or not."))
+                    detail: String(localized: "First every photo, then the whole spot."))
                 row("bell.badge.fill", color: SpotrColors.drop,
                     title: String(localized: "Notifications for spots to review"),
                     detail: notificationsOn

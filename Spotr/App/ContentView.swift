@@ -863,7 +863,7 @@ struct ContentView: View {
                 } else {
                     openMenu(at: .crews)
                 }
-            case .rating, .photoApproved, .spotRemoved, .knowledge, .spotApproved, .spotRejected:
+            case .rating, .photoApproved, .spotRemoved, .knowledge, .spotApproved, .spotRejected, .photoRejected:
                 if let id = alert.spotID, let spot = spots.first(where: { $0.id == id }) {
                     mapFocus = MapFocus(region: MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 900, longitudinalMeters: 900))
                     detent = .medium

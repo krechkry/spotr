@@ -407,6 +407,7 @@ DEFINE SCHEMA
 
     // Hlas jezdce s LVL 21+ o novem spotu ke schvaleni (od 2026-12-06). Jmeno "vote.<spot>.<hlasujici>",
     // jeden jezdec = jeden hlas na spot. Vytvorit smi kazdy s iCloudem, menit a mazat jen tvurce.
+    // Od verze 1.1 i hlas o jedne fotce spotu: jmeno "vote.<fotka>.<hlasujici>", `spotID` = spot, pole stejna.
     // Hlas plati, jen kdyz tvurce zaznamu je hlasujici ze jmena a ma overeny LVL 21+ (spocita si to kazdy telefon).
     RECORD TYPE ReviewVote (
         "___createTime" TIMESTAMP,

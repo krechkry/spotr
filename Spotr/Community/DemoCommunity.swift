@@ -155,6 +155,10 @@ enum DemoCommunity {
                                  activity: activity, groups: groups)
         let args = ProcessInfo.processInfo.arguments
         Community.shared.demoReviewCards = reviewCards(now: now, votes: args.contains("-demoVotes"))
+        // S `-demoVideos` ma prvni novy spot jako druhou polozku video (od druheho spusteni, video Letne uz je vyrobene).
+        if args.contains("-demoVideos"), let video = spot("Letná handrail")?.photoIDs.first(where: VideoRules.isVideo) {
+            Community.shared.demoReviewCards?[0].photoIDs.insert(video, at: 1)
+        }
         // `-demoModerator`: mam LVL 21 z verejnych bodu, Moderace se odemkne sama (hlasovani). `-roleModerator`: role Moderator.
         if args.contains("-demoModerator") { Community.shared.demoPublicPoints = ModeratorAccess.minPoints + 40 }
         if args.contains("-roleModerator") { Community.shared.isModerator = true }
@@ -171,6 +175,14 @@ enum DemoCommunity {
             spot.reviewRaw = ReviewState.pending.rawValue
             try? context.save()
         }
+        // `-demoRejectedPhoto`: u mojeho zverejneneho spotu neprosla jedna fotka (stitek na karte, upozorneni).
+        if args.contains("-demoRejectedPhoto"), let spot = mine.first(where: \.isPublished) {
+            while spot.photoIDs.count < 2, let photo = makePhoto(hue: 0.3 + 0.3 * CGFloat(spot.photoIDs.count)) { spot.photoIDs.append(photo) }
+            let photo = spot.photoIDs[1]
+            Community.shared.remember(ModerationDecision(action: .reject, date: now), for: photo)
+            Community.shared.applyMyReviews()
+            try? context.save()
+        }
         // `-demoRejected`: muj soukromy spot moderator neschvalil (duvod na karte).
         if args.contains("-demoRejected"), let spot = mine.first(where: { !$0.isPublished }) {
             Community.shared.remember(ModerationDecision(action: .reject, date: now, reason: .notASpot), for: spot.id.uuidString)
@@ -183,6 +195,12 @@ enum DemoCommunity {
     private static func demoVotes(now: Date) {
         let community = Community.shared
         community.demoVoterPoints = ["_demoVoterHigh": RiderLevel.threshold(22) + 10, "_demoVoterLow": RiderLevel.threshold(3)]
+        // O druhe fotce Zizkova hlasoval ne, o zbytku ano (na fotce jsou videt hlasy).
+        if let photos = community.demoReviewCards?.first?.photoIDs, photos.count > 1 {
+            community.demoPhotoVotes = ["11111111-0000-0000-0000-00000000000A": photos.enumerated().map { index, id in
+                PhotoVote(photoID: id, voterID: "_demoVoterHigh", choice: index == 1 ? .no : .yes, date: now.addingTimeInterval(-20 * 60))
+            }]
+        }
         community.demoVotes = [
             "11111111-0000-0000-0000-00000000000A": [ReviewVote(voterID: "_demoVoterHigh", choice: .yes, date: now.addingTimeInterval(-20 * 60))],
             "11111111-0000-0000-0000-00000000000C": [ReviewVote(voterID: "_demoVoterLow", choice: .no, reason: .notASpot, date: now.addingTimeInterval(-3600))],

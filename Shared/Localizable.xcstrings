@@ -41,6 +41,88 @@
         }
       }
     },
+    "A photo didn't pass" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka neprošla"
+          }
+        }
+      }
+    },
+    "Didn't pass moderation: %@. Only you can see it." : {
+      "comment" : "Photos of my spot that moderators rejected, %@ is for example '2 photos'",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderací neprošlo: %@. Ostatní to nevidí."
+          }
+        }
+      }
+    },
+    "Doesn't pass" : {
+      "comment" : "Moderation: this photo of the spot was rejected",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprojde"
+          }
+        }
+      }
+    },
+    "First every photo, then the whole spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napřed každou fotku, pak celý spot."
+          }
+        }
+      }
+    },
+    "First you decide about every photo of a new spot, then about the whole spot. A rejected photo never goes public, the spot can go without it. Swipe just flips through the photos, you decide with the buttons at the bottom." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U nového spotu rozhodneš napřed o každé fotce, pak o celém spotu. Zamítnutá fotka se nezveřejní, spot může projít bez ní. Swipe jen listuje fotkami, rozhoduješ tlačítky dole."
+          }
+        }
+      }
+    },
+    "Is this photo OK?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projde tahle fotka?"
+          }
+        }
+      }
+    },
+    "Is this video OK?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projde tohle video?"
+          }
+        }
+      }
+    },
+    "Keep it, or take it down?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nechat, nebo odstranit?"
+          }
+        }
+      }
+    },
     "Last map download %@" : {
       "localizations" : {
         "cs" : {
@@ -71,12 +153,22 @@
         }
       }
     },
-    "Look at the photos and decide: on the map or not." : {
+    "No photo passed. Why?" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Projdi fotky a rozhodni: na mapu, nebo ne."
+            "value" : "Žádná fotka neprošla. Proč?"
+          }
+        }
+      }
+    },
+    "Only you can see it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vidíš ji jen ty"
           }
         }
       }
@@ -101,12 +193,44 @@
         }
       }
     },
-    "Swipe just flips through the photos. You decide with the buttons at the bottom: the check approves or keeps, the cross rejects or takes down." : {
+    "Passes" : {
+      "comment" : "Moderation: this photo of the spot was approved",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Swipe jen listuje fotkami. Rozhoduješ tlačítky dole: fajfka schválí nebo nechá, křížek odmítne nebo odstraní."
+            "value" : "Projde"
+          }
+        }
+      }
+    },
+    "Photo and spot" : {
+      "comment" : "Moderation step: a spot with one photo is decided at once",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka i spot"
+          }
+        }
+      }
+    },
+    "Put the whole spot on the map?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pustit celý spot na mapu?"
+          }
+        }
+      }
+    },
+    "Some photos didn't pass" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé fotky neprošly"
           }
         }
       }
@@ -117,6 +241,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spot se nepodařilo načíst. Zkontroluj internet a otevři odkaz znovu."
+          }
+        }
+      }
+    },
+    "These photos didn't pass moderation. Add another photo of the spot and share it again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyhle fotky neprošly moderací. Přidej jinou fotku spotu a zveřejni ho znovu."
           }
         }
       }
@@ -297,6 +431,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld m · nejisté"
+          }
+        }
+      }
+    },
+    "%lld of %lld photos pass" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projde %1$lld %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ze %arg fotek"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg fotek"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg fotek"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg fotek"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4814,12 +4992,66 @@
         }
       }
     },
+    "Video %lld of %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video %1$lld %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ze %arg"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Vote not saved. Check your connection and iCloud." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hlas se neuložil. Zkontroluj připojení a iCloud."
+          }
+        }
+      }
+    },
+    "Votes about this photo: yes %lld, no %lld" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hlasy o téhle fotce: ano %lld, ne %lld"
           }
         }
       }
@@ -4865,6 +5097,27 @@
         }
       }
     },
+    "Whole spot" : {
+      "comment" : "Moderation step after all photos are decided",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celý spot"
+          }
+        }
+      }
+    },
+    "Without a photo the spot can't go on the map. The author keeps it and gets a notification with the reason." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez fotky spot na mapu nemůže. Autorovi zůstane a přijde mu upozornění s důvodem."
+          }
+        }
+      }
+    },
     "Yes votes: %lld" : {
       "localizations" : {
         "cs" : {
@@ -4895,12 +5148,12 @@
         }
       }
     },
-    "You have LVL %lld or more, so your decision is a vote. The check is yes, the cross is no with a reason. Swipe just flips through the photos. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators." : {
+    "You have LVL %lld or more, so your decision is a vote: first about every photo, then about the whole spot. Swipe just flips through the photos, you vote with the buttons at the bottom. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. The same goes for every photo, and a spot with no approved photo stays hidden. If nobody votes, the spot stays hidden and comes back to all moderators." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Máš LVL %lld nebo víc, takže tvoje rozhodnutí je hlas. Fajfka je ano, křížek ne s důvodem. Swipe jen listuje fotkami. Po 48 hodinách: aspoň jedno ano a žádné ne spot zveřejní, s ne rozhodne většina, při remíze rozhodne moderátor. Když nikdo nehlasoval, spot zůstane skrytý a znovu vyjede všem moderátorům."
+            "value" : "Máš LVL %lld nebo víc, takže tvoje rozhodnutí je hlas: napřed o každé fotce, pak o celém spotu. Swipe jen listuje fotkami, hlasuješ tlačítky dole. Po 48 hodinách: aspoň jedno ano a žádné ne spot zveřejní, s ne rozhodne většina, při remíze rozhodne moderátor. Stejně to platí u každé fotky a spot, u kterého neprojde žádná fotka, zůstane skrytý. Když nikdo nehlasoval, spot zůstane skrytý a znovu vyjede všem moderátorům."
           }
         }
       }
@@ -4911,6 +5164,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tvoje fotka schválená u cizího spotu"
+          }
+        }
+      }
+    },
+    "Your photos not approved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje fotky neprošly"
           }
         }
       }
@@ -12011,7 +12274,41 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotka %lld z %lld"
+            "value" : "Fotka %1$lld %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "ze %arg"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "z %arg"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

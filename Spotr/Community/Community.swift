@@ -96,6 +96,9 @@ final class Community {
     /// Moje spoty zamitnute hlasy (id spotu -> rozhodnuti), v telefonu. Jako `moderation` u role Moderator.
     @ObservationIgnored private(set) var voteRejections: [String: ModerationDecision] = [:]
 
+    /// Moje fotky, ktere neprosly moderaci (id), v telefonu. Znovu se nikdy nezverejni (od verze 1.1).
+    private(set) var rejectedPhotos: Set<String> = []
+
     /// Dlazdice se znovu stahuje nejdriv po teto dobe (nebo tahem v menu).
     static let tileMaxAge: TimeInterval = 5 * 60
 
@@ -112,6 +115,7 @@ final class Community {
         static let publicActivity = "community.publicActivity"
         static let levelCache = "community.levelCache"
         static let voteRejections = "community.voteRejections"
+        static let rejectedPhotos = "community.rejectedPhotos"
         /// Stare verejne fotky jsou znovu nahrane s rozmazanymi obliceji (`reblurOldPublicPhotos`).
         static let reblurDone = "community.reblurDone"
     }
@@ -139,6 +143,7 @@ final class Community {
                 voteRejections[id] = ModerationDecision(action: .reject, date: date, reason: ReportReason(rawValue: value["reason"] as? String ?? ""))
             }
         }
+        rejectedPhotos = Set(defaults.stringArray(forKey: Keys.rejectedPhotos) ?? [])
         let rank = defaults.integer(forKey: Keys.rank)
         myRank = rank > 0 ? rank : nil
         recomputeHidden()
@@ -277,8 +282,8 @@ final class Community {
             }
             print("Community: \(tiles.count) tiles, \(result.0.count) spots, \(result.1.count) ratings, \(result.2.count) updates")
             // Cekajici spoty, ktere uz po 48 h schvalily hlasy moderatoru s LVL 21+ (autor jeste neprepsal `review`).
-            let approved = await approvedByVotes(result.0)
-            merge(tiles: Set(tiles), spots: result.0, approvedByVotes: approved, ratings: result.1, updates: result.2, reports: result.3)
+            let outcomes = await voteOutcomes(result.0)
+            merge(tiles: Set(tiles), spots: result.0, votes: outcomes, ratings: result.1, updates: result.2, reports: result.3)
             return true
         } catch {
             // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
@@ -341,11 +346,11 @@ final class Community {
             tiles.finish([fields.geohash], success: loaded, now: Date())
             guard loaded else { return .failed }
             let creator = Self.creatorID(record, me: myID)
-            let approved = await approvedByVotes([record])
+            let outcomes = await voteOutcomes([record])
             let access = SpotLinkRule.access(
                 isBlocked: blockedUsers[creator] != nil,
                 isHidden: hiddenIDs.contains(id.uuidString),
-                isWaiting: creator != myID && !approved.contains(id)
+                isWaiting: creator != myID && !outcomes.approved.contains(id)
                     && ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString])
             )
             switch access {
@@ -354,7 +359,7 @@ final class Community {
             case .show: break
             }
             // Cerstve zverejneny spot jeste nemusi byt v dotazu podle dlazdice: pridat ho rovnou ze zaznamu.
-            if context.liveSpot(id) == nil { merge(tiles: [], spots: [record], approvedByVotes: approved, ratings: [], updates: [], reports: []) }
+            if context.liveSpot(id) == nil { merge(tiles: [], spots: [record], votes: outcomes, ratings: [], updates: [], reports: []) }
             return context.liveSpot(id) == nil ? .failed : .show
         } catch {
             print("Linked spot failed: \(error)")
@@ -391,7 +396,7 @@ final class Community {
     #endif
 
     /// Ulozi stazene zaznamy do mezipameti v telefonu.
-    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], approvedByVotes: Set<UUID> = [], ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
+    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], votes: VoteOutcomes = VoteOutcomes(), ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
         guard let context else { return }
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         var local: [UUID: Spot] = [:]
@@ -401,10 +406,12 @@ final class Community {
 
         for record in spotRecords {
             guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { continue }
-            let fields = PublicSpotFields(record: record)
+            var fields = PublicSpotFields(record: record)
+            // Fotky, ktere neprosly moderaci (role Moderator nebo hlasy), do telefonu ostatnich vubec neprijdou.
+            fields.photoIDs.removeAll { moderation[$0]?.action.hides == true || votes.rejectedPhotos.contains($0) }
             let creator = Self.creatorID(record, me: myID)
             // Ceka na moderatora: ostatni ho nevidi (ani z mezipameti, uklidi se nize jako nevideny).
-            let waiting = creator != myID && !approvedByVotes.contains(id)
+            let waiting = creator != myID && !votes.approved.contains(id)
                 && ReviewRule.isWaiting(review: fields.reviewState, decision: moderation[id.uuidString])
             if waiting { stats.waiting += 1; continue }
             seen.insert(id)
@@ -541,13 +548,18 @@ final class Community {
             notice = String(localized: "A moderator removed this spot from the community. It stays on your map.")
             return
         }
+        // Fotky, ktere neprosly moderaci, uz znovu nejdou. Kdyz jina neni, neni co poslat.
+        if includePhotos, RejectedPhotoRule.blocksPublishing(spot.photoIDs, rejected: isPhotoRejected) {
+            notice = String(localized: "These photos didn't pass moderation. Add another photo of the spot and share it again.")
+            return
+        }
         spot.publishedAt = Date()
         spot.publishedAnonymously = anonymous
         spot.autoPublish = false
         spot.importPublishApproved = false
         // Jestli pujde k moderatorovi, se rozhodne pri nahrani (filtr fotek, rezim moderace).
         spot.reviewRaw = ReviewState.check.rawValue
-        spot.privatePhotoIDs = includePhotos ? [] : spot.photoIDs
+        spot.privatePhotoIDs = RejectedPhotoRule.privatePhotos(spot.photoIDs, includePhotos: includePhotos, rejected: isPhotoRejected)
         spot.publishedPhotoIDs = []
         spot.publicFingerprint = ""
         spot.geohash = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
@@ -582,7 +594,8 @@ final class Community {
         let ids = candidates.filter { !isRemoved($0) }.map(\.id)
         for id in ids {
             guard let before = context.liveSpot(id), before.publishedAt == nil else { continue }
-            let split = await PhotoGate.split(before.photoIDs.filter(PhotoStore.exists))
+            let usable = RejectedPhotoRule.publishable(before.photoIDs, rejected: isPhotoRejected).filter(PhotoStore.exists)
+            let split = await PhotoGate.split(usable)
             guard !split.ok.isEmpty else {
                 blocked += split.blocked.map(\.reason)
                 continue
@@ -648,7 +661,8 @@ final class Community {
         PhotoStore.deletePublicCopies(spot.publishedPhotoIDs)
         spot.publishedAt = nil
         spot.publishedPhotoIDs = []
-        spot.privatePhotoIDs = []
+        // Fotky zamitnute moderaci zustanou jen u me i po dalsim zverejneni.
+        spot.privatePhotoIDs = RejectedPhotoRule.privatePhotos(spot.photoIDs, includePhotos: true, rejected: isPhotoRejected)
         spot.rejectedPhotoIDs = []
         spot.publicFingerprint = ""
         spot.reviewRaw = ""
@@ -750,7 +764,7 @@ final class Community {
         guard var spot = current() else { return }
         // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
         let candidates = spot.photoIDs.filter {
-            !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && PhotoStore.exists($0)
+            !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && !isPhotoRejected($0) && PhotoStore.exists($0)
         }
         // Filtr fotek: co nevypada jako spot (screenshot, jidlo, selfie...), zustane jen u me.
         let (toUpload, blocked) = await PhotoGate.split(candidates)
@@ -779,12 +793,14 @@ final class Community {
                 round.changed = true
             }
         }
-        let removed = spot.publishedPhotoIDs.filter { !spot.photoIDs.contains($0) }
+        // Odebrane fotky a fotky zamitnute moderaci (zustavaji v telefonu, bez verejne kopie).
+        let removed = spot.publishedPhotoIDs.filter { !spot.photoIDs.contains($0) || isPhotoRejected($0) }
         if !removed.isEmpty {
             _ = try? await database.modifyRecords(saving: [], deleting: removed.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) })
             guard let afterRemove = current() else { return round.forget(key, uploaded: uploaded) }
             spot = afterRemove
             spot.publishedPhotoIDs.removeAll { removed.contains($0) }
+            PhotoStore.deletePublicCopies(removed)
             round.changed = true
         }
         // Prirazeni jen pri zmene: kazda zmena by vyvolala dalsi ulozeni a dalsi kolo synchronizace.
@@ -1259,7 +1275,8 @@ final class Community {
     /// Fotky spotu bez skrytych (nahlasenych).
     func visiblePhotos(of spot: Spot) -> [String] {
         guard spot.isPublic else { return spot.photoIDs }
-        return spot.photoIDs.filter { !hiddenIDs.contains($0) }
+        // Svoji zamitnutou fotku autor vidi dal (se stitkem), ostatni ne.
+        return spot.photoIDs.filter { !hiddenIDs.contains($0) || (!spot.isCommunity && isPhotoRejected($0)) }
     }
 
     // MARK: - Stav a hodnoceni
@@ -1679,6 +1696,11 @@ final class Community {
         UserDefaults.standard.set(saved, forKey: Keys.voteRejections)
     }
 
+    func storeRejectedPhotos(_ ids: Set<String>) {
+        rejectedPhotos = ids
+        UserDefaults.standard.set(Array(ids).sorted(), forKey: Keys.rejectedPhotos)
+    }
+
     func saveLevelCache() {
         if let data = try? JSONEncoder().encode(levelCache) { UserDefaults.standard.set(data, forKey: Keys.levelCache) }
     }
@@ -1754,6 +1776,7 @@ final class Community {
     /// Jen simulator: overene body hlasujicich a hlasy u ukazkovych spotu (`-demoVotes`).
     @ObservationIgnored var demoVoterPoints: [String: Int] = [:]
     @ObservationIgnored var demoVotes: [String: [ReviewVote]] = [:]
+    @ObservationIgnored var demoPhotoVotes: [String: [PhotoVote]] = [:]
 
     /// Jen simulator (`-demoUpload`): zebricek a body behem predstiraneho hromadneho nahravani.
     @ObservationIgnored var demoUploadEntries: [LeaderEntry]?
@@ -1918,12 +1941,21 @@ extension Community {
         }
     }
 
-    /// Moje spoty, ktere moderator odstranil, schvalil nebo neschvalil (jen spoty, ne fotky a zapisy).
+    /// Moje spoty, ktere moderator odstranil, schvalil nebo neschvalil, a fotky, ktere u schvaleneho spotu neprosly
+    /// (od verze 1.1, jedno upozorneni na spot). U neschvaleneho spotu staci upozorneni o spotu.
     func removedAlerts() async throws -> [SpotrAlert] {
         guard database != nil, !myID.isEmpty else { return [] }
-        let records = try await query(PublicRecord.moderation, NSPredicate(format: "targetUserID == %@", myID), desiredKeys: ["targetID", "targetKind", "action", "createdAt", "reason"], limit: 200)
+        let records = try await query(PublicRecord.moderation, NSPredicate(format: "targetUserID == %@", myID), desiredKeys: ["targetID", "targetKind", "action", "createdAt", "reason", "spotID"], limit: 200)
         let names = spotNames()
-        return records.compactMap { record in
+        var photos: [UUID: [Date]] = [:]
+        for record in records where (record["targetKind"] as? String) == "photo" && (record["action"] as? String) == ModerationAction.reject.rawValue {
+            guard let spotID = UUID(uuidString: record["spotID"] as? String ?? ""), moderation[spotID.uuidString]?.action.hides != true else { continue }
+            photos[spotID, default: []].append(record["createdAt"] as? Date ?? record.modificationDate ?? Date())
+        }
+        let photoAlerts = photos.map { spotID, dates in
+            SpotrAlert.photosRejected(spotID: spotID, title: names[spotID] ?? "", count: dates.count, date: dates.max() ?? Date())
+        }
+        return photoAlerts + records.compactMap { record in
             guard (record["targetKind"] as? String) == "spot",
                   let action = ModerationAction(rawValue: record["action"] as? String ?? ""),
                   let spotID = UUID(uuidString: record["targetID"] as? String ?? "") else { return nil }
