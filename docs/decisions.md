@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
+- **`og:url` pryč** ze `spot.html` i `crew.html`. Krystof na telefonu: v Messengeru ťuknutí na samotný odkaz spot otevře, ťuknutí na náhled pod ním otevře Spotr s hláškou, že odkaz je rozbitý. Náhled vedl na adresu z `og:url`, kde údaje o spotu chybí. Značku tam nevracet.
+- **Část za # náhled vzít nemusí** (pozvánky do crew, soukromé spoty, starší odkazy). Ověřit to jde jen na telefonu, proto stránka u neúplného odkazu radí ťuknout na samotný odkaz, ne na náhled.
+- **Krátký odkaz na veřejný spot** `/spotr/spot?<kód>`: kód je id spotu (16 bajtů) jako base64url, 22 znaků. Krystof: "nešlo by aby ten link nevypadal tak crazy?" a "pusť obojí". Stránka z něj nezná název, typ ani polohu, proto obecný nadpis a žádné odkazy do map, spot si stáhne až appka.
+- **Před # jde jen tenhle kód.** Id veřejného spotu je ve veřejné databázi i tak. GitHub z něj může poznat, který veřejný spot někdo otevírá, soukromý spot, polohu ani kód pozvánky nevidí nikdy.
+- **Kód se přísně kontroluje** (22 znaků, jediný platný zápis). Co přilepí sociální sítě (`fbclid`, `utm_...`, `igsh`, tečka), se zahodí. Neplatný kód je rozbitý odkaz. Stejná pravidla má appka v `SpotLink.swift` (větev `v1.1`).
+
 ## 2026-12-12 (verze 1.1: moderace po fotkách, swipe jen listuje, Skate/bikepark)
 - **Swipe nerozhoduje (Krystof):** "Remove the swiping yes/no and make it instead swipe between photos. The approval should just be the clicking at the bottom of the screen." Platí i pro nahlášení a pro hlasující. Swipe přes text karty listuje taky, ťuknutí na kraj fotky zůstalo.
 - **Napřed fotky, pak spot (Krystof):** "make moderators approve Photos first (yes/no) and after lemme approve the whole spot." Fajfka a křížek rozhodují vždy o fotce, která je zrovna vidět, a nad tlačítky je otázka, o čem se rozhoduje. K rozhodnuté fotce jde listovat zpátky a rozhodnout ji znovu.

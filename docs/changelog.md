@@ -6,6 +6,8 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
 - Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.
 - Odkaz bez kódu pozvánky jasně řekne, co udělat, a už nevypadá jako červené tlačítko.
+- Náhled odkazu na spot a pozvánky do crew už nemá napevno adresu bez spotu nebo kódu. Když se i tak otevře neúplný odkaz, stránka poradí ťuknout na samotný odkaz ve zprávě, ne na náhled pod ním.
+- Stránka spotu umí nový krátký odkaz na veřejný spot (posílá ho Spotr 1.1). Dřívější dlouhé odkazy fungují dál.
 
 ## Spotr 1.1 (větev `v1.1`, build 42, 2026-12-12)
 - Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
