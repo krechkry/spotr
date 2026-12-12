@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Web Spotru (2026-12-12, hned živě, bez nového buildu)
+- Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
+- Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.
+- Odkaz bez kódu pozvánky jasně řekne, co udělat, a už nevypadá jako červené tlačítko.
+
 ## Spotr 1.1 (větev `v1.1`, build 39, 2026-12-08, odkaz na místo do buildu 40)
 - Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
 - Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
