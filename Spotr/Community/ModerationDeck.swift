@@ -72,6 +72,7 @@ struct ModerationDeckView: View {
             await load()
             #if DEBUG
             if ProcessInfo.processInfo.arguments.contains("-demoSwipe") { await playDemo() }
+            if ProcessInfo.processInfo.arguments.contains("-demoSwipeAll") { await swipeAll() }
             #endif
         }
         .onDisappear { if let last = deck.finish() { commit(last) } }
@@ -388,9 +389,22 @@ struct ModerationDeckView: View {
         undo()
         await wait(1.5)
     }
+
+    /// Jen simulator (`-demoSwipeAll`): schvali vsechny karty, at je videt obrazovka Hotovo s malym Zpet.
+    private func swipeAll() async {
+        while deck.current != nil {
+            try? await Task.sleep(for: .seconds(0.6))
+            approve()
+            try? await Task.sleep(for: .seconds(0.4))
+        }
+    }
     #endif
 
     private func load() async {
+        #if DEBUG
+        // Jen simulator (`-demoReviewEmpty`): nic neceka.
+        if ProcessInfo.processInfo.arguments.contains("-demoReviewEmpty") { isLoading = false; return }
+        #endif
         do {
             deck = ModDeck(try await community.fetchModCards())
             loadError = nil
