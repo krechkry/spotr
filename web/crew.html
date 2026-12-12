@@ -34,15 +34,38 @@
 
   <div id="invite">
     <a id="open" class="button" href="#" data-t="open">Otevřít ve Spotru</a>
-    <p class="hint" data-t="stuck">Nic se nestalo? Ťukni na ⋯ nahoře a vyber Otevřít v prohlížeči, pak znovu Otevřít ve Spotru.</p>
+
+    <!-- Co dal, kdyz se Spotr neotevre. V prohlizeci uvnitr appky je videt hned, jinak az po tuknuti. -->
+    <section id="help" class="help" hidden aria-live="polite">
+      <h2 id="help-failed" data-t="failed" hidden>Spotr se neotevřel?</h2>
+
+      <div id="help-inapp" hidden>
+        <h2 id="help-inapp-title" data-t="inappTitle">Tlačítko nic nedělá?</h2>
+        <p data-t="inapp">Prohlížeč uvnitř Instagramu, Messengeru a dalších appek Spotr často neotevře. Otevři pozvánku v Safari a ťukni tam na Otevřít ve Spotru.</p>
+        <a id="safari" class="button blue" href="#" data-t="safari">Otevřít v Safari</a>
+        <p id="manual" class="steps" data-t="manual">Nejde to? Ťukni na ⋯ nebo na ikonku sdílení a vyber Otevřít v prohlížeči. Nebo odkaz zkopíruj a vlož do Safari.</p>
+      </div>
+
+      <div id="help-iphone" hidden>
+        <p data-t="iphone">Nemáš ještě Spotr? Stáhni si ho z App Storu, pak se vrať sem a ťukni znovu na Otevřít ve Spotru.</p>
+        <a class="button blue" href="https://apps.apple.com/app/id6841061028" data-t="download">Stáhnout z App Storu</a>
+      </div>
+
+      <p id="help-other" data-t="other" hidden>Spotr je appka pro iPhone. Zkopíruj odkaz a otevři ho na iPhonu.</p>
+
+      <button id="copy" class="secondary" type="button" data-t="copy">Zkopírovat odkaz</button>
+      <input id="link" class="link" type="text" readonly hidden aria-label="Odkaz na pozvánku">
+    </section>
   </div>
 
-  <p id="broken" class="broken" hidden data-t="broken">Odkaz na pozvánku je neúplný. Řekni si o nový.</p>
+  <div id="broken" class="broken" hidden>
+    <h2 data-t="brokenTitle">V odkazu chybí kód pozvánky</h2>
+    <p data-t="broken">Otevři znovu celý odkaz ze zprávy. Když to nepomůže, odkaz ve zprávě podrž, zkopíruj a vlož do Safari, nebo si řekni o nový.</p>
+  </div>
 
-  <div class="get">
-    <p><span data-t="noapp">Nemáš Spotr?</span> <span data-t="beta">Spotr je zatím v betě.</span></p>
-    <!-- Odkaz na stazeni (TestFlight nebo App Store) se doplni v crew.js (DOWNLOAD_URL). -->
-    <a id="download" class="secondary" href="#" hidden data-t="download">Stáhnout Spotr</a>
+  <div id="get" class="get">
+    <p data-t="noapp">Nemáš Spotr? Je zdarma pro iPhone.</p>
+    <a class="secondary" href="https://apps.apple.com/app/id6841061028" data-t="download">Stáhnout z App Storu</a>
   </div>
 
   <a id="icloud" class="small" href="#" hidden data-t="icloud">Otevřít přes iCloud</a>

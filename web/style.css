@@ -78,6 +78,64 @@ h1 {
 
 .button:active { transform: scale(0.98); }
 
+.button.blue {
+  background: var(--blue);
+  box-shadow: none;
+  padding: 15px 20px;
+  font-size: 17px;
+}
+
+/* Druhy radek v tlacitku (anglicky). */
+.button .sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Co dal, kdyz se Spotr neotevre. */
+.help {
+  margin-top: 18px;
+  padding: 18px 16px;
+  border: 2px solid rgba(47, 125, 225, 0.35);
+  border-radius: 18px;
+  background: rgba(47, 125, 225, 0.07);
+}
+
+.help.failed { border-color: var(--orange); }
+
+.help h2, .broken h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.help p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.help .steps { margin: 14px 0; }
+
+.help .steps.strong { font-weight: 700; }
+
+.help .secondary { width: 100%; margin-top: 0; }
+
+.link {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border: 1px solid rgba(47, 125, 225, 0.4);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
 .hint {
   margin: 12px 4px 0;
   font-size: 13px;
@@ -85,14 +143,18 @@ h1 {
   color: var(--muted);
 }
 
+/* Schvalne bez barevne plochy, at to nevypada jako tlacitko. */
 .broken {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: #FDECEA;
-  color: #A3261C;
-  font-weight: 600;
-  line-height: 1.4;
+  padding-top: 18px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.broken p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 .get {
@@ -107,6 +169,10 @@ h1 {
 
 .secondary {
   display: inline-block;
+  border: 0;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
   margin-top: 12px;
   padding: 11px 20px;
   border-radius: 14px;
@@ -138,7 +204,7 @@ footer {
     --card: #1B1F27;
   }
   body { background: linear-gradient(180deg, #1D4E8F 0%, #0E2147 100%); }
-  .get { border-top-color: rgba(255, 255, 255, 0.1); }
-  .broken { background: #3A1C1A; color: #FFB4AB; }
+  .get, .broken { border-top-color: rgba(255, 255, 255, 0.1); }
+  .help { background: rgba(47, 125, 225, 0.14); }
   .secondary { background: rgba(47, 125, 225, 0.22); color: #8CBBF5; }
 }

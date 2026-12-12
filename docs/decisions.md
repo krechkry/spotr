@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-12 (web: pozvánka v prohlížeči uvnitř appky, App Store)
+- **Příčina nefunkčního tlačítka.** Ověřeno v simulátoru (iOS 27.2, vlastní zkušební appka s `WKWebView` a nainstalovaný Spotr): prostý vložený prohlížeč odkaz `spotr://` zahodí (chyba "unsupported URL") a stránka se o tom nedozví. Safari a `SFSafariViewController` se zeptají a Spotr otevřou. Jak se chová skutečný Instagram a Messenger, ověřené není (v simulátoru nejsou), podle hlášení vývojářů vlastní odkazy blokují. Druhá možnost: Krystof viděl stránku bez kódu, kde byl velký červený obdélník "Odkaz je neúplný", který vypadal jako tlačítko. Opravené je obojí.
+- **Nápověda místo drobného textu.** Po ťuknutí se 1,5 s čeká. Schová se stránka = appka se otevřela, nic se neukáže. Safari se ptá "Otevřít ve Spotr?" = stránka dostane `blur`, čeká se, až otázka zmizí. Jinak se ukáže, co dál. V prohlížeči uvnitř appky (podle user agentu: známé appky, na iPhonu každý bez `Safari/`) je nápověda vidět hned, velké tlačítko ale zůstává první, kdyby ho appka pustila.
+- **Otevřít v Safari přes `x-safari-https://`.** Není oficiálně zdokumentované. V simulátoru Safari otevře, když ho appka pustí dál, prostý vložený prohlížeč ho zahodí stejně jako `spotr://`. Proto vždy i Zkopírovat odkaz a návod na ⋯. Když se Safari neotevře, návod se zvýrazní. Spolehlivá cesta jsou až Universal Links (verze 1.2).
+- **Kód pozvánky** zůstává za #, i v odkazu do Safari a ve zkopírovaném. Co za kód přilepí jiná appka (`?utm=...`), se zahodí.
+- **App Store:** obyčejné tlačítko ve stylu stránky, ne odznak Apple. Odkaz `https://apps.apple.com/app/id6841061028` je přímo v HTML, `DOWNLOAD_URL` v `crew.js` zrušené. Content-Security-Policy beze změny.
+
 ## 2026-12-08 (Spotr 1.0 v App Storu, příprava 1.0.1)
 - **Spotr 1.0 (build 37) je v App Storu od 2026-12-08.** Apple ho schválil napoprvé.
 - **Verze 1.0.1 v App Store Connect** založená přes API s buildem 38 a ručním vydáním, stejně jako 1.0: po schválení nic nevyjde samo, Release klikne Krystof, až bude chtít. Popis, screenshoty a Header a Search Results zůstávají z 1.0 (App Store Connect je do nové verze převzal sám). What's New zkrácené z changelogu na pět řádků pro jezdce, en-US stejné jako en-GB. Do review nic neodesláno, Submit a Release kliká Krystof.
