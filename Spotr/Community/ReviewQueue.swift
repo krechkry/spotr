@@ -84,7 +84,7 @@ enum ReviewRule {
     }
 }
 
-/// Rozhodnuti na obrazovce moderace: doprava schvalit / nechat, doleva odmitnout / odstranit s duvodem.
+/// Rozhodnuti na obrazovce moderace (tlacitka dole): fajfka schvalit / nechat, krizek odmitnout / odstranit s duvodem.
 enum ModVerdict: Equatable {
     case approve
     case reject(ReportReason)
@@ -95,7 +95,7 @@ enum ModCardSource: Equatable {
     case newSpot
     case report(kind: String, reportCount: Int)
 
-    /// Zapis do `Moderation` podle smeru swipu.
+    /// Zapis do `Moderation` podle rozhodnuti.
     func action(for verdict: ModVerdict) -> ModerationAction {
         switch (self, verdict) {
         case (.newSpot, .approve): .approve
@@ -152,7 +152,7 @@ struct ModDeck<Card: Identifiable> {
 
 // MARK: - Hlasy jezdcu s LVL 21+ (od 2026-12-06)
 
-// Krystof 2026-12-06: moderace se odemkne sama od LVL 21. Swipe jezdce je hlas (zaznam `ReviewVote`
+// Krystof 2026-12-06: moderace se odemkne sama od LVL 21. Rozhodnuti jezdce je hlas (zaznam `ReviewVote`
 // ve verejne databazi), ne konecne rozhodnuti. Vysledek si kazdy telefon spocita sam z hlasu a casu,
 // takze nikdo nemusi zapisovat do ciziho spotu (to smi jen role Moderator). Role Moderator dal rozhoduje
 // hned a prebije hlasy.

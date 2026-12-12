@@ -544,7 +544,7 @@ struct ContentView: View {
         if args.contains("-openNotifications") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { isAlertsOpen = true }
         }
-        // `-openReview`: rovnou obrazovka moderace (swipe), nejlip s `-sampleSpots -demoCommunity`.
+        // `-openReview`: rovnou obrazovka moderace, nejlip s `-sampleSpots -demoCommunity`.
         if args.contains("-openReview") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { isReviewOpen = true }
         }

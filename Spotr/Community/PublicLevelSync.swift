@@ -37,7 +37,7 @@ extension Community {
         return publicActivity?.points ?? 0
     }
 
-    /// Mam LVL 21+: Moderace se odemkne sama a muj swipe je hlas.
+    /// Mam LVL 21+: Moderace se odemkne sama a moje rozhodnuti je hlas.
     var canVote: Bool { ModeratorAccess.canVote(points: publicPoints) }
 
     /// Vidim Moderaci: role Moderator (7 tuknuti v O appce), nebo LVL 21+.
@@ -183,7 +183,7 @@ extension Community {
         return result
     }
 
-    /// Muj hlas (swipe jezdce s LVL 21+). Jeden na spot, dalsi swipe ho prepise.
+    /// Muj hlas (jezdec s LVL 21+). Jeden na spot, dalsi ho prepise.
     func vote(_ card: ModCard, _ verdict: ModVerdict) async -> Bool {
         let choice: VoteChoice
         var reason: ReportReason?

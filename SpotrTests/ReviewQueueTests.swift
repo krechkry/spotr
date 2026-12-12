@@ -61,7 +61,7 @@ final class ReviewQueueTests: XCTestCase {
         XCTAssertFalse(Moderation.isHidden(reports: before, decision: ModerationDecision(action: .approve, date: t0.addingTimeInterval(1))))
     }
 
-    func testSwipeMapsToAction() {
+    func testVerdictMapsToAction() {
         XCTAssertEqual(ModCardSource.newSpot.action(for: .approve), .approve)
         XCTAssertEqual(ModCardSource.newSpot.action(for: .reject(.spam)), .reject)
         let report = ModCardSource.report(kind: "spot", reportCount: 3)

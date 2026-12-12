@@ -277,7 +277,7 @@ struct ModerationView: View {
                             .frame(width: 48, height: 48)
                             .background(SpotrColors.rail.gradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Swipe through")
+                            Text("Open the queue")
                                 .font(.headline.weight(.heavy))
                             Text(isLoading ? String(localized: "Loading…")
                                  : community.isModerator ? String(localized: "New spots \(newSpots) · Reports \(waiting.count)")
@@ -294,9 +294,9 @@ struct ModerationView: View {
                 .buttonStyle(.plain)
             } footer: {
                 if community.isModerator {
-                    Text("Right approves or keeps, left rejects or takes down.")
+                    Text("Swipe just flips through the photos. You decide with the buttons at the bottom: the check approves or keeps, the cross rejects or takes down.")
                 } else {
-                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your swipe is a vote. Right is yes, left is no with a reason. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators.")
+                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your decision is a vote. The check is yes, the cross is no with a reason. Swipe just flips through the photos. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators.")
                 }
             }
             if community.isModerator {

@@ -305,7 +305,7 @@ extension Community {
     /// Rozhodnuti z obrazovky moderace. Novy spot: zaznam `Moderation` a stav u spotu, at ho ostatni hned vidi
     /// (nebo nevidi). Nahlaseni: Nechat / Odstranit jako drive.
     func decide(_ card: ModCard, _ verdict: ModVerdict) async -> Bool {
-        // Jezdec s LVL 21+ bez role: swipe je hlas, rozhodnou hlasy po 48 h.
+        // Jezdec s LVL 21+ bez role: rozhodnuti je hlas, rozhodnou hlasy po 48 h.
         if !isModerator, card.isNewSpot { return await vote(card, verdict) }
         let action = card.source.action(for: verdict)
         var reason: ReportReason?

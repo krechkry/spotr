@@ -71,12 +71,42 @@
         }
       }
     },
+    "Look at the photos and decide: on the map or not." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projdi fotky a rozhodni: na mapu, nebo ne."
+          }
+        }
+      }
+    },
+    "Open the queue" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projít, co čeká"
+          }
+        }
+      }
+    },
     "Opening the spot..." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otvírám spot..."
+          }
+        }
+      }
+    },
+    "Swipe just flips through the photos. You decide with the buttons at the bottom: the check approves or keeps, the cross rejects or takes down." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe jen listuje fotkami. Rozhoduješ tlačítky dole: fajfka schválí nebo nechá, křížek odmítne nebo odstraní."
           }
         }
       }
@@ -4865,12 +4895,12 @@
         }
       }
     },
-    "You have LVL %lld or more, so your swipe is a vote. Right is yes, left is no with a reason. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators." : {
+    "You have LVL %lld or more, so your decision is a vote. The check is yes, the cross is no with a reason. Swipe just flips through the photos. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Máš LVL %lld nebo víc, takže tvůj swipe je hlas. Doprava ano, doleva ne s důvodem. Po 48 hodinách: aspoň jedno ano a žádné ne spot zveřejní, s ne rozhodne většina, při remíze rozhodne moderátor. Když nikdo nehlasoval, spot zůstane skrytý a znovu vyjede všem moderátorům."
+            "value" : "Máš LVL %lld nebo víc, takže tvoje rozhodnutí je hlas. Fajfka je ano, křížek ne s důvodem. Swipe jen listuje fotkami. Po 48 hodinách: aspoň jedno ano a žádné ne spot zveřejní, s ne rozhodne většina, při remíze rozhodne moderátor. Když nikdo nehlasoval, spot zůstane skrytý a znovu vyjede všem moderátorům."
           }
         }
       }
@@ -12050,32 +12080,12 @@
         }
       }
     },
-    "Right approves or keeps, left rejects or takes down." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doprava schválíš nebo necháš, doleva odmítneš nebo odstraníš."
-          }
-        }
-      }
-    },
     "Still on your map." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Na tvojí mapě zůstává."
-          }
-        }
-      }
-    },
-    "Swipe through" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projet swipem"
           }
         }
       }
@@ -12297,16 +12307,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schvaluj nové a sporné spoty"
-          }
-        }
-      }
-    },
-    "Swipe through them: on the map or not." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Projeď je swipem: na mapu, nebo ne."
           }
         }
       }

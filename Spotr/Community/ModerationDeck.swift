@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Obrazovka moderace jako Tinder (Krystof 2026-12-02): fotka pres celou obrazovku, pod ni velky nazev, typ
-/// a popis. Swipe doprava schvali (nahlaseni: Nechat), doleva odmitne (nahlaseni: Odstranit) s rychlym duvodem.
-/// Pozadi se pri tahu plynule barvi zelene nebo cervene. Tlacitka a Zpet pro jistotu: posledni rozhodnuti
+/// Obrazovka moderace: fotka pres celou sirku, pod ni velky nazev, typ a popis. Swipe do stran jen listuje
+/// fotkami (Krystof 2026-12-12, driv swipe rozhodoval). Rozhoduji jen tlacitka dole: fajfka schvali
+/// (nahlaseni: Nechat), krizek odmitne (nahlaseni: Odstranit) s rychlym duvodem. Posledni rozhodnuti
 /// se zapise az s dalsim nebo pri zavreni (`ModDeck`), takze Zpet ho jen vrati.
 struct ModerationDeckView: View {
     @Environment(\.dismiss) private var dismiss
@@ -10,28 +10,20 @@ struct ModerationDeckView: View {
     @State private var isLoading = true
     @State private var loadError: String?
     @State private var saveError: String?
-    /// Tah prstem (body).
-    @State private var drag: CGSize = .zero
-    /// Karta odleti: -1 doleva, 1 doprava, 0 je na miste.
+    /// Karta po rozhodnuti odleti: -1 doleva, 1 doprava, 0 je na miste.
     @State private var fly: CGFloat = 0
     /// Karta odletela doleva, ceka se na duvod.
     @State private var askReason = false
     @State private var photoIndex = 0
     /// Smer posledniho rozhodnuti (Zpet vrati kartu z te strany).
     @State private var lastDirection: CGFloat = 0
-    @State private var crossed = false
 
     private var community: Community { .shared }
-    private static let threshold: CGFloat = 110
-    /// Jezdec s LVL 21+ bez role Moderator: swipe je hlas (od 2026-12-06).
+    /// Jezdec s LVL 21+ bez role Moderator: rozhodnuti je hlas (od 2026-12-06).
     private var isVoter: Bool { !community.isModerator }
 
-    /// -1 (odmitnout) az 1 (schvalit) podle tahu.
-    private var progress: CGFloat {
-        if askReason { return -1 }
-        if fly != 0 { return fly }
-        return max(-1, min(1, drag.width / Self.threshold))
-    }
+    /// -1 (odmitnuto) az 1 (schvaleno): barva pozadi a razitko, kdyz karta odleta.
+    private var progress: CGFloat { askReason ? -1 : fly }
 
     var body: some View {
         ZStack {
@@ -76,8 +68,7 @@ struct ModerationDeckView: View {
             #endif
         }
         .onDisappear { if let last = deck.finish() { commit(last) } }
-        .sensoryFeedback(.impact(weight: .medium), trigger: crossed) { _, new in new }
-        .onChange(of: abs(drag.width) > Self.threshold) { _, over in crossed = over }
+        .sensoryFeedback(.impact(weight: .medium), trigger: fly) { _, new in new != 0 }
     }
 
     // MARK: Pozadi a hlavicka
@@ -125,22 +116,8 @@ struct ModerationDeckView: View {
     private func cardView(_ card: ModCard) -> some View {
         ModCardView(card: card, photoIndex: $photoIndex)
             .overlay(alignment: .top) { stamp(card) }
-            .offset(x: drag.width + fly * 700, y: drag.height * 0.15)
-            .rotationEffect(.degrees(Double(drag.width / 22 + fly * 14)), anchor: .bottom)
-            .gesture(
-                DragGesture(minimumDistance: 12)
-                    .onChanged { drag = $0.translation }
-                    .onEnded { value in
-                        let width = value.translation.width + (value.predictedEndTranslation.width - value.translation.width) * 0.3
-                        if width > Self.threshold {
-                            approve()
-                        } else if width < -Self.threshold {
-                            startReject()
-                        } else {
-                            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { drag = .zero }
-                        }
-                    }
-            )
+            .offset(x: fly * 700)
+            .rotationEffect(.degrees(Double(fly * 14)), anchor: .bottom)
             .id(card.id)
             .accessibilityAction(named: card.isNewSpot ? Text("Approve") : Text("Keep")) { approve() }
             .accessibilityAction(named: card.isNewSpot ? Text("Reject") : Text("Take down")) { startReject() }
@@ -315,7 +292,6 @@ struct ModerationDeckView: View {
         withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
             askReason = false
             fly = 0
-            drag = .zero
         }
     }
 
@@ -326,7 +302,6 @@ struct ModerationDeckView: View {
         plain.disablesAnimations = true
         withTransaction(plain) {
             fly = 0
-            drag = .zero
             photoIndex = 0
         }
     }
@@ -357,31 +332,16 @@ struct ModerationDeckView: View {
     }
 
     #if DEBUG
-    /// Jen simulator (`-demoSwipe`): sam prehraje tah doprava, schvaleni, tah doleva, duvod a Zpet (na nahravani videa).
+    /// Jen simulator (`-demoSwipe`): sam prolistuje fotky prvni karty, pak tlacitky schvali, odmitne s duvodem a vrati (na nahravani videa).
     private func playDemo() async {
         func wait(_ seconds: Double) async { try? await Task.sleep(for: .seconds(seconds)) }
-        func dragTo(_ x: CGFloat, steps: Int = 20) async {
-            let start = drag.width
-            for i in 1...steps {
-                drag = CGSize(width: start + (x - start) * CGFloat(i) / CGFloat(steps), height: 0)
-                try? await Task.sleep(for: .milliseconds(30))
-            }
-        }
         await wait(1.5)
-        photoIndex = 1
-        await wait(1)
-        photoIndex = 0
-        await wait(0.8)
-        await dragTo(70)
-        await wait(0.6)
-        await dragTo(0)
-        await wait(0.4)
-        await dragTo(140)
-        await wait(0.3)
+        for index in [1, 2, 1, 0] where index < (deck.current?.photoIDs.count ?? 0) {
+            withAnimation { photoIndex = index }
+            await wait(1)
+        }
         approve()
         await wait(1.5)
-        await dragTo(-140)
-        await wait(0.3)
         startReject()
         await wait(2)
         reject(.notASpot)
@@ -415,7 +375,7 @@ struct ModerationDeckView: View {
     }
 }
 
-/// Karta: fotka pres celou sirku (tuk vlevo / vpravo listuje dalsi fotky), pod ni velky nazev, typ a popis.
+/// Karta: fotky pres celou sirku (swipe do stran nebo tuk vlevo / vpravo listuje), pod nimi velky nazev, typ a popis.
 struct ModCardView: View {
     let card: ModCard
     @Binding var photoIndex: Int
@@ -465,11 +425,22 @@ struct ModCardView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Swipe pres text listuje fotky taky, at je jedno, kde prst zacne.
+            .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+                guard abs(value.translation.width) > max(50, abs(value.translation.height) * 1.5) else { return }
+                browse(value.translation.width < 0 ? 1 : -1)
+            })
         }
         }
         .background(Color(uiColor: .systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+    }
+
+    /// Dalsi (1) nebo predchozi (-1) fotka nebo video.
+    private func browse(_ step: Int) {
+        guard card.photoIDs.count > 1 else { return }
+        withAnimation { photoIndex = min(max(photoIndex + step, 0), card.photoIDs.count - 1) }
     }
 
     private var byline: String {
@@ -488,16 +459,21 @@ struct ModCardView: View {
                                 .foregroundStyle(.secondary)
                         }
                 } else {
-                    let index = min(photoIndex, card.photoIDs.count - 1)
-                    StoredPhoto(id: card.photoIDs[index])
-                        // Video hraje potichu dokola, at moderator vidi cele (od verze 1.1).
-                        .overlay {
-                            if VideoRules.isVideo(card.photoIDs[index]) {
-                                SpotVideo(id: card.photoIDs[index], shown: .publicIfAvailable)
-                            }
+                    TabView(selection: $photoIndex) {
+                        ForEach(Array(card.photoIDs.enumerated()), id: \.element) { index, id in
+                            StoredPhoto(id: id)
+                                // Video hraje potichu dokola, at moderator vidi cele (od verze 1.1). Jen na zobrazene strance.
+                                .overlay {
+                                    if VideoRules.isVideo(id) {
+                                        SpotVideo(id: id, shown: .publicIfAvailable, isActive: index == photoIndex)
+                                    }
+                                }
+                                .frame(width: proxy.size.width, height: proxy.size.height)
+                                .clipped()
+                                .tag(index)
                         }
-                        .frame(width: proxy.size.width, height: proxy.size.height)
-                        .id(card.photoIDs[index])
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .never))
                 }
                 if card.photoIDs.count > 1 {
                     HStack(spacing: 4) {
@@ -513,13 +489,8 @@ struct ModCardView: View {
                 }
             }
             .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { value in
-                guard card.photoIDs.count > 1 else { return }
-                if value.location.x > proxy.size.width / 2 {
-                    photoIndex = min(photoIndex + 1, card.photoIDs.count - 1)
-                } else {
-                    photoIndex = max(photoIndex - 1, 0)
-                }
+            .simultaneousGesture(SpatialTapGesture().onEnded { value in
+                browse(value.location.x > proxy.size.width / 2 ? 1 : -1)
             })
         }
         .accessibilityLabel(card.photoIDs.count > 1 ? Text("Photo \(photoIndex + 1) of \(card.photoIDs.count)") : Text("Spot photo"))
