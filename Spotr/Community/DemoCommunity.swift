@@ -178,7 +178,7 @@ enum DemoCommunity {
         // `-demoRejectedPhoto`: u mojeho zverejneneho spotu neprosla jedna fotka (stitek na karte, upozorneni).
         if args.contains("-demoRejectedPhoto"), let spot = mine.first(where: \.isPublished) {
             while spot.photoIDs.count < 2, let photo = makePhoto(hue: 0.3 + 0.3 * CGFloat(spot.photoIDs.count)) { spot.photoIDs.append(photo) }
-            let photo = spot.photoIDs[1]
+            let photo = spot.photoIDs[0] // titulni, at je stitek na karte hned videt
             Community.shared.remember(ModerationDecision(action: .reject, date: now), for: photo)
             Community.shared.applyMyReviews()
             try? context.save()

@@ -680,6 +680,14 @@ Oprávnění ReviewVote (nastaví se samo s nasazením): číst může každý, 
 - **Moderace od LVL 21:** kdo má LVL 21, uvidí v menu Moderaci. Swipe je hlas, na kartě počet hlasů a kdy rozhodnou. Po 48 h se spot zveřejní (aspoň 1 ano a žádné ne), nebo rozhodne většina. Bez hlasů vyjede znovu nahoře v upozorněních.
 - **Role Moderator** (CloudKit Console) dál rozhoduje hned a vidí i nahlášení.
 
+### Co testovat (další build po 41, verze 1.1)
+Schéma CloudKitu beze změny, Deploy Schema Changes netřeba (moderace po fotkách používá typy Moderation a ReviewVote tak, jak v Production jsou, ověřeno `cktool export-schema` 2026-12-12).
+1. Moderace: swipe doleva a doprava listuje fotkami a videi, nic se tím nerozhodne. Rozhodují jen tlačítka dole.
+2. Nový spot s víc fotkami: napřed každá fotka (Fotka 1 ze 3...), pak Celý spot. Jednu fotku zamítni a spot schval. Z druhého telefonu: spot je vidět bez té fotky.
+3. Autor spotu: přijde mu Fotka neprošla, fotku má na kartě se štítkem Vidíš ji jen ty. Uprav spot a ulož: fotka se ostatním nevrátí.
+4. Zamítni všechny fotky: spot neprojde a vybereš důvod. Zpět vrací i rozhodnutí o fotce.
+5. Filtr a výběr typu: Skate/bikepark je jedna kategorie, v Pumptracích je jen Asfalt a Hlína. Dřív uložený bikepark je pod Skate/bikeparky.
+
 ### Co testovat (build 41, verze 1.1)
 Schéma se od buildu 40 nezměnilo, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-12). Nové oprávnění Associated Domains je v archivu i v nahraném buildu (ověřeno `codesign` a přes API), soubor pro Apple je živý. Build je z větve `v1.1`, od 2026-12-12 ve skupině Spotr Beta, beta review schválená týž den. V App Store Connect je od 2026-12-12 připojený k verzi 1.1 místo buildu 40.
 

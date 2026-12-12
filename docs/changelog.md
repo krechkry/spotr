@@ -22,6 +22,11 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Soukromý spot a spot z crew pošle jen název, typ a místo: žádné fotky, jméno ani crew. Kamarádovi se otevře přidání spotu s vyplněným místem, názvem a typem a zapnutým Nesdílet veřejně. Uložit si ho může i bez fotky. Když tam spot už má, Spotr se napřed zeptá Není to tenhle spot?
 - Pozvánka do crew se otevře rovnou ve Spotru, bez zastávky na stránce v prohlížeči.
 - Moderace: když není co schvalovat nebo je hotovo, zmizí dole křížek i fajfka a zůstane jen zpráva uprostřed. Poslední rozhodnutí jde po dokončení ještě vrátit malým Zpět pod zprávou.
+- Moderace (do dalšího buildu po 41): swipe doleva a doprava jen listuje fotkami a videi, nic neschválí ani nezamítne. Rozhoduje se jen tlačítky dole.
+- Moderace po fotkách (do dalšího buildu po 41): u nového spotu se napřed rozhodne o každé fotce a videu zvlášť (nahoře Fotka 2 ze 3, po rozhodnutí sama další), pak o celém spotu. Je vidět, která fotka projde a která ne, Zpět vrací i rozhodnutí o fotce. Spot s jednou fotkou má jen jeden krok.
+- Zamítnutá fotka se nezveřejní, spot může projít s ostatními. Když neprojde žádná, neprojde ani spot. U hlasů od LVL 21 rozhoduje i u fotek většina po 48 hodinách.
+- Autorovi zamítnutá fotka zůstane v telefonu se štítkem Vidíš ji jen ty a přijde mu upozornění. Sama se už nikdy nezveřejní.
+- Skate/bikepark (do dalšího buildu po 41): skateparky a bikeparky jsou jedna kategorie a jeden typ. Bikepark už není pod Pumptracky. Dřív uložené bikeparky se přesunou samy, nic není potřeba dělat. Dirt jumpy z importu a z nabídky Je to …? jsou pod Pumptracky > Hlína.
 
 What's New (EN):
 - Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound.
@@ -34,6 +39,8 @@ What's New (EN):
 - Friends without Spotr see a simple page with the spot and a link to the App Store.
 - Private and crew spots share only the name, type and place. Your friend can save the spot to their own map, even without a photo.
 - Crew invites open right in Spotr.
+- New spots are checked photo by photo. One bad photo no longer holds back the whole spot.
+- Skateparks and bikeparks are now one category: Skate/bikepark.
 
 Co je nového (CZ):
 - Videa ze spotu: ke spotu přidáš až 2 krátká videa, každé 8 sekund, 720p, bez zvuku.
@@ -46,6 +53,8 @@ Co je nového (CZ):
 - Kdo Spotr nemá, uvidí jednoduchou stránku se spotem a odkazem do App Storu.
 - Soukromý spot a spot z crew pošle jen název, typ a místo. Kamarád si ho uloží na svoji mapu, i bez fotky.
 - Pozvánka do crew se otevře rovnou ve Spotru.
+- Nové spoty se kontrolují fotku po fotce. Jedna špatná fotka už nezdrží celý spot.
+- Skateparky a bikeparky jsou jedna kategorie: Skate/bikepark.
 
 ## Spotr 1.0.1 (build 38, 2026-12-08)
 - Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.

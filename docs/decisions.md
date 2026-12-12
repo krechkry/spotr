@@ -2,6 +2,23 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-12 (verze 1.1: moderace po fotkách, swipe jen listuje, Skate/bikepark)
+- **Swipe nerozhoduje (Krystof):** "Remove the swiping yes/no and make it instead swipe between photos. The approval should just be the clicking at the bottom of the screen." Platí i pro nahlášení a pro hlasující. Swipe přes text karty listuje taky, ťuknutí na kraj fotky zůstalo.
+- **Napřed fotky, pak spot (Krystof):** "make moderators approve Photos first (yes/no) and after lemme approve the whole spot." Fajfka a křížek rozhodují vždy o fotce, která je zrovna vidět, a nad tlačítky je otázka, o čem se rozhoduje. K rozhodnuté fotce jde listovat zpátky a rozhodnout ji znovu.
+- **Spot s jednou fotkou má jeden krok** (Fotka i spot): fajfka pustí obojí, křížek zamítne spot s důvodem jako dřív. Dvě stejná ťuknutí za sebou by nic nepřidala. Samotná fotka se tím nezamítá, autor ji může poslat znovu a jde vždy ke schválení.
+- **U fotky se neptáme na důvod**, jen ano a ne, ať to jde rychle. Když neprojde žádná fotka, spot schválit nejde: rovnou se vybere jeden důvod pro celý spot, Zrušit vrátí poslední fotku.
+- **Zapisuje se až s rozhodnutím o celém spotu.** Zavření uprostřed fotek nic neuloží a karta přijde příště znovu. Napřed se uloží fotky, pak spot: když uložení fotek selže, spot se neschválí a hlas nevznikne napůl.
+- **Schéma CloudKitu se nemění, Deploy není potřeba.** Zamítnutá fotka je záznam `Moderation` (`targetKind` "photo", akce `reject`), hlas o fotce je záznam `ReviewVote` se jménem `vote.<fotka>.<hlasující>` a polem `spotID`. Všechna pole i práva v Production už jsou (ověřeno `cktool export-schema` 2026-12-12).
+- **Starší verze appky zamítnutou fotku nevidí:** role Moderator ji vyřadí ze seznamu fotek veřejného spotu a záznam `Moderation` ji schová i tam, kde by ji autorova starší verze vrátila. U hlasů to platí, až si výsledek zapíše autorova appka 1.1. Do té doby fotku schovají všem verze 1.1 (výsledek si spočítají samy, u schváleného spotu 60 dní), starší verze o hlasech o fotkách nevědí.
+- **Hlas ze starší verze:** ano u spotu = ano u všech fotek. Ne u spotu o fotkách nic neříká (může jít o špatnou polohu). Kdo hlasoval ve verzi 1.1, má u každé fotky vlastní hlas.
+- **Remíza u fotky** (stejně ano jako ne) čeká i s celým spotem na moderátora nebo na další hlas, stejně jako remíza u spotu. Většina proti spotu rozhodne i s remízou u fotky.
+- **Fotka přidaná později ke schválenému spotu** jde jako dosud jen přes filtr fotek, ne k moderátorovi. Jinak by každá nová fotka schovala celý spot. Stejný obrázek vložený znovu jako nová fotka tak projít může, zůstává nahlášení.
+- **Autor:** zamítnutá fotka mu zůstane v telefonu, v iCloudu i v crew, z veřejné databáze se smaže (jako při zrušení zveřejnění). Zapamatuje se jako "jen pro mě" (`privatePhotoIDs`) a v telefonu zvlášť, takže se nevrátí při úpravě, zrušení a novém zveřejnění ani na jiném zařízení. Nové upozornění Fotka neprošla jde v nastavení vypnout, u neschváleného spotu stačí upozornění o spotu.
+- **Skate/bikepark (Krystof):** "Bikepark should = skatepark, not be as category in Pumptracks. (Name skate/bikepark)". Jeden typ s ikonkou a barvou skateparku. Nahrazuje rozhodnutí 2026-12-05 (bikepark pod Pumptracky).
+- **Starý text `bikepark` appka dál čte jako Skate/bikepark** (telefon, iCloud, crew, veřejná databáze, odkazy). Nepřepisuje se hromadně, až při úpravě spotu. Nové spoty se ukládají jako `skatepark`, který zná i verze 1.0. Ve verzi 1.0 zůstane starý bikepark pod Pumptracky, tam se to změnit nedá.
+- **Uložený filtr:** vybraný bikepark = Skate/bikepark. Kdo měl vybrané celé Pumptracky, má dál jen Pumptracky, skateparky mu nepřibudou.
+- **Dirt jumpy = Pumptracky > Hlína.** V OpenStreetMap i trať jen se sportem BMX nebo MTB bez názvu, s tvrdým povrchem asfaltový pumptrack (trať) nebo Skate/bikepark. "Bikepark s dirt jumpy" je Skate/bikepark.
+
 ## 2026-12-12 (všechno jde do verze 1.1, verze 1.2 samostatně nevyjde)
 - **Krystof:** "nech to na 1.1, ještě jsem ji neposílal, rád bych to hodil všechno vjednom". Sdílení spotu odkazem, pozvánka do crew rovnou v appce a moderace bez tlačítek jdou do 1.1 spolu s videi a odkazem na místo z Map.
 - Větev `v1.2` je začleněná do `v1.1`, `MARKETING_VERSION` je zpátky 1.1. Větev `v1.2` zůstává, nic se nemaže, dál se pracuje na `v1.1`.
