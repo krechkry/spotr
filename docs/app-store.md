@@ -4,7 +4,8 @@ Stav (2026-12-09): **Spotr 1.0 je v App Storu od 2026-12-08. Verze 1.1 s buildem
 
 ## Verze 1.1 od buildu 41: co je jinak při buildu
 - Nové oprávnění **Associated Domains** (`applinks:krechkry.github.io`). `scripts/testflight.sh` ho u App ID zapne a profil vyrobí sám přes API klíč (ověřeno 2026-12-12: `--jen-archiv` i export pro App Store bez nahrání prošly, v podepsané appce oprávnění je). Ručně v portálu nic.
-- Před buildem 41 musí být živý soubor pro Apple v repu `krechkry/krechkry.github.io`. iPhone si ho stáhne při instalaci appky, když ho nenajde, zkusí to až později.
+- Soubor pro Apple v repu `krechkry/krechkry.github.io` je živý (2026-12-12) i na serveru Applu. iPhone si ho stáhne při instalaci appky. Po změně souboru drží server Applu starou verzi asi hodinu.
+- Zkouška bez čekání na server Applu: jen pro simulátor zbuildit s kopií `Config/Spotr.entitlements`, kde je `applinks:krechkry.github.io?mode=developer` (`CODE_SIGN_ENTITLEMENTS=<kopie>`), do projektu ji nedávat.
 - Schéma CloudKitu beze změny.
 
 ## Vydání 1.1 v App Storu (připraveno 2026-12-09)
