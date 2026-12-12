@@ -7,6 +7,7 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Nápověda místo drobného textu.** Po ťuknutí se 1,5 s čeká. Schová se stránka = appka se otevřela, nic se neukáže. Safari se ptá "Otevřít ve Spotr?" = stránka dostane `blur`, čeká se, až otázka zmizí. Jinak se ukáže, co dál. V prohlížeči uvnitř appky (podle user agentu: známé appky, na iPhonu každý bez `Safari/`) je nápověda vidět hned, velké tlačítko ale zůstává první, kdyby ho appka pustila.
 - **Otevřít v Safari přes `x-safari-https://`.** Není oficiálně zdokumentované. V simulátoru Safari otevře, když ho appka pustí dál, prostý vložený prohlížeč ho zahodí stejně jako `spotr://`. Proto vždy i Zkopírovat odkaz a návod na ⋯. Když se Safari neotevře, návod se zvýrazní. Spolehlivá cesta jsou až Universal Links (verze 1.2).
 - **Kód pozvánky** zůstává za #, i v odkazu do Safari a ve zkopírovaném. Co za kód přilepí jiná appka (`?utm=...`), se zahodí.
+- **Číslo verze u souborů** (`style.css?v=2`, `crew.js?v=2`): GitHub Pages dovolí prohlížeči držet starý soubor 10 minut, nová stránka se starým skriptem by nápovědu neukázala. Při každé změně stylu nebo skriptu číslo zvednout na všech stránkách.
 - **App Store:** obyčejné tlačítko ve stylu stránky, ne odznak Apple. Odkaz `https://apps.apple.com/app/id6841061028` je přímo v HTML, `DOWNLOAD_URL` v `crew.js` zrušené. Content-Security-Policy beze změny.
 
 ## 2026-12-08 (Spotr 1.0 v App Storu, příprava 1.0.1)
