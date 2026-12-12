@@ -88,6 +88,17 @@ Přes API nejde, proto je to v checklistu: App Privacy, kontakt pro App Review (
 - CloudKit: schéma v Production je stejné jako v Development a obsahuje všechno z `Config/CloudKitSchema.ckdb` (ověřeno `cktool export-schema` 2026-12-08). Build z TestFlightu a App Storu mluví s produkčním prostředím (`iCloudContainerEnvironment = Production` v `Config/ExportOptions.plist`).
 - Audit (2026-12-08): v Release buildu nejsou Debug argumenty ani ukázková data (ověřeno v binárce), privacy manifest doplněný o datum souboru (C617.1, mezipaměť výškových dlaždic), zásady soukromí v angličtině opravené (veřejné spoty jako výchozí, import, kontrola fotek, rozmazání obličejů, smazání dat), licence dat výšek a OpenStreetMap v `THIRD_PARTY_NOTICES.md`, stránka podpory bez "v betě".
 
+What to Test (build 40, verze 1.1, nastavené u buildu 40 přes API 2026-12-12, en-GB):
+
+> Spotr 1.1, new in this build: share a single place to Spotr. Please try: in Google Maps or Apple Maps open a place or drop a pin, tap Share > Spotr. Or copy the link and paste it in + > Import map. Add spot should open with the pin right there and the name filled in. Short links work too. Also keep testing videos: max 2 per spot, 8 s each, trimming, playing on the card, and blurred faces once the spot is public. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 40, cs):
+
+> Spotr 1.1, novinka v tomhle buildu: sdílení jednoho místa do Spotru. Vyzkoušej: v Google Mapách nebo Apple Mapách otevři místo nebo polož špendlík a dej Sdílet > Spotr. Nebo zkopíruj odkaz a vlož ho v + > Import mapy. Má se otevřít přidání spotu s pinem přímo tam a s vyplněným názvem. Fungují i zkrácené odkazy. Dál zkoušej videa: nejvýš 2 na spot po 8 s, oříznutí, přehrávání na kartě a rozmazané obličeje, když je spot veřejný. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
+
+Build 40 je od 2026-12-12 ve skupině Spotr Beta a čeká na beta review.
+
 What to Test (build 39, verze 1.1, nastavené u buildu 39 přes API 2026-12-08, en-GB):
 
 > Spotr 1.1: short videos from spots. Please try: pick a video in the gallery (+ > From photos, Edit > Add, Add photos on a spot). Longer than 8 s: move the yellow frame to trim. A video with location places the pin there. On the card it plays silently on a loop and doesn't stop your music, tap for full screen. Max 2 videos per spot. Try it in a crew on a second phone, publish a spot with a video (faces get blurred), and report a video. If something breaks or feels off, send a screenshot and a few words through TestFlight.
