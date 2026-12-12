@@ -24,6 +24,10 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - Větev `v1.2` je začleněná do `v1.1`, `MARKETING_VERSION` je zpátky 1.1. Větev `v1.2` zůstává, nic se nemaže, dál se pracuje na `v1.1`.
 - Build 1.2 (41) se zastavil při archivu, do App Store Connect se nic nenahrálo. Build 41 je verze 1.1 a v App Store Connect nahradí build 40.
 
+## 2026-12-12 (build 42 u verze 1.1 v App Store Connect)
+- **Build 42 místo 41** (Krystof: "pusť do 1.1"), ruční vydání zůstává. What's New doplněné o kontrolu fotku po fotce a Skate/bikepark. Popis a screenshoty beze změny, v rozporu nejsou.
+- **Poznámky pro Apple:** u moderace napřed každá fotka, pak celý spot, a že po 48 hodinách můžou rozhodnout i hlasy od LVL 21. Aby se to vešlo do 4000 znaků, je pár vět kratších, žádná informace nezmizela. Mají 3992 znaků, při dalším doplnění se musí něco zkrátit.
+
 ## 2026-12-12 (build 41 u verze 1.1 v App Store Connect)
 - **Build 41 místo 40**, ruční vydání zůstává. What's New a poznámky pro Apple doplněné o sdílení spotu odkazem, pozvánku do crew a moderaci. Popis a screenshoty beze změny, v rozporu nejsou.
 - **App Privacy se kvůli sdílení nemění:** odkaz vzniká v telefonu, posílá ho jezdec sám přes svoji appku, údaje o spotu jsou za # (na server nejdou) a stránka nemá analytiku. Nic nového nesbíráme.
