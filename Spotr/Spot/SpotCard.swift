@@ -279,36 +279,20 @@ struct SpotCard: View {
             NoPhotoHeader(type: spot.type, isSaving: isSavingPhotos, onAdd: pickPhotos)
         } else {
             // Vic fotek se posouva do stran, tuk otevre fotku pres celou obrazovku se zoomem.
-            TabView(selection: $photoIndex) {
-                ForEach(Array(photos.enumerated()), id: \.element) { index, id in
-                    StoredPhoto(id: id, shown: spot.photoShown(id))
-                        // Video hraje samo potichu dokola, jen na zobrazene strance (`SpotVideo`).
-                        .overlay {
-                            if VideoRules.isVideo(id) {
-                                SpotVideo(id: id, shown: spot.photoShown(id), isActive: index == photoIndex)
-                            }
+            // Jedna fotka bez posouvani: swipe po ni prepne spot (od verze 1.2, `SpotSwipeCard`).
+            Group {
+                if photos.count == 1 {
+                    photoPage(index: 0, id: photos[0])
+                } else {
+                    TabView(selection: $photoIndex) {
+                        ForEach(Array(photos.enumerated()), id: \.element) { index, id in
+                            photoPage(index: index, id: id)
+                                .tag(index)
                         }
-                        .overlay(alignment: .bottomLeading) {
-                            if VideoRules.isVideo(id) { VideoBadge().padding(10) }
-                        }
-                        // Moje fotka, ktera neprosla moderaci: ostatni ji nevidi (od verze 1.1).
-                        .overlay(alignment: .topTrailing) {
-                            if !spot.isCommunity, Community.shared.isPhotoRejected(id) {
-                                Label("Only you can see it", systemImage: "eye.slash.fill")
-                                    .font(.caption.weight(.heavy))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 5)
-                                    .background(.black.opacity(0.6), in: Capsule())
-                                    .padding(10)
-                            }
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture { viewer = ViewerRequest(index: index) }
-                        .tag(index)
+                    }
+                    .tabViewStyle(.page(indexDisplayMode: .always))
                 }
             }
-            .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .always : .never))
             .frame(height: 210)
             .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(alignment: .topLeading) {
@@ -333,7 +317,37 @@ struct SpotCard: View {
                     .allowsHitTesting(false)
             }
             .accessibilityAction(named: "Enlarge photo") { viewer = ViewerRequest(index: photoIndex) }
+            // Swipe po fotce: u vic fotek dalsi fotka, jinak dalsi spot.
+            .reportsSwipePhotoArea(count: photos.count)
         }
+    }
+
+    /// Jedna fotka (nebo video) nahore na karte.
+    private func photoPage(index: Int, id: String) -> some View {
+        StoredPhoto(id: id, shown: spot.photoShown(id))
+            // Video hraje samo potichu dokola, jen na zobrazene strance (`SpotVideo`).
+            .overlay {
+                if VideoRules.isVideo(id) {
+                    SpotVideo(id: id, shown: spot.photoShown(id), isActive: index == photoIndex)
+                }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if VideoRules.isVideo(id) { VideoBadge().padding(10) }
+            }
+            // Moje fotka, ktera neprosla moderaci: ostatni ji nevidi (od verze 1.1).
+            .overlay(alignment: .topTrailing) {
+                if !spot.isCommunity, Community.shared.isPhotoRejected(id) {
+                    Label("Only you can see it", systemImage: "eye.slash.fill")
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(.black.opacity(0.6), in: Capsule())
+                        .padding(10)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { viewer = ViewerRequest(index: index) }
     }
 
     // MARK: Tlacitka

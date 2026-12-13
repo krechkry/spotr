@@ -163,6 +163,16 @@
         }
       }
     },
+    "Next spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další spot"
+          }
+        }
+      }
+    },
     "No photo passed. Why?" : {
       "localizations" : {
         "cs" : {
@@ -221,6 +231,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotka i spot"
+          }
+        }
+      }
+    },
+    "Previous spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předchozí spot"
           }
         }
       }

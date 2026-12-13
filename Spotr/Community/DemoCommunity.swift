@@ -277,6 +277,20 @@ enum DemoCommunity {
         try? context.save()
     }
 
+    /// `-demoPhotos <text> [pocet]`: spot, jehoz jmeno obsahuje text, ma aspon tolik vymyslenych fotek (vychozi 3).
+    /// Na zkouseni swipu po fotkach a mezi spoty (od verze 1.2).
+    static func addPhotos(in context: ModelContext) {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-demoPhotos"), i + 1 < args.count,
+              let spot = ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
+                .first(where: { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }) else { return }
+        let count = i + 2 < args.count ? Int(args[i + 2]) ?? 3 : 3
+        while spot.photoIDs.count < count, let photo = makePhoto(hue: 0.12 + 0.27 * CGFloat(spot.photoIDs.count)) {
+            spot.photoIDs.append(photo)
+        }
+        try? context.save()
+    }
+
     /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.
     private static func makePhoto(hue: CGFloat) -> String? {
         let size = CGSize(width: 1200, height: 900)

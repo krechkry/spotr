@@ -16,6 +16,10 @@ struct ContentView: View {
     /// Stranka, na ktere se menu otevre (seznamy po prijeti pozvanky do crew).
     @State private var menuStartPage: MenuPage?
     @State private var selectedID: UUID?
+    /// Spoty k listovani swipem na karte (od verze 1.2): puvodne vybrany a jeho nejblizsi sousede,
+    /// pocita se jednou pri otevreni karty. `swipeIndex` = ktery z nich je otevreny.
+    @State private var swipeOrder: [UUID] = []
+    @State private var swipeIndex = 0
     /// Spot ke smazani. Maze se az po zavreni karty, aby na nej uz nic nesahalo.
     @State private var pendingDelete: Spot?
     /// Vyska karty. Kazdy spot se otevre na pul obrazovky, vytazenim nahoru je pres celou.
@@ -327,11 +331,14 @@ struct ContentView: View {
         .sheet(isPresented: isCardPresented, onDismiss: deletePending) {
             Group {
                 if let spot = selectedSpot {
-                    SpotCard(spot: spot) {
-                        pendingDelete = spot
-                        selectedID = nil
+                    // Swipe do strany = dalsi spot v okoli (od verze 1.2).
+                    SpotSwipeCard(spot: spot, previous: swipeNeighbor(-1), next: swipeNeighbor(1), onStep: swipeSpot) { spot in
+                        SpotCard(spot: spot) {
+                            pendingDelete = spot
+                            selectedID = nil
+                        }
+                        .id(spot.id)
                     }
-                    .id(spot.id)
                     .reportsCardTop()
                 }
             }
@@ -542,6 +549,7 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
+        DemoCommunity.addPhotos(in: context)
         // `-demoVideos`: ukazkova videa u prvniho mojeho spotu, u Letne a u zverejneneho spotu (od verze 1.1).
         if args.contains("-demoVideos") { Task { await DemoVideoMaker.attachDemo(in: context) } }
         // `-demoNotifications`: ukazkova upozorneni (hodnoceni, fotka ke schvaleni, crew...), `-openNotifications` otevre seznam.
@@ -623,6 +631,8 @@ struct ContentView: View {
             let index = Int(args[i + 1]) ?? 0
             if index < crews.count { showCrew(crews[index].id) }
         }
+        // `-swipeHintReset`: napoveda swipu mezi spoty se ukaze znovu (jako poprve v zivote).
+        if args.contains("-swipeHintReset") { SwipeHintRule.reset() }
         if args.contains("-openFirstSpot") {
             selectedID = spots.sorted { $0.name < $1.name }.first?.id
         } else if let i = args.firstIndex(of: "-openSpot"), i + 1 < args.count {
@@ -942,11 +952,48 @@ struct ContentView: View {
     /// po tuknuti na pin, ze seznamu spotu na jednom miste, z upozorneni, z odkazu i po ulozeni).
     private func selectionChanged(_ id: UUID?) {
         MapSelection.shared.spotID = id
+        updateSwipeOrder(for: id)
         if let id, let spot = spots.first(where: { $0.id == id }) ?? context.liveSpot(id) {
             MapSelection.shared.center(on: spot.coordinate)
         } else {
             MapSelection.shared.cancelCentering()
         }
+    }
+
+    /// Novy spot otevreny jinak nez swipem (tuknuti, seznam, odkaz...): poradi znovu od nej.
+    /// Jen spoty, ktere jsou podle filtru videt na mape (i seznam a crew na mape).
+    private func updateSwipeOrder(for id: UUID?) {
+        guard let id else {
+            swipeOrder = []
+            swipeIndex = 0
+            return
+        }
+        if swipeOrder.indices.contains(swipeIndex), swipeOrder[swipeIndex] == id { return }
+        guard let origin = spots.first(where: { $0.id == id }) ?? context.liveSpot(id) else {
+            swipeOrder = [id]
+            swipeIndex = 0
+            return
+        }
+        swipeOrder = SpotSwipeOrder.make(origin: (origin.id, origin.coordinate),
+                                         candidates: visibleSpots.lazy.map { ($0.id, $0.coordinate) })
+        swipeIndex = 0
+    }
+
+    /// Soused otevreneho spotu v poradi swipu (+1 dalsi, -1 predchozi). Smazany spot se preskoci.
+    private func swipeNeighbor(_ step: Int) -> Spot? {
+        var index = swipeIndex
+        while let next = SpotSwipeOrder.index(from: index, step: step, count: swipeOrder.count) {
+            if let spot = spots.first(where: { $0.id == swipeOrder[next] }), !Community.shared.isHidden(spot) { return spot }
+            index = next
+        }
+        return nil
+    }
+
+    /// Swipe na karte: dalsi nebo predchozi spot. Mapa se na nej posune (`selectionChanged`), zoom zustava.
+    private func swipeSpot(_ step: SwipeStep) {
+        guard let spot = swipeNeighbor(step.offset), let index = swipeOrder.firstIndex(of: spot.id) else { return }
+        swipeIndex = index
+        selectedID = spot.id
     }
 
     private var selectedSpot: Spot? {
