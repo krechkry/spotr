@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Map -->
+    <string name="map_my_location">My location</string>
+    <string name="map_location_off">Location is off. Allow it for Spotr to see where you are.</string>
+    <string name="map_attribution" translatable="false">© OpenFreeMap © OpenMapTiles © OpenStreetMap</string>
+
+    <!-- Spot card -->
+    <string name="card_no_photo">No photo yet</string>
+    <string name="card_photo_counter">%1$d / %2$d</string>
+    <string name="card_bust">Bust</string>
+    <string name="card_best_time">Best time</string>
+    <string name="card_unknown">Unknown</string>
+    <string name="card_added_by">Added by</string>
+    <string name="card_anonymous">Anonymous</string>
+    <string name="card_directions">Directions</string>
+    <string name="card_share">Share</string>
+    <string name="card_report">Report</string>
+    <string name="card_street_knowledge">Street knowledge</string>
+    <string name="card_street_knowledge_info">Tricks already done here (ABD) and video parts filmed at this spot.</string>
+    <string name="card_abd" translatable="false">ABD</string>
+    <string name="card_video_part">Video part</string>
+    <string name="card_video_from">from %1$s</string>
+    <string name="card_knowledge_added_by">added by %1$s</string>
+    <string name="card_open_video">Open the video</string>
+
+    <!-- Best time tags (iOS BestTimeTag) -->
+    <string name="card_best_morning">Morning</string>
+    <string name="card_best_daytime">Daytime</string>
+    <string name="card_best_evening">Evening</string>
+    <string name="card_best_night">Night</string>
+    <string name="card_best_weekend">Weekend</string>
+    <string name="card_best_weekdays">Weekdays</string>
+    <string name="card_best_after_hours">After closing</string>
+    <string name="card_best_dry">When dry</string>
+
+    <!-- Report (iOS ReportReason and ReportSheet) -->
+    <string name="card_report_title">Report</string>
+    <string name="card_report_why">Why</string>
+    <string name="card_report_note_hint">What\'s wrong? A few words</string>
+    <string name="card_report_footer">After 3 reports from different riders it\'s hidden for everyone and a moderator decides. Nothing is deleted on its own. Reports are checked within 24 hours.</string>
+    <string name="card_report_send">Send</string>
+    <string name="card_report_cancel">Cancel</string>
+    <string name="card_report_thanks">Thanks. Reported.</string>
+    <string name="card_report_failed">Couldn\'t send the report. Check your connection and try again.</string>
+    <string name="card_report_not_a_spot">Not a spot</string>
+    <string name="card_report_wrong_location">Wrong location</string>
+    <string name="card_report_duplicate">Duplicate spot</string>
+    <string name="card_report_private_property">Private property</string>
+    <string name="card_report_dangerous">Dangerous</string>
+    <string name="card_report_inappropriate">Inappropriate content</string>
+    <string name="card_report_spam">Spam or fake</string>
+    <string name="card_report_other">Other</string>
+    <string name="card_report_removed_by_owner">Removed by the spot\'s author</string>
+</resources>
