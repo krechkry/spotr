@@ -8,6 +8,25 @@ Stav (2026-12-13): **Spotr 1.0 je v App Storu od 2026-12-08. Verze 1.1 s buildem
 - Zkouška bez čekání na server Applu: jen pro simulátor zbuildit s kopií `Config/Spotr.entitlements`, kde je `applinks:krechkry.github.io?mode=developer` (`CODE_SIGN_ENTITLEMENTS=<kopie>`), do projektu ji nedávat.
 - Schéma CloudKitu beze změny.
 
+## Verze 1.2 (větev `v1.2`, TestFlight od buildu 44)
+Build 44 je první build verze 1.2, z větve `v1.2` (35793e4 a číslo verze), nahraný 2026-12-13 kolem 10:07 přes API klíč, VALID, ve skupině Spotr Beta, beta review odeslaná (první build nové verze, čeká na Apple). Interní testeři ho mají hned. Verze 1.2 v App Store Connect (stránka pro vydání) zatím není a nic se neodeslalo k vydání. Verze 1.1 je v App Review s buildem 43. Schéma CloudKitu beze změny, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-13).
+
+What to Test (build 44, verze 1.2, en-GB):
+
+> Spotr 1.2, new in this build: tap a pin and the map moves the spot to the middle of the free map above the card, without zooming. Check it with the small card and after pulling the card up. Swipe the spot card left to jump to the next spot nearby and right to go back. Try swiping over the name and over the photo: on a spot with one photo, a swipe over the photo switches the spot, on a spot with more photos it flips through the photos. Pull the card up and scroll it, nothing should jump. The first time you open a spot with others nearby, the card briefly slides aside to show the next one, only once. Everything from 1.1 is in here too. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 44, cs):
+
+> Spotr 1.2, novinky v tomhle buildu: po ťuknutí na pin se mapa posune, aby byl spot uprostřed volné mapy nad kartou, bez přiblížení. Zkus to s malou kartou i po vytažení karty nahoru. Swipe karty spotu doleva přepne na další spot v okolí, doprava zpět. Zkus swipe přes název i přes fotku: u spotu s jednou fotkou swipe po fotce přepne spot, u spotu s víc fotkami listuje fotkami. Vytáhni kartu nahoru a scrolluj, nic nemá skákat. Když poprvé otevřeš spot a v okolí jsou další, karta krátce vyjede do strany a ukáže další, jen jednou. Je tu i všechno z verze 1.1. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
+### Co testovat (build 44, verze 1.2)
+1. **Vycentrování:** ťukni na pin. Mapa posune spot doprostřed volné mapy mezi lištou nahoře a kartou, přiblížení se nemění. Totéž s vytaženou kartou, s filtrem i bez, ze seznamu spotů na jednom místě a z upozornění.
+2. **Swipe přes název:** doleva další nejbližší spot, doprava zpět. Mapa se na každý spot posune sama.
+3. **Swipe přes fotku:** spot s jednou fotkou přepne spot, spot s víc fotkami listuje fotkami.
+4. **Vytažení a scroll karty:** karta jde vytáhnout nahoru a scrollovat, swipe do strany přitom nepřekáží.
+5. **Nápověda:** při prvním otevření spotu, když jsou v okolí další, karta po vteřině krátce vyjede do strany. Podruhé už ne.
+6. Dál všechno z 1.1 (build 43): krátký odkaz na spot, moderace po fotkách, videa.
+
 ## Vydání 1.1 v App Storu (připraveno 2026-12-13, build 43)
 Stav 2026-12-13: verze **1.1** v App Store Connect má připojený **build 43** (Spotr 1.1 z větve `v1.1`, zpracovaný, VALID, beta review schválená) místo buildu 42. Je to stejná rozpracovaná verze, která byla nejdřív 1.0.1 (samostatně nevychází, všechny její opravy jsou v 1.1). Vydání **ručně** (Manually release this version). What's New je pro en-GB, en-US (stejný anglický text) a cs: videa, místo z Google a Apple Map, sdílení spotu odkazem, pozvánka do crew rovnou v appce, kontrola nových spotů fotku po fotce, Skate/bikepark, moderace a opravy z 1.0.1. Poznámky pro Apple jsou doplněné o sdílení spotu (Universal Links, co pošle veřejný a co soukromý spot) a o moderaci (napřed každá fotka, pak spot, i hlasy od LVL 21 po 48 h), mají 3997 ze 4000 znaků. Popis, promo text, klíčová slova, URL, 10 screenshotů a Header a Search Results zůstávají z 1.0, se sdílením ani se Skate/bikeparkem v rozporu nejsou. Schéma s polem `video` je v Production. **Nic není odeslané ke kontrole pro App Store.**
 

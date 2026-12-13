@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.2 (větev `v1.2`, zatím bez buildu)
+## Spotr 1.2 (větev `v1.2`, build 44, 2026-12-13)
 - Po ťuknutí na spot se mapa posune tak, aby byl pin uprostřed volné mapy nad kartou, ne bokem nebo pod lištou nahoře. Přiblížení se nemění. Platí i pro spot ze seznamu spotů na jednom místě, z upozornění, z odkazu a po uložení nového spotu. Po vytažení karty nahoru a zpět se pin vycentruje znovu.
 - Swipe mezi spoty: na otevřené kartě posuneš prstem doleva a přijede další spot z okolí, doprava se vrátíš. Mapa se na každý spot posune sama. Pořadí je od spotu, na který jsi ťukl: nejbližší, druhý nejbližší a dál (nejvýš 50 spotů). Bere jen spoty, které jsou podle filtru vidět na mapě, i seznam nebo crew na mapě.
 - Swipe po fotce u spotu s víc fotkami dál listuje fotky. Jinde na kartě přepne spot. Spot s jednou fotkou přepne i swipe po fotce.
