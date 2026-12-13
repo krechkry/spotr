@@ -38,6 +38,7 @@ enum PhotoStore {
         for id in ids {
             try? FileManager.default.removeItem(at: publicURL(for: id, .full))
             try? FileManager.default.removeItem(at: publicURL(for: id, .thumb))
+            if VideoRules.isVideo(id) { try? FileManager.default.removeItem(at: publicVideoURL(id)) }
         }
     }
 
@@ -49,7 +50,9 @@ enum PhotoStore {
     }
 
     /// Ulozi fotku ze souboru (napr. docasna kopie z vyberu fotek nebo ze sdileni).
+    /// Orezany klip videa (`VideoClip`, od verze 1.1) se ulozi jako video s plakatem.
     static func save(imageAt url: URL) -> String? {
+        if VideoRules.isVideoFile(url) { return saveVideo(clipAt: url) }
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         return save(source, imported: false)
     }
@@ -114,6 +117,7 @@ enum PhotoStore {
         for id in ids {
             try? FileManager.default.removeItem(at: url(for: id, .full))
             try? FileManager.default.removeItem(at: url(for: id, .thumb))
+            if VideoRules.isVideo(id) { try? FileManager.default.removeItem(at: videoURL(id)) }
         }
         deletePublicCopies(ids)
     }

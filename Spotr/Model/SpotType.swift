@@ -19,7 +19,7 @@ enum SpotCategory: String, CaseIterable, Identifiable {
         case .drop: String(localized: "Stairs & gaps")
         case .trans: String(localized: "Transition")
         case .other: String(localized: "Random jib")
-        case .skatepark: String(localized: "Skatepark")
+        case .skatepark: String(localized: "Skate/bikepark")
         case .pumptrack: String(localized: "Pumptrack")
         }
     }
@@ -69,11 +69,23 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     /// id zustava "other", aby ulozene spoty a importy dal fungovaly. Nepoznany typ z importu je taky tady.
     case other
     // Skateparky a pumptracky (od 2026-12-05, `SpotGroup`). Jezdci si pred streetem hledaji park na warm up.
+    /// Skate/bikepark: od verze 1.1 jeden typ pro skatepark i bikepark (Krystof 2026-12-12).
     case skatepark
     case pumptrackAsphalt = "pumptrack-asphalt"
     case pumptrackDirt = "pumptrack-dirt"
-    /// Bikepark (dirt jumps, MTB) zatim pod pumptracky (rozhodnuti 2026-12-05, Krystof potvrdi).
-    case bikepark
+
+    /// Samostatny typ "bikepark" (1.0 az 1.0.1 pod Pumptracky) uz se nenabizi, ale ulozene spoty, iCloud, crew,
+    /// verejna databaze, odkazy a starsi verze appky ho dal znaji. Precte se jako Skate/bikepark, ulozeny text
+    /// se zmeni az pri uprave spotu. Nove spoty se ukladaji jako "skatepark", ktery starsi verze znaji.
+    static let legacyBikepark = "bikepark"
+
+    init?(rawValue: String) {
+        let id = rawValue == Self.legacyBikepark ? "skatepark" : rawValue
+        guard let type = Self.byID[id] else { return nil }
+        self = type
+    }
+
+    private static let byID = Dictionary(uniqueKeysWithValues: allCases.map { ($0.rawValue, $0) })
 
     var id: String { rawValue }
 
@@ -92,10 +104,9 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .wallride: String(localized: "Wallride")
         case .curvedWallride: String(localized: "Curved wallride")
         case .other: String(localized: "Random jib")
-        case .skatepark: String(localized: "Skatepark")
+        case .skatepark: String(localized: "Skate/bikepark")
         case .pumptrackAsphalt: String(localized: "Asphalt pumptrack")
         case .pumptrackDirt: String(localized: "Dirt pumptrack")
-        case .bikepark: String(localized: "Bikepark")
         }
     }
 
@@ -120,20 +131,20 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .quarter, .bank, .wallride, .curvedWallride: .trans
         case .other: .other
         case .skatepark: .skatepark
-        case .pumptrackAsphalt, .pumptrackDirt, .bikepark: .pumptrack
+        case .pumptrackAsphalt, .pumptrackDirt: .pumptrack
         }
     }
 
-    /// Hlavni kategorie (Skateparky, Pumptracky, Street spoty), od 2026-12-05.
+    /// Hlavni kategorie (Skate/bikeparky, Pumptracky, Street spoty), od 2026-12-05.
     var group: SpotGroup {
         switch self {
         case .skatepark: .skatepark
-        case .pumptrackAsphalt, .pumptrackDirt, .bikepark: .pumptrack
+        case .pumptrackAsphalt, .pumptrackDirt: .pumptrack
         default: .street
         }
     }
 
-    /// Skatepark, pumptrack nebo bikepark: bez vyhazovani a street knowledge, mene bodu, vetsi okruh duplicit.
+    /// Skate/bikepark nebo pumptrack: bez vyhazovani a street knowledge, mene bodu, vetsi okruh duplicit.
     var isPark: Bool { group != .street }
 
     /// Nazev v legende: u pumptracku cely ("Asfaltovy pumptrack"), samotne "Asfalt" by nedavalo smysl.
@@ -158,7 +169,6 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
         case .skatepark: UIColor(hex: 0x5E6B7A)
         case .pumptrackAsphalt: UIColor(hex: 0x8A5226)
         case .pumptrackDirt: UIColor(hex: 0xB0703A)
-        case .bikepark: UIColor(hex: 0x7A4A1F)
         }
     }
 
@@ -167,7 +177,7 @@ enum SpotType: String, CaseIterable, Identifiable, Codable {
     var iconName: String { "pin-\(rawValue)" }
 }
 
-/// Hlavni kategorie spotu (od 2026-12-05, Krystof): Skateparky, Pumptracky (asfalt, dirt, bikepark)
+/// Hlavni kategorie spotu (od 2026-12-05, Krystof): Skate/bikeparky, Pumptracky (asfalt, dirt)
 /// a Street spoty (vsechny puvodni typy). Neni to barva na mape (`SpotCategory`), ale skupina ve filtru
 /// a ve vyberu typu. V iCloudu se nic noveho neuklada, skupina plyne z typu.
 enum SpotGroup: String, CaseIterable, Identifiable {
@@ -177,7 +187,7 @@ enum SpotGroup: String, CaseIterable, Identifiable {
 
     var name: String {
         switch self {
-        case .skatepark: String(localized: "Skateparks")
+        case .skatepark: String(localized: "Skate/bikeparks")
         case .pumptrack: String(localized: "Pumptracks")
         case .street: String(localized: "Street spots")
         }
@@ -186,7 +196,7 @@ enum SpotGroup: String, CaseIterable, Identifiable {
     /// Jednotne cislo na karte spotu ("Pumptrack" nad "Asfaltovy pumptrack").
     var singularName: String {
         switch self {
-        case .skatepark: String(localized: "Skatepark")
+        case .skatepark: String(localized: "Skate/bikepark")
         case .pumptrack: String(localized: "Pumptrack")
         case .street: String(localized: "Street spot")
         }

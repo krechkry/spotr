@@ -25,6 +25,8 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case spotApproved
     /// Moderator muj novy spot neschvalil (s duvodem).
     case spotRejected
+    /// U meho schvaleneho spotu neprosla nektera fotka (od verze 1.1).
+    case photoRejected
 
     var id: String { rawValue }
 
@@ -60,7 +62,7 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     var stars: Int = 0
     /// Crew (jen crew).
     var crewID: UUID?
-    /// Pocet nahlaseni (jen moderace). Volitelne, at jde nacist seznam ze starsich buildu.
+    /// Pocet nahlaseni (moderace) nebo fotek, ktere neprosly. Volitelne, at jde nacist seznam ze starsich buildu.
     var count: Int?
     /// Duvod odmitnuti (`ReportReason.rawValue`, jen odmitnuty spot).
     var reason: String?
@@ -116,6 +118,11 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     static func spotApproved(spotID: UUID, title: String, date: Date, byVotes: Bool = false) -> SpotrAlert {
         SpotrAlert(id: "spotok.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .spotApproved, date: date, spotID: spotID, title: title,
                    byVotes: byVotes ? true : nil)
+    }
+
+    /// Jedno upozorneni na rozhodnuti, i kdyz neproslo vic fotek (`count`).
+    static func photosRejected(spotID: UUID, title: String, count: Int, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "photosno.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .photoRejected, date: date, spotID: spotID, title: title, count: count)
     }
 
     static func spotRejected(spotID: UUID, title: String, reason: ReportReason?, date: Date, byVotes: Bool = false) -> SpotrAlert {

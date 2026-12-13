@@ -18,6 +18,15 @@ enum FaceBlur {
 
     /// Oblasti k rozmazani v obrazku (0 az 1, pocatek vlevo dole jako ve Vision i Core Image).
     static func regions(in image: CGImage) -> [CGRect] {
+        regions(VNImageRequestHandler(cgImage: image, options: [:]))
+    }
+
+    /// Oblasti ve snimku videa (od verze 1.1, `VideoExporter`).
+    static func regions(in image: CIImage) -> [CGRect] {
+        regions(VNImageRequestHandler(ciImage: image, options: [:]))
+    }
+
+    private static func regions(_ handler: VNImageRequestHandler) -> [CGRect] {
         let faces = VNDetectFaceRectanglesRequest()
         let humans = VNDetectHumanRectanglesRequest()
         humans.upperBodyOnly = false
@@ -30,7 +39,7 @@ enum FaceBlur {
             }
         }
         #endif
-        guard (try? VNImageRequestHandler(cgImage: image, options: [:]).perform([faces, humans])) != nil else { return [] }
+        guard (try? handler.perform([faces, humans])) != nil else { return [] }
         let faceBoxes = (faces.results ?? []).map(\.boundingBox)
         var regions = faceBoxes.map { padded($0, by: facePadding) }
         for human in humans.results ?? [] {
@@ -48,11 +57,17 @@ enum FaceBlur {
     /// Rozmaze oblasti (ctverecky a rozostreni, velikost podle oblasti).
     static func blur(_ image: CGImage, regions: [CGRect]) -> CGImage {
         guard !regions.isEmpty else { return image }
-        let original = CIImage(cgImage: image)
+        let result = blurred(CIImage(cgImage: image), regions: regions)
+        return context.createCGImage(result, from: result.extent) ?? image
+    }
+
+    /// Rozmazani v obrazu Core Image (fotka i snimek videa). Oblasti 0 az 1 vuci obrazu.
+    static func blurred(_ original: CIImage, regions: [CGRect]) -> CIImage {
+        guard !regions.isEmpty else { return original }
         let extent = original.extent
         var result = original
         for region in regions {
-            let rect = CGRect(x: region.minX * extent.width, y: region.minY * extent.height,
+            let rect = CGRect(x: extent.minX + region.minX * extent.width, y: extent.minY + region.minY * extent.height,
                               width: region.width * extent.width, height: region.height * extent.height).intersection(extent)
             guard !rect.isEmpty else { continue }
             let block = max(4, max(rect.width, rect.height) / blocksAcross)
@@ -62,7 +77,7 @@ enum FaceBlur {
                 .cropped(to: rect)
             result = blurred.composited(over: result)
         }
-        return context.createCGImage(result.cropped(to: extent), from: extent) ?? image
+        return result.cropped(to: extent)
     }
 
     private static let context = CIContext(options: [.cacheIntermediates: false])

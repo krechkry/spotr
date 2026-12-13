@@ -18,14 +18,16 @@ struct KnownSpot: Identifiable {
     let isCommunity: Bool
     let authorName: String
 
+    @MainActor
     init(_ spot: Spot) {
         id = spot.id
         name = spot.name
         type = spot.type
         latitude = spot.latitude
         longitude = spot.longitude
-        photoIDs = spot.photoIDs
-        coverShown = spot.photoIDs.first.map(spot.photoShown) ?? .original
+        // Bez nahlasenych a zamitnutych fotek (u verejnych spotu).
+        photoIDs = Community.shared.visiblePhotos(of: spot)
+        coverShown = photoIDs.first.map(spot.photoShown) ?? .original
         isCommunity = spot.isCommunity
         authorName = spot.addedByName
     }
@@ -120,10 +122,12 @@ struct DuplicatePrecheck {
     /// Krystof (build 17): "nemelo by vubec vyjet to pridavaci menu, prvne check na shodu - teprve pak
     /// pridavaci okno, pokud o shodu nejde." Fotka s polohou: blizke spoty i stejna fotka,
     /// fotka bez polohy jen stejna fotka (poloha se zna az po posunuti pinu).
-    static func run(photos: [NewSpotPhoto], known: [KnownSpot], reference: CLLocationCoordinate2D) async -> DuplicatePrecheck {
+    /// `place` = misto z odkazu (od 2026-12-09): poloha je znama i bez fotky, hledaji se blizke spoty.
+    static func run(photos: [NewSpotPhoto], known: [KnownSpot], reference: CLLocationCoordinate2D,
+                    place: CLLocationCoordinate2D? = nil) async -> DuplicatePrecheck {
         let hashes = await PhotoFingerprint.hashes(of: photos.map(\.file))
         let pool = await PhotoFingerprint.existing(known, latitude: reference.latitude, longitude: reference.longitude)
-        let located = photos.first?.coordinate
+        let located = photos.first?.coordinate ?? place
         let at = located ?? reference
         var found = DuplicateCheck.candidates(
             latitude: at.latitude, longitude: at.longitude, hashes: photos.compactMap { hashes[$0.file] }, among: pool
@@ -179,7 +183,10 @@ enum DuplicateActions {
         if spot.isCommunity {
             Task { await Community.shared.suggestPhotos(ids, for: spot) }
         } else {
-            spot.photoIDs.append(contentsOf: ids)
+            // Nejvys 2 videa na spot (`VideoRules`), video navic se nepouzije.
+            let limited = VideoRules.limit(existing: spot.photoIDs, adding: ids)
+            PhotoStore.delete(limited.dropped)
+            spot.photoIDs.append(contentsOf: limited.accepted)
             // Overeno na miste: fotka s polohou do 250 m od spotu (poloha fotky se nikam neuklada).
             if OnSiteCheck.isVerified(photos: adding.map(\.coordinate), pin: spot.coordinate) { spot.verifiedOnSite = true }
             try? context.save()

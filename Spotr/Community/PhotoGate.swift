@@ -2,6 +2,7 @@ import Foundation
 import ImageIO
 import Vision
 import CoreML
+import AVFoundation
 
 /// Co appka vi o ulozene fotce navic: jestli byl original screenshot a vysledek kontroly pro komunitu.
 /// Jen v telefonu (soubor vedle fotek), nesynchronizuje se a nikam se neposila. Poloha fotky tu neni.
@@ -85,6 +86,12 @@ enum PhotoGate {
     /// Vysledek pro ulozenou fotku (podle id), z mezipameti nebo nove spocitany.
     static func verdict(for id: String) async -> PhotoVerdict {
         if let cached = PhotoFacts.cachedVerdict(id) { return cached }
+        // Video (od verze 1.1): par snimku z videa, vysledek podle `VideoRules.combine`.
+        if VideoRules.isVideo(id) {
+            guard PhotoStore.hasVideo(id), let result = await analyzeVideo(PhotoStore.videoURL(id)) else { return .ok }
+            PhotoFacts.store(result, for: id)
+            return result
+        }
         let url = PhotoStore.url(for: id, .full)
         let screenshot = PhotoFacts.isScreenshot(id)
         let fact = PhotoFacts.fact(id)
@@ -186,6 +193,23 @@ enum PhotoGate {
         return analysis
     }
 
+    /// Video: `VideoRules.checkFrames` snimku rovnomerne z videa, kazdy jako fotka, dohromady `VideoRules.combine`.
+    /// Nil, kdyz video nejde precist nebo se zadny snimek nepovede (pak projde, jako u fotek).
+    static func analyzeVideo(_ url: URL) async -> PhotoVerdict? {
+        let asset = AVURLAsset(url: url)
+        guard let duration = try? await asset.load(.duration).seconds, duration > 0 else { return nil }
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 1024, height: 1024)
+        var verdicts: [PhotoVerdict] = []
+        for time in VideoRules.sampleTimes(duration: duration) {
+            guard let frame = try? await generator.image(at: CMTime(seconds: time, preferredTimescale: 600)).image,
+                  let analysis = analyze(frame, orientation: .up) else { continue }
+            verdicts.append(analysis.verdict(noCameraInfo: false))
+        }
+        return verdicts.isEmpty ? nil : VideoRules.combine(verdicts)
+    }
+
     /// Plocha radku textu (podil obrazku). Jen radky s aspon dvema pismeny nebo cislicemi a rozumnou jistotou.
     static func textArea(_ lines: [VNRecognizedTextObservation]) -> Double {
         let area = lines.reduce(0.0) { sum, line in
@@ -215,6 +239,7 @@ enum PhotoGate {
         let task: Task<PhotoVerdict, Never> = newLock.withLock {
             if let running = newChecks[file] { return running }
             let task = Task.detached(priority: .userInitiated) { () -> PhotoVerdict in
+                if VideoRules.isVideoFile(file) { return await analyzeVideo(file) ?? .ok }
                 guard let analysis = analyze(file) else { return .ok }
                 return analysis.verdict(noCameraInfo: origin == .noCamera)
             }

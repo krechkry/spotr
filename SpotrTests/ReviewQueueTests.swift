@@ -61,7 +61,7 @@ final class ReviewQueueTests: XCTestCase {
         XCTAssertFalse(Moderation.isHidden(reports: before, decision: ModerationDecision(action: .approve, date: t0.addingTimeInterval(1))))
     }
 
-    func testSwipeMapsToAction() {
+    func testVerdictMapsToAction() {
         XCTAssertEqual(ModCardSource.newSpot.action(for: .approve), .approve)
         XCTAssertEqual(ModCardSource.newSpot.action(for: .reject(.spam)), .reject)
         let report = ModCardSource.report(kind: "spot", reportCount: 3)
@@ -220,5 +220,180 @@ final class ReviewQueueTests: XCTestCase {
         XCTAssertEqual(added.map(\.id), [reminder.id])
         XCTAssertEqual(feed.visible(AlertSettings()).first?.id, reminder.id)
         XCTAssertFalse(AlertText.title(reminder).isEmpty)
+    }
+
+    // MARK: - Napred fotky, pak cely spot (od verze 1.1)
+
+    func testPhotosFirstThenSpot() {
+        var review = PhotoReview(["a", "b", "video-c"])
+        XCTAssertTrue(review.isPerPhoto)
+        XCTAssertEqual(review.step, .photos)
+        XCTAssertFalse(review.canUndo)
+        XCTAssertEqual(review.decide(false, at: 0), 1)
+        XCTAssertEqual(review.decide(true, at: 1), 2)
+        XCTAssertEqual(review.step, .photos)
+        // Po posledni fotce prijde na radu cely spot, ukaze se prvni fotka, ktera prosla.
+        XCTAssertEqual(review.decide(true, at: 2), 1)
+        XCTAssertEqual(review.step, .spot)
+        XCTAssertEqual(review.rejected, ["a"])
+        XCTAssertEqual(review.passedCount, 2)
+        XCTAssertFalse(review.isAllRejected)
+        XCTAssertEqual(review.decision(at: 0), false)
+        XCTAssertNil(review.decision(at: 9))
+    }
+
+    func testUndoPhotoDecision() {
+        var review = PhotoReview(["a", "b"])
+        _ = review.decide(true, at: 0)
+        _ = review.decide(false, at: 1)
+        XCTAssertEqual(review.step, .spot)
+        XCTAssertEqual(review.undo(), 1)
+        XCTAssertEqual(review.step, .photos)
+        XCTAssertNil(review.decision(at: 1))
+        XCTAssertEqual(review.undo(), 0)
+        XCTAssertNil(review.undo())
+        XCTAssertFalse(review.canUndo)
+    }
+
+    func testDecideInAnyOrderAndChangeMind() {
+        var review = PhotoReview(["a", "b", "c"])
+        // Moderator prolistoval na posledni a rozhodl ji jako prvni: dal prvni nerozhodnuta.
+        XCTAssertEqual(review.decide(true, at: 2), 0)
+        XCTAssertEqual(review.decide(false, at: 0), 1)
+        // Vratil se swipem a rozhodl jinak, Zpet vrati predchozi rozhodnuti.
+        XCTAssertEqual(review.decide(true, at: 0), 1)
+        XCTAssertEqual(review.decision(at: 0), true)
+        XCTAssertEqual(review.undo(), 0)
+        XCTAssertEqual(review.decision(at: 0), false)
+    }
+
+    func testNoPhotoPassed() {
+        var review = PhotoReview(["a", "b"])
+        _ = review.decide(false, at: 0)
+        _ = review.decide(false, at: 1)
+        XCTAssertTrue(review.isAllRejected)
+        XCTAssertEqual(review.passedCount, 0)
+    }
+
+    func testSinglePhotoIsOneStep() {
+        var review = PhotoReview(["a"])
+        XCTAssertFalse(review.isPerPhoto)
+        XCTAssertEqual(review.step, .spot)
+        XCTAssertEqual(review.decide(false, at: 0), 0)
+        XCTAssertTrue(review.decisions.isEmpty)
+        XCTAssertFalse(review.isAllRejected)
+        XCTAssertEqual(PhotoReview().step, .spot)
+        // Stejna fotka dvakrat v zaznamu se pocita jednou.
+        XCTAssertEqual(PhotoReview(["a", "a"]).photoIDs, ["a"])
+    }
+
+    func testDeckKeepsPhotoDecisionsAfterUndo() {
+        struct PhotoCard: Identifiable { let id: Int; var review: PhotoReview }
+        var deck = ModDeck([PhotoCard(id: 1, review: PhotoReview(["a", "b"])), PhotoCard(id: 2, review: PhotoReview(["c"]))])
+        deck.updateCurrent { _ = $0.review.decide(false, at: 0) }
+        deck.updateCurrent { _ = $0.review.decide(true, at: 1) }
+        _ = deck.decide(.approve)
+        XCTAssertEqual(deck.current?.id, 2)
+        XCTAssertTrue(deck.undo())
+        // Zpet na cely spot, rozhodnuti o fotkach zustala a jdou vratit dalsim Zpet.
+        XCTAssertEqual(deck.current?.review.rejected, ["a"])
+        XCTAssertEqual(deck.current?.review.canUndo, true)
+        _ = deck.decide(.approve)
+        XCTAssertEqual(deck.decide(.approve)?.card.review.rejected, ["a"])
+        XCTAssertTrue(deck.isDone)
+        deck.updateCurrent { _ = $0.review.undo() }
+    }
+
+    private func photoVote(_ photo: String, _ who: String, _ choice: VoteChoice, after hours: Double = 1) -> PhotoVote {
+        PhotoVote(photoID: photo, voterID: who, choice: choice, date: sent.addingTimeInterval(hours * hour))
+    }
+
+    private func outcome(_ votes: [ReviewVote], _ photoVotes: [PhotoVote], photos: [String], after hours: Double = 49) -> (result: VoteRule.Result, rejected: [String]) {
+        let valid = PhotoVoteRule.valid(photoVotes, votes: votes, submittedAt: sent)
+        return PhotoVoteRule.outcome(VoteRule.result(votes, submittedAt: sent, now: sent.addingTimeInterval(hours * hour)), photoIDs: photos, votes: votes, photoVotes: valid)
+    }
+
+    func testPhotoMajorityRejectsOnePhoto() {
+        let result = outcome([vote("a", .yes)], [photoVote("p1", "a", .no), photoVote("p2", "a", .yes)], photos: ["p1", "p2"])
+        XCTAssertEqual(result.result, .approved)
+        XCTAssertEqual(result.rejected, ["p1"])
+        // Do 48 h se nerozhoduje ani o fotkach.
+        let early = outcome([vote("a", .yes)], [photoVote("p1", "a", .no)], photos: ["p1", "p2"], after: 10)
+        XCTAssertEqual(early.result, .open(yes: 1, no: 0))
+        XCTAssertTrue(early.rejected.isEmpty)
+    }
+
+    func testOldYesVoteMeansAllPhotosYes() {
+        // Dva hlasy ze starsi verze (bez fotek) prehlasuji jedno ne u fotky.
+        let result = outcome([vote("a", .yes), vote("b", .yes), vote("c", .yes)], [photoVote("p1", "c", .no)], photos: ["p1", "p2"])
+        XCTAssertEqual(result.result, .approved)
+        XCTAssertTrue(result.rejected.isEmpty)
+        XCTAssertEqual(PhotoVoteRule.count("p1", votes: [vote("a", .yes), vote("b", .no, .wrongLocation)], photoVotes: []), PhotoVoteRule.Count(yes: 1, no: 0))
+    }
+
+    func testPhotoTieWaitsForModerator() {
+        let result = outcome([vote("a", .yes), vote("b", .yes)], [photoVote("p1", "a", .no), photoVote("p1", "b", .yes)], photos: ["p1", "p2"])
+        XCTAssertEqual(result.result, .tie(yes: 1, no: 1))
+        XCTAssertTrue(result.rejected.isEmpty)
+        // Remiza u fotky nezdrzi spot, ktery vetsina zamitla.
+        let rejected = outcome([vote("a", .no, .spam)], [photoVote("p1", "a", .no), photoVote("p2", "a", .yes)], photos: ["p1", "p2"])
+        XCTAssertEqual(rejected.result, .rejected(.spam))
+        XCTAssertEqual(rejected.rejected, ["p1"])
+    }
+
+    func testNoPhotoPassedRejectsSpotByVotes() {
+        // Kazdy pustil jinou fotku, vetsina ale nepustila zadnou.
+        let votes = [vote("a", .yes), vote("b", .yes), vote("c", .yes)]
+        let photos = ["p1", "p2", "p3"]
+        let photoVotes = zip(["a", "b", "c"], photos).flatMap { voter, mine in photos.map { photoVote($0, voter, $0 == mine ? .yes : .no) } }
+        let result = outcome(votes, photoVotes, photos: photos)
+        XCTAssertEqual(result.result, .rejected(nil))
+        XCTAssertEqual(result.rejected, photos)
+    }
+
+    func testOnlyValidPhotoVotesCount() {
+        let votes = [vote("a", .yes)]
+        let valid = PhotoVoteRule.valid([
+            photoVote("p1", "a", .yes, after: 1), photoVote("p1", "a", .no, after: 2),  // plati posledni
+            photoVote("p1", "low", .no),                                                  // nema platny hlas o spotu
+            photoVote("p2", "a", .no, after: -5),                                         // z drivejsiho poslani
+        ], votes: votes, submittedAt: sent)
+        XCTAssertEqual(valid, [photoVote("p1", "a", .no, after: 2)])
+        // Spot bez fotek rozhodnou jen hlasy o spotu.
+        XCTAssertEqual(outcome(votes, [], photos: []).result, .approved)
+    }
+
+    func testPhotoVoteRecordName() {
+        let spot = UUID().uuidString, photo = VideoRules.newID()
+        let name = PhotoVote.recordName(photoID: photo, voterID: "_abc.def")
+        XCTAssertEqual(PhotoVote.parse(recordName: name, spotID: spot)?.photoID, photo)
+        XCTAssertEqual(PhotoVote.parse(recordName: name, spotID: spot)?.voterID, "_abc.def")
+        // Hlas o spotu neni hlas o fotce.
+        XCTAssertNil(PhotoVote.parse(recordName: ReviewVote.recordName(spotID: spot, voterID: "x"), spotID: spot))
+        XCTAssertNil(PhotoVote.parse(recordName: "spot.\(spot)", spotID: spot))
+    }
+
+    func testRejectedPhotoNeverGoesPublicAgain() {
+        let rejected: (String) -> Bool = { $0 == "bad" }
+        XCTAssertEqual(RejectedPhotoRule.publishable(["a", "bad"], rejected: rejected), ["a"])
+        // Nove zverejneni i zruseni zverejneni nechaji zamitnutou fotku soukromou.
+        XCTAssertEqual(RejectedPhotoRule.privatePhotos(["a", "bad"], includePhotos: true, rejected: rejected), ["bad"])
+        XCTAssertEqual(RejectedPhotoRule.privatePhotos(["a", "bad"], includePhotos: false, rejected: rejected), ["a", "bad"])
+        XCTAssertTrue(RejectedPhotoRule.blocksPublishing(["bad"], rejected: rejected))
+        XCTAssertFalse(RejectedPhotoRule.blocksPublishing(["bad", "a"], rejected: rejected))
+        XCTAssertFalse(RejectedPhotoRule.blocksPublishing([], rejected: rejected))
+        let lists = RejectedPhotoRule.publicLists(photoIDs: ["bad", "a"], rejectedIDs: ["old"], rejected: rejected)
+        XCTAssertEqual(lists.photoIDs, ["a"])
+        XCTAssertEqual(lists.rejectedIDs, ["old", "bad"])
+    }
+
+    func testRejectedPhotosAlert() {
+        let id = UUID()
+        let one = SpotrAlert.photosRejected(spotID: id, title: "Hubba", count: 1, date: sent)
+        XCTAssertEqual(one.kind, .photoRejected)
+        XCTAssertEqual(one.id, SpotrAlert.photosRejected(spotID: id, title: "Hubba", count: 1, date: sent).id)
+        XCTAssertTrue(AlertText.detail(one).contains("Hubba"))
+        XCTAssertFalse(AlertText.title(one).isEmpty)
+        XCTAssertTrue(AlertKind.available(isModerator: false).contains(.photoRejected))
     }
 }

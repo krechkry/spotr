@@ -28,6 +28,8 @@ struct SpotEditor: View {
     /// Pravidla zavrena bez souhlasu: ulozit stejne, spot zustane neverejny.
     @State private var skipRules = false
     @State private var pickerItems: [PhotosPickerItem] = []
+    /// Vyber fotek a videi (od verze 1.1 vlastni galerie jako na karte, bez pristupu systemovy vyber).
+    @State private var isPickingPhotos = false
     @State private var isSavingPhotos = false
     @State private var isConfirmingDelete = false
     @State private var didFinish = false
@@ -65,14 +67,14 @@ struct SpotEditor: View {
                     }
                 }
                 Section {
-                    PhotoStrip(photoIDs: $draft.photoIDs, selection: $pickerItems, isSaving: isSavingPhotos, shown: spot.photoShown,
+                    PhotoStrip(photoIDs: $draft.photoIDs, onAdd: { isPickingPhotos = true }, isSaving: isSavingPhotos, shown: spot.photoShown,
                                isPrivate: { keptPrivateIDs.contains($0) || spot.privatePhotoIDs.contains($0) })
                 } header: {
                     Text("Photos")
                 } footer: {
                     Text(draft.photoIDs.count > 1
-                         ? "The first photo is the cover. Hold a photo and drag it to change the order. Photos stay on your phone and their location is never saved."
-                         : "The first photo is the cover. Photos stay on your phone and their location is never saved.")
+                         ? "The first photo is the cover. Hold a photo and drag it to change the order. Photos stay on your phone and their location is never saved. Up to \(VideoRules.maxPerSpot) videos, \(Int(VideoRules.maxDuration)) seconds each, without sound."
+                         : "The first photo is the cover. Photos stay on your phone and their location is never saved. Up to \(VideoRules.maxPerSpot) videos, \(Int(VideoRules.maxDuration)) seconds each, without sound.")
                 }
                 Section("Name") {
                     TextField("Spot name", text: $draft.name)
@@ -81,7 +83,7 @@ struct SpotEditor: View {
                         .limitedText($draft.name, .spotName)
                 }
                 Section("Type") {
-                    // Po hlavnich kategoriich (od 2026-12-05): Skateparky, Pumptracky, Street spoty.
+                    // Po hlavnich kategoriich (od 2026-12-05): Skate/bikeparky, Pumptracky, Street spoty.
                     Picker("Main type", selection: $draft.type) {
                         ForEach(SpotGroup.allCases) { group in
                             Section(group.name) {
@@ -92,7 +94,8 @@ struct SpotEditor: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
-                    if !SpotGroup.extraChoices(for: draft.type).isEmpty {
+                    // I kdyz skupina dalsi typy nema, starsi spot je mit muze (bikepark s pumptrackem): jdou odebrat.
+                    if !SpotGroup.extraChoices(for: draft.type).isEmpty || !draft.extraTypes.isEmpty {
                         NavigationLink {
                             ExtraTypesPicker(mainType: draft.type, selection: $draft.extraTypes)
                         } label: {
@@ -192,6 +195,12 @@ struct SpotEditor: View {
         }
         .fontDesign(.rounded)
         .interactiveDismissDisabled(draft != original || movedTo != nil)
+        // Okno vyberu je na cele uprave, ne na radku formulare (`.sheet` na radku zaviral upravu).
+        .galleryPicker(isPresented: $isPickingPhotos, near: movedTo ?? spot.coordinate, maxCount: 10,
+                       maxVideos: VideoRules.remaining(existing: draft.photoIDs), systemSelection: $pickerItems) { picks in
+            isSavingPhotos = true
+            Task { await checkAdded(await GalleryExport.save(picks)) }
+        }
         .onChange(of: pickerItems) { _, items in
             guard !items.isEmpty else { return }
             pickerItems = []
@@ -515,11 +524,22 @@ private struct TypeRow: View {
 private struct ExtraTypesPicker: View {
     let mainType: SpotType
     @Binding var selection: [SpotType]
+    /// Uz vybrany typ z jine skupiny (starsi spot): v nabidce zustane, dokud je stranka otevrena.
+    @State private var foreign: [SpotType]
+
+    init(mainType: SpotType, selection: Binding<[SpotType]>) {
+        self.mainType = mainType
+        _selection = selection
+        let allowed = SpotGroup.extraChoices(for: mainType)
+        _foreign = State(initialValue: selection.wrappedValue.filter { !allowed.contains($0) && $0 != mainType })
+    }
+
+    private var choices: [SpotType] { SpotGroup.extraChoices(for: mainType) + foreign }
 
     var body: some View {
         List {
             Section {
-                ForEach(SpotGroup.extraChoices(for: mainType)) { type in
+                ForEach(choices) { type in
                     Button {
                         toggle(type)
                     } label: {
@@ -559,7 +579,7 @@ private struct ExtraTypesPicker: View {
 /// prvni fotka je titulni.
 private struct PhotoStrip: View {
     @Binding var photoIDs: [String]
-    @Binding var selection: [PhotosPickerItem]
+    var onAdd: () -> Void
     let isSaving: Bool
     /// Zverejnene fotky se ukazuji rozmazane jako u ostatnich (`PublicCopy`).
     var shown: (String) -> PhotoShown = { _ in .original }
@@ -610,7 +630,7 @@ private struct PhotoStrip: View {
                 }
                 .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         } trailing: {
-            PhotosPicker(selection: $selection, maxSelectionCount: 10, matching: .images) {
+            Button(action: onAdd) {
                 VStack(spacing: 6) {
                     if isSaving {
                         ProgressView()

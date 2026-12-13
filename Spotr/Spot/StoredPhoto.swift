@@ -26,6 +26,13 @@ struct StoredPhoto: View {
                 }
             }
             .clipped()
+            // Video (od verze 1.1): plakat se znackou, video samo hraje jen na karte a v prohlizeci (`SpotVideo`).
+            .overlay(alignment: variant == .thumb ? .bottomTrailing : .bottomLeading) {
+                if VideoRules.isVideo(id) {
+                    VideoBadge(compact: variant == .thumb)
+                        .padding(variant == .thumb ? 5 : 10)
+                }
+            }
             // Fotka z iCloudu muze dorazit pozdeji: po kazde stazene fotce se zkusi nacist znovu.
             .task(id: "\(key)|\(loadedKey == key ? 0 : CloudSync.shared.photoRevision + Community.shared.photoRevision)") {
                 guard loadedKey != key else { return }
@@ -45,7 +52,7 @@ struct StoredPhoto: View {
                     loadedKey = key
                 }
             }
-            .accessibilityLabel("Spot photo")
+            .accessibilityLabel(VideoRules.isVideo(id) ? "Spot video" : "Spot photo")
     }
 }
 
@@ -85,12 +92,18 @@ enum PhotoImport {
         let files = ((try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? [])
             .filter { ["jpg", "jpeg", "png", "heic"].contains($0.pathExtension.lowercased()) }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
-        return await Task.detached(priority: .userInitiated) {
+        var saved = await Task.detached(priority: .userInitiated) {
             files.compactMap { file -> Saved? in
                 guard let id = PhotoStore.save(imageAt: file) else { return nil }
                 return Saved(id: id, coordinate: PhotoLocation.coordinate(in: file))
             }
         }.value
+        // Videa ze stejne slozky (od verze 1.1), orezana jako v galerii.
+        for clip in await VideoClip.clips(fromFolder: url) {
+            if let id = PhotoStore.saveVideo(clipAt: clip.file) { saved.append(Saved(id: id, coordinate: clip.location)) }
+            VideoClip.discard(clip.file)
+        }
+        return saved
     }
     #endif
 }

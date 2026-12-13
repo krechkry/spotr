@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Cely filtr: hlavni kategorie (Skateparky, Pumptracky, Street spoty, od 2026-12-05) a pod nimi typy
+/// Cely filtr: hlavni kategorie (Skate/bikeparky, Pumptracky, Street spoty, od 2026-12-05) a pod nimi typy
 /// v kompaktnich radcich (dva sloupce, ikonka, nazev a pocet), verejne a soukrome spoty a zdroj.
 /// Barevne kategorie z mapy (`SpotCategory`) se tu neukazuji.
 struct FilterSheet: View {
@@ -44,8 +44,8 @@ struct FilterSheet: View {
                     }
                 }
 
-                // Hlavni kategorie (od 2026-12-05): Skateparky, Pumptracky, Street spoty. Tuk na kategorii
-                // vybere nebo zrusi celou skupinu, pod ni jednotlive typy. Skatepark nema podkategorie.
+                // Hlavni kategorie (od 2026-12-05): Skate/bikeparky, Pumptracky, Street spoty. Tuk na kategorii
+                // vybere nebo zrusi celou skupinu, pod ni jednotlive typy. Skate/bikepark nema podkategorie.
                 ForEach(SpotGroup.allCases) { group in
                     Section {
                         GroupRow(group: group, count: groupCount(group), mark: filter.state(of: group)) {

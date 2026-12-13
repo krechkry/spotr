@@ -84,7 +84,7 @@ enum ReviewRule {
     }
 }
 
-/// Rozhodnuti na obrazovce moderace: doprava schvalit / nechat, doleva odmitnout / odstranit s duvodem.
+/// Rozhodnuti na obrazovce moderace (tlacitka dole): fajfka schvalit / nechat, krizek odmitnout / odstranit s duvodem.
 enum ModVerdict: Equatable {
     case approve
     case reject(ReportReason)
@@ -95,7 +95,7 @@ enum ModCardSource: Equatable {
     case newSpot
     case report(kind: String, reportCount: Int)
 
-    /// Zapis do `Moderation` podle smeru swipu.
+    /// Zapis do `Moderation` podle rozhodnuti.
     func action(for verdict: ModVerdict) -> ModerationAction {
         switch (self, verdict) {
         case (.newSpot, .approve): .approve
@@ -122,6 +122,12 @@ struct ModDeck<Card: Identifiable> {
     var next: Card? { index + 1 < cards.count ? cards[index + 1] : nil }
     var isDone: Bool { index >= cards.count }
     var canUndo: Bool { last != nil }
+
+    /// Zmena aktualni karty na miste (rozhodnuti o jedne fotce, `PhotoReview`).
+    mutating func updateCurrent(_ change: (inout Card) -> Void) {
+        guard index < cards.count else { return }
+        change(&cards[index])
+    }
 
     /// Rozhodne aktualni kartu. Vrati predchozi rozhodnuti, ktere je ted potreba zapsat.
     mutating func decide(_ verdict: ModVerdict) -> (card: Card, verdict: ModVerdict)? {
@@ -150,9 +156,174 @@ struct ModDeck<Card: Identifiable> {
     }
 }
 
+// MARK: - Napred fotky, pak cely spot (od verze 1.1, 2026-12-12)
+
+// Krystof: "make moderators approve Photos first (yes/no) and after lemme approve the whole spot."
+// U noveho spotu se napred rozhodne o kazde fotce a videu zvlast, pak o celem spotu. Zamitnuta fotka se
+// nezverejni, spot muze projit s ostatnimi. Kdyz neprojde zadna, neprojde ani spot.
+
+/// Rozhodovani o fotkach jednoho noveho spotu. Zapise se az s rozhodnutim o celem spotu.
+/// Spot s jednou fotkou ma jen jeden krok (fotka a spot zaroven), at to nejsou dve stejna tuknuti.
+struct PhotoReview: Equatable {
+    enum Step: Equatable {
+        /// Jeste zbyva rozhodnout o nektere fotce.
+        case photos
+        /// Fotky jsou hotove (nebo je jen jedna), rozhoduje se o celem spotu.
+        case spot
+    }
+
+    let photoIDs: [String]
+    /// Projde (true) nebo neprojde (false). Chybi = jeste nerozhodnuto.
+    private(set) var decisions: [String: Bool] = [:]
+    /// Poradi rozhodnuti pro Zpet: ktera fotka a jak byla rozhodnuta predtim.
+    private var history: [Change] = []
+
+    private struct Change: Equatable {
+        let index: Int
+        let previous: Bool?
+    }
+
+    init(_ photoIDs: [String] = []) {
+        var seen = Set<String>()
+        self.photoIDs = photoIDs.filter { seen.insert($0).inserted }
+    }
+
+    /// Fotky se rozhoduji zvlast (dve a vic).
+    var isPerPhoto: Bool { photoIDs.count > 1 }
+    var step: Step { isPerPhoto && decisions.count < photoIDs.count ? .photos : .spot }
+    var rejected: [String] { photoIDs.filter { decisions[$0] == false } }
+    var passedCount: Int { photoIDs.count - rejected.count }
+    /// Neprosla zadna fotka: spot schvalit nejde, zbyva jen vybrat duvod.
+    var isAllRejected: Bool { isPerPhoto && rejected.count == photoIDs.count }
+    var canUndo: Bool { !history.isEmpty }
+    /// Prvni fotka, ktera prosla (titulni po schvaleni).
+    var firstPassedIndex: Int { photoIDs.firstIndex { decisions[$0] != false } ?? 0 }
+
+    func decision(at index: Int) -> Bool? {
+        photoIDs.indices.contains(index) ? decisions[photoIDs[index]] : nil
+    }
+
+    /// Rozhodne zobrazenou fotku (i znovu, kdyz se k ni moderator swipem vratil).
+    /// Vrati fotku, ktera se ma ukazat dal: dalsi nerozhodnuta, po posledni ta, ktera bude titulni.
+    mutating func decide(_ passes: Bool, at index: Int) -> Int {
+        guard isPerPhoto, photoIDs.indices.contains(index) else { return index }
+        history.append(Change(index: index, previous: decisions[photoIDs[index]]))
+        decisions[photoIDs[index]] = passes
+        let order = Array(photoIDs.indices.dropFirst(index + 1)) + Array(photoIDs.indices.prefix(index))
+        return order.first { decisions[photoIDs[$0]] == nil } ?? firstPassedIndex
+    }
+
+    /// Zpet: vrati posledni rozhodnuti o fotce a rekne, kterou ukazat.
+    mutating func undo() -> Int? {
+        guard let last = history.popLast() else { return nil }
+        decisions[photoIDs[last.index]] = last.previous
+        return last.index
+    }
+}
+
+/// Hlas o jedne fotce (zaznam `ReviewVote` jako u spotu, jmeno `vote.<fotka>.<hlasujici>`, pole `spotID` = spot).
+/// Stejny typ zaznamu i stejna pole, takze schema se nemeni. Verze 1.0 hlas podle jmena priradi k necemu,
+/// co nehleda, a ignoruje ho.
+struct PhotoVote: Equatable {
+    let photoID: String
+    let voterID: String
+    let choice: VoteChoice
+    let date: Date
+
+    static func recordName(photoID: String, voterID: String) -> String { "vote.\(photoID).\(voterID)" }
+
+    /// Id fotky a hlasujiciho ze jmena zaznamu. Nil = hlas o celem spotu (jmeno nese id spotu) nebo neznamy tvar.
+    static func parse(recordName: String, spotID: String) -> (photoID: String, voterID: String)? {
+        let parts = recordName.split(separator: ".", maxSplits: 2, omittingEmptySubsequences: false)
+        guard parts.count == 3, parts[0] == "vote", !parts[1].isEmpty, !parts[2].isEmpty, String(parts[1]) != spotID else { return nil }
+        return (String(parts[1]), String(parts[2]))
+    }
+}
+
+/// Vysledek hlasovani o fotkach: stejna vetsina a stejnych 48 h jako u spotu (`VoteRule`).
+enum PhotoVoteRule {
+    struct Count: Equatable {
+        var yes = 0
+        var no = 0
+    }
+
+    /// Hlasy o fotkach, ktere se pocitaji: od posledniho poslani a jen od jezdcu, kteri maji platny hlas o spotu
+    /// (`votes` uz prosly pres `VoteRule.valid`: LVL 21+, ne autor). Kazdy u fotky jednou, posledni plati.
+    static func valid(_ photoVotes: [PhotoVote], votes: [ReviewVote], submittedAt: Date) -> [PhotoVote] {
+        let voters = Set(votes.map(\.voterID))
+        var latest: [String: PhotoVote] = [:]
+        for vote in photoVotes where vote.date >= submittedAt && voters.contains(vote.voterID) {
+            let key = vote.photoID + "|" + vote.voterID
+            if (latest[key]?.date ?? .distantPast) <= vote.date { latest[key] = vote }
+        }
+        return latest.values.sorted { $0.date < $1.date }
+    }
+
+    /// Hlasy u jedne fotky. Kdo o fotce nehlasoval (starsi verze appky, jedina fotka), tomu se ano u spotu pocita
+    /// jako ano i u fotky. Samotne ne u spotu o fotce nic nerika (treba spatna poloha).
+    static func count(_ photoID: String, votes: [ReviewVote], photoVotes: [PhotoVote]) -> Count {
+        var result = Count()
+        for vote in votes {
+            let choice = photoVotes.last { $0.photoID == photoID && $0.voterID == vote.voterID }?.choice
+                ?? (vote.choice == .yes ? .yes : nil)
+            switch choice {
+            case .yes: result.yes += 1
+            case .no: result.no += 1
+            case nil: break
+            }
+        }
+        return result
+    }
+
+    /// Spoji vysledek o spotu s hlasy o fotkach.
+    /// - Fotka s prevahou ne neprojde. Spot muze projit s ostatnimi.
+    /// - Neprosla zadna fotka: neprojde ani spot.
+    /// - Remiza u fotky: ceka cely spot na roli Moderator (nebo dalsi hlas), stejne jako remiza u spotu.
+    static func outcome(_ base: VoteRule.Result, photoIDs: [String], votes: [ReviewVote], photoVotes: [PhotoVote]) -> (result: VoteRule.Result, rejected: [String]) {
+        let counts = photoIDs.map { (id: $0, count: count($0, votes: votes, photoVotes: photoVotes)) }
+        let rejected = counts.filter { $0.count.no > $0.count.yes }.map(\.id)
+        switch base {
+        case .open, .tie, .nobody:
+            return (base, [])
+        case .rejected:
+            return (base, rejected)
+        case .approved:
+            if !photoIDs.isEmpty, rejected.count == photoIDs.count { return (.rejected(nil), rejected) }
+            if let tie = counts.first(where: { $0.count.no > 0 && $0.count.no == $0.count.yes })?.count {
+                return (.tie(yes: tie.yes, no: tie.no), [])
+            }
+            return (.approved, rejected)
+        }
+    }
+}
+
+/// Co se deje se zamitnutymi fotkami u autora.
+enum RejectedPhotoRule {
+    /// Fotky spotu, ktere jeste muzou do komunity.
+    static func publishable(_ photoIDs: [String], rejected: (String) -> Bool) -> [String] {
+        photoIDs.filter { !rejected($0) }
+    }
+
+    /// Soukrome fotky spotu po zverejneni nebo zruseni zverejneni: zamitnute zustanou soukrome vzdy.
+    static func privatePhotos(_ photoIDs: [String], includePhotos: Bool, rejected: (String) -> Bool) -> [String] {
+        includePhotos ? photoIDs.filter(rejected) : photoIDs
+    }
+
+    /// Spot s fotkami, ze kterych neprosla zadna, se znovu poslat neda (je potreba jina fotka).
+    static func blocksPublishing(_ photoIDs: [String], rejected: (String) -> Bool) -> Bool {
+        !photoIDs.isEmpty && photoIDs.allSatisfy(rejected)
+    }
+
+    /// Seznam fotek verejneho spotu bez zamitnutych (zaznam `PublicSpot` po rozhodnuti moderatora).
+    static func publicLists(photoIDs: [String], rejectedIDs: [String], rejected: (String) -> Bool) -> (photoIDs: [String], rejectedIDs: [String]) {
+        let out = photoIDs.filter(rejected)
+        return (photoIDs.filter { !rejected($0) }, rejectedIDs + out.filter { !rejectedIDs.contains($0) })
+    }
+}
+
 // MARK: - Hlasy jezdcu s LVL 21+ (od 2026-12-06)
 
-// Krystof 2026-12-06: moderace se odemkne sama od LVL 21. Swipe jezdce je hlas (zaznam `ReviewVote`
+// Krystof 2026-12-06: moderace se odemkne sama od LVL 21. Rozhodnuti jezdce je hlas (zaznam `ReviewVote`
 // ve verejne databazi), ne konecne rozhodnuti. Vysledek si kazdy telefon spocita sam z hlasu a casu,
 // takze nikdo nemusi zapisovat do ciziho spotu (to smi jen role Moderator). Role Moderator dal rozhoduje
 // hned a prebije hlasy.

@@ -23,10 +23,9 @@
     "wallride": ["Wallride", "Wallride"],
     "curved-wallride": ["Curved wallride", "Curved wallride"],
     "other": ["Random jib", "Random jib"],
-    "skatepark": ["Skatepark", "Skatepark"],
+    "skatepark": ["Skate/bikepark", "Skate/bikepark"],
     "pumptrack-asphalt": ["Asfaltový pumptrack", "Asphalt pumptrack"],
-    "pumptrack-dirt": ["Hliněný pumptrack", "Dirt pumptrack"],
-    "bikepark": ["Bikepark", "Bikepark"]
+    "pumptrack-dirt": ["Hliněný pumptrack", "Dirt pumptrack"]
   };
 
   var TEXTS = {
@@ -38,8 +37,8 @@
       allTypes: "Všechny spoty",
       reset: "Zrušit filtr",
       done: "Hotovo",
-      groups: { skatepark: "Skateparky", pumptrack: "Pumptracky", street: "Street spoty" },
-      groupOne: { skatepark: "Skatepark", pumptrack: "Pumptrack", street: "Street spot" },
+      groups: { skatepark: "Skate/bikeparky", pumptrack: "Pumptracky", street: "Street spoty" },
+      groupOne: { skatepark: "Skate/bikepark", pumptrack: "Pumptrack", street: "Street spot" },
       getApp: "Přidávej spoty v appce Spotr",
       getAppSub: "Zdarma pro iPhone, bez reklam",
       getAppPlay: "Spotr v Google Play",
@@ -97,8 +96,8 @@
       allTypes: "All spots",
       reset: "Clear filter",
       done: "Done",
-      groups: { skatepark: "Skateparks", pumptrack: "Pumptracks", street: "Street spots" },
-      groupOne: { skatepark: "Skatepark", pumptrack: "Pumptrack", street: "Street spot" },
+      groups: { skatepark: "Skate/bikeparks", pumptrack: "Pumptracks", street: "Street spots" },
+      groupOne: { skatepark: "Skate/bikepark", pumptrack: "Pumptrack", street: "Street spot" },
       getApp: "Add spots in the Spotr app",
       getAppSub: "Free for iPhone, no ads",
       getAppPlay: "Spotr on Google Play",

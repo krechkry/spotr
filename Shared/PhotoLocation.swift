@@ -46,6 +46,11 @@ enum PhotoLocation {
 
     /// Maly nahled fotky (spravne otoceny), bez nacitani cele fotky do pameti.
     static func thumbnail(of url: URL, maxPixels: CGFloat = 360) -> UIImage? {
+        // Orezany klip videa (od verze 1.1): nahled z plakatu vedle nej (`VideoClip.posterURL`).
+        var url = url
+        if ["mp4", "mov", "m4v"].contains(url.pathExtension.lowercased()) {
+            url = url.deletingPathExtension().appendingPathExtension("poster.jpg")
+        }
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -100,6 +105,30 @@ enum SharedInbox {
             try? fm.removeItem(at: temp)
             return false
         }
+    }
+
+    /// Odkaz nebo text ze sdileni (od 2026-12-09): jeden soubor `.txt` misto fotek.
+    static let textExtension = "txt"
+    /// Nejdelsi predavany text (sdileni mista je par radku).
+    static let maxTextLength = 2000
+
+    /// Polozi do schranky text nebo odkaz ze sdileni. Vraci false, kdyz to nejde.
+    @discardableResult
+    static func put(text: String) -> Bool {
+        let trimmed = String(text.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxTextLength))
+        guard !trimmed.isEmpty else { return false }
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).\(textExtension)")
+        guard (try? trimmed.write(to: temp, atomically: true, encoding: .utf8)) != nil else { return false }
+        defer { try? FileManager.default.removeItem(at: temp) }
+        return put([temp])
+    }
+
+    /// Text ze sdileni, kdyz sdileni neni fotka, ale odkaz nebo text.
+    static func text(in files: [URL]) -> String? {
+        guard files.count == 1, let file = files.first, file.pathExtension.lowercased() == textExtension,
+              let text = try? String(contentsOf: file, encoding: .utf8)
+        else { return nil }
+        return text
     }
 
     /// Vezme nejnovejsi sdileni ze schranky: presune jeho fotky do `destination` a vrati je v poradi.

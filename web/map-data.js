@@ -80,11 +80,11 @@ var SpotrData = (function () {
   // --- Typy (SpotType v appce) ---
 
   var TYPES = ["rail-flat", "rail-down", "box-flat", "box-down", "manual-pad", "stairs", "gap", "drop",
-    "quarter", "bank", "wallride", "curved-wallride", "other", "skatepark", "pumptrack-asphalt", "pumptrack-dirt", "bikepark"];
+    "quarter", "bank", "wallride", "curved-wallride", "other", "skatepark", "pumptrack-asphalt", "pumptrack-dirt"];
 
   var GROUPS = {
     skatepark: ["skatepark"],
-    pumptrack: ["pumptrack-asphalt", "pumptrack-dirt", "bikepark"],
+    pumptrack: ["pumptrack-asphalt", "pumptrack-dirt"],
     street: TYPES.slice(0, 13)
   };
 
@@ -101,7 +101,7 @@ var SpotrData = (function () {
     "stairs": "drop", "gap": "drop", "drop": "drop",
     "quarter": "trans", "bank": "trans", "wallride": "trans", "curved-wallride": "trans",
     "other": "other", "skatepark": "skatepark",
-    "pumptrack-asphalt": "pumptrack", "pumptrack-dirt": "pumptrack", "bikepark": "pumptrack"
+    "pumptrack-asphalt": "pumptrack", "pumptrack-dirt": "pumptrack"
   };
   var CATEGORY_COLORS = {
     rail: "#E8413A", box: "#2F7DE1", drop: "#F5C518", trans: "#9B4DDB",
@@ -111,11 +111,12 @@ var SpotrData = (function () {
     "rail-flat": "#E8413A", "rail-down": "#B3261E", "box-flat": "#2F7DE1", "box-down": "#1A4FA8",
     "manual-pad": "#5B9DF0", "stairs": "#F5C518", "gap": "#E0A100", "drop": "#FFD84A",
     "quarter": "#9B4DDB", "bank": "#A562E3", "wallride": "#6E2FB0", "curved-wallride": "#C45BD9",
-    "other": "#4ADE80", "skatepark": "#5E6B7A", "pumptrack-asphalt": "#8A5226", "pumptrack-dirt": "#B0703A",
-    "bikepark": "#7A4A1F"
+    "other": "#4ADE80", "skatepark": "#5E6B7A", "pumptrack-asphalt": "#8A5226", "pumptrack-dirt": "#B0703A"
   };
 
-  function validType(t) { return TYPES.indexOf(t) >= 0 ? t : "other"; }
+  // Od verze 1.1 je skatepark i bikepark jeden typ Skate/bikepark (id "skatepark"), stary "bikepark" se cte jako on.
+  function upgradeType(t) { return t === "bikepark" ? "skatepark" : t; }
+  function validType(t) { t = upgradeType(t); return TYPES.indexOf(t) >= 0 ? t : "other"; }
 
   // --- Pravidla (ReviewRule, Moderation) ---
 
@@ -231,7 +232,8 @@ var SpotrData = (function () {
     if (!loc || typeof loc.latitude !== "number" || typeof loc.longitude !== "number") return null;
     if (Math.abs(loc.latitude) > 90 || Math.abs(loc.longitude) > 180) return null;
     var type = validType(str(record, "type"));
-    var extra = list(record, "extraTypes").filter(function (t) { return TYPES.indexOf(t) >= 0 && t !== type; });
+    var extra = list(record, "extraTypes").map(upgradeType)
+      .filter(function (t, i, all) { return TYPES.indexOf(t) >= 0 && t !== type && all.indexOf(t) === i; });
     var published = num(record, "publishedAt") || (record.created && record.created.timestamp) || 0;
     return {
       id: name.slice(5).toUpperCase(),
@@ -450,7 +452,7 @@ var SpotrData = (function () {
         var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * p[2];
         var lat = p[0] + Math.sin(a) * r, lon = p[1] + Math.cos(a) * r * 1.5;
         var pick = rnd();
-        var type = pick < 0.06 ? "skatepark" : pick < 0.09 ? GROUPS.pumptrack[Math.floor(rnd() * 3)] : TYPES[Math.floor(rnd() * 13)];
+        var type = pick < 0.06 ? "skatepark" : pick < 0.09 ? GROUPS.pumptrack[Math.floor(rnd() * 2)] : TYPES[Math.floor(rnd() * 13)];
         var id = "DE000000-0000-4000-8000-" + ("000000000000" + (n++).toString(16)).slice(-12);
         var photos = [];
         var pc = rnd() < 0.5 ? Math.floor(rnd() * 4) + 1 : 0;
@@ -460,7 +462,7 @@ var SpotrData = (function () {
         var spot = {
           id: id.toUpperCase(),
           name: type === "skatepark" ? "Demo skatepark " + words[Math.floor(rnd() * words.length)] :
-            type.indexOf("pump") === 0 || type === "bikepark" ? "Demo pumptrack " + words[Math.floor(rnd() * words.length)] :
+            type.indexOf("pump") === 0 ? "Demo pumptrack " + words[Math.floor(rnd() * words.length)] :
             words[Math.floor(rnd() * words.length)] + " " + kinds[Math.floor(rnd() * kinds.length)],
           type: type,
           extraTypes: rnd() < 0.2 && groupOf(type) === "street" ? [TYPES[Math.floor(rnd() * 13)]].filter(function (t) { return t !== type; }) : [],

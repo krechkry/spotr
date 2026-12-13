@@ -187,6 +187,13 @@ struct CommunityCardSection: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                let rejectedPhotos = community.rejectedPhotos(of: spot).count
+                if rejectedPhotos > 0 {
+                    Text("Didn't pass moderation: \(CountText.photos(rejectedPhotos)). Only you can see it.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if community.isRemoved(spot) {
                     Text("A moderator removed this spot from the community. It stays on your map.")
                         .font(.footnote)
@@ -314,7 +321,8 @@ struct PublishSheet: View {
     @State private var blocked: [PhotoBlockReason] = []
     @State private var isChecking = false
     /// Fotky spotu, ktere jdou ven. Od 2026-12-05 i fotky z importovane mapy.
-    private var photos: [String] { spot.photoIDs }
+    /// Bez fotek, ktere uz neprosly moderaci.
+    private var photos: [String] { RejectedPhotoRule.publishable(spot.photoIDs, rejected: community.isPhotoRejected) }
 
     private var community: Community { Community.shared }
 
@@ -466,7 +474,7 @@ struct ReportSheet: View {
                     Section {
                         Picker("What", selection: $onlyPhoto) {
                             Text("The spot").tag(false)
-                            Text("This photo").tag(true)
+                            Text(VideoRules.isVideo(photoID ?? "") ? "This video" : "This photo").tag(true)
                         }
                         .pickerStyle(.segmented)
                     }

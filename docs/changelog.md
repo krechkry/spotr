@@ -6,6 +6,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Hledání vlevo nahoře: spoty podle jména a místa (adresy, ulice, města, parky, bez obchodů a firem). Napřed místa poblíž mapy.
 - Hledání a Filtr jsou vlevo nahoře nad oknem filtru a kartou spotu.
 - Okno filtru: křížek je rovně a uprostřed kolečka, tlačítka Zrušit filtr a Hotovo jsou vždy dole, i když se seznam typů scrolluje.
+- Skate/bikepark jako v appce 1.1: skateparky i bikeparky jsou jeden typ, ve filtru Skate/bikeparky.
 - Fotka na celou obrazovku je vždy celá, i svislá (dřív se ořízla). Mezi fotkami jde listovat šipkami na obrazovce, šipkami na klávesnici a na mobilu přejetím prstem, dole je počítadlo 2 / 3.
 
 ## Web Spotru: mapa spotů (Web 1.0, 2026-12-13)
@@ -22,6 +23,57 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Odkaz bez kódu pozvánky jasně řekne, co udělat, a už nevypadá jako červené tlačítko.
 - Náhled odkazu na spot a pozvánky do crew už nemá napevno adresu bez spotu nebo kódu. Když se i tak otevře neúplný odkaz, stránka poradí ťuknout na samotný odkaz ve zprávě, ne na náhled pod ním.
 - Stránka spotu umí nový krátký odkaz na veřejný spot (posílá ho Spotr 1.1). Dřívější dlouhé odkazy fungují dál.
+
+## Spotr 1.1 (větev `v1.1`, build 43, 2026-12-13)
+- Krátká videa ze spotu: ke spotu jdou přidat nejvýš 2 videa po 8 sekundách, v 720p a bez zvuku. Video je mezi fotkami: na kartě spotu hraje samo potichu dokola, ťuknutí ho otevře přes celou obrazovku. Pořadí fotek a videí jde měnit podržením prstu, video může být i titulní.
+- Videa se vybírají ve stejné galerii jako fotky: při přidání spotu, na kartě (Přidat fotky) a nově i v Upravit. U karty spotu jsou nahoře fotky a videa natočená přímo tam. U videa v galerii je vidět jeho délka.
+- Delší video si zkrátíš: rámeček 8 sekund posuneš po pásu snímků a nahoře se vybraný úsek přehrává dokola.
+- Spot jde založit i z videa s polohou, stejně jako z fotky.
+- Videa jdou stejnou cestou jako fotky: do tvého iCloudu, do crew i do komunity (k tvému veřejnému spotu, nebo jako návrh autorovi cizího spotu). Ve veřejné verzi jsou rozmazané obličeje v každém snímku, filtr zkontroluje pár snímků z videa a sporné video uvidí moderátor. Video jde nahlásit stejně jako fotku.
+- Ve videu nikdy není zvuk ani poloha, ukládá se jen nová kopie vybraného úseku.
+- Odkaz na jedno místo z Google Map nebo Apple Map (ne seznam) udělá nový spot: v + > Import mapy ho vlož, nebo v mapách ťukni na Sdílet > Spotr. Otevře se přidání spotu s pinem přímo na místě, satelit přiblížený a název předvyplněný jménem místa. Doplníš fotku, typ a uložíš jako obvykle. Když tam už spot je, Spotr se napřed zeptá Není to tenhle spot?
+- Funguje i se zkráceným odkazem (maps.app.goo.gl), s odkazem jen se jménem nebo adresou, s pinem bez jména, s geo: odkazem a se souřadnicemi v textu (třeba 50.0875, 14.4213 nebo 50°05'15"N 14°25'17"E).
+- Sdílet > Spotr s odkazem na My Maps nebo na seznam z Google Map otevře import. Z odkazu, ve kterém není poloha, ukáže Spotr hlášku, co sdílet.
+- Sdílet u spotu posílá odkaz do Spotru, ne do map. Kdo má Spotr, tomu se spot otevře rovnou v appce. Kdo ho nemá, uvidí stránku s tlačítkem do App Storu, u soukromého spotu i s názvem, typem a malým odkazem do Apple Map a Google Map.
+- Odkaz na veřejný spot je krátký (od buildu 43): místo dlouhé adresy s názvem a polohou jen krátký kód. Dřív poslané dlouhé odkazy fungují dál.
+- Když se otevře odkaz bez spotu nebo bez kódu pozvánky (třeba náhled pod odkazem v Messengeru), Spotr poradí ťuknout na samotný odkaz ve zprávě (od buildu 43).
+- Veřejný spot z odkazu otevře svoji kartu a mapa se na něj posune, i když ho v telefonu ještě nemáš. Smazaný, skrytý nebo neschválený spot se neukáže, jen hláška proč.
+- Soukromý spot a spot z crew pošle jen název, typ a místo: žádné fotky, jméno ani crew. Kamarádovi se otevře přidání spotu s vyplněným místem, názvem a typem a zapnutým Nesdílet veřejně. Uložit si ho může i bez fotky. Když tam spot už má, Spotr se napřed zeptá Není to tenhle spot?
+- Pozvánka do crew se otevře rovnou ve Spotru, bez zastávky na stránce v prohlížeči.
+- Moderace: když není co schvalovat nebo je hotovo, zmizí dole křížek i fajfka a zůstane jen zpráva uprostřed. Poslední rozhodnutí jde po dokončení ještě vrátit malým Zpět pod zprávou.
+- Moderace (od buildu 42): swipe doleva a doprava jen listuje fotkami a videi, nic neschválí ani nezamítne. Rozhoduje se jen tlačítky dole.
+- Moderace po fotkách (od buildu 42): u nového spotu se napřed rozhodne o každé fotce a videu zvlášť (nahoře Fotka 2 ze 3, po rozhodnutí sama další), pak o celém spotu. Je vidět, která fotka projde a která ne, Zpět vrací i rozhodnutí o fotce. Spot s jednou fotkou má jen jeden krok.
+- Zamítnutá fotka se nezveřejní, spot může projít s ostatními. Když neprojde žádná, neprojde ani spot. U hlasů od LVL 21 rozhoduje i u fotek většina po 48 hodinách.
+- Autorovi zamítnutá fotka zůstane v telefonu se štítkem Vidíš ji jen ty a přijde mu upozornění. Sama se už nikdy nezveřejní.
+- Skate/bikepark (od buildu 42): skateparky a bikeparky jsou jedna kategorie a jeden typ. Bikepark už není pod Pumptracky. Dřív uložené bikeparky se přesunou samy, nic není potřeba dělat. Dirt jumpy z importu a z nabídky Je to …? jsou pod Pumptracky > Hlína.
+
+What's New (EN):
+- Spot videos: add up to 2 short videos to a spot, 8 seconds each, 720p, no sound.
+- Videos play silently on the spot card, tap for full screen.
+- Pick videos in the same gallery as photos, also in Edit, and trim longer ones to 8 seconds.
+- Start a new spot from a video with location, just like from a photo.
+- Videos go to your crew and the community too, with faces blurred.
+- Share a single place from Google Maps or Apple Maps to Spotr, or paste the link in Import map, and it opens a new spot right there.
+- Share a spot and your friends open it right in Spotr, not in a maps app.
+- Friends without Spotr see a simple page with a link to the App Store.
+- Private and crew spots share only the name, type and place. Your friend can save the spot to their own map, even without a photo.
+- Crew invites open right in Spotr.
+- New spots are checked photo by photo. One bad photo no longer holds back the whole spot.
+- Skateparks and bikeparks are now one category: Skate/bikepark.
+
+Co je nového (CZ):
+- Videa ze spotu: ke spotu přidáš až 2 krátká videa, každé 8 sekund, 720p, bez zvuku.
+- Video na kartě spotu hraje samo potichu, ťuknutím ho zvětšíš.
+- Videa vybereš ve stejné galerii jako fotky, i v Upravit, a delší zkrátíš na 8 sekund.
+- Spot založíš i z videa s polohou, stejně jako z fotky.
+- Videa jdou i do crew a do komunity, s rozmazanými obličeji.
+- Místo z Google Map nebo Apple Map pošli přes Sdílet > Spotr, nebo vlož odkaz v Import mapy, a otevře se nový spot přímo na něm.
+- Nasdílej spot a kamarádům se otevře rovnou ve Spotru, ne v mapách.
+- Kdo Spotr nemá, uvidí jednoduchou stránku s odkazem do App Storu.
+- Soukromý spot a spot z crew pošle jen název, typ a místo. Kamarád si ho uloží na svoji mapu, i bez fotky.
+- Pozvánka do crew se otevře rovnou ve Spotru.
+- Nové spoty se kontrolují fotku po fotce. Jedna špatná fotka už nezdrží celý spot.
+- Skateparky a bikeparky jsou jedna kategorie: Skate/bikepark.
 
 ## Spotr 1.0.1 (build 38, 2026-12-08)
 - Street knowledge v Upravit jde zase upravit: ťuknutí na zápis ABD nebo video partu (i na Přidat ABD nebo video part) otevře úpravu, dřív jen zavřelo celou úpravu spotu. V úpravě zápisu je nově Smazat ABD / Smazat video part. U veřejného spotu se tvůj zápis upraví nebo smaže i pro ostatní.
