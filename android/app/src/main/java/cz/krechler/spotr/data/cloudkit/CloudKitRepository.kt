@@ -35,9 +35,10 @@ class CloudKitRepository(private val client: CloudKitClient) : SpotRepository {
         if (tiles.isEmpty()) return@coroutineScope emptyList()
         val filter = listOf(CloudKitClient.Filter("geohash", "IN", CloudKitClient.stringList(tiles), "STRING_LIST"))
         val spots = async { client.query("PublicSpot", filter) }
-        val reports = async { client.query("Report", filter, listOf("targetID", "reporterID", "createdAt")) }
+        val reports = async { client.query("Report", filter, listOf("targetID", "reporterID", "createdAt", "reason")) }
         val decisions = async { decisions() }
-        val reportsBySpot = reports.await().groupBy { Records.string(it, "targetID")?.uppercase().orEmpty() }
+        // "Removed by the spot's author" is only for street knowledge, it never counts toward the 3 reports (like iOS).
+        val reportsBySpot = reports.await().filter { Records.string(it, "reason") != "removedBySpotOwner" }.groupBy { Records.string(it, "targetID")?.uppercase().orEmpty() }
             .mapValues { (_, list) ->
                 list.associate { (Records.string(it, "reporterID").orEmpty()) to (Records.long(it, "createdAt") ?: 0L) }
             }

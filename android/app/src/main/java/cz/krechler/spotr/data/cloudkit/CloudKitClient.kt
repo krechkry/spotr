@@ -30,7 +30,11 @@ class CloudKitClient(
     private val environment: String = "production",
     private val http: OkHttpClient = defaultHttp,
 ) {
-    class CloudKitException(val code: String, message: String) : IOException("CloudKit $code: $message")
+    class CloudKitException(val code: String, message: String) : IOException("CloudKit $code: $message") {
+        val isTemporary: Boolean
+            get() = code == "AUTHENTICATION_FAILED" || code == "THROTTLED" || code == "TRY_AGAIN_LATER" ||
+                code == "SERVICE_UNAVAILABLE" || code.startsWith("HTTP 5") || code == "HTTP 401"
+    }
 
     private val base = "https://api.apple-cloudkit.com/database/1/$CONTAINER/$environment/public"
 
@@ -82,7 +86,24 @@ class CloudKitClient(
         return result
     }
 
-    private suspend fun post(path: String, body: JsonObject): JsonObject = withContext(Dispatchers.IO) {
+    /**
+     * A new API token takes 5 to 10 minutes to reach all Apple servers, until then some calls answer 401
+     * AUTHENTICATION_FAILED. So 401 and server hiccups are tried again a few times before giving up.
+     */
+    private suspend fun post(path: String, body: JsonObject): JsonObject {
+        var attempt = 0
+        while (true) {
+            try {
+                return postOnce(path, body)
+            } catch (e: CloudKitException) {
+                attempt++
+                if (attempt >= 3 || !e.isTemporary) throw e
+                kotlinx.coroutines.delay(800L * attempt)
+            }
+        }
+    }
+
+    private suspend fun postOnce(path: String, body: JsonObject): JsonObject = withContext(Dispatchers.IO) {
         val url = "$base/$path?ckAPIToken=$apiToken"
         val request = Request.Builder().url(url)
             .post(body.toString().toRequestBody("application/json".toMediaType()))
