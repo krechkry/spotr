@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-13 (Android 1.0)
+- **Android verze jen na prohlížení a přidávání spotů.** Krystof: "Varianta android na prohlížení a přidávání spots, bez crews." Bez crew a bez syncu soukromých spotů, protože ty stojí na iCloudu v iPhonu. Spoty přidané na Androidu jsou veřejné.
+- **Termín úterý 2026-12-15 večer.** Reálně funkční build k testu (APK nebo interní test), ne Play Store: nový osobní účet Google Play potřebuje před zveřejněním 14 dní uzavřený test s 12+ testery.
+- **Data zůstávají v CloudKitu.** Android čte a píše do stejné veřejné databáze přes CloudKit Web Services, žádný vlastní server. Body, level a moderace (`review`, hlasy) tak sedí samy. Jestli zápis z Androidu jde, ověří session 01 dřív, než se začne stavět přidávání.
+- **Technika:** Kotlin + Jetpack Compose, složka `android/` v repu `spotr`, balíček `cz.krechler.spotr`, bez placených služeb. Větev `android` z `main`, merge do `main` až na pokyn Krystofa. Na iOS kód a větve `v1.1`, `v1.2` se nesahá.
+- **Produkční schéma CloudKitu se kvůli Androidu nemění bez Krystofa.** Kdyby bylo potřeba nové pole, zapíše se a zeptá se.
+- **Klíče:** žádné v repu. Výjimkou může být CloudKit API token (běžně je v klientech, omezený na veřejnou databázi), commit až po souhlasu Krystofa.
+
 ## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
 - **`og:url` pryč** ze `spot.html` i `crew.html`. Krystof na telefonu: v Messengeru ťuknutí na samotný odkaz spot otevře, ťuknutí na náhled pod ním otevře Spotr s hláškou, že odkaz je rozbitý. Náhled vedl na adresu z `og:url`, kde údaje o spotu chybí. Značku tam nevracet.
 - **Část za # náhled vzít nemusí** (pozvánky do crew, soukromé spoty, starší odkazy). Ověřit to jde jen na telefonu, proto stránka u neúplného odkazu radí ťuknout na samotný odkaz, ne na náhled.
