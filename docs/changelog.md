@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Web Spotru: mapa spotů (Web 1.0, 2026-12-13, ještě není živě)
+## Web Spotru: mapa spotů (Web 1.0, 2026-12-13)
 - Nová mapa spotů v prohlížeči na krechkry.github.io/spotr/map, na mobilu i na počítači. Jen prohlížení, přidávat spoty, fotky, hodnocení a stav jde v appce Spotr.
 - Z dálky shluky s barvami typů jako v appce, blíž tečky a ikonky typů. Ťuknutí na shluk mapu přiblíží.
 - Filtr: Skateparky, Pumptracky, Street spoty a jednotlivé typy, jako v appce. Prohlížeč si výběr pamatuje.
