@@ -29,17 +29,17 @@ Rozsah 1.0:
 
 Postup (sessions):
 - [ ] 01 Ověření: čtení veřejné databáze CloudKitu z Androidu bez přihlášení, zápis po přihlášení Apple ID (CloudKit Web Services, `ckWebAuthToken`), fotky (assety) čtení i nahrání. Rozhodne o přidávání.
-- [ ] 02 Kostra appky (Kotlin + Compose, `android/`, `cz.krechler.spotr`), CI.
-- [ ] 03 Mapa a karta spotu.
-- [ ] 04 Filtr.
-- [ ] 05 Přidání spotu s kontrolou fotek a rozmazáním obličejů.
+- [x] 02 Kostra appky (Kotlin + Compose, `android/`, `cz.krechler.spotr`), CI `Build Android app` (2026-12-13). Model spotu, typy a barvy z iOS, geohash dlaždice, ukázkové spoty (`DemoRepository`), ikonky pinů z asset katalogu iOS.
+- [ ] 03 Mapa a karta spotu (běží od 2026-12-13).
+- [ ] 04 Filtr (běží od 2026-12-13).
+- [ ] 05 Přidání spotu s kontrolou fotek a rozmazáním obličejů (běží od 2026-12-13).
 - [ ] 06 Odkazy na spot, jazyky, AAB a checklist.
 
 Otevřené otázky:
 - [ ] Jde zápis do veřejné databáze z Androidu přes přihlášení Apple ID? Výsledek session 01. Když ne, náhrada se navrhne Krystofovi, nic se nestaví naslepo.
 - [ ] Přidávat půjde jen s Apple ID (body a level podle tvůrce záznamu). Spousta lidí s Androidem Apple ID nemá. Vadí to?
 - [ ] CloudKit API token (pro Web Services, omezený na veřejnou databázi): vytvoří Krystof v CloudKit Console, kroky pošle master. Commit tokenu do repa až se souhlasem.
-- [ ] Mapa: MapLibre s OSM podkladem bez klíče (třeba OpenFreeMap), nebo Google Maps SDK s API klíčem. Rozhodne se po session 01.
+- [x] Mapa: MapLibre s podkladem OpenFreeMap (OSM), bez klíče a zdarma (2026-12-13).
 - [ ] `assetlinks.json` se SHA otiskem podpisového klíče ve `web/.well-known/`: zveřejnit až po souhlasu Krystofa.
 - [ ] Vlastní emulátor `spotr-36` (`bombocut-36` patří Bombocutu).
 

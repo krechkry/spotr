@@ -8,6 +8,10 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Data zůstávají v CloudKitu.** Android čte a píše do stejné veřejné databáze přes CloudKit Web Services, žádný vlastní server. Body, level a moderace (`review`, hlasy) tak sedí samy. Jestli zápis z Androidu jde, ověří session 01 dřív, než se začne stavět přidávání.
 - **Technika:** Kotlin + Jetpack Compose, složka `android/` v repu `spotr`, balíček `cz.krechler.spotr`, bez placených služeb. Větev `android` z `main`, merge do `main` až na pokyn Krystofa. Na iOS kód a větve `v1.1`, `v1.2` se nesahá.
 - **Produkční schéma CloudKitu se kvůli Androidu nemění bez Krystofa.** Kdyby bylo potřeba nové pole, zapíše se a zeptá se.
+- **Stavět hned, nečekat na token** (Krystof: "zatím stav", "stav myslím build, makej"). Bez tokenu se staví všechno kromě napojení na CloudKit: data přes rozhraní `SpotRepository` s ukázkovými spoty, zápis přes `SpotPublisher` a `SpotReporter` s ukázkovou verzí. CloudKit se doplní, až session 01 ověří čtení a zápis.
+- **Mapa MapLibre + OpenFreeMap** (OSM podklad): bez API klíče, zdarma, bez účtu u Googlu. Shluky umí MapLibre sám.
+- **Kontrola fotek přes Google ML Kit v telefonu** (popisky obrázku a obličeje, modely přibalené v appce, zdarma, nic se neposílá ven). Pravidla stejná jako iOS `PhotoCheckModel.swift`, jen s popisky ML Kitu místo Apple Vision.
+- **Verze knihoven stejné jako Bombocut** (AGP 8.13, Kotlin 2.2.20, Compose BOM 2025.09), ať build jde z mezipaměti na Mac Studiu i v CI.
 - **Klíče:** žádné v repu. Výjimkou může být CloudKit API token (běžně je v klientech, omezený na veřejnou databázi), commit až po souhlasu Krystofa.
 
 ## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
