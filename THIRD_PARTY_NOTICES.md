@@ -1,12 +1,24 @@
 # Third-party notices
 
-Spotr has no external code libraries. A few third-party assets and data sources are used under their own licences.
+The iPhone app has no external code libraries. The web map (`web/map.html`) uses MapLibre GL JS. A few third-party assets and data sources are used under their own licences.
 
 ## Elevation map data
 
 - Source: Terrain Tiles by Mapzen (a Linux Foundation project), hosted on AWS Open Data (Registry of Open Data on AWS, `elevation-tiles-prod`). Tiles are downloaded only while the Elevation map is on.
 - The tiles combine public elevation data sets (for example SRTM, GMTED, ETOPO1, NED, EU-DEM and others). Attribution as required by the data providers: https://github.com/tilezen/joerd/blob/master/docs/attribution.md
 - Shown in the app under the map switcher > Elevation > data sources.
+
+## Web map: MapLibre GL JS
+
+- Files: `web/vendor/maplibre-gl-5.24.1/` (`maplibre-gl.js`, `maplibre-gl.css`), used unchanged, served from the Spotr site (no CDN).
+- Source: https://github.com/maplibre/maplibre-gl-js, version 5.24.1 from npm.
+- Licence: 3-Clause BSD, full text in `web/vendor/maplibre-gl-5.24.1/LICENSE.txt`.
+
+## Web map: base map (OpenFreeMap, OpenMapTiles, OpenStreetMap)
+
+- The base map of the web map is loaded from OpenFreeMap (https://openfreemap.org, style "Liberty"), free and without API keys.
+- Map data © OpenStreetMap contributors, Open Database License (ODbL): https://www.openstreetmap.org/copyright. Vector tile schema © OpenMapTiles.
+- Shown on the map in the attribution (i) in the bottom left corner.
 
 ## OpenStreetMap data (skateparks and pumptracks)
 

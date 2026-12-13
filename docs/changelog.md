@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Web Spotru: mapa spotů (Web 1.0, 2026-12-13, ještě není živě)
+- Nová mapa spotů v prohlížeči na krechkry.github.io/spotr/map, na mobilu i na počítači. Jen prohlížení, přidávat spoty, fotky, hodnocení a stav jde v appce Spotr.
+- Z dálky shluky s barvami typů jako v appce, blíž tečky a ikonky typů. Ťuknutí na shluk mapu přiblíží.
+- Filtr: Skateparky, Pumptracky, Street spoty a jednotlivé typy, jako v appce. Prohlížeč si výběr pamatuje.
+- Karta spotu: fotky (veřejné verze s rozmazanými obličeji), název, typy, stav, hodnocení, popis, nejlepší doba, vyhazování, u parků krytý, zdarma, otevírací doba, web a adresa. Kdo spot zveřejnil, jen když nebyl anonymní. Navigace v Apple a Google Mapách, Sdílet odkazem na spot, Otevřít ve Spotru.
+- Výrazné tlačítko Přidávej spoty v appce Spotr na App Store. Na úvodní stránce nové tlačítko Mapa spotů v prohlížeči.
+- Česky nebo anglicky podle prohlížeče, i názvy na mapě. Žádné přihlášení, žádné cookies ani sledování.
+
 ## Web Spotru (2026-12-12, hned živě, bez nového buildu)
 - Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
 - Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.

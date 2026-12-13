@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Jen vlastni soubory, mapa z OpenFreeMap, spoty z verejne databaze iCloudu, fotky z uloziste iCloudu. Zadna analytika. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://*.icloud-content.com; connect-src 'self' https://tiles.openfreemap.org https://api.apple-cloudkit.com https://*.icloud-content.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2F7DE1">
+<title>Mapa spotů · Spotr</title>
+<meta name="description" content="Mapa street spotů, skateparků a pumptracků od komunity Spotru. A map of street spots, skateparks and pumptracks from the Spotr community.">
+<meta property="og:title" content="Mapa spotů · Spotr">
+<meta property="og:description" content="Street spoty, skateparky a pumptracky od komunity. Street spots, skateparks and pumptracks from the community.">
+<meta property="og:image" content="https://krechkry.github.io/spotr/icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/maplibre-gl-5.24.1/maplibre-gl.css">
+<link rel="stylesheet" href="map.css?v=1">
+</head>
+<body>
+<div id="map" aria-label="Mapa spotů"></div>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="Spotr">
+    <img src="icon.png" width="32" height="32" alt="">
+    <span>Spotr</span>
+  </a>
+  <button id="filter-button" class="round-button" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" fill="currentColor"/></svg>
+    <span data-t="filter">Filtr</span>
+    <span id="filter-count" class="count" hidden></span>
+  </button>
+</header>
+
+<div id="status" class="status" role="status" hidden></div>
+
+<a id="get-app" class="get-app" href="https://apps.apple.com/app/id6841061028">
+  <span data-t="getApp">Přidávej spoty v appce Spotr</span>
+  <span class="sub" data-t="getAppSub">Zdarma pro iPhone, bez reklam</span>
+</a>
+
+<aside id="panel" class="panel" hidden>
+  <button id="panel-close" class="close" type="button" aria-label="Zavřít">×</button>
+  <div id="panel-body"></div>
+</aside>
+
+<script src="vendor/maplibre-gl-5.24.1/maplibre-gl.js"></script>
+<script src="map-config.js?v=1"></script>
+<script src="map-data.js?v=1"></script>
+<script src="map.js?v=1"></script>
+</body>
+</html>

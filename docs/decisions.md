@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-13 (Web 1.0: mapa spotů v prohlížeči)
+- **Web jen na prohlížení** (Krystof: "jen prohlížení mapy s odkazem na Spotr app kde můžeš i contribute"). Nic nezapisuje, nikoho nepřihlašuje, nehodnotí ani nenahlašuje. Termín úterý 2026-12-15 večer.
+- **Mapa MapLibre GL JS 5.24.1 s podkladem OpenFreeMap (styl Liberty).** Zdarma, bez klíčů a bez účtu, data OpenStreetMap s atribucí v rohu mapy. Apple MapKit JS ne: potřebuje podepsaný token, ten by musel vydávat server. MapLibre je přímo ve `web/vendor/` (BSD licence), ne z CDN, ať stránka nevolá další služby. Verze 6 je zatím jen jako ES modul, proto 5.x.
+- **Data přes CloudKit Web Services, ne CloudKit JS.** Stačí pár dotazů `records/query` a `records/lookup`, bez další knihovny. Stejné dotazy jako appka: `PublicSpot`, `Report`, `SpotUpdate`, `PublicRating` podle `geohash IN [...]`, `Moderation` celé jednou za 10 minut. Fotky přes `lookup` záznamu `photo.<id>` (náhled `thumb`, na celou obrazovku `full`), odkaz z iCloudu až při otevření karty, protože platí jen chvíli.
+- **Ukazuje se jen to, co appka.** Čekající spot (`review` pending nebo rejected bez rozhodnutí Schválit / Nechat) a spot nebo fotka s rozhodnutím Odstranit / Odmítnout nebo se 3+ nahlášeními od posledního Nechat se neukazuje (`ReviewRule.isWaiting`, `Moderation.isHidden`). Spoty schválené hlasy moderátorů LVL 21+, u kterých autor ještě nepřepsal `review`, web zatím neukáže (hlasy nestahuje), ukážou se, až je autor přepíše. Autor jen přezdívkou ze záznamu, bez `authorID` je spot anonymní. Street knowledge (ABD, video party) na webu zatím není.
+- **Dlaždice z dálky: až 48 dlaždic geohashe se 4 znaky (appka 16), dotaz po 16.** Na celou Prahu a okolí jsou spoty vidět i z dálky. Větší výřez (celá republika) ukáže hlášku Přibliž mapu, už stažené spoty zůstanou. Mezipaměť jen v paměti stránky na 10 minut, nic se neukládá.
+- **API token v `web/map-config.js`.** Klientský token jen na čtení, povolený jen z adresy `krechkry.github.io` (ověřeno: z jiné adresy iCloud odmítne). Je vidět v každém prohlížeči, takže v gitu nevadí, ale do repa až po Krystofově souhlasu. Token musí být pro **Production** (první token byl jen pro Development, kde je databáze prázdná).
+- **Na mapě pryč obchody, školy a další místa z podkladu** (vrstvy `poi_r*`), pletla se se spoty. Zastávky MHD zůstávají. Názvy na mapě česky nebo anglicky podle jazyka stránky (`name:cs`, `name:en`).
+- **Bez analytiky, cookies a cizích písem.** Content-Security-Policy pustí jen vlastní soubory, OpenFreeMap, `api.apple-cloudkit.com` a fotky z `*.icloud-content.com`. Filtr se pamatuje v `localStorage`, nic jiného. Poloha jen po ťuknutí na tlačítko polohy, nikam se neposílá.
+- **Ukázková data `?demo`** (asi 3500 vymyšlených spotů po ČR, Vídni a Berlíně) zůstávají na zkoušení vzhledu a výkonu bez tokenu. `?lang=en` nebo `?lang=cs` vynutí jazyk.
+
 ## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
 - **`og:url` pryč** ze `spot.html` i `crew.html`. Krystof na telefonu: v Messengeru ťuknutí na samotný odkaz spot otevře, ťuknutí na náhled pod ním otevře Spotr s hláškou, že odkaz je rozbitý. Náhled vedl na adresu z `og:url`, kde údaje o spotu chybí. Značku tam nevracet.
 - **Část za # náhled vzít nemusí** (pozvánky do crew, soukromé spoty, starší odkazy). Ověřit to jde jen na telefonu, proto stránka u neúplného odkazu radí ťuknout na samotný odkaz, ne na náhled.

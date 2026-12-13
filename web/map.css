@@ -1,0 +1,376 @@
+/* Mapa spotu (map.html). Barvy jako zbytek webu (style.css): modra appky, tmavy text. */
+:root {
+  --blue: #2F7DE1;
+  --blue-dark: #1E4FA6;
+  --ink: #12161F;
+  --muted: #5B6577;
+  --line: #E3E7EE;
+  --soft: #F2F5F9;
+  --card: #FFFFFF;
+  --shadow: 0 6px 24px rgba(8, 24, 60, 0.18);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+#map { position: absolute; inset: 0; }
+
+button { font: inherit; color: inherit; }
+
+/* --- Horni lista --- */
+
+.top {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.brand, .round-button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px 0 6px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 17px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.brand img { width: 32px; height: 32px; border-radius: 9px; }
+
+.round-button { padding: 0 16px; font-size: 15px; font-weight: 700; }
+.round-button.active { background: var(--blue); color: #fff; }
+
+.count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 13px;
+  line-height: 22px;
+  text-align: center;
+}
+
+/* --- Hlaska --- */
+
+.status {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 9px 16px;
+  border-radius: 18px;
+  background: rgba(18, 22, 31, 0.86);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* --- Tlacitko na appku --- */
+
+.get-app {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 24px;
+  border-radius: 18px;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 17px;
+  box-shadow: 0 10px 28px rgba(20, 70, 160, 0.45);
+  white-space: nowrap;
+  z-index: 2;
+}
+.get-app .sub { font-size: 12px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+.get-app:hover { background: var(--blue-dark); }
+
+.get-app-play {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px);
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  z-index: 2;
+}
+
+/* --- Ovladani mapy (MapLibre) --- */
+
+.maplibregl-ctrl-bottom-right { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 62px); }
+.maplibregl-ctrl-group { border-radius: 12px !important; box-shadow: var(--shadow) !important; }
+.maplibregl-ctrl-group button { width: 40px; height: 40px; }
+.maplibregl-ctrl-attrib { font-size: 11px; }
+
+/* --- Shluky --- */
+
+.cluster {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+.cluster-inner {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* --- Panel: karta spotu nebo filtr. Na pocitaci vlevo, na mobilu dole. --- */
+
+.panel {
+  position: absolute;
+  z-index: 4;
+  background: var(--card);
+  box-shadow: 0 10px 40px rgba(8, 24, 60, 0.3);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 720px) {
+  .panel {
+    top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+    left: 12px;
+    bottom: 12px;
+    width: 380px;
+    border-radius: 22px;
+  }
+  .panel-open .get-app { left: calc(50% + 196px); }
+}
+
+@media (max-width: 719px) {
+  .panel {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 72vh;
+    max-height: 72dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .panel-open .get-app,
+  .panel-open .get-app-play,
+  .panel-open .maplibregl-ctrl-bottom-right,
+  .panel-open .maplibregl-ctrl-bottom-left { display: none; }
+}
+
+#panel-body { padding: 18px 18px 22px; }
+
+/* Zaviraci krizek zustava nahore i pri scrollovani, obsah pod nim (zaporny spodni okraj). */
+.close {
+  position: sticky;
+  top: 10px;
+  display: block;
+  margin: 10px 10px -44px auto;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 17px;
+  background: rgba(18, 22, 31, 0.6);
+  color: #fff;
+  font-size: 22px;
+  line-height: 32px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.panel-title { margin: 4px 44px 14px 0; font-size: 22px; font-weight: 800; }
+
+/* Filtr */
+
+.filter-group { border-top: 1px solid var(--line); padding: 8px 0; }
+
+.filter-row, .choice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.filter-row:hover, .choice-row:hover { background: var(--soft); }
+.group-row { font-weight: 800; font-size: 17px; }
+.type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+.type-row { font-size: 14px; }
+.type-icon { width: 26px; height: 30px; flex: none; }
+.filter-name { flex: 1; min-width: 0; }
+
+.check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid #C5CCD8;
+  display: grid;
+  place-items: center;
+}
+.check::after { content: ""; }
+.check.on { background: var(--blue); border-color: var(--blue); }
+.check.on::after { content: "✓"; color: #fff; font-size: 14px; font-weight: 900; }
+.check.partial { background: var(--blue); border-color: var(--blue); }
+.check.partial::after { content: "–"; color: #fff; font-size: 16px; font-weight: 900; line-height: 1; }
+/* Nic vybraneho = vsechno matne zaskrtnute (jako v appce). */
+.check.all { background: #E6EAF0; border-color: #E6EAF0; }
+.check.all::after { content: "✓"; color: #9AA4B4; font-size: 14px; font-weight: 900; }
+
+.panel-actions, .button-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.panel-actions > * { flex: 1; }
+
+.primary-button, .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 0;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: center;
+}
+.primary-button { background: var(--blue); color: #fff; }
+.primary-button:hover { background: var(--blue-dark); }
+.secondary-button { background: var(--soft); color: var(--blue-dark); }
+.secondary-button:hover { background: #E4EAF3; }
+.secondary-button:disabled { opacity: 0.45; cursor: default; }
+.button-row > * { flex: 1 1 140px; }
+
+/* Karta spotu */
+
+.photos {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 0 -18px 14px;
+  padding: 0 18px 4px;
+  scroll-snap-type: x mandatory;
+}
+.photo {
+  flex: none;
+  width: 78%;
+  max-width: 300px;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--soft);
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+.photo:only-child { width: 100%; max-width: none; }
+.photo.loading { background: linear-gradient(90deg, #EEF1F6, #F7F9FC, #EEF1F6); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.badge { padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+.badge.new { background: #E3F0FF; color: var(--blue-dark); }
+.badge.top { background: #FFF1CC; color: #8A5A00; }
+.badge.verified { background: #E2F6E8; color: #1E7A3C; }
+
+.spot-name { margin: 0 44px 8px 0; font-size: 24px; line-height: 1.15; font-weight: 800; overflow-wrap: anywhere; }
+
+.types { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.group-name { font-size: 13px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+.type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 4px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+.type-chip img { width: 20px; height: 23px; }
+
+.status-line { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; font-size: 15px; font-weight: 700; }
+.rating { color: #B07800; }
+
+.info-row { margin: 12px 0; }
+.info-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+.info-value { font-size: 15px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.info-row .button-row { margin-top: 4px; }
+
+.bubbles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.bubble { padding: 4px 11px; border-radius: 14px; background: #E8F1FD; color: var(--blue-dark); font-size: 14px; font-weight: 700; }
+.bubble-text { font-size: 15px; overflow-wrap: anywhere; }
+
+.plain-link { color: var(--blue-dark); font-weight: 600; overflow-wrap: anywhere; }
+
+.author { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+.fine { margin: 8px 0; font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+.card-cta { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.card-cta .fine { margin: 0; }
+
+/* Fotka pres celou obrazovku */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.9);
+  cursor: zoom-out;
+}
+.lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.lightbox .close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; margin: 0; float: none; }

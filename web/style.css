@@ -208,3 +208,6 @@ footer {
   .help { background: rgba(47, 125, 225, 0.14); }
   .secondary { background: rgba(47, 125, 225, 0.22); color: #8CBBF5; }
 }
+
+/* Dve tlacitka pod sebou (uvodni stranka: App Store a mapa spotu). */
+.button + .button { margin-top: 10px; }

@@ -19,10 +19,10 @@ Zadání od Krystofa (2026-12-13): webová verze jen na prohlížení mapy, s od
 - Mapa: MapLibre GL JS s podkladem OpenStreetMap z OpenFreeMap, zdarma, bez klíčů, s atribucí OSM. Apple MapKit JS ne (potřebuje podepsaný token).
 - Soukromí: žádná analytika, cookies ani sledování. Web ukáže jen to, co appka u veřejného spotu (anonymní zůstanou anonymní). Web nic nezapisuje.
 
-- [ ] 01 Mapa veřejných spotů: shluky z dálky, blíž piny podle typů a barev z iOS, filtr kategorií a typů, karta spotu (fotky, název, typy, popis, nejlepší doba, navigace, sdílení `spot?<kód>`), tlačítko Přidávej spoty v appce Spotr (App Store), cs a en podle prohlížeče, odkaz z `index.html`. Větev `web-map`.
-- [ ] Krystof: API token v CloudKit Console (kroky dá master session).
-- [ ] Test na telefonu i počítači, screenshoty Krystofovi, merge do `main`, Pages zelené.
-- [ ] Později: Google Play místo / vedle App Storu, až bude Android.
+- [x] 01 Mapa veřejných spotů (2026-12-13, větev `web-map`, zatím ne na `main`): `web/map.html`, `map.js`, `map-data.js`, `map-config.js`, ikonky `web/pins/`, MapLibre ve `web/vendor/`. Shluky, tečky a ikonky, filtr, karta, sdílení `spot?<kód>`, App Store, cs a en, odkaz z `index.html`. Ověřeno s `?demo` (asi 3500 spotů) na širokém i úzkém okně, dotazy ověřené proti Development databázi. Postavila to master session, protože přes Remote Control nešlo založit session 01.
+- [ ] Krystof: API token pro **Production** (první token je jen pro Development, kde nic není). CloudKit Console > přepínač nahoře na Production > Tokens & Keys > API Tokens > +, povolená adresa `krechkry.github.io`. Pak souhlas s tokenem v gitu.
+- [ ] S tokenem: ověřit skutečná data (fotky, skrytí čekajících a nahlášených), screenshoty Krystofovi, jeho "jo", merge `web-map` do `main` (= hned živě), Pages zelené.
+- [ ] Později: Google Play vedle App Storu, až bude Android (`googlePlayURL` v `web/map-config.js`, tlačítko se ukáže samo). Street knowledge na kartě. Spoty schválené hlasy moderátorů.
 
 ## Otevřené: Vídeň (2026-12-06)
 - Oprava příčiny je v buildu 33 (nahraný do TestFlightu 2026-12-07 kolem 08:11, přes API klíč, z 836ff3b, odeslaný do Spotr Beta k beta review). Co testovat v [app-store.md](app-store.md#co-testovat-build-33). Schéma beze změny.
