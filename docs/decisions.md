@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-13 (verze 1.2: vycentrování nad kartou a swipe mezi spoty)
+- **Obě věci jdou do verze 1.2** (Krystof, 1.1 je už odeslaná). Větev `v1.2` vychází z `v1.1`.
+- **Vycentrování jen posunem, zoom se nemění.** Pin jde doprostřed volné mapy mezi lištou nahoře (tlačítka, štítek seznamu, souhrn filtru, bez hlášek) a kartou. Výška lišty i karty se měří, žádná pevná čísla, takže to sedí na každém iPhonu. Hrot pinu o 20 bodů pod střed, ať je uprostřed celá ikonka. Při skoro celé obrazovce zakryté kartou (méně než 140 bodů mapy) se neposouvá. Po změně výšky karty se vycentruje znovu.
+- **Vycentruje se po každém otevření spotu**, nejen po ťuknutí na pin (seznam spotů na jednom místě, upozornění, odkaz, uložení). Upozornění teď napřed přiblíží a kartu otevře až potom, jako odkaz a uložení, jinak by se posun a přiblížení praly.
+- **Vybraný spot a posun mapy nejdou přes SwiftUI stav** (`MapSelection`), přepnutí spotu tak nepřepočítává piny (výkon s tisíci spotů).
+- **Pořadí swipu od původního spotu podle vzdálenosti**, ne řetězem (Krystof: nejbližší, druhý nejbližší...). Počítá se jednou při otevření spotu jinak než swipem (i ťuknutím na jiný pin), jen ze spotů viditelných podle filtru. Nejvýš 50 spotů, dál se nelistuje. Na prvním spotu doprava karta jen ztuha naznačí, že tam nic není.
+- **Swipe po fotce = další fotka, jinde = další spot, jedna fotka = spot** (Krystof 2026-12-13). Na poslední fotce swipe dál spot nepřepne, aby jezdec při rychlém listování fotek omylem neodjel na jiný spot. Spot s jednou fotkou ji má bez posouvání (dřív stránka, která jen pružila).
+- **Swipe jen zřetelně do strany** (aspoň 1,2x víc do strany než nahoru nebo dolů), šikmý tah scrolluje kartu. Přepne se po tahu přes čtvrtinu šířky nebo rychlým švihnutím.
+- **Během tahu je vidět kraj další karty** (lehký náhled: fotka, název, typ). Plná karta se ukáže po přepnutí, náhled by jinak načítal všechno (hodnocení, překlad, street knowledge).
+- **Nápověda jednou za život**, až když jsou v okolí další spoty (`card.swipeHintShown` v UserDefaults). Když jezdec swipne sám dřív, nápověda už nepřijde. S Omezit pohyb se nenaznačuje.
+- **Ověřeno skutečnými tahy prstem** dočasným UI testem (není v gitu): swipe přes název a přes jedinou fotku přepne spot, přes fotku spotu se 3 fotkami jde na fotku 2 ze 3, doprava zpět, krátký tah nic, svislý tah kartu vytáhne a scrolluje.
+
 ## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
 - **`og:url` pryč** ze `spot.html` i `crew.html`. Krystof na telefonu: v Messengeru ťuknutí na samotný odkaz spot otevře, ťuknutí na náhled pod ním otevře Spotr s hláškou, že odkaz je rozbitý. Náhled vedl na adresu z `og:url`, kde údaje o spotu chybí. Značku tam nevracet.
 - **Část za # náhled vzít nemusí** (pozvánky do crew, soukromé spoty, starší odkazy). Ověřit to jde jen na telefonu, proto stránka u neúplného odkazu radí ťuknout na samotný odkaz, ne na náhled.
