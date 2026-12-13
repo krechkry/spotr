@@ -22,6 +22,7 @@ Zadání od Krystofa (2026-12-13): webová verze jen na prohlížení mapy, s od
 - [x] 01 Mapa veřejných spotů (2026-12-13, větev `web-map`, zatím ne na `main`): `web/map.html`, `map.js`, `map-data.js`, `map-config.js`, ikonky `web/pins/`, MapLibre ve `web/vendor/`. Shluky, tečky a ikonky, filtr, karta, sdílení `spot?<kód>`, App Store, cs a en, odkaz z `index.html`. Ověřeno s `?demo` (asi 3500 spotů) na širokém i úzkém okně, dotazy ověřené proti Development databázi. Postavila to master session, protože přes Remote Control nešlo založit session 01.
 - [x] API token pro Production "Spotr Web" (2026-12-13, jen z `krechkry.github.io`, konzole při vytvoření hlásila chybu, ale token funguje). Krystof odsouhlasil token v gitu (`web/map-config.js`).
 - [x] Ověřeno se skutečnými daty (2026-12-13): 1508 veřejných spotů, fotky z iCloudu, celá ČR z dálky, Praha, Vídeň, mobil. Krystof řekl "jo", `web-map` spojená s `main`, živě.
+- [x] 02 Úpravy z inboxu (2026-12-13, živě, 22b30c1): hledání spotů a míst vlevo místo loga, Filtr vlevo nad okny, rovný křížek, tlačítka filtru přilepená dole, fotka na celou obrazovku celá se šipkami, Skate/bikepark jako appka 1.1.
 - [ ] Později: Google Play vedle App Storu, až bude Android (`googlePlayURL` v `web/map-config.js`, tlačítko se ukáže samo). Street knowledge na kartě. Spoty schválené hlasy moderátorů.
 
 ## Verze 1.1: krátký odkaz na spot a náhled v Messengeru (2026-12-12, větev `v1.1`)
