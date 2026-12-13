@@ -151,14 +151,17 @@ struct SpotCard: View {
             let shown = ids.map(spot.photoShown)
             PhotoViewer(count: ids.count, startIndex: request.index, load: { i in
                 PhotoStore.load(ids[i], .full, shown: shown[i])
-            }) {
+            }, video: { i in .of(ids[i], shown: shown[i]) }) {
                 viewer = nil
             }
         }
         // Vyber fotek: galerie s fotkami z mista spotu nahore, bez pristupu systemovy vyber (`quickPick`).
-        .galleryPicker(isPresented: $isPickingPhotos, near: spot.coordinate, maxCount: 10, systemSelection: $quickPick) { ids in
+        // Od verze 1.1 i videa, nejvys 2 na spot (u ciziho spotu se pocitaji i moje cekajici na schvaleni).
+        .galleryPicker(isPresented: $isPickingPhotos, near: spot.coordinate, maxCount: 10,
+                       maxVideos: VideoRules.remaining(existing: spot.photoIDs + Community.shared.waitingSuggestions(for: spot)),
+                       systemSelection: $quickPick) { picks in
             isSavingPhotos = true
-            Task { await addPhotos(await GalleryExport.save(ids)) }
+            Task { await addPhotos(await GalleryExport.save(picks)) }
         }
         .onChange(of: quickPick) { _, items in
             guard !items.isEmpty else { return }
@@ -187,6 +190,14 @@ struct SpotCard: View {
             guard ProcessInfo.processInfo.arguments.contains("-cardAddPhotos") else { return }
             try? await Task.sleep(for: .seconds(1.5))
             pickPhotos()
+        }
+        // `-cardViewer [n]`: po 2 s otevre n-tou fotku nebo video pres celou obrazovku (od verze 1.1).
+        .task {
+            let args = ProcessInfo.processInfo.arguments
+            guard let i = args.firstIndex(of: "-cardViewer") else { return }
+            try? await Task.sleep(for: .seconds(2))
+            let index = i + 1 < args.count ? Int(args[i + 1]) ?? 0 : 0
+            if photos.indices.contains(index) { viewer = ViewerRequest(index: index) }
         }
         #endif
     }
@@ -271,6 +282,27 @@ struct SpotCard: View {
             TabView(selection: $photoIndex) {
                 ForEach(Array(photos.enumerated()), id: \.element) { index, id in
                     StoredPhoto(id: id, shown: spot.photoShown(id))
+                        // Video hraje samo potichu dokola, jen na zobrazene strance (`SpotVideo`).
+                        .overlay {
+                            if VideoRules.isVideo(id) {
+                                SpotVideo(id: id, shown: spot.photoShown(id), isActive: index == photoIndex)
+                            }
+                        }
+                        .overlay(alignment: .bottomLeading) {
+                            if VideoRules.isVideo(id) { VideoBadge().padding(10) }
+                        }
+                        // Moje fotka, ktera neprosla moderaci: ostatni ji nevidi (od verze 1.1).
+                        .overlay(alignment: .topTrailing) {
+                            if !spot.isCommunity, Community.shared.isPhotoRejected(id) {
+                                Label("Only you can see it", systemImage: "eye.slash.fill")
+                                    .font(.caption.weight(.heavy))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(.black.opacity(0.6), in: Capsule())
+                                    .padding(10)
+                            }
+                        }
                         .contentShape(Rectangle())
                         .onTapGesture { viewer = ViewerRequest(index: index) }
                         .tag(index)
@@ -631,18 +663,9 @@ enum Navigation {
         if let url = parts.url { UIApplication.shared.open(url) }
     }
 
-    /// Odkaz na polohu spotu v Apple Maps (funguje i bez appky, otevre se web).
-    static func appleMapsURL(_ spot: Spot) -> URL {
-        var parts = URLComponents(string: "https://maps.apple.com/")!
-        parts.queryItems = [
-            URLQueryItem(name: "ll", value: coordinateText(spot)),
-            URLQueryItem(name: "q", value: spot.name),
-        ]
-        return parts.url!
-    }
-
-    static func shareText(_ spot: Spot) -> String {
-        "\(spot.name) (\(spot.type.name))\n\(appleMapsURL(spot).absoluteString)"
+    /// Nazev, typ a odkaz do Spotru (`SpotLink`, od verze 1.1, driv odkaz do Apple Map).
+    @MainActor static func shareText(_ spot: Spot) -> String {
+        "\(spot.name) (\(spot.type.name))\n\(SpotLink.pageURL(spot.linkTarget).absoluteString)"
     }
 
     private static func coordinateText(_ spot: Spot) -> String {

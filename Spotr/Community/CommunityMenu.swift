@@ -72,7 +72,7 @@ struct PendingPhotosView: View {
         .fullScreenCover(item: $viewer) { photo in
             PhotoViewer(count: 1, startIndex: 0, load: { _ in
                 PhotoStore.load(photo.id, .full) ?? PhotoStore.load(photo.id, .thumb)
-            }) {
+            }, video: { _ in .of(photo.id, shown: .original) }) {
                 viewer = nil
             }
         }
@@ -277,7 +277,7 @@ struct ModerationView: View {
                             .frame(width: 48, height: 48)
                             .background(SpotrColors.rail.gradient, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Swipe through")
+                            Text("Open the queue")
                                 .font(.headline.weight(.heavy))
                             Text(isLoading ? String(localized: "Loading…")
                                  : community.isModerator ? String(localized: "New spots \(newSpots) · Reports \(waiting.count)")
@@ -294,9 +294,9 @@ struct ModerationView: View {
                 .buttonStyle(.plain)
             } footer: {
                 if community.isModerator {
-                    Text("Right approves or keeps, left rejects or takes down.")
+                    Text("First you decide about every photo of a new spot, then about the whole spot. A rejected photo never goes public, the spot can go without it. Swipe just flips through the photos, you decide with the buttons at the bottom.")
                 } else {
-                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your swipe is a vote. Right is yes, left is no with a reason. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. If nobody votes, the spot stays hidden and comes back to all moderators.")
+                    Text("You have LVL \(ModeratorAccess.minLevel) or more, so your decision is a vote: first about every photo, then about the whole spot. Swipe just flips through the photos, you vote with the buttons at the bottom. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. The same goes for every photo, and a spot with no approved photo stays hidden. If nobody votes, the spot stays hidden and comes back to all moderators.")
                 }
             }
             if community.isModerator {
@@ -375,13 +375,13 @@ struct ModerationView: View {
     private func row(_ group: ReportGroup) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Image(systemName: Self.symbol(group.kind))
+                Image(systemName: Self.symbol(group.kind, targetID: group.targetID))
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(names[group.targetID] ?? names[group.spotID] ?? String(localized: "Spot"))
                         .font(.headline)
                         .lineLimit(2)
-                    Text(Self.kindName(group.kind))
+                    Text(Self.kindName(group.kind, targetID: group.targetID))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -443,17 +443,18 @@ struct ModerationView: View {
         }
     }
 
-    static func symbol(_ kind: String) -> String {
+    /// Nahlasene video je pro moderaci fotka (stejny zaznam), jen se jinak jmenuje (od verze 1.1).
+    static func symbol(_ kind: String, targetID: String = "") -> String {
         switch kind {
-        case "photo": "photo"
+        case "photo": VideoRules.isVideo(targetID) ? "video" : "photo"
         case "knowledge": "flame.fill"
         default: "mappin"
         }
     }
 
-    static func kindName(_ kind: String) -> String {
+    static func kindName(_ kind: String, targetID: String = "") -> String {
         switch kind {
-        case "photo": String(localized: "Photo")
+        case "photo": VideoRules.isVideo(targetID) ? String(localized: "Video") : String(localized: "Photo")
         case "knowledge": String(localized: "ABD or video part")
         default: String(localized: "Spot")
         }

@@ -71,7 +71,7 @@ enum PublicPoints {
             Rule(id: "complete", points: completeSpot, text: String(localized: "Shared spot filled in 5 out of 5, extra")),
             Rule(id: "verified", points: verifiedSpot, text: String(localized: "Shared spot verified on site, extra")),
             Rule(id: "top", points: topSpot, text: String(localized: "Your shared spot gets Top")),
-            Rule(id: "park", points: park, text: String(localized: "Skatepark or pumptrack shared with the community")),
+            Rule(id: "park", points: park, text: String(localized: "Skate/bikepark or pumptrack shared with the community")),
             Rule(id: "guest", points: guestPhoto, text: String(localized: "Your photo approved on someone else's spot")),
             Rule(id: "knowledge", points: knowledge, text: String(localized: "ABD or video part")),
             Rule(id: "status", points: status, text: String(localized: "Status update of a spot, \(statusCap) points max in total")),

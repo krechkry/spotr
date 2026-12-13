@@ -27,10 +27,10 @@ var TYPES = {
   "wallride": ["Wallride", "Wallride"],
   "curved-wallride": ["Curved wallride", "Curved wallride"],
   "other": ["Random jib", "Random jib"],
-  "skatepark": ["Skatepark", "Skatepark"],
+  "skatepark": ["Skate/bikepark", "Skate/bikepark"],
   "pumptrack-asphalt": ["Asfaltový pumptrack", "Asphalt pumptrack"],
   "pumptrack-dirt": ["Hliněný pumptrack", "Dirt pumptrack"],
-  "bikepark": ["Bikepark", "Bikepark"]
+  "bikepark": ["Skate/bikepark", "Skate/bikepark"] // starsi odkazy, od verze 1.1 jeden typ
 };
 
 var TEXTS = {

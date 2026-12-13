@@ -41,6 +41,9 @@ struct ModCard: Identifiable {
     var votesYes = 0
     var votesNo = 0
     var decidesAt: Date?
+    /// Jen novy spot: rozhodnuti o jednotlivych fotkach (napred fotky, pak cely spot, od verze 1.1) a dosavadni hlasy o nich.
+    var photoReview = PhotoReview()
+    var photoVotes: [String: PhotoVoteRule.Count] = [:]
 
     var kind: String {
         if case .report(let kind, _) = source { return kind }
@@ -131,11 +134,16 @@ extension Community {
     // MARK: - Moje cekajici spoty
 
     /// Rozhodnuti moderatoru o mych cekajicich spotech: schvaleno = stitek zmizi, odmitnuto = zverejneni se zrusi.
+    /// Zamitnute fotky zustanou jen u me (`rememberRejectedPhotos`).
     func applyMyReviews() {
         guard let context else { return }
-        let waiting = ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
-            .filter { $0.isPublished && $0.reviewRaw == ReviewState.pending.rawValue }
+        let mine = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter { !$0.isCommunity }
         var changed = false
+        for spot in mine {
+            let rejected = spot.photoIDs.filter { moderation[$0]?.action == .reject }
+            if rememberRejectedPhotos(rejected, of: spot) { changed = true }
+        }
+        let waiting = mine.filter { $0.isPublished && $0.reviewRaw == ReviewState.pending.rawValue }
         for spot in waiting {
             switch ReviewRule.outcome(decision: moderation[spot.id.uuidString], submittedAt: spot.publishedAt) {
             case .waiting:
@@ -148,6 +156,28 @@ extension Community {
             }
         }
         if changed { try? context.save() }
+    }
+
+    /// Fotka neprosla moderaci (role Moderator nebo hlasy): do komunity uz nikdy nepujde, autorovi zustava.
+    func isPhotoRejected(_ id: String) -> Bool {
+        rejectedPhotos.contains(id) || moderation[id]?.action == .reject
+    }
+
+    /// Fotky mojeho zverejneneho spotu, ktere neprosly moderaci (karta je ukaze se stitkem, ostatni je nevidi).
+    func rejectedPhotos(of spot: Spot) -> [String] {
+        spot.isCommunity ? [] : spot.photoIDs.filter(isPhotoRejected)
+    }
+
+    /// Zapamatuje si zamitnute fotky mojeho spotu. V telefonu i u spotu jako "jen pro me" (`privatePhotoIDs`),
+    /// takze plati i po aktualizaci, na jinem mem zarizeni a po znovu zverejneni. Z verejne databaze je smaze
+    /// dalsi kolo `syncPublished`. Vraci, jestli se spot zmenil.
+    @discardableResult
+    func rememberRejectedPhotos(_ ids: [String], of spot: Spot) -> Bool {
+        let new = ids.filter { !rejectedPhotos.contains($0) }
+        if !new.isEmpty { storeRejectedPhotos(rejectedPhotos.union(new)) }
+        let missing = ids.filter { !spot.privatePhotoIDs.contains($0) }
+        if !missing.isEmpty { spot.privatePhotoIDs.append(contentsOf: missing) }
+        return !new.isEmpty || !missing.isEmpty
     }
 
     /// Muj spot ceka na moderatora (stitek na karte).
@@ -182,10 +212,11 @@ extension Community {
     func reviewAlerts(now: Date = Date()) async throws -> [SpotrAlert] {
         guard database != nil, canModerate else { return [] }
         let me = myID
-        let records = try await pendingSpotRecords(desiredKeys: ["name", "authorName", "review", "publishedAt"])
+        let records = try await pendingSpotRecords(desiredKeys: ["name", "authorName", "review", "publishedAt", "photoIDs"])
         let subjects = records.compactMap { record -> ReviewSubject? in
             guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { return nil }
-            return ReviewSubject(spotID: id.uuidString, authorID: Self.creatorID(record, me: me), submittedAt: record.creationDate ?? now)
+            return ReviewSubject(spotID: id.uuidString, authorID: Self.creatorID(record, me: me), submittedAt: record.creationDate ?? now,
+                                 photoIDs: record["photoIDs"] as? [String] ?? [])
         }
         let tallies = await tallies(subjects, now: now)
         var alerts: [SpotrAlert] = []
@@ -231,24 +262,29 @@ extension Community {
         #if DEBUG
         if let demoReviewCards {
             cards = demoReviewCards.filter { ReviewRule.needsModerator(review: .pending, decision: moderation[$0.id], createdAt: $0.date) }
-            subjects = cards.map { ReviewSubject(spotID: $0.spotID, authorID: $0.targetUserID, submittedAt: $0.date) }
+            subjects = cards.map { ReviewSubject(spotID: $0.spotID, authorID: $0.targetUserID, submittedAt: $0.date, photoIDs: $0.photoIDs) }
         }
         #endif
         if subjects.isEmpty, database != nil {
             for record in try await pendingSpotRecords() {
                 guard let id = PublicRecord.spotID(fromName: record.recordID.recordName) else { continue }
                 let created = record.creationDate ?? now
-                let fields = PublicSpotFields(record: record)
+                var fields = PublicSpotFields(record: record)
+                // Uz zamitnute fotky (spot poslany znovu ze starsi verze appky) se znovu nerozhoduji.
+                fields.photoIDs.removeAll { moderation[$0]?.action.hides == true }
                 let author = Self.creatorID(record, me: myID)
                 cards.append(ModCard(id: id.uuidString, source: .newSpot, spotID: id.uuidString, targetUserID: author,
                                      name: fields.name, typeRaw: fields.typeRaw, note: fields.note, authorName: fields.authorName,
                                      photoIDs: fields.photoIDs, date: created, verified: fields.verified == true))
-                subjects.append(ReviewSubject(spotID: id.uuidString, authorID: author, submittedAt: created))
+                subjects.append(ReviewSubject(spotID: id.uuidString, authorID: author, submittedAt: created, photoIDs: fields.photoIDs))
             }
         }
         let tallies = await tallies(subjects, now: now)
         return zip(cards, subjects).compactMap { card, subject in
-            guard let tally = tallies[subject.spotID] else { return card }
+            var counted = card
+            counted.photoReview = PhotoReview(card.photoIDs)
+            counted.photoIDs = counted.photoReview.photoIDs // bez dvojic, at sedi cisla fotek
+            guard let tally = tallies[subject.spotID] else { return counted }
             if isModerator {
                 // Role Moderator: vsechno, co hlasy jeste nerozhodly.
                 if case .approved = tally.result { return nil }
@@ -257,7 +293,9 @@ extension Community {
                 return nil
             }
             card.photoIDs.forEach(allowPhoto)
-            var counted = card
+            if counted.photoReview.isPerPhoto, !tally.votes.isEmpty {
+                for id in card.photoIDs { counted.photoVotes[id] = PhotoVoteRule.count(id, votes: tally.votes, photoVotes: tally.photoVotes) }
+            }
             counted.votesYes = tally.yes
             counted.votesNo = tally.no
             counted.decidesAt = VoteRule.reminderDate(submittedAt: subject.submittedAt, round: 1)
@@ -304,18 +342,28 @@ extension Community {
 
     /// Rozhodnuti z obrazovky moderace. Novy spot: zaznam `Moderation` a stav u spotu, at ho ostatni hned vidi
     /// (nebo nevidi). Nahlaseni: Nechat / Odstranit jako drive.
+    ///
+    /// Zamitnuta fotka = vlastni zaznam `Moderation` (`targetKind` "photo", akce reject). Skryte fotky podle nej
+    /// umi i verze 1.0 a zadne nove pole neni potreba. Zapisou se pred rozhodnutim o spotu: kdyz se nektera
+    /// neulozi, spot se neschvali a karta prijde znovu, takze zamitnuta fotka nemuze nikam uniknout.
     func decide(_ card: ModCard, _ verdict: ModVerdict) async -> Bool {
-        // Jezdec s LVL 21+ bez role: swipe je hlas, rozhodnou hlasy po 48 h.
+        // Jezdec s LVL 21+ bez role: rozhodnuti je hlas, rozhodnou hlasy po 48 h.
         if !isModerator, card.isNewSpot { return await vote(card, verdict) }
         let action = card.source.action(for: verdict)
         var reason: ReportReason?
         if case .reject(let why) = verdict { reason = why }
         #if DEBUG
         if demoReviewCards != nil {
+            for photo in card.photoReview.rejected { remember(ModerationDecision(action: .reject, date: Date()), for: photo) }
             remember(ModerationDecision(action: action, date: Date(), reason: reason), for: card.id)
             return true
         }
         #endif
+        if card.isNewSpot {
+            for photo in card.photoReview.rejected {
+                guard await moderate(targetID: photo, kind: "photo", spotID: card.spotID, targetUserID: card.targetUserID, action: .reject) else { return false }
+            }
+        }
         guard await moderate(targetID: card.id, kind: card.kind, spotID: card.spotID, targetUserID: card.targetUserID, action: action, reason: reason) else { return false }
         if card.isNewSpot, let uuid = UUID(uuidString: card.spotID) {
             await setReview(action == .approve ? .approved : .rejected, spotID: uuid)
@@ -324,6 +372,7 @@ extension Community {
     }
 
     /// Prepise stav schvalovani u verejneho spotu (moderator smi zapisovat do `PublicSpot`).
+    /// Zamitnute fotky z neho zaroven vyradi, at je nevidi ani starsi verze appky (nahledy, titulni fotka).
     /// Jen existujici zaznam, at nevznikne prazdny spot.
     private func setReview(_ state: ReviewState, spotID: UUID) async {
         guard let database else { return }
@@ -331,6 +380,13 @@ extension Community {
         do {
             let record = try await database.record(for: id)
             record[PublicSpotFields.Key.review] = state.rawValue
+            let photos = record[PublicSpotFields.Key.photoIDs] as? [String] ?? []
+            let lists = RejectedPhotoRule.publicLists(photoIDs: photos, rejectedIDs: record[PublicSpotFields.Key.rejectedPhotoIDs] as? [String] ?? [],
+                                                      rejected: { moderation[$0]?.action.hides == true })
+            if lists.photoIDs != photos {
+                record[PublicSpotFields.Key.photoIDs] = lists.photoIDs
+                record[PublicSpotFields.Key.rejectedPhotoIDs] = lists.rejectedIDs
+            }
             try await save(record)
         } catch {
             // Rozhodnuti v `Moderation` plati i tak (ostatni ho ctou pri stahovani dlazdic).

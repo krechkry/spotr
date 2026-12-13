@@ -60,6 +60,10 @@ struct SpotCompleteness {
     var bonus: [Item] { items.filter { !$0.isRequired } }
     /// Hotovy spot: vsechno povinne. Jinak je rozpracovany.
     var isReady: Bool { required.allSatisfy(\.isFilled) }
+    /// Jde ulozit novy spot? S `withoutPhoto` muze fotka chybet (spot ze sdileneho odkazu jen pro me, od verze 1.1).
+    func canSave(withoutPhoto: Bool) -> Bool {
+        required.allSatisfy { $0.isFilled || (withoutPhoto && $0.id == "photo") }
+    }
 
     /// Hotovy spot bez sestaveni vsech polozek (pro tisice pinu na mape). Musi sedet s `isReady`.
     static func isReady(name: String, hasPhoto: Bool) -> Bool {

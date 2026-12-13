@@ -24,6 +24,18 @@ struct AddRequest: Identifiable {
     var photoVerdicts: [URL: PhotoVerdict] = [:]
     /// "Pridat jen pro me" u fotky, ktera nevypada jako spot: zacina se s Nesdilet verejne.
     var startPrivate = false
+    /// Misto z odkazu (Import mapy nebo Sdilet > Spotr, od 2026-12-09): pin zacne na nem, nazev je jmeno mista.
+    var place: PlaceLink.Place?
+    /// Typ ze sdileneho odkazu na soukromy spot (`SpotLink`, od verze 1.1), rovnou vybrany.
+    var type: SpotType?
+    /// Spot od kamarada z odkazu: jen pro me nebo crew jde ulozit i bez fotky (jezdec tam jeste nebyl).
+    /// Zustane rozpracovany s tuzkou, stejne jako spot z importu bez fotky. Pro verejny spot je fotka dal povinna.
+    var isSharedSpot = false
+
+    /// Poloha mista z odkazu.
+    var placeCoordinate: CLLocationCoordinate2D? {
+        place.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
+    }
 
     /// Vsechny fotky spotu, titulni prvni.
     var allPhotos: [NewSpotPhoto] { (photo.map { [$0] } ?? []) + morePhotos }
@@ -129,6 +141,8 @@ struct PinPlacer: View {
                 region.center.latitude += km / 111
             }
             #endif
+        } else if let place = request.placeCoordinate {
+            region = .around(place, meters: Self.photoSpanMeters)
         } else {
             region = request.fallbackRegion
         }
@@ -136,7 +150,7 @@ struct PinPlacer: View {
         _center = State(initialValue: region.center)
         _visibleRegion = State(initialValue: region)
         // Bez polohy je napred potreba najit misto: velka mapa a hledani, panel jen jako radek.
-        _isCollapsed = State(initialValue: request.photo?.coordinate == nil)
+        _isCollapsed = State(initialValue: request.photo?.coordinate == nil && request.place == nil)
         #if DEBUG
         // `-addExpanded`: panel rozbaleny i bez polohy (screenshoty nabidky "Je to <nazev>?").
         if ProcessInfo.processInfo.arguments.contains("-addExpanded") { _isCollapsed = State(initialValue: false) }
@@ -147,11 +161,18 @@ struct PinPlacer: View {
         _photoHashes = State(initialValue: request.photoHashes)
         _photoVerdicts = State(initialValue: request.photoVerdicts)
         _shareChoice = State(initialValue: request.startPrivate ? .onlyMe : .everyone)
+        // Jmeno mista z odkazu jako nazev spotu (jezdec ho muze prepsat).
+        _name = State(initialValue: TextLimits.clean(request.place?.name ?? "", .spotName))
+        if let type = request.type {
+            var details = SpotDetails()
+            details.setType(type)
+            _details = State(initialValue: details)
+        }
     }
 
     private var type: SpotType? { details.type }
 
-    private var hasLocation: Bool { request.photo?.coordinate != nil }
+    private var hasLocation: Bool { request.photo?.coordinate != nil || request.place != nil }
 
     var body: some View {
         GeometryReader { geo in
@@ -192,7 +213,7 @@ struct PinPlacer: View {
             let files = photos.map(\.file)
             PhotoViewer(count: files.count, startIndex: request.index, load: { i in
                 PhotoLocation.thumbnail(of: files[i], maxPixels: 3000)
-            }) {
+            }, video: { i in .of(file: files[i]) }) {
                 viewer = nil
             }
         }
@@ -518,6 +539,12 @@ struct PinPlacer: View {
                     try? await Task.sleep(for: .milliseconds(600))
                     proxy.scrollTo(FormRow.share, anchor: .bottom)
                 }
+                // `-addFormTypes`: formular odscrollovany na typy spotu.
+                .task {
+                    guard ProcessInfo.processInfo.arguments.contains("-addFormTypes") else { return }
+                    try? await Task.sleep(for: .milliseconds(600))
+                    proxy.scrollTo(FormRow.name, anchor: .top)
+                }
                 #endif
             }
             .frame(height: formHeight)
@@ -592,7 +619,7 @@ struct PinPlacer: View {
                     if let title = section.title {
                         TypeGroupCaption(title: title)
                     }
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 5) {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: section.columns), spacing: 5) {
                         ForEach(section.types) { t in
                             TypeButton(type: t, isSelected: type == t) {
                                 withAnimation(.spring(duration: 0.25)) { details.setType(t) }
@@ -617,9 +644,13 @@ struct PinPlacer: View {
     /// Fotka, nazev (sam se doplni) a typ jsou potreba. Popis a nejlepsi doba jsou bonus.
     private var completeness: SpotCompleteness { details.completeness(hasPhoto: !photos.isEmpty) }
 
+    private var isReadyToSave: Bool {
+        completeness.canSave(withoutPhoto: request.isSharedSpot && !shareChoice.isPublic)
+    }
+
     private var saveButton: some View {
         // Neuplny spot nejde ulozit: tlacitko rika, co chybi (pole je videt i v ukazateli nad nim).
-        let ready = completeness.isReady
+        let ready = isReadyToSave
         let active = canSave && ready
         return Button(action: canSave ? save : zoomCloser) {
             HStack(spacing: 8) {
@@ -734,6 +765,10 @@ struct PinPlacer: View {
     private func bannerImage(_ i: Int, _ photo: NewSpotPhoto) -> some View {
         if let image = previews[photo.file] ?? photo.thumbnail {
             Image(uiImage: image).resizable().scaledToFill()
+                // Video (od verze 1.1): plakat se znackou, tuk prehraje video pres celou obrazovku.
+                .overlay(alignment: .bottomLeading) {
+                    if photo.isVideo { VideoBadge(compact: true).padding(6) }
+                }
         } else {
             Color(uiColor: .tertiarySystemFill)
         }
@@ -827,7 +862,7 @@ struct PinPlacer: View {
             farQuestion = FarPhotoQuestion(coordinate: far)
             return
         }
-        guard completeness.isReady else { return }
+        guard isReadyToSave else { return }
         if shareChoice.isPublic && !Community.shared.rulesAccepted {
             isAskingRules = true
             return
@@ -850,9 +885,13 @@ struct PinPlacer: View {
             if !photos.isEmpty {
                 // Ulozi se nove prekreslene kopie bez metadat, originaly (s GPS) se smazou.
                 let files = photos.map(\.file)
-                spot.photoIDs = await Task.detached(priority: .userInitiated) {
+                let saved = await Task.detached(priority: .userInitiated) {
                     files.compactMap { PhotoStore.save(imageAt: $0) }
                 }.value
+                // Nejvys 2 videa na spot (`VideoRules`).
+                let limited = VideoRules.limit(existing: [], adding: saved)
+                PhotoStore.delete(limited.dropped)
+                spot.photoIDs = limited.accepted
                 for photo in photos { photo.discard() }
             }
             context.insert(spot)
@@ -1003,7 +1042,7 @@ struct PinPlacer: View {
     /// jde jen o vzdalenost, otisky se nepocitaji.
     private func prepareDuplicateCheck() async {
         guard duplicatePool == nil else { return }
-        let reference = request.photo?.coordinate ?? request.fallbackRegion.center
+        let reference = request.photo?.coordinate ?? request.placeCoordinate ?? request.fallbackRegion.center
         let byFile = await PhotoFingerprint.hashes(of: photos.map(\.file))
         let pool = await PhotoFingerprint.existing(request.known, latitude: reference.latitude, longitude: reference.longitude)
         photoHashes = byFile

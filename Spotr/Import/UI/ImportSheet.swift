@@ -8,6 +8,8 @@ struct ImportSheet: View {
     var initialFile: URL? = nil
     /// Odkaz, ktery se ma rovnou nacist (jen pro testovani, `-importURL`).
     var initialLink: String? = nil
+    /// Odkaz na jedno misto (ne seznam, od 2026-12-09): okno se zavre a otevre se pridani spotu na nem.
+    var onPlace: (PlaceLink.Place) -> Void = { _ in }
     var onDone: (ImportCommitter.Summary) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -26,7 +28,7 @@ struct ImportSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Link to a Google map", text: $link, axis: .vertical)
+                    TextField("Link to a map or a place", text: $link, axis: .vertical)
                         .lineLimit(1...3)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
@@ -52,7 +54,7 @@ struct ImportSheet: View {
                 } header: {
                     Text("Link")
                 } footer: {
-                    Text("**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time.")
+                    Text("**Google My Maps:** link to the map (Share > Copy link). The map has to be shared with anyone who has the link.\n**Saved list from Google Maps:** Saved > list > Share. *Experimental:* Google has no official way to do this and can shut it down at any time.\n**One place from Google Maps or Apple Maps:** open the place > Share > Copy link. Spotr opens adding a new spot right there.")
                 }
 
                 Section {
@@ -148,7 +150,26 @@ struct ImportSheet: View {
     private func loadLink() {
         let text = link
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        run { try await LinkImporter.load(text) }
+        errorText = nil
+        isLoading = true
+        Task {
+            do {
+                switch try await LinkImporter.target(of: text) {
+                case .mapList(let list):
+                    let batch = try await LinkImporter.load(list)
+                    isLoading = false
+                    review = ReviewItem(batch: batch)
+                case .place(let place):
+                    // Jedno misto: import se zavre a otevre se pridani spotu (ContentView).
+                    isLoading = false
+                    onPlace(place)
+                    dismiss()
+                }
+            } catch {
+                isLoading = false
+                errorText = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
     }
 
     private func loadFile(_ url: URL) {

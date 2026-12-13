@@ -226,6 +226,9 @@ final class AlertCenter {
             fresh.append(.photoToApprove(photoID: "_demoPhoto", spotID: spot.id, actor: "Ema", title: spot.name, date: now.addingTimeInterval(-50 * 60)))
             fresh.append(.knowledge(itemID: UUID(), spotID: spot.id, actor: "Petr", title: spot.name, date: now.addingTimeInterval(-90 * 60)))
         }
+        if let spot, ProcessInfo.processInfo.arguments.contains("-demoRejectedPhoto") {
+            fresh.append(.photosRejected(spotID: spot.id, title: spot.name, count: 2, date: now.addingTimeInterval(-2 * 60)))
+        }
         if let crew = crews.first {
             fresh.append(.crewJoined(crewID: crew.id, memberID: "_demoLucka", actor: "Lucka", title: crew.name, date: now.addingTimeInterval(-3 * 3600)))
         }
@@ -273,6 +276,8 @@ enum AlertText {
             else { String(localized: "New spot to approve") }
         case .spotApproved: String(localized: "Your spot is public")
         case .spotRejected: String(localized: "Your spot wasn't approved")
+        case .photoRejected:
+            if (alert.count ?? 1) > 1 { String(localized: "Some photos didn't pass") } else { String(localized: "A photo didn't pass") }
         }
     }
 
@@ -299,6 +304,9 @@ enum AlertText {
                 ? String(localized: "Riders with LVL 21+ approved it, everyone can see it now.")
                 : String(localized: "A moderator approved it, everyone can see it now.")
             return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
+        case .photoRejected:
+            let text = String(localized: "Didn't pass moderation: \(CountText.photos(alert.count ?? 1)). Only you can see it.", comment: "Alert: photos of my approved spot that moderators rejected")
+            return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
         case .spotRejected:
             let reason = alert.reason.flatMap(ReportReason.init(rawValue:)).map(\.name)
             let text = reason.map { String(localized: "Reason: \($0). Still on your map.") } ?? String(localized: "Still on your map.")
@@ -319,6 +327,7 @@ enum AlertText {
         case .spotToReview: String(localized: "New spots for moderators")
         case .spotApproved: String(localized: "Your spot approved")
         case .spotRejected: String(localized: "Your spot not approved")
+        case .photoRejected: String(localized: "Your photos not approved")
         }
     }
 }

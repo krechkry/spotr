@@ -60,6 +60,7 @@ DEFINE SCHEMA
         full            ASSET,
         spotID          STRING,
         thumb           ASSET,
+        video           ASSET,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
@@ -217,6 +218,8 @@ DEFINE SCHEMA
         GRANT READ TO "_world"
     );
 
+    // Video ze spotu (od verze 1.1): pole video u Photo a PublicPhoto (8 s, 720p, bez zvuku a polohy,
+    // verejne s rozmazanymi obliceji). Plakat videa je full a thumb, starsi verze appky ukazou ten.
     RECORD TYPE PublicPhoto (
         "___createTime" TIMESTAMP,
         "___createdBy"  REFERENCE,
@@ -231,6 +234,7 @@ DEFINE SCHEMA
         spotID          STRING QUERYABLE,
         spotOwnerID     STRING QUERYABLE,
         thumb           ASSET,
+        video           ASSET,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT WRITE TO Moderator,
@@ -403,6 +407,7 @@ DEFINE SCHEMA
 
     // Hlas jezdce s LVL 21+ o novem spotu ke schvaleni (od 2026-12-06). Jmeno "vote.<spot>.<hlasujici>",
     // jeden jezdec = jeden hlas na spot. Vytvorit smi kazdy s iCloudem, menit a mazat jen tvurce.
+    // Od verze 1.1 i hlas o jedne fotce spotu: jmeno "vote.<fotka>.<hlasujici>", `spotID` = spot, pole stejna.
     // Hlas plati, jen kdyz tvurce zaznamu je hlasujici ze jmena a ma overeny LVL 21+ (spocita si to kazdy telefon).
     RECORD TYPE ReviewVote (
         "___createTime" TIMESTAMP,
