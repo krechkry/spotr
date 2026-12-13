@@ -168,7 +168,11 @@ struct ContentView: View {
         .equatable()
         .ignoresSafeArea()
         // Vybrany spot: mapa zvetsi jeho pin sama, bez prekresleni pinu (od 1.0.1).
-        .onChange(of: selectedID, initial: true) { _, id in MapSelection.shared.spotID = id }
+        .onChange(of: selectedID, initial: true) { _, id in selectionChanged(id) }
+        // Karta zmenila vysku (vytazena nahoru a zpet): pin znovu doprostred volne mapy (od verze 1.2).
+        .onChange(of: detent) { _, _ in
+            if let spot = selectedSpot { MapSelection.shared.center(on: spot.coordinate, after: 0.35) }
+        }
         // Legenda barev a hlaska komunity vlevo dole, nad logem Apple Map a odkazem Licence.
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
@@ -328,6 +332,7 @@ struct ContentView: View {
                         selectedID = nil
                     }
                     .id(spot.id)
+                    .reportsCardTop()
                 }
             }
             .presentationDetents([.medium, .large], selection: $detent)
@@ -718,6 +723,21 @@ struct ContentView: View {
     /// Lista nahore: menu, letecka mapa, filtr, vybrany seznam, souhrn filtru a hlasky.
     private var topBar: some View {
         VStack(spacing: 8) {
+            topControls
+                // Kde zacina volna mapa (pin otevrene karty doprostred pod listu, od verze 1.2).
+                .reportsMapTopBar()
+            ImportBanner(message: toast, downloader: photoDownloader)
+                .allowsHitTesting(false)
+        }
+        .padding(.top, 4)
+        .animation(.snappy(duration: 0.2), value: filter.isActive)
+        .animation(.snappy(duration: 0.2), value: filter.listID)
+        .animation(.snappy(duration: 0.2), value: filter.crewID)
+    }
+
+    /// Tlacitka nahore, stitek seznamu nebo crew a souhrn filtru (bez hlasek).
+    private var topControls: some View {
+        VStack(spacing: 8) {
             if isSearchOpen {
                 MapSearchPanel(region: { regionKeeper.region }, onPick: showSearchResult) {
                     withAnimation(.snappy(duration: 0.2)) { isSearchOpen = false }
@@ -758,13 +778,7 @@ struct ContentView: View {
                 .equatable()
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
-            ImportBanner(message: toast, downloader: photoDownloader)
-                .allowsHitTesting(false)
         }
-        .padding(.top, 4)
-        .animation(.snappy(duration: 0.2), value: filter.isActive)
-        .animation(.snappy(duration: 0.2), value: filter.listID)
-        .animation(.snappy(duration: 0.2), value: filter.crewID)
     }
 
     /// Spoty, ktere projdou filtrem (jen na vyzadani, mapa si je pocita sama v `SpotMapLayer`).
@@ -869,9 +883,12 @@ struct ContentView: View {
                 }
             case .rating, .photoApproved, .spotRemoved, .knowledge, .spotApproved, .spotRejected, .photoRejected:
                 if let id = alert.spotID, let spot = spots.first(where: { $0.id == id }) {
-                    mapFocus = MapFocus(region: MKCoordinateRegion(center: spot.coordinate, latitudinalMeters: 900, longitudinalMeters: 900))
-                    detent = .medium
-                    selectedID = id
+                    mapFocus = .onSpot(spot.coordinate, meters: 900)
+                    // Karta az po priblizeni, at ji vycentrovani nad kartou nepreskoci.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                        detent = .medium
+                        selectedID = id
+                    }
                 } else {
                     showToast(String(localized: "This spot isn't on your map right now."))
                 }
@@ -918,6 +935,17 @@ struct ContentView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { open() }
         } else {
             open()
+        }
+    }
+
+    /// Jiny vybrany spot: mapa zvetsi jeho pin a posune ho doprostred volne mapy nad kartou (od verze 1.2,
+    /// po tuknuti na pin, ze seznamu spotu na jednom miste, z upozorneni, z odkazu i po ulozeni).
+    private func selectionChanged(_ id: UUID?) {
+        MapSelection.shared.spotID = id
+        if let id, let spot = spots.first(where: { $0.id == id }) ?? context.liveSpot(id) {
+            MapSelection.shared.center(on: spot.coordinate)
+        } else {
+            MapSelection.shared.cancelCentering()
         }
     }
 

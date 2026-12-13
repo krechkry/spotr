@@ -63,6 +63,10 @@ struct SpotMapView: UIViewRepresentable {
         MapSelection.shared.onChange = { [weak coordinator = context.coordinator] id in
             coordinator?.pick(id)
         }
+        // Otevrena karta: pin doprostred volne mapy nad ni, jen posunem (od verze 1.2).
+        MapSelection.shared.onCenter = { [weak coordinator = context.coordinator] coordinate, top, cardTop in
+            coordinator?.center(on: coordinate, top: top, cardTop: cardTop)
+        }
 
         map.register(SpotAnnotationView.self, forAnnotationViewWithReuseIdentifier: SpotAnnotationView.reuseID)
         map.register(SpotClusterView.self, forAnnotationViewWithReuseIdentifier: SpotClusterView.reuseID)
@@ -405,6 +409,19 @@ struct SpotMapView: UIViewRepresentable {
             }
         }
 
+        /// Posune mapu (bez zmeny zoomu), at je bod doprostred volne mapy mezi listou nahore a kartou.
+        /// `top` a `cardTop` jsou v souradnicich okna.
+        func center(on coordinate: CLLocationCoordinate2D, top: CGFloat, cardTop: CGFloat) {
+            guard let map, hasSize else { return }
+            let top = map.convert(CGPoint(x: 0, y: top), from: nil).y
+            let cardTop = map.convert(CGPoint(x: 0, y: cardTop), from: nil).y
+            guard let target = MapCentering.target(top: top, cardTop: min(cardTop, map.bounds.maxY), width: map.bounds.width),
+                  let shift = MapCentering.shift(pin: map.convert(coordinate, toPointTo: map), target: target) else { return }
+            let center = map.convert(CGPoint(x: map.bounds.midX + shift.dx, y: map.bounds.midY + shift.dy), toCoordinateFrom: map)
+            guard CLLocationCoordinate2DIsValid(center) else { return }
+            map.setCenter(center, animated: !UIAccessibility.isReduceMotionEnabled)
+        }
+
         /// Pin pri objeveni "doskoci" na mapu.
         func mapView(_ map: MKMapView, didAdd views: [MKAnnotationView]) {
             // Velka davka (start, prepnuti shluku, stazene dlazdice): bez animace, stovky animaci zasekavaly mapu.
@@ -474,6 +491,46 @@ final class MapSelection {
     var onChange: ((UUID?) -> Void)?
     var spotID: UUID? {
         didSet { if spotID != oldValue { onChange?(spotID) } }
+    }
+
+    // MARK: Vycentrovani nad kartou (od verze 1.2)
+
+    /// Mapa posune bod na `MapCentering.target` (pin doprostred volne mapy nad kartou).
+    var onCenter: ((CLLocationCoordinate2D, _ top: CGFloat, _ cardTop: CGFloat) -> Void)?
+    /// Spodni okraj listy nahore v souradnicich okna (meri `ContentView.topBar`).
+    var topBarBottom: CGFloat = 0
+    /// Horni okraj otevrene karty v souradnicich okna, bez karty `nil` (meri karta).
+    var cardTop: CGFloat? {
+        didSet {
+            guard cardTop != oldValue, pending != nil, cardTop != nil else { return }
+            // Karta se jeste posouva (vyjizdi, meni vysku): pockat, az se zastavi.
+            schedule(after: 0.08)
+        }
+    }
+    private var pending: CLLocationCoordinate2D?
+    private var work: DispatchWorkItem?
+
+    /// Otevrena karta spotu na `coordinate`: az bude znat vyska karty, mapa se posune.
+    func center(on coordinate: CLLocationCoordinate2D, after delay: TimeInterval = 0.05) {
+        pending = coordinate
+        if cardTop != nil { schedule(after: delay) }
+    }
+
+    /// Karta se zavrela: nic neposouvat.
+    func cancelCentering() {
+        pending = nil
+        work?.cancel()
+    }
+
+    private func schedule(after delay: TimeInterval) {
+        work?.cancel()
+        let item = DispatchWorkItem { [weak self] in
+            guard let self, let coordinate = self.pending, let cardTop = self.cardTop else { return }
+            self.pending = nil
+            self.onCenter?(coordinate, self.topBarBottom, cardTop)
+        }
+        work = item
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
     }
 }
 
