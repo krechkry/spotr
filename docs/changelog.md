@@ -6,6 +6,7 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Hledání vlevo nahoře: spoty podle jména a místa (adresy, ulice, města, parky, bez obchodů a firem). Napřed místa poblíž mapy.
 - Hledání a Filtr jsou vlevo nahoře nad oknem filtru a kartou spotu.
 - Okno filtru: křížek je rovně a uprostřed kolečka, tlačítka Zrušit filtr a Hotovo jsou vždy dole, i když se seznam typů scrolluje.
+- Fotka na celou obrazovku je vždy celá, i svislá (dřív se ořízla). Mezi fotkami jde listovat šipkami na obrazovce, šipkami na klávesnici a na mobilu přejetím prstem, dole je počítadlo 2 / 3.
 
 ## Web Spotru: mapa spotů (Web 1.0, 2026-12-13)
 - Nová mapa spotů v prohlížeči na krechkry.github.io/spotr/map, na mobilu i na počítači. Jen prohlížení, přidávat spoty, fotky, hodnocení a stav jde v appce Spotr.

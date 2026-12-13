@@ -85,6 +85,8 @@
       contribute: "Fotky, hodnocení a stav spotu přidáš v appce Spotr.",
       several: function (n) { return n + " spotů na jednom místě"; },
       photo: "Fotka spotu",
+      prevPhoto: "Předchozí fotka",
+      nextPhoto: "Další fotka",
       untitled: "Spot bez názvu"
     },
     en: {
@@ -142,6 +144,8 @@
       contribute: "Add photos, ratings and spot status in the Spotr app.",
       several: function (n) { return n + " spots in one place"; },
       photo: "Spot photo",
+      prevPhoto: "Previous photo",
+      nextPhoto: "Next photo",
       untitled: "Untitled spot"
     }
   };
@@ -403,7 +407,8 @@
     if (!photos.length) return;
     var strip = el("div", "photos");
     strip.setAttribute("aria-label", T.photo);
-    photos.slice(0, 12).forEach(function (id) {
+    var shown = photos.slice(0, 12);
+    shown.forEach(function (id, index) {
       var button = el("button", "photo loading");
       button.type = "button";
       button.setAttribute("aria-label", T.photo);
@@ -419,29 +424,94 @@
         img.src = url;
         button.appendChild(img);
       });
-      button.addEventListener("click", function () { openLightbox(id); });
+      button.addEventListener("click", function () { openLightbox(shown, index); });
     });
     body.appendChild(strip);
   }
 
-  function openLightbox(id) {
+  // Fotka pres celou obrazovku: cela (bez orezu), sipky a klavesy vlevo / vpravo, na mobilu prejeti prstem.
+  function openLightbox(ids, start) {
+    var list = ids.slice();
+    var index = start || 0;
     var box = el("div", "lightbox");
     box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", T.photo);
     var close = byId("panel-close").cloneNode(true);
     close.removeAttribute("id");
-    close.setAttribute("aria-label", T.close);
     var img = el("img");
     img.alt = T.photo;
     img.referrerPolicy = "no-referrer";
+    var prev = arrowButton("prev", T.prevPhoto, "M15 5l-7 7 7 7");
+    var next = arrowButton("next", T.nextPhoto, "M9 5l7 7-7 7");
+    var counter = el("div", "lightbox-count");
     box.appendChild(img);
+    box.appendChild(prev);
+    box.appendChild(next);
+    box.appendChild(counter);
     box.appendChild(close);
+
+    function arrowButton(kind, label, path) {
+      var b = el("button", "lightbox-arrow " + kind);
+      b.type = "button";
+      b.setAttribute("aria-label", label);
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      b.addEventListener("click", function (e) { e.stopPropagation(); go(kind === "next" ? 1 : -1); });
+      return b;
+    }
+
+    var shownID = null;
+    function show() {
+      var id = list[index];
+      shownID = id;
+      var many = list.length > 1;
+      prev.hidden = next.hidden = counter.hidden = !many;
+      counter.textContent = (index + 1) + " / " + list.length;
+      img.removeAttribute("src");
+      box.classList.add("loading");
+      D.photoURL(id, "full").then(function (url) {
+        if (shownID !== id) return;
+        if (url) img.src = url; else drop(id);
+      });
+    }
+    function drop(id) {
+      var at = list.indexOf(id);
+      if (at < 0) return;
+      list.splice(at, 1);
+      if (!list.length) { remove(); return; }
+      if (index >= list.length) index = 0;
+      show();
+    }
+    img.onload = function () { box.classList.remove("loading"); };
+    img.onerror = function () { if (img.getAttribute("src")) drop(shownID); };
+    function go(step) {
+      if (list.length < 2) return;
+      index = (index + step + list.length) % list.length;
+      show();
+    }
     function remove() { box.remove(); document.removeEventListener("keydown", onKey, true); }
-    function onKey(e) { if (e.key === "Escape") { e.stopPropagation(); remove(); } }
-    box.addEventListener("click", remove);
+    function onKey(e) {
+      if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); remove(); }
+      else if (e.key === "ArrowRight") { e.stopPropagation(); e.preventDefault(); go(1); }
+      else if (e.key === "ArrowLeft") { e.stopPropagation(); e.preventDefault(); go(-1); }
+    }
+    var touchX = null;
+    box.addEventListener("touchstart", function (e) { touchX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (touchX === null || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 50) { swiped = true; go(dx < 0 ? 1 : -1); }
+    });
+    var swiped = false;
+    box.addEventListener("click", function () {
+      if (swiped) { swiped = false; return; } // prejeti prstem neni zavreni
+      remove();
+    });
     document.addEventListener("keydown", onKey, true);
     document.body.appendChild(box);
-    D.photoURL(id, "full").then(function (url) { if (url) img.src = url; else remove(); });
+    show();
   }
+
 
   function renderSpot(spot) {
     var body = byId("panel-body");
