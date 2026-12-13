@@ -1,7 +1,9 @@
 package cz.krechler.spotr
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import cz.krechler.spotr.data.FilterStore
 import cz.krechler.spotr.data.Repositories
 import cz.krechler.spotr.model.Geohash
 import cz.krechler.spotr.model.PublicSpot
@@ -14,7 +16,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Main screen state: public spots of the visible tiles, the filter and the open card. */
-class SpotrViewModel : ViewModel() {
+class SpotrViewModel(app: Application) : AndroidViewModel(app) {
+    private val filterStore = FilterStore(app)
+
     data class State(
         /** All downloaded public spots, by id (tiles stay in memory while the app runs). */
         val spots: Map<String, PublicSpot> = emptyMap(),
@@ -29,7 +33,7 @@ class SpotrViewModel : ViewModel() {
         val selected: PublicSpot? get() = selectedID?.let { spots[it] }
     }
 
-    private val _state = MutableStateFlow(State())
+    private val _state = MutableStateFlow(State(filter = filterStore.load()))
     val state: StateFlow<State> = _state.asStateFlow()
 
     private val loadedTiles = mutableSetOf<String>()
@@ -62,7 +66,10 @@ class SpotrViewModel : ViewModel() {
 
     fun select(spot: PublicSpot?) = _state.update { it.copy(selectedID = spot?.id) }
 
-    fun setFilter(filter: SpotFilter) = _state.update { it.copy(filter = filter) }
+    fun setFilter(filter: SpotFilter) {
+        filterStore.save(filter)
+        _state.update { it.copy(filter = filter) }
+    }
 
     /** Opens a spot from a link: downloads it when it is not on the map yet. */
     fun open(id: String) {

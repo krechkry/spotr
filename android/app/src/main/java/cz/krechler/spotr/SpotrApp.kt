@@ -27,7 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.krechler.spotr.ui.add.AddSpotScreen
 import cz.krechler.spotr.ui.card.SpotCard
+import cz.krechler.spotr.ui.filter.FilterButton
 import cz.krechler.spotr.ui.filter.FilterSheet
+import cz.krechler.spotr.ui.filter.FilterSummaryPill
+import cz.krechler.spotr.model.SpotFilter
 import cz.krechler.spotr.ui.map.SpotMap
 
 /** Main screen: the map full screen, filter button at the top, Add spot at the bottom, card as a sheet. */
@@ -59,17 +62,20 @@ fun SpotrApp(vm: SpotrViewModel) {
             Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledTonalIconButton(onClick = { showFilter = true }) {
-                Icon(
-                    if (state.filter.isActive) Icons.Filled.FilterAlt else Icons.Outlined.FilterAlt,
-                    contentDescription = stringResource(R.string.filter),
-                )
-            }
+            FilterButton(filter = state.filter, onClick = { showFilter = true })
             if (state.loading) CircularProgressIndicator(Modifier.padding(start = 12.dp).padding(4.dp), strokeWidth = 2.dp)
+        }
+        if (state.filter.isActive) {
+            FilterSummaryPill(
+                shown = state.visible.size,
+                total = state.spots.size,
+                onClear = { vm.setFilter(SpotFilter()) },
+                modifier = Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 64.dp),
+            )
         }
         if (state.tooFar) {
             Surface(
-                Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = 64.dp),
+                Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = if (state.filter.isActive) 120.dp else 64.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                 tonalElevation = 4.dp,
             ) { Text(stringResource(R.string.zoom_in_for_spots), Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
