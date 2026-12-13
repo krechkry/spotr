@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Android 1.0 (rozpracované, 2026-12-13, větev `android`)
+- Mapa veřejných spotů: z dálky bubliny s počtem, blíž ikonky podle typu, stejné barvy jako na iPhonu. Moje poloha jen na ťuknutí, nikam se neukládá.
+- Karta spotu: fotky, typ, popis, vyhazování, nejlepší doba, ABD a video party, Navigovat, Sdílet, Nahlásit.
+- Filtr: Skateparky, Pumptracky, Street spoty a jednotlivé typy, appka si ho pamatuje.
+- Přidat spot: fotky z galerie nebo foťáku, pin na mapě, typ, název, popis. Fotky se zkontrolují v telefonu, obličeje se rozmažou a poloha z fotek zmizí. Nový spot čeká na schválení moderátorem.
+- Angličtina a čeština.
+
 ## Web Spotru (2026-12-12, hned živě, bez nového buildu)
 - Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
 - Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.

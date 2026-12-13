@@ -12,6 +12,9 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Mapa MapLibre + OpenFreeMap** (OSM podklad): bez API klíče, zdarma, bez účtu u Googlu. Shluky umí MapLibre sám.
 - **Kontrola fotek přes Google ML Kit v telefonu** (popisky obrázku a obličeje, modely přibalené v appce, zdarma, nic se neposílá ven). Pravidla stejná jako iOS `PhotoCheckModel.swift`, jen s popisky ML Kitu místo Apple Vision.
 - **Verze knihoven stejné jako Bombocut** (AGP 8.13, Kotlin 2.2.20, Compose BOM 2025.09), ať build jde z mezipaměti na Mac Studiu i v CI.
+- **Poloha z fotky na Androidu se nečte.** Systémový výběr fotek polohu skrývá a dostat ji by znamenalo ptát se na přístup ke všem fotkám. To je zbytečně strašidelné, proto pin začíná uprostřed mapy nebo na Moje poloha a jezdec ho doladí. Fotka z foťáku v appce polohu mít může.
+- **Fotka bez údajů z foťáku (stažená, uložená) je "sporná"**: jezdec ji může nechat, moderátor se na ni podívá. Blokované fotky (screenshot, jídlo, doklady, interiér, kresba) jdou jen odebrat, protože spoty z Androidu jsou vždy veřejné.
+- **Pomocníci místo očíslovaných sessions**: přes Remote Control nejde z master session pouštět další sessions, proto mapu, filtr a přidání stavěli paralelní pomocníci v master session, každý ve vlastním worktree a vlastních souborech, master je spojil a vyzkoušel.
 - **Klíče:** žádné v repu. Výjimkou může být CloudKit API token (běžně je v klientech, omezený na veřejnou databázi), commit až po souhlasu Krystofa.
 
 ## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
