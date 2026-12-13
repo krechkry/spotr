@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_title">Filtr</string>
+    <string name="filter_clear">Zrušit filtr</string>
+    <string name="filter_done">Hotovo</string>
+    <string name="filter_spots">Spoty</string>
+    <string name="filter_footer">Šedé fajfky = vidíš všechno. Ťukni na kategorii nebo typ a uvidíš jen to, co vybereš (modře). Spot se ukáže, když má aspoň jedno z toho.</string>
+    <string name="filter_check_all">Všechny, nic nevybráno</string>
+    <string name="filter_check_off">Nezobrazené</string>
+    <string name="filter_check_partial">Část vybraná</string>
+    <string name="filter_check_selected">Vybrané</string>
+    <string name="filter_button_on">Filtr, zapnuto %d</string>
+    <string name="filter_showing">Zobrazeno %1$d z %2$d</string>
+    <plurals name="filter_choices">
+        <item quantity="one">%d typ</item>
+        <item quantity="few">%d typy</item>
+        <item quantity="many">%d typu</item>
+        <item quantity="other">%d typů</item>
+    </plurals>
+</resources>
