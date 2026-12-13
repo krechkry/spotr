@@ -50,6 +50,12 @@
       demo: "Ukázková data, ne skutečné spoty",
       empty: "Tady zatím nic není. Přidej první spot v appce Spotr.",
       close: "Zavřít",
+      searchPlaceholder: "Hledat místo nebo spot",
+      searchClear: "Smazat hledání",
+      searchSpots: "Spoty",
+      searchPlaces: "Místa",
+      searchNone: "Nic jsem nenašel",
+      searchFailed: "Hledání teď nefunguje, zkus to za chvíli",
       newBadge: "Nové",
       topBadge: "Top",
       verified: "Ověřeno na místě",
@@ -101,6 +107,12 @@
       demo: "Demo data, not real spots",
       empty: "Nothing here yet. Add the first spot in the Spotr app.",
       close: "Close",
+      searchPlaceholder: "Search a place or spot",
+      searchClear: "Clear search",
+      searchSpots: "Spots",
+      searchPlaces: "Places",
+      searchNone: "Nothing found",
+      searchFailed: "Search is not working right now, try again later",
       newBadge: "New",
       topBadge: "Top",
       verified: "Verified on site",
@@ -165,6 +177,13 @@
     document.title = T.title;
     byId("map").setAttribute("aria-label", T.mapLabel);
     byId("panel-close").setAttribute("aria-label", T.close);
+    byId("search-clear").setAttribute("aria-label", T.searchClear);
+    var holders = document.querySelectorAll("[data-tp]");
+    for (var j = 0; j < holders.length; j++) {
+      var text = T[holders[j].getAttribute("data-tp")];
+      holders[j].placeholder = text;
+      holders[j].setAttribute("aria-label", text);
+    }
     var nodes = document.querySelectorAll("[data-t]");
     for (var i = 0; i < nodes.length; i++) {
       var value = T[nodes[i].getAttribute("data-t")];
@@ -297,7 +316,15 @@
     done.addEventListener("click", closePanel);
     actions.appendChild(reset);
     actions.appendChild(done);
-    body.appendChild(actions);
+    setFoot(actions);
+  }
+
+  // Tlacitka prilepena ke spodni hrane panelu (jen filtr), obsah nad nimi se scrolluje.
+  function setFoot(node) {
+    var foot = byId("panel-foot");
+    foot.textContent = "";
+    if (node) foot.appendChild(node);
+    foot.hidden = !node;
   }
 
   function filterChanged() {
@@ -316,7 +343,7 @@
     var panel = byId("panel");
     panel.hidden = false;
     panel.className = "panel " + mode;
-    panel.scrollTop = 0;
+    byId("panel-body").scrollTop = 0;
     document.body.classList.add("panel-open");
   }
 
@@ -400,8 +427,8 @@
   function openLightbox(id) {
     var box = el("div", "lightbox");
     box.setAttribute("role", "dialog");
-    var close = el("button", "close", "×");
-    close.type = "button";
+    var close = byId("panel-close").cloneNode(true);
+    close.removeAttribute("id");
     close.setAttribute("aria-label", T.close);
     var img = el("img");
     img.alt = T.photo;
@@ -419,6 +446,7 @@
   function renderSpot(spot) {
     var body = byId("panel-body");
     body.textContent = "";
+    setFoot(null);
     renderPhotos(spot, body);
 
     var badges = el("div", "badges");
@@ -541,6 +569,7 @@
   function renderChoice(ids) {
     var body = byId("panel-body");
     body.textContent = "";
+    setFoot(null);
     body.appendChild(el("h2", "panel-title", T.several(ids.length)));
     ids.forEach(function (id) {
       var spot = spotsByID[id];
@@ -832,6 +861,197 @@
       retryDelay = Math.min(retryDelay * 2, 60000);
     });
   }
+
+  // --- Hledani: spoty podle jmena (uz stazene) a mista z Photonu (OpenStreetMap, bez obchodu a firem) ---
+
+  var PHOTON = "https://photon.komoot.io/api/";
+  var searchInput = byId("search-input");
+  var searchBox = byId("search-results");
+  var searchTimer = null;
+  var searchSeq = 0;
+  var searchHits = [];
+
+  function plain(text) {
+    return String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  }
+
+  function findSpots(query) {
+    var q = plain(query);
+    if (q.length < 2) return [];
+    var found = [];
+    for (var id in spotsByID) {
+      var s = spotsByID[id];
+      if (!s.name || !matches(s)) continue;
+      var name = plain(s.name);
+      var at = name.indexOf(q);
+      if (at < 0) continue;
+      found.push({ spot: s, score: at === 0 ? 0 : name.charAt(at - 1) === " " ? 1 : 2 });
+    }
+    found.sort(function (a, b) { return a.score - b.score || a.spot.name.length - b.spot.name.length; });
+    return found.slice(0, 4).map(function (f) { return f.spot; });
+  }
+
+  function kmBetween(lat1, lon1, lat2, lon2) {
+    var dLat = (lat2 - lat1) * 111.2;
+    var dLon = (lon2 - lon1) * 111.2 * Math.cos((lat1 + lat2) / 2 * Math.PI / 180);
+    return Math.sqrt(dLat * dLat + dLon * dLon);
+  }
+
+  function placeLabel(p) {
+    var name = p.name || [p.street, p.housenumber].filter(Boolean).join(" ");
+    var detail = [p.name && p.street ? [p.street, p.housenumber].filter(Boolean).join(" ") : "", p.district, p.city, p.country]
+      .filter(function (x, i, all) { return x && x !== name && all.indexOf(x) === i; });
+    return { name: name, detail: detail.slice(0, 2).join(", ") };
+  }
+
+  function findPlaces(query) {
+    if (query.length < 3) return Promise.resolve([]);
+    var c = map.getCenter();
+    var url = PHOTON + "?q=" + encodeURIComponent(query) + "&limit=12&lat=" + c.lat.toFixed(2) + "&lon=" + c.lng.toFixed(2) +
+      (lang === "en" ? "&lang=en" : "") + "&osm_tag=!shop&osm_tag=!amenity&osm_tag=!craft&osm_tag=!office";
+    return fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) {
+      if (!r.ok) throw new Error("photon " + r.status);
+      return r.json();
+    }).then(function (json) {
+      var seen = {};
+      var places = [];
+      (json.features || []).forEach(function (f) {
+        var p = f.properties || {}, g = f.geometry || {};
+        if (!g.coordinates || typeof g.coordinates[0] !== "number") return;
+        var label = placeLabel(p);
+        if (!label.name) return;
+        var key = label.name + "|" + label.detail;
+        if (seen[key]) return; // ulice z vic kusu jen jednou
+        seen[key] = true;
+        places.push({ label: label, lon: g.coordinates[0], lat: g.coordinates[1], extent: p.extent, kind: p.type });
+      });
+      // Napred mista blizko vyrezu a velka mista (mesta, zeme), pak zbytek. Photon sam blizkost skoro nebere.
+      var BIG = { city: 1, county: 1, state: 1, country: 1 };
+      places.forEach(function (pl, i) {
+        var near = kmBetween(c.lat, c.lng, pl.lat, pl.lon) < 30;
+        pl.rank = (near || BIG[pl.kind] ? 0 : 1) * 100 + i;
+      });
+      places.sort(function (a, b) { return a.rank - b.rank; });
+      return places.slice(0, 5);
+    });
+  }
+
+  function hideResults() {
+    searchBox.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
+  }
+
+  function resultRow(icon, name, detail, onPick) {
+    var row = el("button", "result-row");
+    row.type = "button";
+    row.setAttribute("role", "option");
+    row.appendChild(icon);
+    var text = el("span", "result-text");
+    text.appendChild(el("span", "result-name", name));
+    if (detail) text.appendChild(el("span", "result-detail", detail));
+    row.appendChild(text);
+    // mousedown, ne click: input by jinak ztratil fokus a seznam zmizel driv
+    row.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    row.addEventListener("click", onPick);
+    searchHits.push(onPick);
+    return row;
+  }
+
+  function showResults(spots, places, failed) {
+    searchBox.textContent = "";
+    searchHits = [];
+    if (spots.length) {
+      searchBox.appendChild(el("div", "result-head", T.searchSpots));
+      spots.forEach(function (s) {
+        var icon = el("img", "type-icon");
+        icon.src = "pins/" + s.type + ".svg";
+        icon.alt = "";
+        searchBox.appendChild(resultRow(icon, s.name, typeName(s.type), function () { pickSpot(s); }));
+      });
+    }
+    if (places.length) {
+      searchBox.appendChild(el("div", "result-head", T.searchPlaces));
+      places.forEach(function (p) {
+        var icon = document.querySelector(".search-icon").cloneNode(true);
+        icon.setAttribute("class", "result-icon");
+        searchBox.appendChild(resultRow(icon, p.label.name, p.label.detail, function () { pickPlace(p); }));
+      });
+    }
+    if (!spots.length && !places.length) searchBox.appendChild(el("div", "result-empty", failed ? T.searchFailed : T.searchNone));
+    searchBox.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
+  }
+
+  function runSearch() {
+    var query = searchInput.value.trim();
+    var seq = ++searchSeq;
+    if (query.length < 2) { hideResults(); return; }
+    var spots = findSpots(query);
+    if (spots.length) showResults(spots, []);
+    findPlaces(query).then(function (places) {
+      if (seq === searchSeq) showResults(spots, places);
+    }, function () {
+      if (seq === searchSeq) showResults(spots, [], true);
+    });
+  }
+
+  function endSearch() {
+    hideResults();
+    searchInput.blur();
+  }
+
+  function pickSpot(spot) {
+    endSearch();
+    if (map.getZoom() < 16) map.jumpTo({ center: [spot.lon, spot.lat], zoom: 16 });
+    showSpot(spot.id, true);
+  }
+
+  // Zoom podle druhu mista (jako PlaceKind v appce).
+  var PLACE_ZOOM = { house: 17, street: 16, locality: 15, district: 14, city: 12, county: 10, state: 8, country: 6 };
+
+  function pickPlace(place) {
+    endSearch();
+    if (panelMode) closePanel();
+    var e = place.extent;
+    if (Array.isArray(e) && e.length === 4 && place.kind !== "house") {
+      map.fitBounds([[e[0], e[3]], [e[2], e[1]]], { padding: 40, maxZoom: 17, duration: 800 });
+    } else {
+      map.flyTo({ center: [place.lon, place.lat], zoom: PLACE_ZOOM[place.kind] || 15, duration: 800 });
+    }
+  }
+
+  searchInput.addEventListener("input", function () {
+    byId("search-clear").hidden = !searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 300);
+  });
+  searchInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      if (searchHits.length && !searchBox.hidden) searchHits[0]();
+      else runSearch();
+    } else if (e.key === "Escape") {
+      e.stopPropagation();
+      endSearch();
+    }
+  });
+  searchInput.addEventListener("focus", function () {
+    if (searchInput.value.trim().length >= 2 && searchBox.childNodes.length) {
+      searchBox.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
+    }
+  });
+  searchInput.addEventListener("blur", function () { setTimeout(hideResults, 150); });
+  byId("search-clear").addEventListener("mousedown", function (e) { e.preventDefault(); });
+  byId("search-clear").addEventListener("click", function () {
+    searchInput.value = "";
+    byId("search-clear").hidden = true;
+    searchSeq++;
+    searchBox.textContent = "";
+    hideResults();
+    searchInput.focus();
+  });
 
   // --- Start ---
 

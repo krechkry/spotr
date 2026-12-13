@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-13 (Web: hledání a ovládání vlevo, Krystof z inboxu)
+- **Hledání míst přes Photon (photon.komoot.io), ne Nominatim.** Photon je volný vyhledávač nad daty OpenStreetMap, bez klíče a účtu, a je dělaný na hledání při psaní (Nominatim to zakazuje). Posílá se jen hledaný text a střed mapy (na dvě desetinná místa), nic o jezdci. Obchody, služby, řemesla a kanceláře pryč (jako lupa v appce). Photon blízkost skoro nebere v úvahu, proto web řadí sám: napřed místa do 30 km od středu mapy a města, kraje a země, pak zbytek. Hledá se až od 3 písmen, 0,3 s po dopsání.
+- **Spoty v hledání jen z už stažených dlaždic** (co je na mapě nebo bylo nedávno), a jen ty, které propustí filtr. Hledání v celé databázi podle jména CloudKit bez fulltextu neumí.
+- **Logo Spotr vlevo nahoře pryč, místo něj hledání, Filtr hned vedle** (Krystof). Na počítači je lišta široká jako panel (380 px), takže hledání, Filtr a okna jsou v jednom sloupci vlevo. Plus, mínus a poloha zůstávají vpravo dole, vlevo by je zakryl panel.
+- **Panel: obsah se scrolluje, tlačítka filtru přilepená dole, křížek jako kresba (SVG) uprostřed kolečka** místo znaku ×, který se v různých písmech posouval.
+
 ## 2026-12-13 (Web 1.0: mapa spotů v prohlížeči)
 - **Web jen na prohlížení** (Krystof: "jen prohlížení mapy s odkazem na Spotr app kde můžeš i contribute"). Nic nezapisuje, nikoho nepřihlašuje, nehodnotí ani nenahlašuje. Termín úterý 2026-12-15 večer.
 - **Mapa MapLibre GL JS 5.24.1 s podkladem OpenFreeMap (styl Liberty).** Zdarma, bez klíčů a bez účtu, data OpenStreetMap s atribucí v rohu mapy. Apple MapKit JS ne: potřebuje podepsaný token, ten by musel vydávat server. MapLibre je přímo ve `web/vendor/` (BSD licence), ne z CDN, ať stránka nevolá další služby. Verze 6 je zatím jen jako ES modul, proto 5.x.

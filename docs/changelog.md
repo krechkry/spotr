@@ -2,6 +2,11 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Web Spotru: mapa spotů, hledání (2026-12-13)
+- Hledání vlevo nahoře: spoty podle jména a místa (adresy, ulice, města, parky, bez obchodů a firem). Napřed místa poblíž mapy.
+- Hledání a Filtr jsou vlevo nahoře nad oknem filtru a kartou spotu.
+- Okno filtru: křížek je rovně a uprostřed kolečka, tlačítka Zrušit filtr a Hotovo jsou vždy dole, i když se seznam typů scrolluje.
+
 ## Web Spotru: mapa spotů (Web 1.0, 2026-12-13)
 - Nová mapa spotů v prohlížeči na krechkry.github.io/spotr/map, na mobilu i na počítači. Jen prohlížení, přidávat spoty, fotky, hodnocení a stav jde v appce Spotr.
 - Z dálky shluky s barvami typů jako v appce, blíž tečky a ikonky typů. Ťuknutí na shluk mapu přiblíží.
