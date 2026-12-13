@@ -45,7 +45,7 @@ fun SpotrApp(vm: SpotrViewModel) {
         AddSpotScreen(
             startLat = b?.let { (it.minLat + it.maxLat) / 2 } ?: 50.0755,
             startLon = b?.let { (it.minLon + it.maxLon) / 2 } ?: 14.4378,
-            onDone = { spot -> adding = false; spot?.let(vm::added) },
+            onDone = { spot, photos -> adding = false; spot?.let { vm.added(it, photos) } },
         )
         return
     }
@@ -88,6 +88,13 @@ fun SpotrApp(vm: SpotrViewModel) {
         )
     }
 
-    state.selected?.let { spot -> SpotCard(spot = spot, onDismiss = { vm.select(null) }) }
+    state.selected?.let { spot ->
+        SpotCard(
+            spot = spot,
+            isMine = spot.id in state.myIDs,
+            localPhotos = { vm.myPhotos(it) },
+            onDismiss = { vm.select(null) },
+        )
+    }
     if (showFilter) FilterSheet(filter = state.filter, onChange = vm::setFilter, onDismiss = { showFilter = false })
 }

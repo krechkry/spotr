@@ -4,8 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cz.krechler.spotr.data.FilterStore
+import cz.krechler.spotr.data.MySpots
+import cz.krechler.spotr.data.PublicPhotoUpload
 import cz.krechler.spotr.data.Repositories
 import cz.krechler.spotr.model.Geohash
+import cz.krechler.spotr.model.PublicPhoto
 import cz.krechler.spotr.model.PublicSpot
 import cz.krechler.spotr.model.SpotFilter
 import cz.krechler.spotr.ui.map.MapBounds
@@ -18,6 +21,7 @@ import kotlinx.coroutines.launch
 /** Main screen state: public spots of the visible tiles, the filter and the open card. */
 class SpotrViewModel(app: Application) : AndroidViewModel(app) {
     private val filterStore = FilterStore(app)
+    private val mySpots = MySpots(app)
 
     data class State(
         /** All downloaded public spots, by id (tiles stay in memory while the app runs). */
@@ -28,12 +32,18 @@ class SpotrViewModel(app: Application) : AndroidViewModel(app) {
         val tooFar: Boolean = false,
         val loading: Boolean = false,
         val error: String? = null,
+        /** Spots I added on this phone (they wait for a moderator, others do not see them yet). */
+        val myIDs: Set<String> = emptySet(),
     ) {
         val visible: List<PublicSpot> get() = spots.values.filter { filter.matches(it) }
         val selected: PublicSpot? get() = selectedID?.let { spots[it] }
     }
 
-    private val _state = MutableStateFlow(State(filter = filterStore.load()))
+    private val _state = MutableStateFlow(
+        mySpots.load().let { mine ->
+            State(filter = filterStore.load(), spots = mine.associateBy { it.id }, myIDs = mine.map { it.id }.toSet())
+        },
+    )
     val state: StateFlow<State> = _state.asStateFlow()
 
     private val loadedTiles = mutableSetOf<String>()
@@ -79,6 +89,14 @@ class SpotrViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** A spot I just added shows on the map right away (it waits for moderation for others). */
-    fun added(spot: PublicSpot) = _state.update { it.copy(spots = it.spots + (spot.id to spot), selectedID = spot.id) }
+    /** A spot I just added shows on the map right away and after a restart (it waits for moderation for others). */
+    fun added(spot: PublicSpot, photos: List<PublicPhotoUpload>) {
+        mySpots.add(spot, photos)
+        _state.update { it.copy(spots = it.spots + (spot.id to spot), myIDs = it.myIDs + spot.id, selectedID = spot.id) }
+    }
+
+    fun isMine(spot: PublicSpot): Boolean = spot.id in _state.value.myIDs
+
+    /** Photos of my spot saved on this phone (the public, blurred versions). */
+    fun myPhotos(spot: PublicSpot): List<PublicPhoto> = if (isMine(spot)) mySpots.photos(spot) else emptyList()
 }

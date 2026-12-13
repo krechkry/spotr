@@ -31,7 +31,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Directions
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircle
@@ -82,7 +84,12 @@ import java.util.Locale
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SpotCard(spot: PublicSpot, onDismiss: () -> Unit) {
+fun SpotCard(
+    spot: PublicSpot,
+    onDismiss: () -> Unit,
+    isMine: Boolean = false,
+    localPhotos: (PublicSpot) -> List<PublicPhoto> = { emptyList() },
+) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState()
     var photos by remember(spot.id) { mutableStateOf<List<PublicPhoto>>(emptyList()) }
@@ -90,7 +97,9 @@ fun SpotCard(spot: PublicSpot, onDismiss: () -> Unit) {
     var reporting by remember(spot.id) { mutableStateOf(false) }
 
     LaunchedEffect(spot.id) {
-        photos = runCatching { Repositories.spots.photos(spot) }.getOrDefault(emptyList())
+        // My spot waiting for a moderator: the public database does not give its photos yet, the phone has them.
+        val mine = if (isMine) localPhotos(spot) else emptyList()
+        photos = mine.ifEmpty { runCatching { Repositories.spots.photos(spot) }.getOrDefault(emptyList()) }
     }
     LaunchedEffect(spot.id) {
         if (!spot.type.isPark) knowledge = runCatching { Repositories.spots.knowledge(spot) }.getOrDefault(emptyList())
@@ -107,11 +116,13 @@ fun SpotCard(spot: PublicSpot, onDismiss: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             PhotoPager(spot, photos)
+            if (isMine) ReviewBadge(spot.review)
             Header(spot)
             Actions(
                 onDirections = { openDirections(context, spot) },
                 onShare = { share(context, spot) },
-                onReport = { reporting = true },
+                // Nobody reports their own spot.
+                onReport = if (isMine) null else ({ reporting = true }),
             )
             Details(spot)
             if (!spot.type.isPark && knowledge.isNotEmpty()) {
@@ -183,6 +194,35 @@ private fun PhotoPager(spot: PublicSpot, photos: List<PublicPhoto>) {
     }
 }
 
+// My spot: waiting for a moderator or not approved (like the iPhone card's review label)
+
+@Composable
+private fun ReviewBadge(review: String?) {
+    val (text, info, color) = when (review) {
+        "pending" -> Triple(R.string.card_waiting, R.string.card_waiting_info, Color(0xFFF5A623))
+        "rejected" -> Triple(R.string.card_not_approved, R.string.card_not_approved_info, Color(0xFFE5484D))
+        else -> return
+    }
+    Surface(shape = RoundedCornerShape(14.dp), color = color.copy(alpha = 0.14f)) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                if (review == "pending") Icons.Filled.HourglassTop else Icons.Filled.Block,
+                contentDescription = null,
+                tint = color,
+            )
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(stringResource(text), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(info),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
 // Name, group, types
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -249,11 +289,13 @@ private fun typeTextColor(type: SpotType): Color {
 // Buttons
 
 @Composable
-private fun Actions(onDirections: () -> Unit, onShare: () -> Unit, onReport: () -> Unit) {
+private fun Actions(onDirections: () -> Unit, onShare: () -> Unit, onReport: (() -> Unit)?) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         ActionTile(Icons.Filled.Directions, stringResource(R.string.card_directions), prominent = true, onClick = onDirections, modifier = Modifier.weight(1f))
         ActionTile(Icons.Filled.Share, stringResource(R.string.card_share), prominent = false, onClick = onShare, modifier = Modifier.weight(1f))
-        ActionTile(Icons.Filled.Flag, stringResource(R.string.card_report), prominent = false, onClick = onReport, modifier = Modifier.weight(1f))
+        if (onReport != null) {
+            ActionTile(Icons.Filled.Flag, stringResource(R.string.card_report), prominent = false, onClick = onReport, modifier = Modifier.weight(1f))
+        }
     }
 }
 

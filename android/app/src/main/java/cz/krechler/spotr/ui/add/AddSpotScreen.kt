@@ -19,6 +19,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -112,6 +116,8 @@ private class AddSpotState(startLat: Double, startLon: Double, private val scope
     var publishing by mutableStateOf(false)
     var uploadFailed by mutableStateOf(false)
     var published by mutableStateOf<PublicSpot?>(null)
+    /** The public photos that went with [published] (kept on the phone for my card). */
+    var publishedPhotos: List<PublicPhotoUpload> = emptyList()
 
     val verdicts get() = photos.map { it.id to it.verdict }
     val question: NotSpotQuestion? get() = if (processing > 0) null else NotSpotRule.question(verdicts, keptUnsure)
@@ -180,9 +186,10 @@ private class AddSpotState(startLat: Double, startLon: Double, private val scope
                 longitude = center.longitude,
                 verified = OnSiteCheck.isVerified(located, center.latitude, center.longitude),
             )
-            val result = Publishers.spots.publish(spot, ok.map { PublicPhotoUpload(it.id, it.fullJpeg, it.thumbJpeg) })
+            val uploads = ok.map { PublicPhotoUpload(it.id, it.fullJpeg, it.thumbJpeg) }
+            val result = Publishers.spots.publish(spot, uploads)
             publishing = false
-            result.onSuccess { published = it }.onFailure { uploadFailed = true }
+            result.onSuccess { publishedPhotos = uploads; published = it }.onFailure { uploadFailed = true }
         }
     }
 }
@@ -190,10 +197,10 @@ private class AddSpotState(startLat: Double, startLon: Double, private val scope
 /**
  * Adding a spot full screen: photos (checked on the phone, faces blurred), the pin on a small map, type, name,
  * note, bust and best time, then Save and share. The spot is public and waits for a moderator.
- * [onDone] gets the new spot (null = cancelled). [startLat]/[startLon] is the map center.
+ * [onDone] gets the new spot and its public photos (null = cancelled). [startLat]/[startLon] is the map center.
  */
 @Composable
-fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> Unit) {
+fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?, List<PublicPhotoUpload>) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state = remember { AddSpotState(startLat, startLon, scope) }
@@ -248,7 +255,7 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
         if (state.isDirty && state.published == null) {
             confirmDiscard = true
         } else {
-            onDone(null)
+            onDone(null, emptyList())
         }
     }
 
@@ -264,7 +271,11 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
                 }
                 Text(stringResource(R.string.add_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             }
-            Box(Modifier.fillMaxWidth().height(240.dp)) {
+            // While typing the map gets small, so the form has room above the keyboard.
+            @OptIn(ExperimentalLayoutApi::class)
+            val typing = WindowInsets.isImeVisible
+            val mapHeight by animateDpAsState(if (typing) 96.dp else 240.dp, label = "mapHeight")
+            Box(Modifier.fillMaxWidth().height(mapHeight)) {
                 PinMap(
                     start = state.start,
                     request = state.camera,
@@ -272,7 +283,7 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
                     onCenter = { state.center = it },
                     modifier = Modifier.fillMaxSize(),
                 )
-                Surface(
+                if (!typing) Surface(
                     Modifier.align(Alignment.TopCenter).padding(8.dp),
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
@@ -284,7 +295,7 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
-                SmallFloatingActionButton(
+                if (!typing) SmallFloatingActionButton(
                     onClick = {
                         if (MyLocation.isAllowed(context)) goToMyLocation() else locationPermission.launch(MyLocation.permissions)
                     },
@@ -362,8 +373,9 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
                 }
                 Spacer(Modifier.height(4.dp))
             }
-            HorizontalDivider()
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // The bottom bar comes back when the keyboard goes away (Done or the back gesture).
+            if (!typing) HorizontalDivider()
+            if (!typing) Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 CompletenessMeter(state.completeness)
                 PublishButton(state, onZoomIn = {
                     state.camera = CameraRequest(state.center.latitude, state.center.longitude, SaveZoom.TARGET_ZOOM)
@@ -417,17 +429,17 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
             title = { Text(stringResource(R.string.add_discard_title)) },
-            confirmButton = { TextButton(onClick = { confirmDiscard = false; onDone(null) }) { Text(stringResource(R.string.add_discard)) } },
+            confirmButton = { TextButton(onClick = { confirmDiscard = false; onDone(null, emptyList()) }) { Text(stringResource(R.string.add_discard)) } },
             dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(R.string.add_keep_editing)) } },
         )
     }
     state.published?.let { spot ->
         // The spot is uploaded: say it waits for a moderator, then back to the map (it shows there for me).
         AlertDialog(
-            onDismissRequest = { onDone(spot) },
+            onDismissRequest = { onDone(spot, state.publishedPhotos) },
             title = { Text(stringResource(R.string.add_waiting_title)) },
             text = { Text(stringResource(R.string.add_waiting_text)) },
-            confirmButton = { TextButton(onClick = { onDone(spot) }) { Text(stringResource(R.string.add_ok)) } },
+            confirmButton = { TextButton(onClick = { onDone(spot, state.publishedPhotos) }) { Text(stringResource(R.string.add_ok)) } },
         )
     }
 }

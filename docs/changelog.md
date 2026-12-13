@@ -7,6 +7,8 @@ Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 - Karta spotu: fotky, typ, popis, vyhazování, nejlepší doba, ABD a video party, Navigovat, Sdílet, Nahlásit.
 - Filtr: Skateparky, Pumptracky, Street spoty a jednotlivé typy, appka si ho pamatuje.
 - Přidat spot: fotky z galerie nebo foťáku, pin na mapě, typ, název, popis. Fotky se zkontrolují v telefonu, obličeje se rozmažou a poloha z fotek zmizí. Nový spot čeká na schválení moderátorem.
+- Můj nový spot je na mapě hned, s fotkami a štítkem Čeká na schválení, i po zavření appky. U vlastního spotu není Nahlásit.
+- Při psaní v přidání spotu se mapa zmenší, aby bylo vidět, co píšeš.
 - Angličtina a čeština.
 
 ## Web Spotru (2026-12-12, hned živě, bez nového buildu)

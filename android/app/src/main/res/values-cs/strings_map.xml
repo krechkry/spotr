@@ -50,4 +50,8 @@
     <string name="card_report_spam">Spam nebo nesmysl</string>
     <string name="card_report_other">Jiné</string>
     <string name="card_report_removed_by_owner">Odstranil autor spotu</string>
+    <string name="card_waiting">Čeká na schválení</string>
+    <string name="card_waiting_info">Moderátor nové spoty kontroluje, než je uvidí všichni. Do té doby ho vidíš jen ty.</string>
+    <string name="card_not_approved">Neschváleno</string>
+    <string name="card_not_approved_info">Moderátor tenhle spot neschválil. Ostatní ho nevidí.</string>
 </resources>

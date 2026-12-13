@@ -17,6 +17,8 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Pomocníci místo očíslovaných sessions**: přes Remote Control nejde z master session pouštět další sessions, proto mapu, filtr a přidání stavěli paralelní pomocníci v master session, každý ve vlastním worktree a vlastních souborech, master je spojil a vyzkoušel.
 - **Klíče:** žádné v repu. Výjimkou může být CloudKit API token (běžně je v klientech, omezený na veřejnou databázi), commit až po souhlasu Krystofa.
 
+- Můj čekající spot si Android drží v telefonu (spot a veřejné rozmazané fotky, bez polohy z fotek), protože veřejná databáze čekající spoty nevrací. Až přijde schválená veřejná verze, nahradí kopii. Jako iOS, kde je můj spot v telefonu vždycky.
+
 ## 2026-12-12 (web: náhled odkazu a krátký odkaz na veřejný spot)
 - **`og:url` pryč** ze `spot.html` i `crew.html`. Krystof na telefonu: v Messengeru ťuknutí na samotný odkaz spot otevře, ťuknutí na náhled pod ním otevře Spotr s hláškou, že odkaz je rozbitý. Náhled vedl na adresu z `og:url`, kde údaje o spotu chybí. Značku tam nevracet.
 - **Část za # náhled vzít nemusí** (pozvánky do crew, soukromé spoty, starší odkazy). Ověřit to jde jen na telefonu, proto stránka u neúplného odkazu radí ťuknout na samotný odkaz, ne na náhled.

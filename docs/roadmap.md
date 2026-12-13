@@ -45,7 +45,7 @@ Otevřené otázky:
 - [x] Mapa: MapLibre s podkladem OpenFreeMap (OSM), bez klíče a zdarma (2026-12-13).
 - [ ] `assetlinks.json` se SHA otiskem podpisového klíče ve `web/.well-known/`: zveřejnit až po souhlasu Krystofa.
 - [x] Vlastní emulátor `spotr-36` (2026-12-13).
-- [ ] Drobnosti z testu v emulátoru: u mého čekajícího spotu na kartě štítek Čeká na schválení a moje fotky, při psaní se mapa v přidání nezmenší (formulář je pak malý), u mého spotu skrýt Nahlásit.
+- [x] Drobnosti z testu v emulátoru (2026-12-13): můj čekající spot má na kartě štítek Čeká na schválení a moje fotky a vydrží i restart appky (kopie v telefonu `data/MySpots.kt`), u mého spotu není Nahlásit, při psaní se mapa v přidání zmenší a spodní lišta schová. Ověřeno v emulátoru `spotr-36`.
 
 ## Otevřené: Vídeň (2026-12-06)
 - Oprava příčiny je v buildu 33 (nahraný do TestFlightu 2026-12-07 kolem 08:11, přes API klíč, z 836ff3b, odeslaný do Spotr Beta k beta review). Co testovat v [app-store.md](app-store.md#co-testovat-build-33). Schéma beze změny.

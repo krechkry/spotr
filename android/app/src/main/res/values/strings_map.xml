@@ -52,4 +52,8 @@
     <string name="card_report_spam">Spam or fake</string>
     <string name="card_report_other">Other</string>
     <string name="card_report_removed_by_owner">Removed by the spot\'s author</string>
+    <string name="card_waiting">Waiting for approval</string>
+    <string name="card_waiting_info">A moderator checks new spots before everyone sees them. Until then only you can see it.</string>
+    <string name="card_not_approved">Not approved</string>
+    <string name="card_not_approved_info">A moderator didn\'t approve this spot. Others can\'t see it.</string>
 </resources>
