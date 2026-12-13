@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mapa -->
+    <string name="map_my_location">Moje poloha</string>
+    <string name="map_location_off">Poloha je vypnutá. Povol ji Spotru, ať vidíš, kde jsi.</string>
+
+    <!-- Karta spotu -->
+    <string name="card_no_photo">Zatím bez fotky</string>
+    <string name="card_photo_counter">%1$d / %2$d</string>
+    <string name="card_bust">Vyhazování</string>
+    <string name="card_best_time">Nejlepší doba</string>
+    <string name="card_unknown">Nevíme</string>
+    <string name="card_added_by">Přidal</string>
+    <string name="card_anonymous">Anonymně</string>
+    <string name="card_directions">Navigovat</string>
+    <string name="card_share">Sdílet</string>
+    <string name="card_report">Nahlásit</string>
+    <string name="card_street_knowledge">Street knowledge</string>
+    <string name="card_street_knowledge_info">Triky, které se tu už odjely (ABD), a video party natočené na tomhle spotu.</string>
+    <string name="card_video_part">Part</string>
+    <string name="card_video_from">od %1$s</string>
+    <string name="card_knowledge_added_by">přidal %1$s</string>
+    <string name="card_open_video">Otevřít video</string>
+
+    <!-- Nejlepší doba -->
+    <string name="card_best_morning">Ráno</string>
+    <string name="card_best_daytime">Přes den</string>
+    <string name="card_best_evening">Večer</string>
+    <string name="card_best_night">V noci</string>
+    <string name="card_best_weekend">Víkend</string>
+    <string name="card_best_weekdays">Pracovní dny</string>
+    <string name="card_best_after_hours">Po zavíračce</string>
+    <string name="card_best_dry">Za sucha</string>
+
+    <!-- Nahlášení -->
+    <string name="card_report_title">Nahlásit</string>
+    <string name="card_report_why">Proč</string>
+    <string name="card_report_note_hint">Co je špatně? Pár slov</string>
+    <string name="card_report_footer">Po 3 nahlášeních od různých jezdců se skryje všem a rozhodne moderátor. Samo se nic nesmaže. Nahlášení kontrolujeme do 24 hodin.</string>
+    <string name="card_report_send">Odeslat</string>
+    <string name="card_report_cancel">Zrušit</string>
+    <string name="card_report_thanks">Díky. Nahlášeno.</string>
+    <string name="card_report_failed">Nahlášení se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu.</string>
+    <string name="card_report_not_a_spot">Není to spot</string>
+    <string name="card_report_wrong_location">Špatná poloha</string>
+    <string name="card_report_duplicate">Duplicitní spot</string>
+    <string name="card_report_private_property">Soukromý pozemek</string>
+    <string name="card_report_dangerous">Nebezpečné</string>
+    <string name="card_report_inappropriate">Nevhodný obsah</string>
+    <string name="card_report_spam">Spam nebo nesmysl</string>
+    <string name="card_report_other">Jiné</string>
+    <string name="card_report_removed_by_owner">Odstranil autor spotu</string>
+</resources>
