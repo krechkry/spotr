@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter_title">Filter</string>
+    <string name="filter_clear">Clear filter</string>
+    <string name="filter_done">Done</string>
+    <string name="filter_spots">Spots</string>
+    <string name="filter_footer">Grey ticks = everything is shown. Tap a category or a type to show only the ones you pick (blue). A spot shows up when it has any of them.</string>
+    <string name="filter_check_all">All, nothing selected</string>
+    <string name="filter_check_off">Not shown</string>
+    <string name="filter_check_partial">Some selected</string>
+    <string name="filter_check_selected">Selected</string>
+    <string name="filter_button_on">Filter, %d on</string>
+    <string name="filter_showing">Showing %1$d of %2$d</string>
+    <plurals name="filter_choices">
+        <item quantity="one">%d type</item>
+        <item quantity="other">%d types</item>
+    </plurals>
+</resources>
