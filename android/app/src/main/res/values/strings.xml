@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Spotr</string>
+    <string name="filter">Filter</string>
+    <string name="add_spot">Add spot</string>
+    <string name="zoom_in_for_spots">Zoom in to see spots</string>
+
+    <string name="group_skateparks">Skateparks</string>
+    <string name="group_pumptracks">Pumptracks</string>
+    <string name="group_pumptrack">Pumptrack</string>
+    <string name="group_street">Street spots</string>
+    <string name="group_street_spot">Street spot</string>
+
+    <string name="type_rail_flat">Rail</string>
+    <string name="type_rail_down">Up / down rail</string>
+    <string name="type_short_rail_down">Handrail</string>
+    <string name="type_box_flat">Ledge</string>
+    <string name="type_box_down">Up / down ledge</string>
+    <string name="type_short_box_down">Hubba</string>
+    <string name="type_manual_pad">Manual pad</string>
+    <string name="type_short_manual_pad">Manual</string>
+    <string name="type_stairs">Stairs</string>
+    <string name="type_gap">Gap</string>
+    <string name="type_drop">Drop</string>
+    <string name="type_quarter">Transition</string>
+    <string name="type_bank">Bank</string>
+    <string name="type_wallride">Wallride</string>
+    <string name="type_curved_wallride">Curved wallride</string>
+    <string name="type_short_curved_wallride">Curved wall</string>
+    <string name="type_other">Random jib</string>
+    <string name="type_skatepark">Skatepark</string>
+    <string name="type_pumptrack_asphalt">Asphalt pumptrack</string>
+    <string name="type_short_pumptrack_asphalt">Asphalt</string>
+    <string name="type_pumptrack_dirt">Dirt pumptrack</string>
+    <string name="type_short_pumptrack_dirt">Dirt</string>
+    <string name="type_bikepark">Bikepark</string>
+
+    <string name="bust_unknown">Unknown</string>
+    <string name="bust_chill">Chill, no bust</string>
+    <string name="bust_sometimes">Sometimes get kicked out</string>
+    <string name="bust_instant">Instant bust</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="filter">Filtr</string>
+    <string name="add_spot">Přidat spot</string>
+    <string name="zoom_in_for_spots">Přibliž mapu, ať vidíš spoty</string>
+    <string name="group_skateparks">Skateparky</string>
+    <string name="group_pumptracks">Pumptracky</string>
+    <string name="group_pumptrack">Pumptrack</string>
+    <string name="group_street">Street spoty</string>
+    <string name="group_street_spot">Street spot</string>
+    <string name="type_rail_flat">Rail</string>
+    <string name="type_rail_down">Uprail / downrail</string>
+    <string name="type_short_rail_down">Downrail</string>
+    <string name="type_box_flat">Bedna</string>
+    <string name="type_box_down">Upledge / downledge</string>
+    <string name="type_short_box_down">Downledge</string>
+    <string name="type_manual_pad">Manual pad</string>
+    <string name="type_short_manual_pad">Manual</string>
+    <string name="type_stairs">Schody</string>
+    <string name="type_gap">Gap</string>
+    <string name="type_drop">Drop</string>
+    <string name="type_quarter">Transition</string>
+    <string name="type_bank">Bank</string>
+    <string name="type_wallride">Wallride</string>
+    <string name="type_curved_wallride">Curved wallride</string>
+    <string name="type_short_curved_wallride">Curved wall</string>
+    <string name="type_other">Random jib</string>
+    <string name="type_skatepark">Skatepark</string>
+    <string name="type_pumptrack_asphalt">Asfaltový pumptrack</string>
+    <string name="type_short_pumptrack_asphalt">Asfalt</string>
+    <string name="type_pumptrack_dirt">Hliněný pumptrack</string>
+    <string name="type_short_pumptrack_dirt">Hlína</string>
+    <string name="type_bikepark">Bikepark</string>
+    <string name="bust_unknown">Nevíme</string>
+    <string name="bust_chill">V pohodě, nevyhazují</string>
+    <string name="bust_sometimes">Občas vyhazují</string>
+    <string name="bust_instant">Vyhazují hned</string>
+</resources>
