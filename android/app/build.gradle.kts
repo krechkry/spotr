@@ -27,9 +27,24 @@ android {
         buildConfigField("String", "CK_ENVIRONMENT", "\"$environment\"")
     }
 
+    // Upload key for Google Play: outside the repo in ~/.spotr/keystore.properties (storeFile, storePassword,
+    // keyAlias, keyPassword). Without it release builds stay unsigned (debug builds are always signed).
+    val keyProps = Properties().apply {
+        File(System.getProperty("user.home"), ".spotr/keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+    }
+    if (keyProps.getProperty("storeFile") != null) {
+        signingConfigs.create("upload") {
+            storeFile = File(keyProps.getProperty("storeFile"))
+            storePassword = keyProps.getProperty("storePassword")
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }
     compileOptions {
