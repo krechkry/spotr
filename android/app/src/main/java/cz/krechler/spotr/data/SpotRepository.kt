@@ -1,5 +1,8 @@
 package cz.krechler.spotr.data
 
+import cz.krechler.spotr.BuildConfig
+import cz.krechler.spotr.data.cloudkit.CloudKitClient
+import cz.krechler.spotr.data.cloudkit.CloudKitRepository
 import cz.krechler.spotr.model.PublicKnowledge
 import cz.krechler.spotr.model.PublicPhoto
 import cz.krechler.spotr.model.PublicSpot
@@ -18,6 +21,13 @@ interface SpotRepository {
 }
 
 object Repositories {
-    /** The repository the app uses. Swapped for the CloudKit one when the token exists. */
-    var spots: SpotRepository = DemoRepository
+    /**
+     * The repository the app uses: CloudKit when the build has an API token (`cloudkit.apiToken` in
+     * `android/local.properties` or `SPOTR_CK_API_TOKEN`, never in git), else the made-up demo spots.
+     */
+    var spots: SpotRepository = BuildConfig.CK_API_TOKEN.takeIf { it.isNotBlank() }
+        ?.let { CloudKitRepository(CloudKitClient(it, BuildConfig.CK_ENVIRONMENT)) }
+        ?: DemoRepository
+
+    val isDemo: Boolean get() = spots === DemoRepository
 }

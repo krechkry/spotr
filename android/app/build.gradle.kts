@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -15,6 +17,14 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+
+        // CloudKit API token for the public database (reading). From local.properties or the environment,
+        // never in git. Without it the app shows the made-up demo spots.
+        val local = Properties().apply { rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
+        val token = local.getProperty("cloudkit.apiToken") ?: System.getenv("SPOTR_CK_API_TOKEN") ?: ""
+        val environment = local.getProperty("cloudkit.environment") ?: "production"
+        buildConfigField("String", "CK_API_TOKEN", "\"$token\"")
+        buildConfigField("String", "CK_ENVIRONMENT", "\"$environment\"")
     }
 
     buildTypes {
