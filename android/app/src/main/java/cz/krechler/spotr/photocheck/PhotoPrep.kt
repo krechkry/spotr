@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import android.util.Log
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -90,6 +91,8 @@ data class PhotoMeta(
 
 /** Reading, checking (ML Kit) and preparing the public versions of picked photos. All on the phone. */
 object PhotoPrep {
+    private const val TAG = "SpotrPhoto"
+
     /** ACCESS_MEDIA_LOCATION is needed for the GPS of photos (Android 10+ hides it otherwise). */
     fun hasMediaLocation(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
@@ -109,7 +112,8 @@ object PhotoPrep {
     fun readMeta(context: Context, uri: Uri): PhotoMeta? {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        // decodeStream returns null when only reading the size, so the stream itself says whether the photo opened.
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds); Unit } ?: return null
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val exif = runCatching {
             resolver.openInputStream(originalUri(context, uri))?.use { ExifInterface(it) }
@@ -208,8 +212,11 @@ object PhotoPrep {
      * public JPEGs (full 1200 px, thumb 300 px) without metadata. Null when it is not a readable image.
      */
     suspend fun prepare(context: Context, uri: Uri): PreparedPhoto? = withContext(Dispatchers.Default) {
-        val meta = runCatching { readMeta(context, uri) }.getOrNull() ?: return@withContext null
-        val upright = runCatching { loadUpright(context, uri, meta, PublicPhotoSpec.FULL_SIZE) }.getOrNull()
+        val meta = runCatching { readMeta(context, uri) }
+            .onFailure { Log.w(TAG, "reading the photo failed", it) }.getOrNull()
+            ?: return@withContext null.also { Log.w(TAG, "no photo data: $uri") }
+        val upright = runCatching { loadUpright(context, uri, meta, PublicPhotoSpec.FULL_SIZE) }
+            .onFailure { Log.w(TAG, "decoding the photo failed", it) }.getOrNull()
             ?: return@withContext null
         val origin = meta.origin
         val analysis = analyze(upright)

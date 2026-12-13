@@ -109,7 +109,6 @@ private class AddSpotState(startLat: Double, startLon: Double, private val scope
     var camera by mutableStateOf<CameraRequest?>(null)
     var pinSource by mutableStateOf(PinSource.START)
     var keptUnsure by mutableStateOf(setOf<String>())
-    var askedMediaLocation by mutableStateOf(false)
     var publishing by mutableStateOf(false)
     var uploadFailed by mutableStateOf(false)
     var published by mutableStateOf<PublicSpot?>(null)
@@ -205,18 +204,9 @@ fun AddSpotScreen(startLat: Double, startLon: Double, onDone: (PublicSpot?) -> U
     var locating by remember { mutableStateOf(false) }
     var cameraUri by remember { mutableStateOf<Uri?>(null) }
 
-    val mediaLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) state.reloadLocations(context)
-    }
-    val onNoLocation: () -> Unit = {
-        // Android 10+ hides the GPS of photos without "media location": ask once, only when a photo has none.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && !PhotoPrep.hasMediaLocation(context) && !state.askedMediaLocation) {
-            state.askedMediaLocation = true
-            mediaLocation.launch(Manifest.permission.ACCESS_MEDIA_LOCATION)
-        } else {
-            showNoLocation = true
-        }
-    }
+    // No GPS in the photos (the Android photo picker hides it): a short hint, the pin starts at the map center.
+    // Not asking for access to all photos just for the location (decision 2026-12-13).
+    val onNoLocation: () -> Unit = { showNoLocation = true }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(MAX_PHOTOS)) { uris ->
         state.addPhotos(context, uris, onNoLocation)
     }
