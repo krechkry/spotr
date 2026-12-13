@@ -15,8 +15,8 @@ var SpotrData = (function () {
   var PRECISION = 4;
   // Appka bere nejvys 16 dlazdic (asi 100 x 80 km). Web az 48 (cela Praha a okoli, vetsi mesto i z dalky),
   // stahuje je ale po 16 v jednom dotazu, stejne jako appka.
-  var MAX_TILES = 48;
-  var TILES_PER_QUERY = 16;
+  var MAX_TILES = 1200;      // asi cela CR na sirokem displeji
+  var TILES_PER_QUERY = 200; // CloudKit bere v IN nejvys 250 hodnot
   var ALPHABET = "0123456789bcdefghjkmnpqrstuvwxyz";
 
   function cellSize() {
@@ -265,6 +265,7 @@ var SpotrData = (function () {
   var reports = {};       // cil (spot nebo fotka) -> { nahlasovatel: kdy }
   var moderation = null;  // cil -> { action, date }
   var moderationFetched = 0;
+  var inFlight = {};      // dlazdice -> stahovani, ktere prave bezi
 
   function fetchModeration() {
     if (moderation && Date.now() - moderationFetched < TILE_MAX_AGE) return Promise.resolve();
@@ -287,13 +288,32 @@ var SpotrData = (function () {
   function load(tileList) {
     var now = Date.now();
     var missing = tileList.filter(function (t) { return !tileFetched[t] || now - tileFetched[t] > TILE_MAX_AGE; });
-    if (!missing.length) return Promise.resolve(false);
-    if (demo) return demoLoad(missing);
-    var chunks = [];
-    for (var i = 0; i < missing.length; i += TILES_PER_QUERY) chunks.push(missing.slice(i, i + TILES_PER_QUERY));
-    return fetchModeration().then(function () {
-      return Promise.all(chunks.map(loadChunk));
-    }).then(function () { return true; });
+    // Dlazdice, ktere se uz stahuji (treba z predchoziho posunu mapy), se nestahuji znovu.
+    var waiting = [];
+    missing = missing.filter(function (t) {
+      if (inFlight[t]) { if (waiting.indexOf(inFlight[t]) < 0) waiting.push(inFlight[t]); return false; }
+      return true;
+    });
+    if (!missing.length && !waiting.length) return Promise.resolve(false);
+    var fresh = Promise.resolve();
+    if (missing.length) {
+      if (demo) {
+        fresh = demoLoad(missing);
+      } else {
+        var chunks = [];
+        for (var i = 0; i < missing.length; i += TILES_PER_QUERY) chunks.push(missing.slice(i, i + TILES_PER_QUERY));
+        fresh = fetchModeration().then(function () { return Promise.all(chunks.map(loadChunk)); });
+      }
+      var mine = fresh;
+      missing.forEach(function (t) { inFlight[t] = mine; });
+      fresh = fresh.then(function () {
+        missing.forEach(function (t) { if (inFlight[t] === mine) delete inFlight[t]; });
+      }, function (error) {
+        missing.forEach(function (t) { if (inFlight[t] === mine) delete inFlight[t]; });
+        throw error;
+      });
+    }
+    return Promise.all([fresh].concat(waiting)).then(function () { return true; });
   }
 
   function loadChunk(chunk) {

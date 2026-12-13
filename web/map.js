@@ -596,6 +596,14 @@
   });
   map.touchZoomRotate.disableRotation();
   window.spotrMap = map; // jen kvuli ladeni v konzoli
+  // Spoty se zacnou stahovat hned, ne az po dokresleni podkladu (na pomalem telefonu to trva).
+  if (hasData) {
+    (function () {
+      var b = map.getBounds();
+      var first = D.tiles(b.getSouth(), b.getNorth(), b.getWest(), b.getEast());
+      if (first) D.load(first).catch(function () { /* loadVisible to zkusi znovu */ });
+    })();
+  }
   // Atribuce OpenFreeMap, OpenMapTiles a OpenStreetMap prijde sama ze stylu mapy.
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
