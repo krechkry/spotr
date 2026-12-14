@@ -225,6 +225,88 @@ button { font: inherit; color: inherit; }
 .maplibregl-ctrl-group { border-radius: 12px !important; box-shadow: var(--shadow) !important; }
 .maplibregl-ctrl-group button { width: 40px; height: 40px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+/* Zdroje mapy (u satelitu dlouhe) se zalomi vlevo od tlacitka na appku, nikdy pod nim. */
+@media (min-width: 720px) {
+  .maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(50% - 175px); }
+  .panel-open .maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib.maplibregl-compact-show { max-width: calc(50% + 21px - 175px); }
+}
+
+/* Kompas jen kdyz je mapa otocena nebo sklopena (tuk vrati sever a plochou mapu). */
+.map-flat .maplibregl-ctrl-compass { display: none; }
+.map-tilting .maplibregl-canvas-container { cursor: move; }
+
+/* --- Podklad mapy: tlacitko nad zoomem a nabidka vedle nej (map-base.js) --- */
+
+.base-ctrl { position: relative; overflow: visible !important; }
+.base-ctrl .base-button { display: grid; place-items: center; color: var(--ink); border-radius: 12px; }
+.base-menu {
+  position: absolute;
+  right: calc(100% + 10px);
+  bottom: 0;
+  width: 240px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  z-index: 6;
+}
+.base-menu[hidden] { display: none; }
+.maplibregl-ctrl-group .base-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.maplibregl-ctrl-group .base-item + .base-item { border-top: 0; }
+.maplibregl-ctrl-group .base-item:hover { background: var(--soft); }
+.maplibregl-ctrl-group .base-item.selected { background: #E6F0FC; color: var(--blue-dark); }
+.base-swatch {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.base-item.selected .base-swatch { border-color: var(--blue); }
+.base-standard .base-swatch { background: linear-gradient(135deg, #F3EFE6 0 45%, #FFFFFF 45% 55%, #CFE5C0 55%); }
+.base-satellite .base-swatch { background: linear-gradient(135deg, #4B5D3A 0 40%, #8A8468 40% 52%, #2F4A2A 52%); }
+.base-elevation .base-swatch { background: linear-gradient(135deg, rgb(30,95,235), rgb(55,170,60) 45%, rgb(245,228,50) 65%, rgb(200,22,22)); }
+.base-hint { margin: 6px 8px 4px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+
+/* Satelit: jmena ulic a mist citelna na fotce. */
+[data-base="satellite"] .maplibregl-ctrl-attrib { background: rgba(255, 255, 255, 0.85); }
+
+/* --- Legenda vysek vlevo dole (jako ElevationLegend v appce) --- */
+
+.elev-legend {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 34px);
+  width: 170px;
+  padding: 8px 10px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 10px rgba(8, 24, 60, 0.15);
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 700;
+}
+.elev-legend[hidden] { display: none; }
+.elev-bar { height: 8px; border-radius: 4px; }
+.elev-values { display: flex; justify-content: space-between; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.elev-legend.loading .elev-values { opacity: 0.3; }
+.elev-credit { display: block; margin-top: 3px; font-size: 9px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.elev-credit:hover { text-decoration: underline; }
 
 /* --- Shluky --- */
 
@@ -271,6 +353,7 @@ button { font: inherit; color: inherit; }
     border-radius: 22px;
   }
   .panel-open .get-app { left: calc(50% + 196px); }
+  .panel-open .elev-legend { left: 404px; }
 }
 
 @media (max-width: 719px) {
@@ -287,7 +370,9 @@ button { font: inherit; color: inherit; }
   .panel-open .get-app,
   .panel-open .get-app-play,
   .panel-open .maplibregl-ctrl-bottom-right,
-  .panel-open .maplibregl-ctrl-bottom-left { display: none; }
+  .panel-open .maplibregl-ctrl-bottom-left,
+  .panel-open .elev-legend { display: none; }
+  .elev-legend { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px); }
 }
 
 .panel-body {

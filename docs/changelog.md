@@ -2,6 +2,12 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Web Spotru: satelit, výšky a 3D (2026-12-14)
+- Přepínač podkladu vpravo dole nad plus a mínus: Mapa, Satelit a Výšky, jako v appce. Prohlížeč si volbu pamatuje.
+- Satelit se jmény ulic a míst. V Česku a Rakousku ostré letecké snímky, jinde ve světě méně ostré snímky ze satelitu Sentinel-2.
+- Výšky: barevná výšková mapa od nejnižšího (modrá) po nejvyšší místo ve výřezu (červená), vlevo dole legenda s metry.
+- 3D pro Mapu i Satelit: na počítači drž kolečko myši (nebo pravé tlačítko) a táhni, do stran mapa otáčí, nahoru a dolů sklápí. Na mobilu dvěma prsty. Ve 3D jsou vidět kopce a u Mapy i budovy. Kompas vrátí mapu na sever a naplocho, skoro plochá mapa se po puštění sama dosklopí.
+
 ## Web Spotru: mapa spotů, hledání (2026-12-13)
 - Hledání vlevo nahoře: spoty podle jména a místa (adresy, ulice, města, parky, bez obchodů a firem). Napřed místa poblíž mapy.
 - Hledání a Filtr jsou vlevo nahoře nad oknem filtru a kartou spotu.

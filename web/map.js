@@ -86,7 +86,15 @@
       photo: "Fotka spotu",
       prevPhoto: "Předchozí fotka",
       nextPhoto: "Další fotka",
-      untitled: "Spot bez názvu"
+      untitled: "Spot bez názvu",
+      baseButton: "Podklad mapy",
+      base_standard: "Mapa",
+      base_satellite: "Satelit",
+      base_elevation: "Výšky",
+      hint3dMouse: "3D: drž kolečko myši (nebo pravé tlačítko) a táhni. Kompas vrátí mapu naplocho.",
+      hint3dTouch: "3D: táhni dvěma prsty nahoru, otáčej dvěma prsty. Kompas vrátí mapu naplocho.",
+      elevationFlat: "Výšky jsou jen na ploché mapě, 3D jde u Mapy a Satelitu.",
+      elevationFailed: "Výšky se nepodařilo načíst"
     },
     en: {
       title: "Spot map · Spotr",
@@ -145,7 +153,15 @@
       photo: "Spot photo",
       prevPhoto: "Previous photo",
       nextPhoto: "Next photo",
-      untitled: "Untitled spot"
+      untitled: "Untitled spot",
+      baseButton: "Map type",
+      base_standard: "Map",
+      base_satellite: "Satellite",
+      base_elevation: "Elevation",
+      hint3dMouse: "3D: hold the mouse wheel (or right button) and drag. The compass makes the map flat again.",
+      hint3dTouch: "3D: drag up with two fingers, twist with two fingers to rotate. The compass makes the map flat again.",
+      elevationFlat: "Elevation works on the flat map only, 3D is for Map and Satellite.",
+      elevationFailed: "Could not load elevation"
     }
   };
 
@@ -688,11 +704,20 @@
     maxZoom: 19,
     hash: true,
     attributionControl: false,
-    dragRotate: false,
-    pitchWithRotate: false,
-    touchPitch: false
+    maxPitch: 70,
+    locale: lang === "cs" ? {
+      "NavigationControl.ZoomIn": "Přiblížit",
+      "NavigationControl.ZoomOut": "Oddálit",
+      "NavigationControl.ResetBearing": "Na sever a naplocho",
+      "GeolocateControl.FindMyLocation": "Moje poloha",
+      "GeolocateControl.LocationNotAvailable": "Poloha není k dispozici",
+      "AttributionControl.ToggleAttribution": "Zdroje mapy"
+    } : {
+      "NavigationControl.ResetBearing": "North up and flat"
+    }
   });
-  map.touchZoomRotate.disableRotation();
+  // Podklad mapy (Mapa, Satelit, Vysky) a 3D: map-base.js.
+  var mapBase = window.SpotrBase ? window.SpotrBase.install(map, T) : null;
   window.spotrMap = map; // jen kvuli ladeni v konzoli
   // Spoty se zacnou stahovat hned, ne az po dokresleni podkladu (na pomalem telefonu to trva).
   if (hasData) {
@@ -704,12 +729,13 @@
   }
   // Atribuce OpenFreeMap, OpenMapTiles a OpenStreetMap prijde sama ze stylu mapy.
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
-  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  map.addControl(new maplibregl.NavigationControl({ showCompass: true, visualizePitch: true }), "bottom-right");
   map.addControl(new maplibregl.GeolocateControl({
     positionOptions: { enableHighAccuracy: false },
     trackUserLocation: false,
     showAccuracyCircle: false
   }), "bottom-right");
+  if (mapBase) map.addControl(mapBase.control, "bottom-right");
 
   function loadIcons() {
     return Promise.all(D.TYPES.map(function (type) {

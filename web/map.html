@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Jen vlastni soubory, mapa z OpenFreeMap, hledani mist z Photonu (OpenStreetMap), spoty z verejne databaze iCloudu, fotky z uloziste iCloudu. Zadna analytika. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://*.icloud-content.com; connect-src 'self' https://tiles.openfreemap.org https://api.apple-cloudkit.com https://photon.komoot.io https://*.icloud-content.com; base-uri 'none'; form-action 'none'">
+<!-- Jen vlastni soubory, mapa z OpenFreeMap, satelit z CUZK, basemap.at a EOX, vysky z AWS (Terrain Tiles), hledani mist z Photonu (OpenStreetMap), spoty z verejne databaze iCloudu, fotky z uloziste iCloudu. Zadna analytika. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at https://mapsneu.wien.gv.at https://ags.cuzk.gov.cz https://s3.amazonaws.com/elevation-tiles-prod/ https://*.icloud-content.com; connect-src 'self' https://tiles.openfreemap.org https://tiles.maps.eox.at https://mapsneu.wien.gv.at https://ags.cuzk.gov.cz https://s3.amazonaws.com/elevation-tiles-prod/ https://api.apple-cloudkit.com https://photon.komoot.io https://*.icloud-content.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#2F7DE1">
 <title>Mapa spotů · Spotr</title>
@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="vendor/maplibre-gl-5.24.1/maplibre-gl.css">
-<link rel="stylesheet" href="map.css?v=3">
+<link rel="stylesheet" href="map.css?v=4">
 </head>
 <body>
 <div id="map" aria-label="Mapa spotů"></div>
@@ -54,6 +54,7 @@
 <script src="vendor/maplibre-gl-5.24.1/maplibre-gl.js"></script>
 <script src="map-config.js?v=2"></script>
 <script src="map-data.js?v=3"></script>
-<script src="map.js?v=5"></script>
+<script src="map-base.js?v=1"></script>
+<script src="map.js?v=6"></script>
 </body>
 </html>

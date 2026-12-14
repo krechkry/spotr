@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-14 (Web: satelit, výšky a 3D, Krystof z inboxu)
+- **Satelit jen z volných dat bez klíče:** Česko ortofoto ČÚZK (`ORTOFOTO_WM`, otevřená data CC BY 4.0), Rakousko basemap.at (orthofoto 30 cm, CC BY 4.0), zbytek světa EOxCloudless 2024 od EOX (Sentinel-2, asi 10 m na pixel, CC BY-NC-SA 4.0, zdarma pro nekomerční použití, služby jde volat přímo). 99 % veřejných spotů je v Česku a Rakousku (ověřeno na produkci). Esri World Imagery bez účtu podmínky nepovolují, MapTiler, Mapbox a Google chtějí účet a klíč (nic s klíčem do veřejného repa bez Krystofa). Ostřejší snímky mimo ČR a AT by šly s klíčem, až o to Krystof požádá.
+- **basemap.at vrací mimo Rakousko bílé dlaždice:** web je pozná (malý soubor, celé bílé) a nahradí průhlednou, aby byl vidět Sentinel-2 (vlastní protokol `spotr-at://` v `web/map-base.js`). ČÚZK mimo Česko vrací 404, chyby dlaždic satelitu a výšek se nevypisují.
+- **Satelit se jmény:** schovají se plochy, čáry a budovy mapy, jména ulic, míst a zastávek zůstanou (jako Satelit v appce).
+- **Výšky jako appka:** Terrain Tiles (Mapzen, AWS Open Data, bez klíče), stejná barevná škála, průhlednost 0,5, rozsah z výřezu (vynechá 0,5 % krajních vzorků, nejméně 12 m) a přebarvení jen při výrazné změně (o 8 % mimo rozsah nebo poloviční rozsah), jako `ElevationRange` v appce. Kreslí MapLibre vrstva `color-relief`, rozsah web počítá z dlaždic 64 x 64 vzorků. Výšky jen naplocho (jako appka).
+- **3D:** kolečko myši + tažení (Krystof), navíc pravé tlačítko nebo Ctrl + tažení (standard MapLibre, pro trackpad) a dva prsty na mobilu. Nejvíc 70°. Terén z Terrain Tiles se zapne jen ve sklopené mapě (naplocho není vidět a stál by data), převýšení 1,2. Pod 12° se mapa po puštění dosklopí naplocho (jako `MapCameraState.snapsToFlat`). Kompas se ukáže jen u otočené nebo sklopené mapy.
+- **Zdroje (atribuce) vlevo dole se na počítači zalomí vedle tlačítka na appku**, aby je nikdy nezakrylo (licence chtějí, aby byly vidět).
+
 ## 2026-12-13 (Web: hledání a ovládání vlevo, Krystof z inboxu)
 - **Web má typy jako appka 1.1:** Skate/bikepark je jeden typ (id `skatepark`), starý `bikepark` z veřejné databáze se čte jako on, ve filtru Skate/bikeparky a Pumptracky (asfalt, hlína).
 - **Hledání míst přes Photon (photon.komoot.io), ne Nominatim.** Photon je volný vyhledávač nad daty OpenStreetMap, bez klíče a účtu, a je dělaný na hledání při psaní (Nominatim to zakazuje). Posílá se jen hledaný text a střed mapy (na dvě desetinná místa), nic o jezdci. Obchody, služby, řemesla a kanceláře pryč (jako lupa v appce). Photon blízkost skoro nebere v úvahu, proto web řadí sám: napřed místa do 30 km od středu mapy a města, kraje a země, pak zbytek. Hledá se až od 3 písmen, 0,3 s po dopsání.
