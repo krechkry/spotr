@@ -9,6 +9,7 @@ Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 - **Výšky jako appka:** Terrain Tiles (Mapzen, AWS Open Data, bez klíče), stejná barevná škála, průhlednost 0,5, rozsah z výřezu (vynechá 0,5 % krajních vzorků, nejméně 12 m) a přebarvení jen při výrazné změně (o 8 % mimo rozsah nebo poloviční rozsah), jako `ElevationRange` v appce. Kreslí MapLibre vrstva `color-relief`, rozsah web počítá z dlaždic 64 x 64 vzorků. Výšky jen naplocho (jako appka).
 - **3D:** kolečko myši + tažení (Krystof), navíc pravé tlačítko nebo Ctrl + tažení (standard MapLibre, pro trackpad) a dva prsty na mobilu. Nejvíc 70°. Terén z Terrain Tiles se zapne jen ve sklopené mapě (naplocho není vidět a stál by data), převýšení 1,2. Pod 12° se mapa po puštění dosklopí naplocho (jako `MapCameraState.snapsToFlat`). Kompas se ukáže jen u otočené nebo sklopené mapy.
 - **Zdroje (atribuce) vlevo dole se na počítači zalomí vedle tlačítka na appku**, aby je nikdy nezakrylo (licence chtějí, aby byly vidět).
+- 2026-12-15: Krystof dal jo, sloučeno do `main` a živě. Nasazení na GitHub Pages dvakrát spadlo s hláškou "No artifacts named github-pages" (balíček se nahrál, GitHub ho chvíli neviděl). Pomohlo počkat pár minut a spustit "Web na GitHub Pages" znovu ručně (`gh workflow run pages.yml --ref main`), workflow jsem neměnil.
 
 ## 2026-12-13 (Web: hledání a ovládání vlevo, Krystof z inboxu)
 - **Web má typy jako appka 1.1:** Skate/bikepark je jeden typ (id `skatepark`), starý `bikepark` z veřejné databáze se čte jako on, ve filtru Skate/bikeparky a Pumptracky (asfalt, hlína).
