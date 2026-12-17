@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-17 (verze 1.2: mazání fotek v Upravit, tester buildu 44)
+- **Tester: v Upravit nejdou smazat ani vlastní fotky.** V simulátoru (iOS 27.2) jsme chybu nezopakovali: UI test skutečným ťuknutím smaže fotku křížkem, Uložit, znovu otevřená úprava i nové spuštění appky ji už nemají, i u zveřejněného spotu, i ťuknutím kousek vedle křížku a delším dotykem. Podezření, že ťuknutí na křížek spolkne podržení pro pořadí (`HoldToDrag`), se nepotvrdilo.
+- **Skutečná chyba nalezená v kódu: iCloud vracel smazanou fotku.** Když z iCloudu přišla starší verze spotu dřív, než moje smazání odešlo (třeba po návratu do appky se napřed stahuje, pak posílá), nebo při konfliktu, `SpotFields.mergedPhotos` spojil fotky ze serveru s mými a smazanou fotku vrátil (soubor už smazaný, takže na kartě prázdné místo, nebo se stáhla znovu). Nejpravděpodobnější příčina u testera (TestFlight = vždy s iCloudem, typicky přidá fotku a hned ji zkusí smazat), na telefonu neověřeno.
+- **Oprava bez změny schématu:** telefon si pamatuje id fotek smazaných v Upravit (`DeletedPhotos`, UserDefaults, posledních 2000). Ty se při spojení ani ze stažené verze spotu nevrátí a jejich soubor se znovu nestáhne. Id fotky je náhodné a znovu se nepoužije, takže to nic jiného nezablokuje. Deník (`SyncLedger`) drží otisk verze ze serveru, takže spot se pak sám pošle znovu bez smazané fotky.
+- **Křížek je teď mimo podržení:** kreslí ho `ReorderableRow` nad gestem pro pořadí, ne uvnitř dlaždice s gestem, takže se na žádném iOS nemůžou přetahovat. Plocha na ťuknutí 34 bodů (dřív 22). 44 bodů ne: UI test ukázal, že SwiftUI bere ťuknutí i kousek vedle tlačítka a podržení uprostřed fotky by pak chytil křížek místo pořadí.
+- **Zveřejněná fotka:** smazání v Upravit ji smaže i z veřejné databáze (dělalo se už dřív v `syncPublishedSpot`), pravidlo je teď čistá funkce `PublishRound.photosToRemove` s unit testem.
+- **UI test zůstává v repu** (`SpotrUITests`, asi 40 s), běží s ostatními testy i v CI, kde je jiná verze iOS než v simulátoru na Macu.
+
 ## 2026-12-17 (verze 1.2: přebití filtru fotek, tester buildu 44)
 - **Nová volba Je to spot, poslat ke schválení** v otázce Tohle nevypadá jako spot (tester: filtr označil spot uvnitř za byt nebo kancelář). Fotka pak není zablokovaná, ale sporná se stejným důvodem (`PhotoOverrule.verdict`). Přebití si fotka pamatuje v telefonu (`PhotoFacts.overruled`), platí i po změně pravidel filtru, otázka se u ní neopakuje a při zveřejnění se nezablokuje.
 - **Screenshot přebít nejde.** Do komunity jdou jen fotky z fotoaparátu, i když je na screenshotu spot. U ostatních důvodů (i lidi a selfie) rozhodne moderátor, obličeje se rozmažou jako vždy.
