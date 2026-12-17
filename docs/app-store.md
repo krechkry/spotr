@@ -1,6 +1,6 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-12-13): **Spotr 1.0 je v App Storu od 2026-12-08. Verze 1.1 s buildem 43 je v App Store Connect připravená, checklist [Vydání 1.1: Krystof klikne](#vydání-11-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
+Stav (2026-12-17): **Spotr 1.1 je v App Storu od 2026-12-13. Verze 1.2 s buildem 45 je v App Store Connect připravená, checklist [Vydání 1.2: Krystof klikne](#vydání-12-krystof-klikne).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
 
 ## Verze 1.1 od buildu 41: co je jinak při buildu
 - Nové oprávnění **Associated Domains** (`applinks:krechkry.github.io`). `scripts/testflight.sh` ho u App ID zapne a profil vyrobí sám přes API klíč (ověřeno 2026-12-12: `--jen-archiv` i export pro App Store bez nahrání prošly, v podepsané appce oprávnění je). Ručně v portálu nic.
@@ -8,8 +8,8 @@ Stav (2026-12-13): **Spotr 1.0 je v App Storu od 2026-12-08. Verze 1.1 s buildem
 - Zkouška bez čekání na server Applu: jen pro simulátor zbuildit s kopií `Config/Spotr.entitlements`, kde je `applinks:krechkry.github.io?mode=developer` (`CODE_SIGN_ENTITLEMENTS=<kopie>`), do projektu ji nedávat.
 - Schéma CloudKitu beze změny.
 
-## Verze 1.2 (větev `v1.2`, TestFlight od buildu 44)
-Build 44 je první build verze 1.2, z větve `v1.2` (35793e4 a číslo verze), nahraný 2026-12-13 kolem 10:07 přes API klíč, VALID, ve skupině Spotr Beta, beta review odeslaná (první build nové verze, čeká na Apple). Interní testeři ho mají hned. Verze 1.2 v App Store Connect (stránka pro vydání) zatím není a nic se neodeslalo k vydání. Verze 1.1 je v App Review s buildem 43. Schéma CloudKitu beze změny, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-13).
+## Verze 1.2 (větev `v1.2`, TestFlight od buildu 44, do App Storu build 45)
+Build 44 je první build verze 1.2, z větve `v1.2` (35793e4 a číslo verze), nahraný 2026-12-13 kolem 10:07 přes API klíč, VALID, ve skupině Spotr Beta, beta review odeslaná (první build nové verze, čeká na Apple). Interní testeři ho mají hned. Verze 1.2 v App Store Connect (stránka pro vydání) je od 2026-12-17 s buildem 45, viz [Vydání 1.2 v App Storu](#vydání-12-v-app-storu-připraveno-2026-12-17-build-45). Verze 1.1 je v App Storu od 2026-12-13. Schéma CloudKitu beze změny, Development a Production jsou shodné (ověřeno `cktool export-schema` 2026-12-13).
 
 What to Test (build 44, verze 1.2, en-GB):
 
@@ -19,6 +19,25 @@ What to Test (build 44, cs):
 
 > Spotr 1.2, novinky v tomhle buildu: po ťuknutí na pin se mapa posune, aby byl spot uprostřed volné mapy nad kartou, bez přiblížení. Zkus to s malou kartou i po vytažení karty nahoru. Swipe karty spotu doleva přepne na další spot v okolí, doprava zpět. Zkus swipe přes název i přes fotku: u spotu s jednou fotkou swipe po fotce přepne spot, u spotu s víc fotkami listuje fotkami. Vytáhni kartu nahoru a scrolluj, nic nemá skákat. Když poprvé otevřeš spot a v okolí jsou další, karta krátce vyjede do strany a ukáže další, jen jednou. Je tu i všechno z verze 1.1. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
 
+Build 45 je druhý build verze 1.2 a ten jde do App Storu, z větve `v1.2` (5159cc5, jen číslo buildu nad 22dafaa), nahraný 2026-12-17 kolem 15:23 přes API klíč, zpracovaný (VALID) 15:45, ve skupině Spotr Beta, beta review odeslaná (WAITING_FOR_REVIEW), připojený k verzi 1.2. Navíc proti 44: přebití filtru fotek (Je to spot, poslat ke schválení) a oprava mazání fotek v Upravit. What to Test anglicky i česky nastavené přes API.
+
+What to Test (build 45, verze 1.2, en-GB):
+
+> Spotr 1.2, the build for the App Store. New in this build: when Spotr says a photo doesn't look like a spot, you can tap "It's a spot, send for review". Try it when adding a spot, in Edit, with Add photos on a spot card and on someone else's spot. The photo stays, but others see it only after a moderator approves it. Also delete a photo in Edit: tap the cross, Save, open Edit again and switch to another app and back. The photo must not come back. From build 44: tap a pin and the map centers the spot above the card, swipe the card left and right to jump between spots nearby. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 45, cs):
+
+> Spotr 1.2, build pro App Store. Novinky v tomhle buildu: když Spotr řekne, že fotka nevypadá jako spot, můžeš ťuknout na Je to spot, poslat ke schválení. Zkus to při přidání spotu, v Upravit, u Přidat fotky na kartě i u cizího spotu. Fotka zůstane, ale ostatní ji uvidí až po schválení moderátorem. Smaž taky fotku v Upravit: křížek, Uložit, znovu Upravit a přepni do jiné appky a zpět. Fotka se nesmí vrátit. Z buildu 44: po ťuknutí na pin mapa posune spot doprostřed nad kartu, swipe karty doleva a doprava přepíná mezi spoty v okolí. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
+### Co testovat (build 45, verze 1.2)
+1. **Přebití filtru u nového spotu:** přidej spot z fotky, kterou filtr označí (byt nebo kancelář zevnitř, kresba). V otázce ťukni na Je to spot, poslat ke schválení. Spot se uloží a čeká na schválení, z druhého účtu není vidět.
+2. **Přebití u schváleného spotu:** v Upravit nebo přes Přidat fotky na kartě přidej takovou fotku. Spot zůstává vidět se starými fotkami, nová fotka se ostatním ukáže až po schválení.
+3. **Cizí spot:** přidej přebitou fotku k cizímu veřejnému spotu, zkontroluje ji autor spotu a moderátor.
+4. **Moderace (role Moderator):** Menu > Moderace, karta Fotka ke kontrole. Fajfka fotku pustí, křížek zamítne s důvodem, autorovi přijde upozornění a fotka zůstane jen u něj.
+5. **Screenshot** přebít nejde.
+6. **Mazání fotek v Upravit:** křížek, Uložit, znovu Upravit, přepnout do jiné appky a zpět. Fotka se nesmí vrátit, ani u zveřejněného spotu (zmizí i z komunity). Křížek jde trefit snadno a nepere se s podržením pro pořadí.
+7. Dál všechno z buildu 44 níž.
+
 ### Co testovat (build 44, verze 1.2)
 1. **Vycentrování:** ťukni na pin. Mapa posune spot doprostřed volné mapy mezi lištou nahoře a kartou, přiblížení se nemění. Totéž s vytaženou kartou, s filtrem i bez, ze seznamu spotů na jednom místě a z upozornění.
 2. **Swipe přes název:** doleva další nejbližší spot, doprava zpět. Mapa se na každý spot posune sama.
@@ -27,7 +46,53 @@ What to Test (build 44, cs):
 5. **Nápověda:** při prvním otevření spotu, když jsou v okolí další, karta po vteřině krátce vyjede do strany. Podruhé už ne.
 6. Dál všechno z 1.1 (build 43): krátký odkaz na spot, moderace po fotkách, videa.
 
-## Vydání 1.1 v App Storu (připraveno 2026-12-13, build 43)
+## Vydání 1.2 v App Storu (připraveno 2026-12-17, build 45)
+Stav 2026-12-17: verze **1.2** v App Store Connect je založená přes API a má připojený **build 45** (Spotr 1.2 z větve `v1.2`, 5159cc5). Vydání **ručně** (Manually release this version). What's New je pro en-GB, en-US (stejný anglický text) a cs: swipe mezi spoty, vycentrování nad kartou, přebití filtru fotek se schválením moderátorem a oprava mazání fotek v Upravit. Poznámky pro Apple jsou převzaté z 1.1, doplněné o přebití filtru (fotka jde ven až po schválení moderátorem) a o vycentrování a swipe (bez nových dat a oprávnění), zkrácené na 3974 ze 4000 znaků. Popis, promo text, klíčová slova, URL a 10 screenshotů pro en-GB, en-US a cs se přenesly z 1.1 samy, kontakt pro App Review taky (ověřeno přes API). Kategorie, věk, cena, země a App Privacy patří k appce, ne k verzi, zůstávají z 1.1. Schéma CloudKitu se od 1.1 nezměnilo. **Nic není odeslané ke kontrole pro App Store.**
+
+### Vydání 1.2: Krystof klikne
+Na [appstoreconnect.apple.com](https://appstoreconnect.apple.com) > Aplikace > **Spotr: Where to Ride** > vlevo **iOS App 1.2**.
+
+1. [ ] **Vyzkoušej build 45 (Spotr 1.2) na telefonu z TestFlightu.** Bez toho Add for Review nedělej. Podrobně [Co testovat (build 45)](#co-testovat-build-45-verze-12). Projdi hlavně:
+   - **Přebití filtru fotek:** fotka, o které Spotr řekne, že nevypadá jako spot (třeba byt nebo kancelář zevnitř), > Je to spot, poslat ke schválení. Při přidání spotu, v Upravit, u Přidat fotky na kartě a u cizího spotu. Z druhého telefonu ji nesmí být vidět, dokud ji neschválíš v Menu > Moderace (karta Fotka ke kontrole).
+   - **Mazání fotek v Upravit:** křížek, Uložit, znovu Upravit, přepnout do jiné appky a zpět. Fotka se nesmí vrátit, ani u zveřejněného spotu.
+   - **Vycentrování a swipe** (z buildu 44): ťuk na pin, swipe karty doleva a doprava přes název i přes fotku.
+   - Co nesedí, do inboxu, opravím, nahraju další build a připojím ho místo 45.
+2. [ ] **Zkontroluj na stránce verze 1.2:** What's New u English (UK), English (U.S.) a češtiny, Build **45**, Version Release **Manually release this version**, App Review Information > Notes (doplněné o přebití filtru). Kontakt pro App Review se přenesl z 1.1. App Privacy se nemění (přebití filtru ani swipe nesbírají nic nového).
+3. [ ] **Add for Review** (vpravo nahoře) > zkontrolovat souhrn > **Submit to App Review**.
+4. [ ] Po schválení (stav **Pending Developer Release**): **Release This Version**.
+5. [ ] Po vydání: Claude **mergne `v1.2` do `main`** (napiš "1.2 je venku").
+6. [ ] Kdyby Apple verzi vrátil (Rejected), pošli Claudovi text z **Resolution Center**.
+
+### Texty 1.2 v App Store Connect
+Nastavené přes API 2026-12-17 a přečtené zpátky. What's New má anglicky 767 a česky 681 znaků. Poznámky pro Apple mají 3974 ze 4000 znaků: z 1.1 zmizelo "(new in 1.1)", odstavec o sdílení je kratší, přibyl řádek Filter override (new in 1.2) v části o obsahu od jezdců a řádek New in 1.2 (vycentrování a swipe) v Other notes.
+
+What's New 1.2 (EN, en-GB i en-US):
+
+> NEW
+> - Swipe between spots: swipe the spot card left and the next spot nearby slides in, swipe right to go back. The map follows every spot.
+> - On a spot with more photos, a swipe over the photo still flips through the photos. Anywhere else on the card it switches the spot.
+> - Photo filter got it wrong? When Spotr says a photo doesn't look like a spot and you know it is (an indoor spot, for example), tap "It's a spot, send for review". The photo stays with the spot and a moderator checks it before anyone else sees it.
+>
+> IMPROVED
+> - Tap a spot and the map moves it to the middle of the free map above the card, without zooming in or out.
+>
+> FIXED
+> - Deleting photos in Edit: a deleted photo no longer comes back from iCloud. The delete cross is bigger and easier to tap.
+
+Co je nového 1.2 (cs):
+
+> NOVĚ
+> - Swipe mezi spoty: posuň kartu spotu doleva a přijede další spot z okolí, doprava se vrátíš. Mapa jde s tebou na každý spot.
+> - U spotu s víc fotkami swipe po fotce dál listuje fotkami. Jinde na kartě přepne spot.
+> - Filtr fotek se spletl? Když Spotr řekne, že fotka nevypadá jako spot, a ty víš, že je (třeba spot uvnitř), ťukni na Je to spot, poslat ke schválení. Fotka zůstane u spotu a než ji uvidí ostatní, zkontroluje ji moderátor.
+>
+> LÉPE
+> - Po ťuknutí na spot se mapa posune, aby byl spot uprostřed volné mapy nad kartou, bez přiblížení a oddálení.
+>
+> OPRAVENO
+> - Mazání fotek v Upravit: smazaná fotka se už nevrací z iCloudu. Křížek na smazání je větší a líp se na něj ťuká.
+
+## Vydání 1.1 v App Storu (připraveno 2026-12-13, build 43, vydáno 2026-12-13)
 Stav 2026-12-13: verze **1.1** v App Store Connect má připojený **build 43** (Spotr 1.1 z větve `v1.1`, zpracovaný, VALID, beta review schválená) místo buildu 42. Je to stejná rozpracovaná verze, která byla nejdřív 1.0.1 (samostatně nevychází, všechny její opravy jsou v 1.1). Vydání **ručně** (Manually release this version). What's New je pro en-GB, en-US (stejný anglický text) a cs: videa, místo z Google a Apple Map, sdílení spotu odkazem, pozvánka do crew rovnou v appce, kontrola nových spotů fotku po fotce, Skate/bikepark, moderace a opravy z 1.0.1. Poznámky pro Apple jsou doplněné o sdílení spotu (Universal Links, co pošle veřejný a co soukromý spot) a o moderaci (napřed každá fotka, pak spot, i hlasy od LVL 21 po 48 h), mají 3997 ze 4000 znaků. Popis, promo text, klíčová slova, URL, 10 screenshotů a Header a Search Results zůstávají z 1.0, se sdílením ani se Skate/bikeparkem v rozporu nejsou. Schéma s polem `video` je v Production. **Nic není odeslané ke kontrole pro App Store.**
 
 ### Vydání 1.1: Krystof klikne

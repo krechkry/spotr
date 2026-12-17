@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-17 (verze 1.2 do App Storu, build 45)
+- **Do App Storu jde build 45** (Krystof: "až to postavíš, rovnou to připrav na release"). Verze 1.2 v App Store Connect je založená přes API, ruční vydání jako u 1.1. Odeslání ke kontrole a vydání kliká Krystof.
+- **Metadata z 1.1 beze změny:** popis, klíčová slova a screenshoty swipe ani přebití filtru nepopírají, App Privacy se nemění (nic nového se nesbírá). Mění se jen What's New a poznámky pro Apple.
+- **Poznámky pro Apple zkrácené**, aby se vešel řádek o přebití filtru (limit 4000 znaků, 1.1 měla 3997): pryč "(new in 1.1)", kratší odstavec o sdílení spotu. Důležité pro Apple: přebitá fotka jde ven až po schválení moderátorem, screenshot přebít nejde.
+- **Archiv se dělal, zatímco CI čekalo na macOS runner** (GitHub hlásil nedostatek kapacity a první běh zrušil). Nahrání až po zeleném CI.
+
 ## 2026-12-17 (verze 1.2: mazání fotek v Upravit, tester buildu 44)
 - **Tester: v Upravit nejdou smazat ani vlastní fotky.** V simulátoru (iOS 27.2) jsme chybu nezopakovali: UI test skutečným ťuknutím smaže fotku křížkem, Uložit, znovu otevřená úprava i nové spuštění appky ji už nemají, i u zveřejněného spotu, i ťuknutím kousek vedle křížku a delším dotykem. Podezření, že ťuknutí na křížek spolkne podržení pro pořadí (`HoldToDrag`), se nepotvrdilo.
 - **Skutečná chyba nalezená v kódu: iCloud vracel smazanou fotku.** Když z iCloudu přišla starší verze spotu dřív, než moje smazání odešlo (třeba po návratu do appky se napřed stahuje, pak posílá), nebo při konfliktu, `SpotFields.mergedPhotos` spojil fotky ze serveru s mými a smazanou fotku vrátil (soubor už smazaný, takže na kartě prázdné místo, nebo se stáhla znovu). Nejpravděpodobnější příčina u testera (TestFlight = vždy s iCloudem, typicky přidá fotku a hned ji zkusí smazat), na telefonu neověřeno.
