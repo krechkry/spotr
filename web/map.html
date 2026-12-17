@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Jen vlastni soubory, mapa z OpenFreeMap, satelit z CUZK, basemap.at a EOX, vysky z AWS (Terrain Tiles), hledani mist z Photonu (OpenStreetMap), spoty z verejne databaze iCloudu, fotky z uloziste iCloudu. Zadna analytika. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org https://tiles.maps.eox.at https://mapsneu.wien.gv.at https://ags.cuzk.gov.cz https://s3.amazonaws.com/elevation-tiles-prod/ https://*.icloud-content.com; connect-src 'self' https://tiles.openfreemap.org https://tiles.maps.eox.at https://mapsneu.wien.gv.at https://ags.cuzk.gov.cz https://s3.amazonaws.com/elevation-tiles-prod/ https://api.apple-cloudkit.com https://photon.komoot.io https://*.icloud-content.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2F7DE1">
+<title>Mapa spotů · Spotr</title>
+<meta name="description" content="Mapa street spotů, skateparků a pumptracků od komunity Spotru. A map of street spots, skateparks and pumptracks from the Spotr community.">
+<meta property="og:title" content="Mapa spotů · Spotr">
+<meta property="og:description" content="Street spoty, skateparky a pumptracky od komunity. Street spots, skateparks and pumptracks from the community.">
+<meta property="og:image" content="https://krechkry.github.io/spotr/icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/maplibre-gl-5.24.1/maplibre-gl.css">
+<link rel="stylesheet" href="map.css?v=4">
+</head>
+<body>
+<div id="map" aria-label="Mapa spotů"></div>
+
+<header class="top">
+  <div class="search" role="search">
+    <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="search-input" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" maxlength="80" data-tp="searchPlaceholder" aria-controls="search-results" aria-expanded="false">
+    <button id="search-clear" class="search-clear" type="button" hidden>
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <button id="filter-button" class="round-button" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" fill="currentColor"/></svg>
+    <span data-t="filter">Filtr</span>
+    <span id="filter-count" class="count" hidden></span>
+  </button>
+  <div id="search-results" class="search-results" role="listbox" hidden></div>
+</header>
+
+<div id="status" class="status" role="status" hidden></div>
+
+<a id="get-app" class="get-app" href="https://apps.apple.com/app/id6841061028">
+  <span data-t="getApp">Přidávej spoty v appce Spotr</span>
+  <span class="sub" data-t="getAppSub">Zdarma pro iPhone, bez reklam</span>
+</a>
+
+<aside id="panel" class="panel" hidden>
+  <button id="panel-close" class="close" type="button" aria-label="Zavřít">
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+  </button>
+  <div id="panel-body" class="panel-body"></div>
+  <div id="panel-foot" class="panel-foot" hidden></div>
+</aside>
+
+<script src="vendor/maplibre-gl-5.24.1/maplibre-gl.js"></script>
+<script src="map-config.js?v=2"></script>
+<script src="map-data.js?v=3"></script>
+<script src="map-base.js?v=1"></script>
+<script src="map.js?v=6"></script>
+</body>
+</html>

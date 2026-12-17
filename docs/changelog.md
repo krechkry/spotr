@@ -12,6 +12,27 @@ What's New (EN, návrh):
 - Tap a spot and the map centers it above the card.
 - Swipe the spot card left or right to jump to the nearest spots around.
 
+## Web Spotru: satelit, výšky a 3D (2026-12-14)
+- Přepínač podkladu vpravo dole nad plus a mínus: Mapa, Satelit a Výšky, jako v appce. Prohlížeč si volbu pamatuje.
+- Satelit se jmény ulic a míst. V Česku a Rakousku ostré letecké snímky, jinde ve světě méně ostré snímky ze satelitu Sentinel-2.
+- Výšky: barevná výšková mapa od nejnižšího (modrá) po nejvyšší místo ve výřezu (červená), vlevo dole legenda s metry.
+- 3D pro Mapu i Satelit: na počítači drž kolečko myši (nebo pravé tlačítko) a táhni, do stran mapa otáčí, nahoru a dolů sklápí. Na mobilu dvěma prsty. Ve 3D jsou vidět kopce a u Mapy i budovy. Kompas vrátí mapu na sever a naplocho, skoro plochá mapa se po puštění sama dosklopí.
+
+## Web Spotru: mapa spotů, hledání (2026-12-13)
+- Hledání vlevo nahoře: spoty podle jména a místa (adresy, ulice, města, parky, bez obchodů a firem). Napřed místa poblíž mapy.
+- Hledání a Filtr jsou vlevo nahoře nad oknem filtru a kartou spotu.
+- Okno filtru: křížek je rovně a uprostřed kolečka, tlačítka Zrušit filtr a Hotovo jsou vždy dole, i když se seznam typů scrolluje.
+- Skate/bikepark jako v appce 1.1: skateparky i bikeparky jsou jeden typ, ve filtru Skate/bikeparky.
+- Fotka na celou obrazovku je vždy celá, i svislá (dřív se ořízla). Mezi fotkami jde listovat šipkami na obrazovce, šipkami na klávesnici a na mobilu přejetím prstem, dole je počítadlo 2 / 3.
+
+## Web Spotru: mapa spotů (Web 1.0, 2026-12-13)
+- Nová mapa spotů v prohlížeči na krechkry.github.io/spotr/map, na mobilu i na počítači. Jen prohlížení, přidávat spoty, fotky, hodnocení a stav jde v appce Spotr.
+- Z dálky shluky s barvami typů jako v appce, blíž tečky a ikonky typů. Ťuknutí na shluk mapu přiblíží.
+- Filtr: Skateparky, Pumptracky, Street spoty a jednotlivé typy, jako v appce. Prohlížeč si výběr pamatuje.
+- Karta spotu: fotky (veřejné verze s rozmazanými obličeji), název, typy, stav, hodnocení, popis, nejlepší doba, vyhazování, u parků krytý, zdarma, otevírací doba, web a adresa. Kdo spot zveřejnil, jen když nebyl anonymní. Navigace v Apple a Google Mapách, Sdílet odkazem na spot, Otevřít ve Spotru.
+- Výrazné tlačítko Přidávej spoty v appce Spotr na App Store. Na úvodní stránce nové tlačítko Mapa spotů v prohlížeči.
+- Česky nebo anglicky podle prohlížeče, i názvy na mapě. Žádné přihlášení, žádné cookies ani sledování.
+
 ## Web Spotru (2026-12-12, hned živě, bez nového buildu)
 - Pozvánka do crew: když se po ťuknutí na Otevřít ve Spotru nic nestane (prohlížeč uvnitř Instagramu, Messengeru a dalších appek), stránka ukáže, co dál: Otevřít v Safari, Zkopírovat odkaz a návod. V Safari bez Spotru nabídne App Store.
 - Tlačítko Stáhnout z App Storu na pozvánce i na hlavní stránce. Zmínka o betě je pryč.
