@@ -216,11 +216,42 @@ struct SpotFields: Codable, Equatable {
 
     /// Fotky po konfliktu: moje poradi (od 2026-12-06 jde fotky preradit, prvni je titulni a moje zmena
     /// ceka na odeslani), za nim fotky, ktere ma jen server (pridal je nekdo z crew soucasne se mnou).
-    /// Smazani fotky soucasne s pridanim jine fotky muze smazanou fotku vratit, to je mensi zlo.
-    static func mergedPhotos(server: [String], local: [String]) -> [String] {
+    /// Fotky smazane v tomhle telefonu (`deleted`, `DeletedPhotos`) se nevraci (od 2026-12-17): driv je
+    /// vratila kazda starsi verze spotu ze serveru, ktera prisla, nez moje smazani odeslo.
+    static func mergedPhotos(server: [String], local: [String], deleted: Set<String> = []) -> [String] {
         var result = local
-        for id in server where !result.contains(id) { result.append(id) }
+        for id in server where !result.contains(id) && !deleted.contains(id) { result.append(id) }
         return result
+    }
+}
+
+/// Fotky, ktere jezdec v tomhle telefonu smazal ze sveho spotu (od 2026-12-17, tester z TestFlightu:
+/// smazana fotka v Upravit se vracela). Id fotky je nahodne a znovu se nepouzije, takze smazana fotka
+/// se uz nikdy nema vratit, ani ze starsi verze spotu z iCloudu. Jen v telefonu, nic do schematu.
+enum DeletedPhotos {
+    static let key = "sync.deletedPhotoIDs"
+    /// Nejvys tolik poslednich id (jedno id je 36 znaku, 2000 je asi 75 kB).
+    static let limit = 2000
+
+    static func all(in defaults: UserDefaults = .standard) -> Set<String> {
+        Set(defaults.stringArray(forKey: key) ?? [])
+    }
+
+    static func remember(_ ids: [String], in defaults: UserDefaults = .standard) {
+        guard !ids.isEmpty else { return }
+        defaults.set(appending(ids, to: defaults.stringArray(forKey: key) ?? []), forKey: key)
+    }
+
+    /// Nove id na konec bez dvojic, nejstarsi pryc nad `limit`.
+    static func appending(_ ids: [String], to list: [String], limit: Int = limit) -> [String] {
+        var result = list.filter { !ids.contains($0) } + ids
+        if result.count > limit { result.removeFirst(result.count - limit) }
+        return result
+    }
+
+    /// Fotky spotu bez smazanych v tomhle telefonu (spot prisly z iCloudu).
+    static func without(_ deleted: Set<String>, in photoIDs: [String]) -> [String] {
+        deleted.isEmpty ? photoIDs : photoIDs.filter { !deleted.contains($0) }
     }
 }
 

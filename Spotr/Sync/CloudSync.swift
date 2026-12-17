@@ -563,7 +563,8 @@ final class CloudSync: CKSyncEngineDelegate {
         if let spot = cache.spots[uuid], isPending, spot.zone == zone {
             // Moje zmena jeste ceka na odeslani: nechat moje hodnoty, jen vzit novou verzi a spojit fotky.
             spot.recordData = RecordArchive.encode(record)
-            spot.photoIDs = SpotFields.mergedPhotos(server: fields.photoIDs, local: spot.photoIDs)
+            let merged = SpotFields.mergedPhotos(server: fields.photoIDs, local: spot.photoIDs, deleted: DeletedPhotos.all())
+            if merged != spot.photoIDs { spot.photoIDs = merged }
             return
         }
         let spot: Spot
@@ -581,13 +582,20 @@ final class CloudSync: CKSyncEngineDelegate {
         spot.isCommunity = false
         spot.recordData = RecordArchive.encode(record)
         ledger[ref.key] = spot.syncFields(isPrivate: zone == .main).fingerprint
+        // Starsi verze ze serveru (moje smazani jeste neodeslo) nesmi vratit fotku smazanou v tomhle telefonu.
+        // Denicek drzi otisk verze ze serveru, takze dalsi porovnani spot posle znovu bez ni.
+        let deleted = DeletedPhotos.all()
+        let kept = DeletedPhotos.without(deleted, in: spot.photoIDs)
+        if kept != spot.photoIDs { spot.photoIDs = kept }
         // Fotky ze serveru uz v iCloudu jsou.
-        for photo in fields.photoIDs {
+        for photo in fields.photoIDs where !deleted.contains(photo) {
             ledger[SyncRef(zone: zone, recordName: SyncKind.photo.recordName(photo)).key] = id
         }
     }
 
     private func applyPhoto(_ record: CKRecord, id: String, ref: SyncRef) {
+        // Fotka smazana v tomhle telefonu: soubor znovu nestahovat (smazani zaznamu uz ceka nebo probehlo).
+        guard !DeletedPhotos.all().contains(id) else { return }
         let full = (record["full"] as? CKAsset)?.fileURL
         let thumb = (record["thumb"] as? CKAsset)?.fileURL
         if let full { PhotoStore.replace(id, .full, with: full) }
@@ -1001,7 +1009,7 @@ final class CloudSync: CKSyncEngineDelegate {
             guard let uuid = UUID(uuidString: id), let spot = cache.spots[uuid] else { return false }
             spot.recordData = RecordArchive.encode(server)
             let serverPhotos = SpotFields(record: server).photoIDs
-            spot.photoIDs = SpotFields.mergedPhotos(server: serverPhotos, local: spot.photoIDs)
+            spot.photoIDs = SpotFields.mergedPhotos(server: serverPhotos, local: spot.photoIDs, deleted: DeletedPhotos.all())
             return true
         case .crew:
             // Obrazek od nekoho jineho, kdyz je novejsi (jinak by ho moje odeslani prepsalo), zbytek jako u seznamu.

@@ -516,6 +516,12 @@ struct PublishRound {
         let old = pushed[key] ?? []
         pushed[key] = old + uploaded.filter { !old.contains($0) }
     }
+
+    /// Zverejnene fotky, ktere maji z verejne databaze pryc: jezdec je smazal ze spotu (Upravit)
+    /// nebo je zamitla moderace (ty zustavaji v telefonu, bez verejne kopie).
+    static func photosToRemove(published: [String], photoIDs: [String], isRejected: (String) -> Bool) -> [String] {
+        published.filter { !photoIDs.contains($0) || isRejected($0) }
+    }
 }
 
 // MARK: - Kontrola mych verejnych spotu (od 2026-12-06, Viden)

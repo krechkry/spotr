@@ -35,7 +35,7 @@ enum PhotoOrder {
 }
 
 /// Vodorovny radek fotek, ktere jde preradit podrzenim a posunutim. Kazda dlazdice ma stejnou sirku.
-/// Kratke tuknuti (`onTap`) zustava, krizek na smazani je soucast dlazdice.
+/// Kratke tuknuti (`onTap`) zustava. Krizek na smazani (`onRemove`) kresli radek sam, mimo podrzeni (od 2026-12-17).
 ///
 /// Overeno UI testy (2026-12-06): SwiftUI gesto podrzeni s tazenim blokovalo scrollovani radku
 /// a systemove tazeni (`onDrag` / `onDrop`) ve formulari Upravit nefunguje (pusteni si bere seznam).
@@ -47,6 +47,8 @@ struct ReorderableRow<ID: Hashable, Tile: View, Trailing: View>: View {
     /// Prerazeni: z, na (indexy v `ids`).
     var onMove: (Int, Int) -> Void
     var onTap: ((Int) -> Void)?
+    /// Krizek na smazani v rohu dlazdice (index v `ids`). Nil = bez krizku.
+    var onRemove: ((Int) -> Void)?
     /// Radek se nescrolluje (napr. jedna fotka pres celou sirku).
     var isScrollDisabled = false
     @ViewBuilder var tile: (ID, Int) -> Tile
@@ -85,6 +87,13 @@ struct ReorderableRow<ID: Hashable, Tile: View, Trailing: View>: View {
                         } onEnd: { translation in
                             finish(from: index, translation: translation)
                         })
+                        // Krizek az nad podrzenim, ne uvnitr dlazdice s gestem, at se tuknuti na nej nikdy nebije s podrzenim (od 2026-12-17).
+                        // Behem tazeni schovany, dlazdice se posouvaji a krizek by zustal na starem miste.
+                        .overlay(alignment: .topTrailing) {
+                            if let onRemove, drag == nil {
+                                RemoveTileButton(id: "\(id)") { onRemove(index) }
+                            }
+                        }
                         .accessibilityActions {
                             if index > 0 {
                                 Button("Move left") { onMove(index, index - 1) }
@@ -126,6 +135,29 @@ extension ReorderableRow where Trailing == EmptyView {
          onTap: ((Int) -> Void)? = nil, isScrollDisabled: Bool = false, @ViewBuilder tile: @escaping (ID, Int) -> Tile) {
         self.init(ids: ids, tileWidth: tileWidth, spacing: spacing, onMove: onMove, onTap: onTap, isScrollDisabled: isScrollDisabled,
                   tile: tile, trailing: { EmptyView() })
+    }
+}
+
+/// Krizek na smazani fotky: viditelne kolecko 22 bodu, na tuknuti roh 34 x 34 bodu. Vic ne: SwiftUI bere
+/// tuknuti i kousek vedle tlacitka a podrzeni uprostred fotky (poradi) by pak chytil krizek (overeno UI testem).
+private struct RemoveTileButton: View {
+    /// Pro UI testy (`removePhoto.<id>`).
+    let id: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark.circle.fill")
+                .font(.system(size: 22))
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.white, .black.opacity(0.55))
+                .padding(4)
+                .frame(width: 34, height: 34, alignment: .topTrailing)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Remove photo")
+        .accessibilityIdentifier("removePhoto.\(id)")
     }
 }
 

@@ -808,7 +808,7 @@ final class Community {
             }
         }
         // Odebrane fotky a fotky zamitnute moderaci (zustavaji v telefonu, bez verejne kopie).
-        let removed = spot.publishedPhotoIDs.filter { !spot.photoIDs.contains($0) || isPhotoRejected($0) }
+        let removed = PublishRound.photosToRemove(published: spot.publishedPhotoIDs, photoIDs: spot.photoIDs, isRejected: isPhotoRejected)
         if !removed.isEmpty {
             _ = try? await database.modifyRecords(saving: [], deleting: removed.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) })
             guard let afterRemove = current() else { return round.forget(key, uploaded: uploaded) }

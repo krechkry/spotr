@@ -385,6 +385,8 @@ struct SpotEditor: View {
         spot.bestTime = TextLimits.clean(draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines), .bestTime)
         spot.bestTimeTags = draft.bestTimeTags
         let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
+        // Smazana fotka se uz nesmi vratit ze starsi verze spotu v iCloudu (`DeletedPhotos`, od 2026-12-17).
+        DeletedPhotos.remember(removed)
         spot.photoIDs = draft.photoIDs
         // Fotky "jen pro me" (nevypadaji jako spot): do komunity nepujdou ani u zverejneneho spotu.
         let privatePhotos = EditorPhotoRule.privatePhotos(existing: spot.privatePhotoIDs, keptPrivate: keptPrivateIDs, photoIDs: draft.photoIDs)
@@ -593,23 +595,14 @@ private struct PhotoStrip: View {
     var body: some View {
         ReorderableRow(ids: photoIDs, tileWidth: 84, onMove: { from, to in
             photoIDs = PhotoOrder.move(photoIDs, from: from, to: to)
+        }, onRemove: { index in
+            guard photoIDs.indices.contains(index) else { return }
+            let id = photoIDs[index]
+            withAnimation { photoIDs.removeAll { $0 == id } }
         }) { id, index in
             StoredPhoto(id: id, variant: .thumb, shown: shown(id))
                 .frame(width: 84, height: 84)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(alignment: .topTrailing) {
-                    Button {
-                        withAnimation { photoIDs.removeAll { $0 == id } }
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 22))
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(.white, .black.opacity(0.55))
-                    }
-                    .buttonStyle(.plain)
-                    .padding(4)
-                    .accessibilityLabel("Remove photo")
-                }
                 .overlay(alignment: .bottomLeading) {
                     if isPrivate(id) {
                         Image(systemName: "lock.fill")
