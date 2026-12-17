@@ -90,16 +90,18 @@ enum ModVerdict: Equatable {
     case reject(ReportReason)
 }
 
-/// Co moderator rozhoduje: novy spot ke schvaleni, nebo nahlaseny obsah (spot, fotka, zapis).
+/// Co moderator rozhoduje: novy spot ke schvaleni, nahlaseny obsah (spot, fotka, zapis), nebo fotka,
+/// u ktere jezdec prebil filtr fotek (od verze 1.2, `PhotoCheckRule`).
 enum ModCardSource: Equatable {
     case newSpot
     case report(kind: String, reportCount: Int)
+    case photoCheck
 
-    /// Zapis do `Moderation` podle rozhodnuti.
+    /// Zapis do `Moderation` podle rozhodnuti. Fotka ke kontrole jako fotka noveho spotu: schvalit / zamitnout.
     func action(for verdict: ModVerdict) -> ModerationAction {
         switch (self, verdict) {
-        case (.newSpot, .approve): .approve
-        case (.newSpot, .reject): .reject
+        case (.newSpot, .approve), (.photoCheck, .approve): .approve
+        case (.newSpot, .reject), (.photoCheck, .reject): .reject
         case (.report, .approve): .restore
         case (.report, .reject): .remove
         }

@@ -41,6 +41,16 @@
         }
       }
     },
+    "A moderator checks it before it goes public" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Než bude veřejná, zkontroluje ji moderátor"
+          }
+        }
+      }
+    },
     "A photo didn't pass" : {
       "localizations" : {
         "cs" : {
@@ -2175,6 +2185,16 @@
         }
       }
     },
+    "Approve = the photo goes to the spot. Reject = only the author keeps it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválit = fotka přibude ke spotu. Zamítnout = zůstane jen autorovi."
+          }
+        }
+      }
+    },
     "Approve a photo someone added to your spot." : {
       "localizations" : {
         "cs" : {
@@ -3359,6 +3379,26 @@
         }
       }
     },
+    "Don't send the photo" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neposílat fotku"
+          }
+        }
+      }
+    },
+    "Don't send those photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neposílat ty fotky"
+          }
+        }
+      }
+    },
     "Don't share publicly" : {
       "localizations" : {
         "cs" : {
@@ -3775,6 +3815,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filtr"
+          }
+        }
+      }
+    },
+    "Filter overruled" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přebitý filtr"
           }
         }
       }
@@ -4392,6 +4442,16 @@
         }
       }
     },
+    "Nobody else will see the photo, the author keeps it. They get a notification." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotku nikdo jiný neuvidí, autorovi zůstane. Dostane upozornění."
+          }
+        }
+      }
+    },
     "Nobody has decided in 48 hours." : {
       "localizations" : {
         "cs" : {
@@ -4958,6 +5018,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky zůstanou u spotu jen pro tebe, nebudou veřejné"
+          }
+        }
+      }
+    },
+    "The spot's author and a moderator check it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontroluje ji autor spotu a moderátor"
           }
         }
       }
@@ -5635,6 +5705,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je to screenshot. Do komunity jdou jen fotky z foťáku."
+          }
+        }
+      }
+    },
+    "It's a spot, send for review" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je to spot, poslat ke schválení"
           }
         }
       }
@@ -7296,6 +7376,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotka ke schválení"
+          }
+        }
+      }
+    },
+    "Photo to check" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotka ke kontrole"
           }
         }
       }
@@ -9870,6 +9960,16 @@
         }
       }
     },
+    "The photo filter thought: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtr fotek si myslel: %@"
+          }
+        }
+      }
+    },
     "The photo has a location, opening Spotr" : {
       "localizations" : {
         "cs" : {
@@ -9946,6 +10046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotky nemají polohu, piny dáš na mapě ručně"
+          }
+        }
+      }
+    },
+    "The rider says it's a spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdec říká, že je to spot"
           }
         }
       }
@@ -13094,6 +13204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Video ze spotu"
+          }
+        }
+      }
+    },
+    "Video to check" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video ke kontrole"
           }
         }
       }

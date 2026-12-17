@@ -153,6 +153,8 @@ struct BatchAddView: View {
                             viewer = StripViewer(files: spot.photos.map(\.file), index: i)
                         } onRemoveNotSpot: {
                             removeNotSpotPhotos(spot.id)
+                        } onOverrule: {
+                            overrule(spot.id)
                         }
                         .id(spot.id)
                     }
@@ -360,7 +362,19 @@ struct BatchAddView: View {
         guard shareChoice.isPublic, spot.isIncluded, !spot.keepPrivate, !spot.mergesIntoExisting else { return nil }
         let reasons = spot.photos.compactMap { verdicts[$0.file]?.reason }
         guard let first = reasons.first else { return nil }
-        return BatchNotSpot(reason: first, count: reasons.count, isAll: reasons.count == spot.photos.count)
+        return BatchNotSpot(reason: first, count: reasons.count, isAll: reasons.count == spot.photos.count,
+                            canOverrule: PhotoOverrule.canOverrule(reasons))
+    }
+
+    /// "Je to spot, poslat ke schvaleni": fotky skupiny, ktere nevypadaji jako spot, budou sporne
+    /// (ulozene si prebiti zapamatuji v `PhotoStore.save`, od verze 1.2).
+    private func overrule(_ id: UUID) {
+        guard let spot = spots.first(where: { $0.id == id }) else { return }
+        let files = spot.photos.map(\.file).filter { verdicts[$0]?.reason != nil }
+        PhotoGate.overrule(newPhotos: files)
+        withAnimation(.snappy(duration: 0.25)) {
+            for file in files { verdicts[file] = verdicts[file].map { PhotoOverrule.verdict($0, overruled: true) } }
+        }
     }
 
     /// "Odebrat fotku": pryc jen fotky, ktere nevypadaji jako spot. Kdyz jine nezbyly, spot se vynecha.
@@ -494,6 +508,8 @@ private struct BatchNotSpot {
     let count: Int
     /// Vsechny fotky skupiny.
     let isAll: Bool
+    /// Jde nabidnout "Je to spot, poslat ke schvaleni" (screenshot ne).
+    var canOverrule = false
 }
 
 private struct BatchSpotRow: View {
@@ -505,6 +521,7 @@ private struct BatchSpotRow: View {
     var onSplit: () -> Void
     var onPhoto: (Int) -> Void
     var onRemoveNotSpot: () -> Void
+    var onOverrule: () -> Void = {}
     @State private var isTyping = false
 
     var body: some View {
@@ -593,6 +610,18 @@ private struct BatchSpotRow: View {
             .font(.subheadline.weight(.bold))
             .buttonStyle(.plain)
             .multilineTextAlignment(.center)
+            // Je to spot (od verze 1.2): fotky skupiny nejsou zablokovane, moderator je zkontroluje.
+            if item.canOverrule {
+                Button(action: onOverrule) {
+                    Label("It's a spot, send for review", systemImage: "checkmark.shield")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 40)
+                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.primary)
+            }
         }
         .padding(12)
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))

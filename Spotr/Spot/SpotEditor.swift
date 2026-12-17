@@ -230,9 +230,11 @@ struct SpotEditor: View {
         // Nova fotka nevypada jako spot: stejna otazka jako pri pridani spotu (od 2026-12-06).
         .sheet(item: $notSpot) { question in
             NotSpotSheet(content: question.content) {
-                answerNotSpot(question, keepPrivate: false)
+                answerNotSpot(question, .remove)
             } onKeepPrivate: {
-                answerNotSpot(question, keepPrivate: true)
+                answerNotSpot(question, .keepPrivate)
+            } onOverrule: {
+                answerNotSpot(question, .overrule)
             }
         }
         #if DEBUG
@@ -317,10 +319,12 @@ struct SpotEditor: View {
         }
     }
 
-    /// Odpoved na "Tohle nevypada jako spot": Odebrat fotku (soubory pryc), nebo Pridat jen pro me.
-    private func answerNotSpot(_ question: EditorNotSpot, keepPrivate: Bool) {
+    /// Odpoved na "Tohle nevypada jako spot": Odebrat fotku (soubory pryc), Pridat jen pro me,
+    /// nebo Je to spot (fotka si prebiti pamatuje, do komunity pujde jako sporna, od verze 1.2).
+    private func answerNotSpot(_ question: EditorNotSpot, _ answer: EditorPhotoRule.Answer) {
         notSpot = nil
-        let outcome = EditorPhotoRule.resolve(saved: question.saved.map(\.id), blocked: Set(question.blocked.map(\.id)), keepPrivate: keepPrivate)
+        let outcome = EditorPhotoRule.resolve(saved: question.saved.map(\.id), blocked: Set(question.blocked.map(\.id)), answer: answer)
+        PhotoFacts.markOverruled(outcome.overruled)
         PhotoStore.delete(outcome.discarded)
         addedPhotoIDs.removeAll { outcome.discarded.contains($0) }
         keptPrivateIDs.append(contentsOf: outcome.keptPrivate)

@@ -179,9 +179,11 @@ struct SpotCard: View {
         // Nova fotka nevypada jako spot: Odebrat fotku / Pridat jen pro me, jako v Upravit.
         .sheet(item: $notSpot) { question in
             NotSpotSheet(content: question.content) {
-                answerNotSpot(question, keepPrivate: false)
+                answerNotSpot(question, .remove)
             } onKeepPrivate: {
-                answerNotSpot(question, keepPrivate: true)
+                answerNotSpot(question, .keepPrivate)
+            } onOverrule: {
+                answerNotSpot(question, .overrule)
             }
         }
         #if DEBUG
@@ -212,10 +214,24 @@ struct SpotCard: View {
     }
 
     /// Fotky k mojemu spotu projdou stejnym filtrem jako v Upravit (`EditorPhotoRule`, od 1.0.1) a pridaji se.
-    /// K cizimu verejnemu spotu jdou autorovi ke schvaleni (filtr je v `suggestPhotos`).
+    /// K cizimu verejnemu spotu jdou autorovi ke schvaleni. Od verze 1.2 se i tam appka zepta, kdyz fotka
+    /// nevypada jako spot (Neposilat / Je to spot), drive se takova fotka jen neposlala (`suggestPhotos`).
     private func addPhotos(_ saved: [PhotoImport.Saved]) async {
         guard !saved.isEmpty else { isSavingPhotos = false; return }
         if spot.isCommunity {
+            var blocked: [(id: String, reason: PhotoBlockReason)] = []
+            for photo in saved {
+                if let reason = await PhotoGate.verdict(for: photo.id).reason { blocked.append((photo.id, reason)) }
+            }
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-editNotSpot") { blocked = saved.map { ($0.id, .home) } }
+            #endif
+            // Otazka jen kdyz jde filtr prebit (screenshot ne): jinak jako drive, `suggestPhotos` ji neposle.
+            if PhotoOverrule.canOverrule(blocked.map(\.reason)) {
+                isSavingPhotos = false
+                notSpot = EditorNotSpot(saved: saved, blocked: blocked, isForeignSpot: true)
+                return
+            }
             await Community.shared.suggestPhotos(saved.map(\.id), for: spot)
             isSavingPhotos = false
             return
@@ -240,15 +256,32 @@ struct SpotCard: View {
             // `-notSpotPrivate`: sam odpovi Pridat jen pro me.
             if ProcessInfo.processInfo.arguments.contains("-notSpotPrivate") {
                 try? await Task.sleep(for: .seconds(1.5))
-                answerNotSpot(question, keepPrivate: true)
+                answerNotSpot(question, .keepPrivate)
             }
             #endif
         }
     }
 
-    private func answerNotSpot(_ question: EditorNotSpot, keepPrivate: Bool) {
+    private func answerNotSpot(_ question: EditorNotSpot, _ answer: EditorPhotoRule.Answer) {
         notSpot = nil
-        let outcome = EditorPhotoRule.resolve(saved: question.saved.map(\.id), blocked: Set(question.blocked.map(\.id)), keepPrivate: keepPrivate)
+        let outcome = EditorPhotoRule.resolve(saved: question.saved.map(\.id), blocked: Set(question.blocked.map(\.id)), answer: answer)
+        // Je to spot (od verze 1.2): fotka si to pamatuje, pri zverejneni pujde jako sporna k moderatorovi.
+        PhotoFacts.markOverruled(outcome.overruled)
+        #if DEBUG
+        // `-editNotSpot` jen predstira blok (Vision v simulatoru nefunguje): at ho nezablokuje ani zverejneni.
+        if ProcessInfo.processInfo.arguments.contains("-editNotSpot") {
+            for id in outcome.overruled { PhotoFacts.store(.blocked(.home), for: id) }
+        }
+        #endif
+        if question.isForeignSpot {
+            // Cizi spot: neposlane fotky pryc, zbytek autorovi ke schvaleni (prebite navic moderatorovi).
+            PhotoStore.delete(outcome.discarded)
+            Task {
+                if !outcome.added.isEmpty { await Community.shared.suggestPhotos(outcome.added, for: spot) }
+                isSavingPhotos = false
+            }
+            return
+        }
         let passing = question.saved.filter { photo in !question.blocked.contains { $0.id == photo.id } }
         Task { await finishAdding(outcome, passing: passing) }
     }

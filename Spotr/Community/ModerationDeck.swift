@@ -135,6 +135,10 @@ struct ModerationDeckView: View {
     /// Nadpis = krok: "Fotka 2 ze 3", pak "Celý spot". U spotu s jednou fotkou jeden krok.
     private var title: String {
         guard let card = deck.current else { return String(localized: "Moderation") }
+        if card.isPhotoCheck {
+            // Jezdec prebil filtr fotek (od verze 1.2): jedna fotka nebo video ke kontrole.
+            return card.photoIDs.first.map(VideoRules.isVideo) == true ? String(localized: "Video to check") : String(localized: "Photo to check")
+        }
         guard card.isNewSpot else { return String(localized: "Reported") }
         let photos = card.photoReview.photoIDs
         if isPhotoStep, photos.indices.contains(photoIndex) {
@@ -148,6 +152,7 @@ struct ModerationDeckView: View {
     /// "Tvuj hlas · 1 / 4"
     private var subtitle: String {
         let count = "\(min(deck.index + 1, deck.cards.count)) / \(deck.cards.count)"
+        if deck.current?.isPhotoCheck == true { return String(localized: "Filter overruled") + " · " + count }
         guard let card = deck.current, card.isNewSpot else { return count }
         return (isVoter ? String(localized: "Your vote") : String(localized: "New spot")) + " · " + count
     }
@@ -155,8 +160,10 @@ struct ModerationDeckView: View {
     /// Otazka nad tlacitky: o cem fajfka a krizek prave ted rozhoduji.
     private func question(_ card: ModCard) -> some View {
         let text: String
-        if !card.isNewSpot {
+        if card.isReport {
             text = String(localized: "Keep it, or take it down?")
+        } else if card.isPhotoCheck {
+            text = card.photoIDs.first.map(VideoRules.isVideo) == true ? String(localized: "Is this video OK?") : String(localized: "Is this photo OK?")
         } else if isPhotoStep {
             text = VideoRules.isVideo(card.photoReview.photoIDs[min(photoIndex, card.photoReview.photoIDs.count - 1)])
                 ? String(localized: "Is this video OK?") : String(localized: "Is this photo OK?")
@@ -177,16 +184,16 @@ struct ModerationDeckView: View {
             .offset(x: fly * 700)
             .rotationEffect(.degrees(Double(fly * 14)), anchor: .bottom)
             .id(card.id)
-            .accessibilityAction(named: card.isNewSpot ? Text("Approve") : Text("Keep")) { yes() }
-            .accessibilityAction(named: card.isNewSpot ? Text("Reject") : Text("Take down")) { no() }
+            .accessibilityAction(named: !card.isReport ? Text("Approve") : Text("Keep")) { yes() }
+            .accessibilityAction(named: !card.isReport ? Text("Reject") : Text("Take down")) { no() }
     }
 
     /// Velky napis pres kartu podle smeru (jako razitko).
     private func stamp(_ card: ModCard) -> some View {
         let right = progress > 0
         let text = right
-            ? (card.isNewSpot ? String(localized: "APPROVE") : String(localized: "KEEP"))
-            : (card.isNewSpot ? String(localized: "REJECT") : String(localized: "TAKE DOWN"))
+            ? (!card.isReport ? String(localized: "APPROVE") : String(localized: "KEEP"))
+            : (!card.isReport ? String(localized: "REJECT") : String(localized: "TAKE DOWN"))
         return Text(text)
             .font(.system(size: 34, weight: .black, design: .rounded))
             .foregroundStyle(right ? Color.green : Color.red)
@@ -207,13 +214,13 @@ struct ModerationDeckView: View {
     private var buttons: some View {
         HStack(spacing: 28) {
             roundButton("xmark", color: .red, size: 66) { no() }
-                .accessibilityLabel(deck.current?.isNewSpot == false ? Text("Take down") : Text("Reject"))
+                .accessibilityLabel(deck.current?.isReport == true ? Text("Take down") : Text("Reject"))
             roundButton("arrow.uturn.backward", color: .white, size: 48) { undo() }
                 .opacity(canUndo ? 1 : 0.35)
                 .disabled(!canUndo)
                 .accessibilityLabel("Undo")
             roundButton("checkmark", color: .green, size: 66) { yes() }
-                .accessibilityLabel(deck.current?.isNewSpot == false ? Text("Keep") : Text("Approve"))
+                .accessibilityLabel(deck.current?.isReport == true ? Text("Keep") : Text("Approve"))
         }
     }
 
@@ -249,10 +256,11 @@ struct ModerationDeckView: View {
         VStack(spacing: 0) {
             Spacer()
             VStack(alignment: .leading, spacing: 12) {
-                Text(!card.isNewSpot ? "Why take it down?" : card.photoReview.isAllRejected ? "No photo passed. Why?" : "Why not?")
+                Text(card.isReport ? "Why take it down?" : card.photoReview.isAllRejected ? "No photo passed. Why?" : "Why not?")
                     .font(.title3.weight(.heavy))
                 Text(card.photoReview.isAllRejected ? "Without a photo the spot can't go on the map. The author keeps it and gets a notification with the reason."
-                     : !card.isNewSpot ? "Nobody will see it anymore. The author gets a notification."
+                     : card.isPhotoCheck ? "Nobody else will see the photo, the author keeps it. They get a notification."
+                     : card.isReport ? "Nobody will see it anymore. The author gets a notification."
                      : isVoter ? "Your vote is a no. After 48 hours the majority decides, the author gets the most common reason."
                      : "The author keeps the spot on their map and gets a notification with the reason.")
                     .font(.footnote)
@@ -549,6 +557,7 @@ struct ModCardView: View {
                     if case .report(_, let count) = card.source {
                         reportInfo(count: count)
                     }
+                    if card.isPhotoCheck { photoCheckInfo }
                     if card.isNewSpot, let decidesAt = card.decidesAt {
                         voteInfo(decidesAt)
                     }
@@ -724,6 +733,27 @@ struct ModCardView: View {
         }
         .font(.subheadline.weight(.bold))
         .monospacedDigit()
+    }
+
+    /// Fotka ke kontrole (od verze 1.2): co si myslel filtr a ze jezdec rika, ze je to spot.
+    private var photoCheckInfo: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("The rider says it's a spot", systemImage: "checkmark.shield.fill")
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(.orange)
+            if let reason = card.filterReason {
+                Text("The photo filter thought: \(reason.why)")
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text("Approve = the photo goes to the spot. Reject = only the author keeps it.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private func reportInfo(count: Int) -> some View {

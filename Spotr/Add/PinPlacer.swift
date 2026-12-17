@@ -966,10 +966,29 @@ struct PinPlacer: View {
             .font(.subheadline.weight(.bold))
             .buttonStyle(.plain)
             .multilineTextAlignment(.center)
+            // Je to spot (od verze 1.2): fotka neni zablokovana, moderator ji zkontroluje pred zverejnenim.
+            if PhotoOverrule.canOverrule(item.reason) {
+                Button { overrule(item.file) } label: {
+                    Label("It's a spot, send for review", systemImage: "checkmark.shield")
+                        .font(.subheadline.weight(.bold))
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 40)
+                        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.primary)
+            }
         }
         .padding(12)
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .transition(.opacity)
+    }
+
+    /// "Je to spot, poslat ke schvaleni": fotka zustane, je sporna a ulozena si to zapamatuje (`PhotoStore.save`).
+    private func overrule(_ file: URL) {
+        PhotoGate.overrule(newPhotos: [file])
+        guard let verdict = photoVerdicts[file] else { return }
+        withAnimation(.snappy(duration: 0.25)) { photoVerdicts[file] = PhotoOverrule.verdict(verdict, overruled: true) }
     }
 
     /// "Vybrat jinou fotku": tahle fotka pryc (i docasna kopie) a hned vyber fotek.

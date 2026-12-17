@@ -164,6 +164,14 @@ enum DemoCommunity {
         if args.contains("-roleModerator") { Community.shared.isModerator = true }
         if args.contains("-noRoleModerator") { Community.shared.isModerator = false }
         if args.contains("-demoVotes") { demoVotes(now: now) }
+        // `-demoPhotoCheck` (od verze 1.2): fotka, u ktere jezdec prebil filtr, ve fronte moderatora (s `-roleModerator`).
+        if args.contains("-demoPhotoCheck"), let wall = spot("Letná handrail"), let photo = demoCheckPhoto() {
+            Community.shared.demoPhotoChecks = [
+                ModCard(id: photo, source: .photoCheck, spotID: wall.id.uuidString, targetUserID: "_demoRider7",
+                        name: wall.name, typeRaw: wall.typeRaw, note: wall.note, authorName: wall.addedByName,
+                        photoIDs: [photo], date: now.addingTimeInterval(-15 * 60), filterReason: .home),
+            ]
+        }
         // `-demoUpload [pocet]`: predstirane hromadne nahravani, body a zebricek pribyvaji samy.
         if let index = args.firstIndex(of: "-demoUpload") {
             let count = args.indices.contains(index + 1) ? Int(args[index + 1]) ?? 30 : 30
@@ -292,6 +300,15 @@ enum DemoCommunity {
     }
 
     /// Barevna vymyslena fotka (prechod a silueta railu), at je v simulatoru co ukazat.
+    /// Vymyslena fotka pro `-demoPhotoCheck`, vyrobi se jednou.
+    private static func demoCheckPhoto() -> String? {
+        let key = "demo.photoCheck"
+        if let id = UserDefaults.standard.string(forKey: key), PhotoStore.exists(id) { return id }
+        let id = makePhoto(hue: 0.33)
+        UserDefaults.standard.set(id, forKey: key)
+        return id
+    }
+
     private static func makePhoto(hue: CGFloat) -> String? {
         let size = CGSize(width: 1200, height: 900)
         let image = UIGraphicsImageRenderer(size: size).image { ctx in

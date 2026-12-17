@@ -44,13 +44,18 @@ struct ModCard: Identifiable {
     /// Jen novy spot: rozhodnuti o jednotlivych fotkach (napred fotky, pak cely spot, od verze 1.1) a dosavadni hlasy o nich.
     var photoReview = PhotoReview()
     var photoVotes: [String: PhotoVoteRule.Count] = [:]
+    /// Jen fotka ke kontrole: co si myslel filtr fotek (jezdec rekl, ze je to spot, od verze 1.2).
+    var filterReason: PhotoBlockReason?
 
     var kind: String {
         if case .report(let kind, _) = source { return kind }
-        return "spot"
+        return source == .photoCheck ? "photo" : "spot"
     }
 
     var isNewSpot: Bool { source == .newSpot }
+    var isPhotoCheck: Bool { source == .photoCheck }
+    /// Nahlaseny obsah: Nechat / Odstranit (ostatni karty Schvalit / Zamitnout).
+    var isReport: Bool { if case .report = source { true } else { false } }
     var type: SpotType? { SpotType(rawValue: typeRaw) }
 }
 
@@ -156,6 +161,8 @@ extension Community {
             }
         }
         if changed { try? context.save() }
+        // Moderator rozhodl o prebite fotce u schvaleneho spotu: pridat ke spotu, nebo uklidit (od verze 1.2).
+        if hasDecidedPhotoChecks { schedulePublishSync() }
     }
 
     /// Fotka neprosla moderaci (role Moderator nebo hlasy): do komunity uz nikdy nepujde, autorovi zustava.
@@ -332,12 +339,14 @@ extension Community {
         return cards
     }
 
-    /// Vsechno, co ceka na moderatora: napred nove spoty, pak nahlaseni (nahlaseni jen role Moderator).
+    /// Vsechno, co ceka na moderatora: napred nove spoty, pak prebite fotky ke kontrole (od verze 1.2),
+    /// pak nahlaseni (fotky ke kontrole a nahlaseni jen role Moderator).
     func fetchModCards() async throws -> [ModCard] {
         let fresh = try await fetchReviewCards()
         guard isModerator else { return fresh }
+        let checks = (try? await fetchPhotoCheckCards()) ?? []
         let reported = (try? await fetchReportCards()) ?? []
-        return fresh + reported
+        return fresh + checks + reported
     }
 
     /// Rozhodnuti z obrazovky moderace. Novy spot: zaznam `Moderation` a stav u spotu, at ho ostatni hned vidi

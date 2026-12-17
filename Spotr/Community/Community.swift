@@ -730,6 +730,8 @@ final class Community {
                 // Fotky od ostatnich smazat nejde (nejsou moje), zustanou bez spotu a nikde se neukazou.
                 _ = try await database.modifyRecords(saving: [], deleting: records)
                 round.pushed[key] = nil
+                // Prebite fotky, ktere cekaly na moderatora (od verze 1.2): zaznamy ve fronte pryc.
+                await dropPhotoChecks(spotKey: key)
             } catch {
                 round.failed = true
             }
@@ -762,6 +764,10 @@ final class Community {
         func current() -> Spot? { context.liveSpot(id).flatMap { $0.isPublished ? $0 : nil } }
 
         guard var spot = current() else { return }
+        // Prebite fotky, ktere cekaji na moderatora a uz u spotu nejsou nebo neprosly: zaznamy pryc (od verze 1.2).
+        await cleanPhotoChecks(spotKey: key, photoIDs: spot.photoIDs)
+        guard let afterClean = current() else { return }
+        spot = afterClean
         // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
         let candidates = spot.photoIDs.filter {
             !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && !isPhotoRejected($0) && PhotoStore.exists($0)
@@ -777,7 +783,15 @@ final class Community {
         }
         let anonymous = spot.publishedAnonymously
         let geohash = spot.geohash
-        for photo in toUpload {
+        // Prebite fotky u uz schvaleneho spotu jdou napred k moderatorovi, ke spotu az po schvaleni (`PhotoCheckRule`).
+        let routed = await routePhotoChecks(toUpload, spotID: id, reviewRaw: spot.reviewRaw, anonymous: anonymous, geohash: geohash)
+        guard let afterRoute = current() else { return round.forget(key, uploaded: uploaded) }
+        spot = afterRoute
+        for photo in routed.approved where !spot.publishedPhotoIDs.contains(photo) {
+            spot.publishedPhotoIDs.append(photo)
+            round.changed = true
+        }
+        for photo in routed.upload {
             var sent = false
             do {
                 try await uploadPhoto(photo, spotID: id, ownerID: "", anonymous: anonymous, geohash: geohash)
@@ -849,12 +863,13 @@ final class Community {
                 round.changed = true
             }
         }
-        round.pushed[key] = spot.publishedPhotoIDs
+        // I fotky ve fronte moderatora: kdyz spot prestane byt verejny, smazou se z verejne databaze taky.
+        round.pushed[key] = spot.publishedPhotoIDs + heldPhotoChecks(spotKey: key).filter { !spot.publishedPhotoIDs.contains($0) }
     }
 
     /// Nahraje fotku do verejne databaze (mensi kopie 1200 px, bez GPS, s rozmazanymi obliceji).
     /// - Parameter ownerID: vlastnik spotu, kdyz jde o cizi spot (dostane ji ke schvaleni). Prazdne = muj spot.
-    private func uploadPhoto(_ id: String, spotID: UUID, ownerID: String, anonymous: Bool, geohash: String) async throws {
+    func uploadPhoto(_ id: String, spotID: UUID, ownerID: String, anonymous: Bool, geohash: String) async throws {
         let record = CKRecord(recordType: PublicRecord.photo, recordID: CKRecord.ID(recordName: PublicRecord.photoName(id)))
         record["spotID"] = spotID.uuidString
         record["spotOwnerID"] = ownerID
@@ -1092,6 +1107,8 @@ final class Community {
             do {
                 try await uploadPhoto(id, spotID: spotID, ownerID: ownerID, anonymous: false, geohash: geohash)
                 sent.append(id)
+                // Prebita fotka (od verze 1.2): krome autora spotu ji zkontroluje i moderator.
+                if PhotoFacts.isOverruled(id) { await queuePhotoCheck(id, spotID: spotID, geohash: geohash) }
             } catch {
                 print("Suggest failed: \(error)")
             }
@@ -1771,6 +1788,8 @@ final class Community {
     @ObservationIgnored var demoGroups: [ReportGroup]?
     /// Jen simulator (`-demoCommunity`): nove spoty ke schvaleni.
     @ObservationIgnored var demoReviewCards: [ModCard]?
+    /// Jen simulator (`-demoPhotoCheck`): prebite fotky ke kontrole (od verze 1.2).
+    @ObservationIgnored var demoPhotoChecks: [ModCard]?
     /// Jen simulator (`-demoModerator`): moje body z verejne databaze (LVL 21+).
     @ObservationIgnored var demoPublicPoints: Int?
     /// Jen simulator: overene body hlasujicich a hlasy u ukazkovych spotu (`-demoVotes`).

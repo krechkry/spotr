@@ -289,7 +289,8 @@ enum AlertText {
         case .photoApproved: return alert.title.isEmpty ? String(localized: "A community spot") : alert.title
         case .crewJoined: return alert.title.isEmpty ? actor : "\(actor) · \(alert.title)"
         case .report:
-            let reports = CountText.reports(alert.count ?? Moderation.hideAfterReports)
+            // 0 = fotka, u ktere jezdec prebil filtr (`PhotoCheckRule`, od verze 1.2), ne nahlaseni.
+            let reports = alert.count == 0 ? String(localized: "Photo to check") : CountText.reports(alert.count ?? Moderation.hideAfterReports)
             return alert.title.isEmpty ? reports : "\(alert.title) · \(reports)"
         case .spotRemoved:
             let text = String(localized: "Removed by a moderator, still on your map.")

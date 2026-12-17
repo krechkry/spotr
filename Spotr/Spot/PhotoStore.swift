@@ -51,10 +51,23 @@ enum PhotoStore {
 
     /// Ulozi fotku ze souboru (napr. docasna kopie z vyberu fotek nebo ze sdileni).
     /// Orezany klip videa (`VideoClip`, od verze 1.1) se ulozi jako video s plakatem.
+    /// Fotka, u ktere jezdec filtr prebil uz pri pridani (`PhotoGate.overrule(newPhotos:)`), si to pamatuje i ulozena.
     static func save(imageAt url: URL) -> String? {
-        if VideoRules.isVideoFile(url) { return saveVideo(clipAt: url) }
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        return save(source, imported: false)
+        let id: String?
+        if VideoRules.isVideoFile(url) {
+            id = saveVideo(clipAt: url)
+        } else {
+            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+            id = save(source, imported: false)
+        }
+        if let id, PhotoGate.isOverruled(newPhoto: url) {
+            PhotoFacts.markOverruled([id])
+            #if DEBUG
+            // `-addNotSpot`: filtr fotku "zablokoval" (jen predstirane), at to plati i pri zverejneni.
+            if ProcessInfo.processInfo.arguments.contains("-addNotSpot") { PhotoFacts.store(.blocked(.home), for: id) }
+            #endif
+        }
+        return id
     }
 
     private static func save(_ source: CGImageSource, imported: Bool) -> String? {

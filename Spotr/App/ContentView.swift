@@ -304,6 +304,16 @@ struct ContentView: View {
                 var request = pending.request
                 request.startPrivate = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { continueAdding(request, pending.duplicates) }
+            } onOverrule: {
+                // "Je to spot, poslat ke schvaleni" (od verze 1.2): fotky nejsou zablokovane, jdou jako sporne.
+                pendingNotSpot = nil
+                var request = pending.request
+                let files = pending.blocked.map(\.photo.file)
+                PhotoGate.overrule(newPhotos: files)
+                for item in pending.blocked {
+                    request.photoVerdicts[item.photo.file] = PhotoOverrule.verdict(.blocked(item.reason), overruled: true)
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { continueAdding(request, pending.duplicates) }
             } onCancel: {
                 pendingNotSpot = nil
                 let photos = pending.request.allPhotos
@@ -1074,7 +1084,15 @@ struct ContentView: View {
                 reference: request.photo?.coordinate ?? request.placeCoordinate ?? request.fallbackRegion.center,
                 place: request.placeCoordinate
             )
-            let verdicts = await PhotoGate.verdicts(newPhotos: photos)
+            var verdicts = await PhotoGate.verdicts(newPhotos: photos)
+            #if DEBUG
+            // `-addNotSpot`: kazda nova fotka "nevypada jako spot" (byt zevnitr), Vision v simulatoru nefunguje.
+            if ProcessInfo.processInfo.arguments.contains("-addNotSpot") {
+                for photo in photos where verdicts[photo.file] != .blocked(.screenshot) {
+                    verdicts[photo.file] = PhotoOverrule.verdict(.blocked(.home), overruled: PhotoGate.isOverruled(newPhoto: photo.file))
+                }
+            }
+            #endif
             let check = await duplicates
             isLoadingPhoto = false
             isCheckingPhoto = false

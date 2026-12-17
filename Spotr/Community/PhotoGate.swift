@@ -17,6 +17,9 @@ enum PhotoFacts {
         var imported: Bool?
         /// `PhotoVerdict.code` s verzi pravidel ("2:food", "2:ok", sporne "2:?home").
         var verdict: String?
+        /// Jezdec prebil filtr: "Je to spot, poslat ke schvaleni" (od verze 1.2, `PhotoOverrule`).
+        /// Plati i po zmene pravidel (`rulesVersion`), blok z filtru se pak pocita jako sporny.
+        var overruled: Bool?
     }
 
     /// Verze pravidel: po zmene prahu se fotky zkontroluji znovu.
@@ -74,6 +77,13 @@ enum PhotoFacts {
         update { $0[id, default: Fact()].verdict = "\(rulesVersion):\(verdict.code)" }
     }
 
+    static func markOverruled(_ ids: [String]) {
+        guard !ids.isEmpty else { return }
+        update { all in for id in ids { all[id, default: Fact()].overruled = true } }
+    }
+
+    static func isOverruled(_ id: String) -> Bool { fact(id)?.overruled == true }
+
     static func forget(_ ids: [String]) {
         guard !ids.isEmpty else { return }
         update { all in for id in ids { all[id] = nil } }
@@ -84,7 +94,13 @@ enum PhotoFacts {
 /// pres Apple Vision primo v telefonu (offline, nic se nikam neposila). Rozhoduje `PhotoCheckRules`.
 enum PhotoGate {
     /// Vysledek pro ulozenou fotku (podle id), z mezipameti nebo nove spocitany.
+    /// Fotka, u ktere jezdec filtr prebil (`PhotoFacts.isOverruled`), je misto bloku sporna (`PhotoOverrule`).
     static func verdict(for id: String) async -> PhotoVerdict {
+        PhotoOverrule.verdict(await filterVerdict(for: id), overruled: PhotoFacts.isOverruled(id))
+    }
+
+    /// Co rika samotny filtr (bez prebiti jezdcem).
+    private static func filterVerdict(for id: String) async -> PhotoVerdict {
         if let cached = PhotoFacts.cachedVerdict(id) { return cached }
         // Video (od verze 1.1): par snimku z videa, vysledek podle `VideoRules.combine`.
         if VideoRules.isVideo(id) {
@@ -231,10 +247,27 @@ enum PhotoGate {
     /// pridavaci okno i hromadne pridani si vysledek jen vezmou).
     private static let newLock = NSLock()
     private static var newChecks: [URL: Task<PhotoVerdict, Never>] = [:]
+    /// Nove fotky (docasne originaly), u kterych jezdec filtr prebil. `PhotoStore.save(imageAt:)` to pak
+    /// zapise k ulozene fotce (`PhotoFacts.overruled`), at se nemusi prenaset kazdym ukladanim zvlast.
+    private static var overruledNew: Set<URL> = []
+
+    /// "Je to spot, poslat ke schvaleni" u nove fotky, ktera jeste neni ulozena.
+    static func overrule(newPhotos files: [URL]) {
+        newLock.withLock { overruledNew.formUnion(files) }
+    }
+
+    static func isOverruled(newPhoto file: URL) -> Bool {
+        newLock.withLock { overruledNew.contains(file) }
+    }
 
     /// Kontrola nove fotky pri pridani (docasny original, jeste neni v `PhotoStore`).
     /// Screenshot se pozna z metadat, zbytek Vision. Kdyz rozpoznani selze, fotka projde.
+    /// Prebita fotka (`overrule(newPhotos:)`) je misto bloku sporna.
     static func verdict(newPhoto file: URL, origin: PhotoOrigin) async -> PhotoVerdict {
+        PhotoOverrule.verdict(await filterVerdict(newPhoto: file, origin: origin), overruled: isOverruled(newPhoto: file))
+    }
+
+    private static func filterVerdict(newPhoto file: URL, origin: PhotoOrigin) async -> PhotoVerdict {
         if origin == .screenshot { return .blocked(.screenshot) }
         let task: Task<PhotoVerdict, Never> = newLock.withLock {
             if let running = newChecks[file] { return running }
@@ -263,7 +296,12 @@ enum PhotoGate {
 
     /// Zapomene kontroly smazanych docasnych fotek.
     static func forgetNew(_ files: [URL]) {
-        newLock.withLock { for file in files { newChecks[file] = nil } }
+        newLock.withLock {
+            for file in files {
+                newChecks[file] = nil
+                overruledNew.remove(file)
+            }
+        }
     }
 
     /// Proc pri pridani: duvod a ze ven jdou jen fotky spotu (u screenshotu to rika uz duvod).
