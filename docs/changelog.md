@@ -2,6 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.2 (větev `v1.2`, do dalšího buildu po 44, 2026-12-17)
+- Filtr fotek jde přebít: když Spotr řekne, že fotka nevypadá jako spot, a ty víš, že je (třeba spot uvnitř, který vypadá jako byt nebo kancelář), ťukni na Je to spot, poslat ke schválení. Fotka zůstane u spotu a než bude veřejná, podívá se na ni moderátor. Platí při přidání spotu, při víc spotech najednou, v Upravit, u Přidat fotky na kartě i u fotky ke spotu od někoho jiného (tam ji zkontroluje autor spotu a moderátor). Screenshot přebít nejde.
+- Nový spot s přebitou fotkou čeká na schválení jako spot se spornou fotkou. Fotka přidaná k tvému už schválenému spotu se ostatním ukáže až po schválení moderátorem, spot mezitím zůstává vidět se starými fotkami. Když ji moderátor zamítne, zůstane jen u tebe a přijde upozornění.
+- Moderátoři (role Moderator) mají v Moderaci novou kartu Fotka ke kontrole: co si myslel filtr a že jezdec říká, že je to spot. Fajfka fotku pustí, křížek zamítne s důvodem.
+
+What's New (EN, návrh):
+- Photo filter got it wrong? Tap "It's a spot, send for review" and a moderator checks the photo.
+
 ## Spotr 1.2 (větev `v1.2`, build 44, 2026-12-13)
 - Po ťuknutí na spot se mapa posune tak, aby byl pin uprostřed volné mapy nad kartou, ne bokem nebo pod lištou nahoře. Přiblížení se nemění. Platí i pro spot ze seznamu spotů na jednom místě, z upozornění, z odkazu a po uložení nového spotu. Po vytažení karty nahoru a zpět se pin vycentruje znovu.
 - Swipe mezi spoty: na otevřené kartě posuneš prstem doleva a přijede další spot z okolí, doprava se vrátíš. Mapa se na každý spot posune sama. Pořadí je od spotu, na který jsi ťukl: nejbližší, druhý nejbližší a dál (nejvýš 50 spotů). Bere jen spoty, které jsou podle filtru vidět na mapě, i seznam nebo crew na mapě.

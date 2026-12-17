@@ -2,6 +2,15 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-17 (verze 1.2: přebití filtru fotek, tester buildu 44)
+- **Nová volba Je to spot, poslat ke schválení** v otázce Tohle nevypadá jako spot (tester: filtr označil spot uvnitř za byt nebo kancelář). Fotka pak není zablokovaná, ale sporná se stejným důvodem (`PhotoOverrule.verdict`). Přebití si fotka pamatuje v telefonu (`PhotoFacts.overruled`), platí i po změně pravidel filtru, otázka se u ní neopakuje a při zveřejnění se nezablokuje.
+- **Screenshot přebít nejde.** Do komunity jdou jen fotky z fotoaparátu, i když je na screenshotu spot. U ostatních důvodů (i lidi a selfie) rozhodne moderátor, obličeje se rozmažou jako vždy.
+- **Ve všech případech skončí u moderátora**, bez změny schématu CloudKitu: nový nebo čekající spot jde se spornou fotkou ke schválení jako dosud (fotka po fotce). Fotka k mému už schválenému spotu se nahraje (`PublicPhoto`), ale do seznamu fotek spotu až po schválení, takže ji předtím nikdo jiný nevidí. Moderátor ji najde přes záznam `ModQueue` se jménem `photocheck.<fotka>.<důvod>` (důvod je ve jménu, pole na něj ve schématu není, `reportCount` 0). Fotka k cizímu spotu jde autorovi ke schválení jako dosud a navíc moderátorovi.
+- **Dřív sporná fotka k mému schválenému spotu šla rovnou ven bez moderace** a zablokovaná fotka k cizímu spotu se bez otázky neposlala. Obyčejné sporné fotky (bez přebití) se chovají dál stejně, měnilo se jen přebití.
+- **Fotky ke kontrole vidí jen role Moderator**, ne hlasující s LVL 21+ (hlasy jsou jen o nových spotech). Rozhodnutí je záznam `Moderation` u fotky (approve / reject), zamítnutou fotku umí skrýt i starší verze appky. Moderátor se starší verzí appky uvidí upozornění jako nahlášení s 0 nahlášeními, kartu ne.
+- **Push moderátorům** přijde stejný jako u nahlášení (odběr `ModQueue`), v seznamu upozornění je Fotka ke kontrole.
+- **Neověřeno se skutečnou veřejnou databází** (simulátor bez iCloudu): nahrání pro moderátora, přidání ke spotu po schválení a úklid po zamítnutí. Ověřit na telefonu dvěma účty.
+
 ## 2026-12-13 (verze 1.2: vycentrování nad kartou a swipe mezi spoty)
 - **Obě věci jdou do verze 1.2** (Krystof, 1.1 je už odeslaná). Větev `v1.2` vychází z `v1.1`.
 - **Vycentrování jen posunem, zoom se nemění.** Pin jde doprostřed volné mapy mezi lištou nahoře (tlačítka, štítek seznamu, souhrn filtru, bez hlášek) a kartou. Výška lišty i karty se měří, žádná pevná čísla, takže to sedí na každém iPhonu. Hrot pinu o 20 bodů pod střed, ať je uprostřed celá ikonka. Při skoro celé obrazovce zakryté kartou (méně než 140 bodů mapy) se neposouvá. Po změně výšky karty se vycentruje znovu.
