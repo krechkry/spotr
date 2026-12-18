@@ -1876,6 +1876,10 @@ enum PushTopic: String, CaseIterable {
     case review = "review-for-moderators"
     /// Moderator muj novy spot neschvalil.
     case rejected = "rejected-my-spots"
+    /// Nekdo navrhuje upravu meho spotu (`EditSuggestion` se `spotOwnerID`, od verze 1.2).
+    case edits = "edits-for-my-spots"
+    /// Role Moderator rozhodla muj navrh upravy (`Moderation` s `targetKind` "edit", od verze 1.2).
+    case editDecisions = "edit-decisions-for-me"
 
     /// Jen pro moderatory.
     var isForModerators: Bool { self == .reports || self == .review }
@@ -1892,6 +1896,16 @@ enum PushTopic: String, CaseIterable {
         case .knowledge: .knowledge
         case .review: .spotToReview
         case .rejected: .spotRejected
+        case .edits: .editSuggested
+        case .editDecisions: .editAccepted
+        }
+    }
+
+    /// Druhy upozorneni, kvuli kterym odber chci (staci jeden zapnuty).
+    var kinds: [AlertKind] {
+        switch self {
+        case .editDecisions: [.editAccepted, .editRejected]
+        default: [kind]
         }
     }
 }
@@ -2025,9 +2039,13 @@ extension Community {
         case .removed: (PublicRecord.moderation, NSPredicate(format: "targetUserID == %@ AND targetKind == %@ AND action == %@", me, "spot", ModerationAction.remove.rawValue), "push.spotRemoved")
         case .review: (PublicRecord.spot, NSPredicate(format: "review == %@", ReviewState.pending.rawValue), "push.newSpotToReview")
         case .rejected: (PublicRecord.moderation, NSPredicate(format: "targetUserID == %@ AND targetKind == %@ AND action == %@", me, "spot", ModerationAction.reject.rawValue), "push.spotRejected")
+        // Navrh upravy (od verze 1.2): `spotOwnerID` i `targetUserID` + `targetKind` uz jsou QUERYABLE, schema beze zmeny.
+        case .edits: (PublicRecord.edit, NSPredicate(format: "spotOwnerID == %@", me), "push.newEdit")
+        case .editDecisions: (PublicRecord.moderation, NSPredicate(format: "targetUserID == %@ AND targetKind == %@", me, PublicRecord.editTargetKind), "push.editDecided")
         }
         // Odstraneni muze prijit i zmenou drivejsiho rozhodnuti (Nechat -> Odstranit), odmitnuti po znovu poslani.
-        let options: CKQuerySubscription.Options = topic == .removed || topic == .rejected ? [.firesOnRecordCreation, .firesOnRecordUpdate] : [.firesOnRecordCreation]
+        let options: CKQuerySubscription.Options = topic == .removed || topic == .rejected || topic == .editDecisions
+            ? [.firesOnRecordCreation, .firesOnRecordUpdate] : [.firesOnRecordCreation]
         let subscription = CKQuerySubscription(recordType: type, predicate: predicate, subscriptionID: topic.rawValue, options: options)
         let info = CKSubscription.NotificationInfo()
         info.alertLocalizationKey = key

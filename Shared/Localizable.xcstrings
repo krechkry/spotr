@@ -13747,6 +13747,340 @@
           }
         }
       }
+    },
+    "Suggested edit" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh úpravy"
+          }
+        }
+      }
+    },
+    "The community edited your spot" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komunita upravila tvůj spot"
+          }
+        }
+      }
+    },
+    "Your edit was accepted" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj návrh úpravy prošel"
+          }
+        }
+      }
+    },
+    "Your edit wasn't accepted" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj návrh úpravy neprošel"
+          }
+        }
+      }
+    },
+    "Riders with LVL 21+ approved a suggested edit." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdci s LVL 21+ schválili návrh úpravy."
+          }
+        }
+      }
+    },
+    "A moderator approved a suggested edit." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderátor schválil návrh úpravy."
+          }
+        }
+      }
+    },
+    "Decided by moderators." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozhodli moderátoři."
+          }
+        }
+      }
+    },
+    "Suggested edits to your spots" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrhy úprav tvých spotů"
+          }
+        }
+      }
+    },
+    "Edits approved by moderators" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úpravy schválené moderací"
+          }
+        }
+      }
+    },
+    "Your edits accepted" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje návrhy úprav prošly"
+          }
+        }
+      }
+    },
+    "Your edits not accepted" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje návrhy úprav neprošly"
+          }
+        }
+      }
+    },
+    "No description" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez popisu"
+          }
+        }
+      }
+    },
+    "Moved by %lld m" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posun o %lld m"
+          }
+        }
+      }
+    },
+    "Nothing filled in" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic nevyplněno"
+          }
+        }
+      }
+    },
+    "Accept" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přijmout"
+          }
+        }
+      }
+    },
+    "Now: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď: %@"
+          }
+        }
+      }
+    },
+    "Suggested: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh: %@"
+          }
+        }
+      }
+    },
+    "You changed this in the meantime. Your value stays." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tohle jsi mezitím změnil sám. Zůstane tvoje hodnota."
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď"
+          }
+        }
+      }
+    },
+    "Suggested" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh"
+          }
+        }
+      }
+    },
+    "Not saved" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuloženo"
+          }
+        }
+      }
+    },
+    "Accepted. The spot is updated for everyone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přijato. Spot je upravený pro všechny."
+          }
+        }
+      }
+    },
+    "The spot changed in the meantime. Nothing left to apply." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot se mezitím změnil. Z návrhu už nic neplatí."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to decide about suggestions." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro rozhodnutí o návrzích se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Couldn't save your decision. Check your connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozhodnutí se nepovedlo uložit. Zkontroluj připojení a zkus to znovu."
+          }
+        }
+      }
+    },
+    "Rejected. The spot stays as it is." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odmítnuto. Spot zůstává, jak je."
+          }
+        }
+      }
+    },
+    "Suggested edit from %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh úpravy od %@"
+          }
+        }
+      }
+    },
+    "a rider" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jezdce"
+          }
+        }
+      }
+    },
+    "Check" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projít"
+          }
+        }
+      }
+    },
+    "This suggestion is already decided." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tomhle návrhu už je rozhodnuto."
+          }
+        }
+      }
+    },
+    "push.newEdit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jezdec navrhuje úpravu tvého spotu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rider suggests an edit to your spot."
+          }
+        }
+      }
+    },
+    "push.editDecided" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tvém návrhu úpravy je rozhodnuto."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your suggested edit has a decision."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

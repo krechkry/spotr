@@ -27,6 +27,14 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case spotRejected
     /// U meho schvaleneho spotu neprosla nektera fotka (od verze 1.1).
     case photoRejected
+    /// Nekdo navrhuje upravu meho spotu (od verze 1.2).
+    case editSuggested
+    /// Moderace schvalila navrh upravy meho spotu a appka ho zapsala do spotu (lokalni, od verze 1.2).
+    case editApplied
+    /// Muj navrh upravy ciziho spotu prijal autor nebo moderace (od verze 1.2).
+    case editAccepted
+    /// Muj navrh upravy ciziho spotu neprosel (od verze 1.2).
+    case editRejected
 
     var id: String { rawValue }
 
@@ -72,6 +80,10 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     var isTie: Bool?
     /// Spot schvalili nebo zamitli hlasy jezdcu s LVL 21+ (ne role Moderator).
     var byVotes: Bool?
+    /// Navrh upravy spotu (`EditSuggestion`, od verze 1.2). Volitelne, at jde nacist seznam ze starsich buildu.
+    var editID: UUID?
+    /// Navrh rozhodla moderace (role Moderator nebo jezdci s LVL 21+), ne autor spotu.
+    var byModerators: Bool?
     /// Zobrazene v seznamu (po zavreni seznamu nebo po tuknuti). Nove jsou tucne s teckou.
     var isRead = false
 
@@ -123,6 +135,23 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     /// Jedno upozorneni na rozhodnuti, i kdyz neproslo vic fotek (`count`).
     static func photosRejected(spotID: UUID, title: String, count: Int, date: Date) -> SpotrAlert {
         SpotrAlert(id: "photosno.\(spotID.uuidString).\(Int(date.timeIntervalSince1970))", kind: .photoRejected, date: date, spotID: spotID, title: title, count: count)
+    }
+
+    /// Navrh upravy meho spotu (jedno upozorneni na navrh).
+    static func editSuggested(editID: UUID, spotID: UUID, actor: String, title: String, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "edit.\(editID.uuidString)", kind: .editSuggested, date: date, actor: actor, spotID: spotID, title: title, editID: editID)
+    }
+
+    /// Schvaleny navrh zapsany do meho spotu (appka ho zapekla).
+    static func editApplied(editID: UUID, spotID: UUID, actor: String, title: String, date: Date, byVotes: Bool) -> SpotrAlert {
+        SpotrAlert(id: "editok.\(editID.uuidString)", kind: .editApplied, date: date, actor: actor, spotID: spotID, title: title,
+                   byVotes: byVotes ? true : nil, editID: editID)
+    }
+
+    /// Jak dopadl muj navrh upravy ciziho spotu.
+    static func editDecided(editID: UUID, spotID: UUID, title: String, accepted: Bool, byModerators: Bool, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "editme.\(editID.uuidString)", kind: accepted ? .editAccepted : .editRejected, date: date, spotID: spotID, title: title,
+                   editID: editID, byModerators: byModerators ? true : nil)
     }
 
     static func spotRejected(spotID: UUID, title: String, reason: ReportReason?, date: Date, byVotes: Bool = false) -> SpotrAlert {

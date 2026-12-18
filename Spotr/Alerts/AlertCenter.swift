@@ -69,6 +69,13 @@ final class AlertCenter {
         do { rest += try await community.removedAlerts() } catch { complete = false; print("Removed alerts failed: \(error)") }
         do { rest += try await community.knowledgeAlerts() } catch { complete = false; print("Knowledge alerts failed: \(error)") }
         do { rest += try await community.reviewAlerts() } catch { complete = false; print("Review alerts failed: \(error)") }
+        // Navrhy uprav (od verze 1.2): nove navrhy k mym spotum, zapeceni schvalenych moderaci a jak dopadly moje navrhy.
+        // Chyba tady `complete` nemeni: pred nasazenim typu `EditSuggestion` do Production by jinak prvni nacteni
+        // zustalo potichu naporad.
+        let edits = EditSuggestionCenter.shared
+        let owner = await edits.refreshForMySpots()
+        rest += owner?.suggested ?? []
+        rest += await edits.refreshMine().compactMap { EditOwnerRule.alert(for: $0) }
         // Fotky ke schvaleni jsou vzdy nove (je potreba je schvalit). Zbytek pri uplne prvnim nacteni
         // potichu, at po aktualizaci nevyskoci stara hodnoceni jako nova.
         feed.add(community.pendingAlerts(), settings: settings)
@@ -76,6 +83,8 @@ final class AlertCenter {
         feed.add(rest, settings: settings, quiet: quiet)
         if complete { UserDefaults.standard.set(true, forKey: Keys.firstCheck) }
         saveFeed()
+        // Zapecene zmeny od moderace: vzdy nove, i lokalni upozorneni (appka byla zavrena).
+        if let applied = owner?.applied, !applied.isEmpty { addLocal(applied) }
     }
 
     /// Zmenil se seznam fotek ke schvaleni (po stazeni, schvaleni, odmitnuti).
@@ -199,7 +208,7 @@ final class AlertCenter {
         let community = Community.shared
         guard community.canContribute, Self.canPush(permission) else { return }
         var wanted = Set<PushTopic>()
-        for topic in PushTopic.allCases where settings.allows(topic.kind) { wanted.insert(topic) }
+        for topic in PushTopic.allCases where topic.kinds.contains(where: settings.allows) { wanted.insert(topic) }
         // Nahlaseni jen role Moderator, nove spoty ke schvaleni i jezdci s LVL 21+.
         if !community.isModerator { wanted.remove(.reports) }
         if !community.canModerate { wanted.remove(.review) }
@@ -251,6 +260,24 @@ final class AlertCenter {
             old.append(.spotToReview(spotID: id, actor: card.authorName, title: card.name, date: sent))
             fresh.append(.spotToReview(spotID: id, actor: card.authorName, title: card.name, date: sent, round: 1))
         }
+        // Navrhy uprav (`-demoEditSuggestions`, od verze 1.2): navrh k mému spotu, zapecena zmena od moderace
+        // a jak dopadly moje navrhy u cizich spotu.
+        if ProcessInfo.processInfo.arguments.contains("-demoEditSuggestions") {
+            if let item = EditSuggestionCenter.shared.demoForMySpots?.first {
+                let s = item.suggestion
+                let title = spots.first { $0.id == s.spotID }?.name ?? ""
+                fresh.append(.editSuggested(editID: s.id, spotID: s.spotID, actor: s.authorName, title: title, date: s.createdAt))
+                fresh.append(.editApplied(editID: UUID(), spotID: s.spotID, actor: "Petr", title: title, date: now.addingTimeInterval(-30 * 60), byVotes: true))
+            }
+            if let accepted = foreign.first(where: { $0.name.contains("Letn") }) ?? foreign.first {
+                fresh.append(.editDecided(editID: UUID(), spotID: accepted.id, title: accepted.name, accepted: true, byModerators: false,
+                                          date: now.addingTimeInterval(-40 * 60)))
+            }
+            if let rejected = foreign.first(where: { $0.name.contains("Smíchov") }) ?? foreign.last {
+                old.append(.editDecided(editID: UUID(), spotID: rejected.id, title: rejected.name, accepted: false, byModerators: true,
+                                        date: now.addingTimeInterval(-2 * 86_400)))
+            }
+        }
         feed.add(fresh, settings: settings)
         feed.add(old, settings: settings, quiet: true)
         saveFeed()
@@ -278,6 +305,10 @@ enum AlertText {
         case .spotRejected: String(localized: "Your spot wasn't approved")
         case .photoRejected:
             if (alert.count ?? 1) > 1 { String(localized: "Some photos didn't pass") } else { String(localized: "A photo didn't pass") }
+        case .editSuggested: String(localized: "Suggested edit")
+        case .editApplied: String(localized: "The community edited your spot")
+        case .editAccepted: String(localized: "Your edit was accepted")
+        case .editRejected: String(localized: "Your edit wasn't accepted")
         }
     }
 
@@ -312,6 +343,16 @@ enum AlertText {
             let reason = alert.reason.flatMap(ReportReason.init(rawValue:)).map(\.name)
             let text = reason.map { String(localized: "Reason: \($0). Still on your map.") } ?? String(localized: "Still on your map.")
             return alert.title.isEmpty ? text : "\(alert.title) · \(text)"
+        case .editSuggested: return "\(spot) · \(actor)"
+        case .editApplied:
+            let text = alert.byVotes == true
+                ? String(localized: "Riders with LVL 21+ approved a suggested edit.")
+                : String(localized: "A moderator approved a suggested edit.")
+            return "\(spot) · \(text)"
+        case .editAccepted, .editRejected:
+            let spot = alert.title.isEmpty ? String(localized: "A community spot") : alert.title
+            guard alert.byModerators == true else { return spot }
+            return "\(spot) · " + String(localized: "Decided by moderators.")
         }
     }
 
@@ -329,6 +370,10 @@ enum AlertText {
         case .spotApproved: String(localized: "Your spot approved")
         case .spotRejected: String(localized: "Your spot not approved")
         case .photoRejected: String(localized: "Your photos not approved")
+        case .editSuggested: String(localized: "Suggested edits to your spots")
+        case .editApplied: String(localized: "Edits approved by moderators")
+        case .editAccepted: String(localized: "Your edits accepted")
+        case .editRejected: String(localized: "Your edits not accepted")
         }
     }
 }

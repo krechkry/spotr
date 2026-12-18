@@ -448,6 +448,158 @@ final class EditSuggestionCenter {
         return (name.suggestionID, ReviewVote(voterID: name.voterID, choice: choice, reason: ReportReason(rawValue: record["reason"] as? String ?? ""), date: date))
     }
 
+    // MARK: Autor spotu (krok 3)
+
+    /// Navrhy k mym spotum, ktere cekaji na moje rozhodnuti (karta spotu, upozorneni). Jen nabizene
+    /// (`EditOwnerRule.offered`): bez zastaralych, zablokovanych a uz rozhodnutych v tomhle telefonu.
+    private(set) var forMySpots: [EditItem] = []
+    /// Tuk na upozorneni "Navrh upravy": karta spotu otevre nahled tohohle navrhu sama (`EditOwnerRow`).
+    var reviewRequest: UUID?
+
+    @ObservationIgnored private var ownerMemory = EditOwnerMemory.decode(UserDefaults.standard.data(forKey: EditOwnerMemory.key))
+    @ObservationIgnored private var lastOwnerRefresh: Date?
+
+    /// Navrhy k mému spotu (karta).
+    func offered(for spotID: UUID) -> [EditItem] {
+        forMySpots.filter { $0.suggestion.spotID == spotID }
+    }
+
+    func offered(id: UUID) -> EditItem? {
+        forMySpots.first { $0.id == id }
+    }
+
+    /// Stahne navrhy k mym spotum, schvalene moderaci zapise do mych spotu (zapeceni, pred dalsim nahranim,
+    /// at je moje appka neprepise zpatky) a vrati upozorneni: nove navrhy a zapecene zmeny (lokalni upozorneni).
+    /// Nil = nepovedlo se (sit, nebo typ jeste neni v produkcnim schematu).
+    func refreshForMySpots(now: Date = Date()) async -> (suggested: [SpotrAlert], applied: [SpotrAlert])? {
+        guard community.context != nil else { return nil }
+        let all: [EditItem]
+        do {
+            all = try await fetchForMySpots(now: now)
+        } catch {
+            print("Edits for my spots failed: \(error)")
+            return nil
+        }
+        // Po stazeni znovu: spot se mezitim mohl zmenit nebo smazat (`ModelContext.liveSpot`).
+        guard let context = community.context else { return nil }
+        lastOwnerRefresh = Date()
+        var applied: [SpotrAlert] = []
+        for item in EditOwnerRule.toBake(all, baked: ownerMemory.bakedSet) {
+            guard let spot = context.liveSpot(item.suggestion.spotID), !spot.isCommunity else { continue }
+            ownerMemory.bake(item.id)
+            let result = EditApplyRule.apply(item.suggestion.changes, to: EditSnapshot(spot: spot))
+            guard !result.isStale else { continue }
+            result.values.write(to: spot)
+            applied.append(.editApplied(editID: item.id, spotID: spot.id, actor: item.suggestion.authorName, title: spot.name,
+                                        date: now, byVotes: EditOwnerRule.bakedBy(item.outcome) == .riders))
+        }
+        // Ulozeni spusti nahrani do verejne databaze (`schedulePublishSync`), uz se zapecenymi hodnotami.
+        if !applied.isEmpty { try? context.save() }
+        saveOwnerMemory()
+        updateOffered(all)
+        let names = community.spotNames()
+        let suggested = forMySpots.map { item in
+            SpotrAlert.editSuggested(editID: item.id, spotID: item.suggestion.spotID, actor: item.suggestion.authorName,
+                                     title: names[item.suggestion.spotID] ?? "", date: item.suggestion.createdAt)
+        }
+        return (suggested, applied)
+    }
+
+    /// Karta mého zverejneneho spotu: obnovit navrhy, kdyz to dlouho nikdo neudelal (nejvys jednou za minutu).
+    func refreshForMySpotsIfNeeded() async {
+        if let last = lastOwnerRefresh, Date().timeIntervalSince(last) < 60 { return }
+        lastOwnerRefresh = Date()
+        if let result = await refreshForMySpots(), !result.applied.isEmpty {
+            AlertCenter.shared.addLocal(result.applied)
+        }
+    }
+
+    private func updateOffered(_ all: [EditItem]) {
+        guard let context = community.context else { forMySpots = []; return }
+        forMySpots = EditOwnerRule.offered(all, blocked: Set(community.blockedUsers.keys), decided: ownerMemory.decidedSet) { id in
+            context.liveSpot(id).flatMap { $0.isCommunity ? nil : EditSnapshot(spot: $0) }
+        }
+        // Nejnovejsi nahore (karta, upozorneni).
+        .sorted { $0.suggestion.createdAt > $1.suggestion.createdAt }
+    }
+
+    /// Jak dopadlo rozhodnuti autora.
+    enum DecideResult: Equatable {
+        case done
+        /// Spot se mezitim zmenil, z navrhu nic neplati (nic se nezapsalo).
+        case stale
+        case notSignedIn
+        case failed
+    }
+
+    /// Prijmout navrh: hlas `editvote.<navrh>.<ja>` = ano (body a upozorneni navrhovatele), pak hodnoty do mého
+    /// spotu jen tam, kde je porad hodnota "from" (`EditApplyRule`), jako rucni uprava v `SpotEditor`.
+    /// Ulozeni spusti `syncPublished` (zmena pujde do `PublicSpot` vsem).
+    func accept(_ item: EditItem) async -> DecideResult {
+        let id = item.suggestion.spotID
+        guard let context = community.context, let spot = context.liveSpot(id), !spot.isCommunity else { return .failed }
+        if EditApplyRule.isStale(item.suggestion.changes, current: EditSnapshot(spot: spot)) {
+            forgetOffered(item.id)
+            return .stale
+        }
+        if let failure = await saveOwnerVote(item.suggestion, choice: .yes) { return failure }
+        // Po cekani na iCloud spot znovu: mezitim ho mohl jezdec zmenit nebo smazat.
+        guard let live = context.liveSpot(id) else { forgetOffered(item.id); return .failed }
+        let result = EditApplyRule.apply(item.suggestion.changes, to: EditSnapshot(spot: live))
+        if !result.isStale {
+            result.values.write(to: live)
+            try? context.save()
+        }
+        forgetOffered(item.id)
+        return result.isStale ? .stale : .done
+    }
+
+    /// Odmitnout navrh: hlas `editvote.<navrh>.<ja>` = ne, spot se nemeni. `block` = zaroven zablokovat jezdce
+    /// (jeho navrhy, fotky i spoty uz neuvidim, `Community.block`).
+    func reject(_ item: EditItem, block: Bool) async -> DecideResult {
+        if let failure = await saveOwnerVote(item.suggestion, choice: .no) { return failure }
+        forgetOffered(item.id)
+        if block { community.block(userID: item.suggestion.authorID, name: item.suggestion.authorName) }
+        return .done
+    }
+
+    /// Ulozi muj hlas o navrhu k mému spotu. Nil = povedlo se.
+    private func saveOwnerVote(_ s: EditSuggestion, choice: VoteChoice) async -> DecideResult? {
+        #if DEBUG
+        if isDemo {
+            try? await Task.sleep(for: .milliseconds(400))
+            return nil
+        }
+        #endif
+        let me = community.myID
+        guard community.database != nil, !me.isEmpty else { return .notSignedIn }
+        let record = CKRecord(recordType: PublicRecord.vote, recordID: CKRecord.ID(recordName: EditVote.recordName(suggestionID: s.id, voterID: me)))
+        record["spotID"] = s.spotID.uuidString
+        record["voterID"] = me
+        record["choice"] = choice.rawValue
+        record["reason"] = ""
+        record["votedAt"] = Date()
+        do {
+            try await community.save(record)
+            return nil
+        } catch {
+            print("Edit decision failed: \(error)")
+            return EditSendFailure.classify(error) == .notSignedIn ? .notSignedIn : .failed
+        }
+    }
+
+    /// Rozhodnuty navrh: uz ho nenabizet (ani pred tim, nez iCloud hlas zaindexuje).
+    private func forgetOffered(_ id: UUID) {
+        ownerMemory.decide(id)
+        saveOwnerMemory()
+        forMySpots.removeAll { $0.id == id }
+        if reviewRequest == id { reviewRequest = nil }
+    }
+
+    private func saveOwnerMemory() {
+        UserDefaults.standard.set(ownerMemory.encoded, forKey: EditOwnerMemory.key)
+    }
+
     private static func chunks<T>(_ items: [T], _ size: Int) -> [[T]] {
         stride(from: 0, to: items.count, by: size).map { Array(items[$0..<min($0 + size, items.count)]) }
     }

@@ -570,7 +570,18 @@ struct ContentView: View {
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
         // `-demoEditSuggestions` (s `-demoCommunity`): moje cekajici navrhy uprav a navrhy od ostatnich (od verze 1.2).
-        if args.contains("-demoEditSuggestions") { EditSuggestionCenter.shared.makeDemo(in: context) }
+        if args.contains("-demoEditSuggestions") {
+            EditSuggestionCenter.shared.makeDemo(in: context)
+            // Navrhy k mému zverejnenemu spotu jako po stazeni (bez iCloudu se upozorneni neobnovuji samy).
+            // `-openEditReview`: karta toho spotu a rovnou nahled prvniho navrhu.
+            Task {
+                _ = await EditSuggestionCenter.shared.refreshForMySpots()
+                guard args.contains("-openEditReview"), let item = EditSuggestionCenter.shared.forMySpots.first else { return }
+                try? await Task.sleep(for: .seconds(1))
+                EditSuggestionCenter.shared.reviewRequest = item.id
+                openSpotCard(item.suggestion.spotID)
+            }
+        }
         DemoCommunity.addPhotos(in: context)
         // `-demoVideos`: ukazkova videa u prvniho mojeho spotu, u Letne a u zverejneneho spotu (od verze 1.1).
         if args.contains("-demoVideos") { Task { await DemoVideoMaker.attachDemo(in: context) } }
@@ -913,18 +924,33 @@ struct ContentView: View {
                 } else {
                     openMenu(at: .crews)
                 }
-            case .rating, .photoApproved, .spotRemoved, .knowledge, .spotApproved, .spotRejected, .photoRejected:
-                if let id = alert.spotID, let spot = spots.first(where: { $0.id == id }) {
-                    mapFocus = .onSpot(spot.coordinate, meters: 900)
-                    // Karta az po priblizeni, at ji vycentrovani nad kartou nepreskoci.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                        detent = .medium
-                        selectedID = id
-                    }
+            case .editSuggested:
+                // Navrh upravy mého spotu (od verze 1.2): karta spotu a na ni hned nahled navrhu (`CommunityCardSection`).
+                let edits = EditSuggestionCenter.shared
+                if let editID = alert.editID, edits.offered(id: editID) != nil {
+                    edits.reviewRequest = editID
                 } else {
-                    showToast(String(localized: "This spot isn't on your map right now."))
+                    showToast(String(localized: "This suggestion is already decided."))
                 }
+                openSpotCard(alert.spotID)
+            case .rating, .photoApproved, .spotRemoved, .knowledge, .spotApproved, .spotRejected, .photoRejected,
+                 .editApplied, .editAccepted, .editRejected:
+                openSpotCard(alert.spotID)
             }
+        }
+    }
+
+    /// Spot z upozorneni na mape s kartou. Kdyz neni v telefonu, jen hlaska.
+    private func openSpotCard(_ spotID: UUID?) {
+        if let id = spotID, let spot = spots.first(where: { $0.id == id }) {
+            mapFocus = .onSpot(spot.coordinate, meters: 900)
+            // Karta az po priblizeni, at ji vycentrovani nad kartou nepreskoci.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                detent = .medium
+                selectedID = id
+            }
+        } else {
+            showToast(String(localized: "This spot isn't on your map right now."))
         }
     }
 

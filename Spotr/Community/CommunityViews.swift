@@ -14,8 +14,11 @@ struct CommunityCardSection: View {
     @State private var isReporting = false
     @State private var isConfirmingUnpublish = false
     @State private var rulesThen: RulesAction?
+    /// Navrh upravy mého spotu v nahledu (od verze 1.2).
+    @State private var reviewingEdit: EditItem?
 
     private var community: Community { Community.shared }
+    private var edits: EditSuggestionCenter { EditSuggestionCenter.shared }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -24,6 +27,10 @@ struct CommunityCardSection: View {
                 authorRow
             } else {
                 publishRow
+                // Navrhy uprav od ostatnich k mému spotu (od verze 1.2): tuk otevre nahled s Prijmout / Odmitnout.
+                ForEach(edits.offered(for: spot.id)) { item in
+                    EditOwnerRow(item: item) { reviewingEdit = item }
+                }
             }
             let waiting = community.waitingSuggestions(for: spot)
             if !waiting.isEmpty {
@@ -45,6 +52,17 @@ struct CommunityCardSection: View {
             PublishSheet(spot: spot)
                 .presentationDetents([.large])
         }
+        .sheet(item: $reviewingEdit) { item in
+            EditReviewSheet(item: item)
+        }
+        .task(id: spot.id) {
+            guard !spot.isCommunity else { return }
+            openRequestedEdit()
+            if spot.isPublished { await edits.refreshForMySpotsIfNeeded() }
+            openRequestedEdit()
+        }
+        // Tuk na upozorneni "Navrh upravy": karta tohohle spotu otevre jeho nahled.
+        .onChange(of: edits.reviewRequest) { openRequestedEdit() }
         #if DEBUG
         // `-openPublish`: rovnou okno Zverejnit u otevreneho mojeho spotu (zkouseni filtru fotek).
         // Tlacitko je v Upravit, okno jde v Debug otevrit i z karty.
@@ -76,6 +94,14 @@ struct CommunityCardSection: View {
         } message: {
             Text("The spot stays on your map. Other riders won't see it anymore.")
         }
+    }
+
+    /// Nahled navrhu, o ktery si rekl tuk na upozorneni (jen kdyz patri k tomuhle spotu a porad ceka).
+    private func openRequestedEdit() {
+        guard !spot.isCommunity, let id = edits.reviewRequest,
+              let item = edits.offered(for: spot.id).first(where: { $0.id == id }) else { return }
+        edits.reviewRequest = nil
+        reviewingEdit = item
     }
 
     /// V Debug s `-openReport` rovnou cele okno (at je videt i prepinac Zaroven zablokovat dole).
