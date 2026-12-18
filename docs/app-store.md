@@ -369,6 +369,18 @@ App Review Information > Notes (en-GB, vyplněné přes API):
 > - Elevation tiles come from AWS Open Data (Terrain Tiles), skatepark details from OpenStreetMap (ODbL), both credited in the app.
 > - Menu > About Spotr: tapping the version 7 times rechecks the CloudKit Moderator role. It only matters for moderators and does nothing for other users.
 
+## Verze 1.2: schéma (Navrhnout úpravu)
+Funkce Navrhnout úpravu cizího spotu (staví se v krocích 1 až 4, viz [roadmap](roadmap.md)) potřebuje ve veřejné databázi nový typ záznamu **EditSuggestion**. Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-18). **Před prvním buildem s touhle funkcí do TestFlightu** ho nasaď do produkce (TestFlight a App Store mluví s produkcí). Nasadit jde kdykoli dřív, je to jen přidání: build 45 ani starší verze ho nepoužívají a nic se jim nerozbije.
+
+1. Otevři [CloudKit Console](https://icloud.developer.apple.com) a přihlas se.
+2. Dlaždice **CloudKit Database**.
+3. Nahoře vyber kontejner **iCloud.cz.krechler.spotr**, prostředí **Development**.
+4. Vlevo dole **Deploy Schema Changes...**
+5. V okně má být jen jedna změna: nový typ **EditSuggestion** (pole authorID, authorName, changes, comment, createdAt, geohash, spotID, spotOwnerID). Kdyby tam bylo něco dalšího, nedeployuj a napiš Claudovi.
+6. **Deploy**. Napiš Claudovi, ověří to (`xcrun cktool export-schema --environment production`).
+
+Stav: v Development, v Production zatím ne.
+
 ## Verze 1.1: schéma (videa)
 Verze 1.1 (větev `v1.1`) posílá u typů **Photo** (můj iCloud a crew) a **PublicPhoto** (komunita) nové pole **video** (typ Asset). Ve vývojovém prostředí už je (Claude, `cktool import-schema`, 2026-12-08). **Před prvním buildem 1.1 do TestFlightu** ho nasaď do produkce. Hotovo: nasazeno do produkce 2026-12-08 (Krystof), ověřeno `cktool export-schema`, první build 1.1 je build 39. Bez nasazení by se fotky s videem neuložily do iCloudu ani do komunity (verze 1.0.x nic nepoužívá, nasazení jim nevadí).
 

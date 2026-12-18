@@ -2,6 +2,16 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-18 (verze 1.2: Navrhnout úpravu cizího spotu, krok 1)
+- **Navrhnout úpravu jde do verze 1.2** (Krystof, feedback testera z buildu 44). Stavba ve 4 krocích: 1 logika a schéma (hotovo), 2 poslání z karty, 3 autor (upozornění, přijetí, odmítnutí), 4 moderace a body. Návrh (mimo repo) popisuje tok, upozornění a vzhled.
+- **Nový typ záznamu `EditSuggestion` ve veřejné databázi** (jméno `edit.<UUID>`, jen přidání, starší verze ho neznají ani nedotazují). Změny jako jeden JSON text `changes` s verzí, jen měněná pole, u každého "from" a "to": další pole spotu později nebudou potřebovat změnu schématu. Pole: název, typ, další typy, popis, nejlepší doba (starý volný text jen jako from), vyhazování, údaje o parku, poloha. Fotky ani stav ne (mají vlastní tok).
+- **Rozhodnutí bez nového typu:** autor a hlasující píšou `ReviewVote` se jménem `editvote.<návrh>.<hlasující>` (starší verze jméno ignorují, `ReviewVote.parse` i `PhotoVote.parse` chtějí přesně `vote`, ověřeno testem), role Moderator `Moderation` s `targetKind` "edit".
+- **Kdo rozhoduje (potvrdil Krystof 2026-12-18, "Lvl 21+ decides"):** autor spotu do 7 dní. Pak hlasují jezdci s LVL 21+ se stejnými pravidly jako u nových spotů (`VoteRule`: 48 h, převaha, remíza čeká na roli). Role Moderator může rozhodnout kdykoli hned a přebije ostatní. Autor může rozhodnout i po 7 dnech, dokud hlasování neskončí. Varianta "jen role Moderator" jde zapnout jednou konstantou `EditDecision.ridersVote = false`.
+- **Pole se použije, jen když je ve spotu pořád hodnota "from".** Co autor mezitím sám změnil, vyhrává. Když neplatí žádné pole, návrh je zastaralý (autorovi se nenabídne). Posun pinu nejvýš 150 m (větší = jiné místo), nad 100 m zmizí Ověřeno na místě jako v Upravit.
+- **Limity proti spamu hlídá telefon, který návrhy čte** (autor, moderace), ne jen posílající: od jezdce ke spotu jen poslední otevřený návrh, nejvýš 10 návrhů za 24 h (čas serveru), po 3 odmítnutích stejným autorem se další návrhy od toho jezdce k jeho spotům nezobrazují. Zablokovaní a návrhy k vlastnímu spotu se ignorují.
+- **Body:** přijatý návrh 2 body, strop 100 (50 návrhů), jako u hodnocení. Pravidlo je už v Úspěších, počítat se začne až v kroku 4 (`riderRecords`). Uložený level ze starší verze se dál načte (nové pole se čte jako 0).
+- **Schéma `EditSuggestion` je v Development** (Claude, `cktool import-schema`, Development předtím shodný s repem). **Do Production nasadí Krystof** (Deploy Schema Changes) před prvním buildem s touhle funkcí do TestFlightu.
+
 ## 2026-12-17 (verze 1.2 do App Storu, build 45)
 - **Do App Storu jde build 45** (Krystof: "až to postavíš, rovnou to připrav na release"). Verze 1.2 v App Store Connect je založená přes API, ruční vydání jako u 1.1. Odeslání ke kontrole a vydání kliká Krystof.
 - **Metadata z 1.1 beze změny:** popis, klíčová slova a screenshoty swipe ani přebití filtru nepopírají, App Privacy se nemění (nic nového se nesbírá). Mění se jen What's New a poznámky pro Apple.
