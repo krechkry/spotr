@@ -5328,6 +5328,16 @@
         }
       }
     },
+    "Your suggested edit accepted, %lld points max in total" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přijatý návrh úpravy cizího spotu, celkem nejvýš %lld bodů"
+          }
+        }
+      }
+    },
     "Your photos not approved" : {
       "localizations" : {
         "cs" : {

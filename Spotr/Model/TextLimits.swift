@@ -19,6 +19,8 @@ enum TextKind: CaseIterable {
     /// Vlastni text nejlepsi doby.
     case bestTime
     case reportNote
+    /// "Proc" u navrhu upravy ciziho spotu (od verze 1.2).
+    case editComment
     case placeSearch
     /// Odkaz na mapu v importu (odkazy z Google byvaji dlouhe).
     case importLink
@@ -42,6 +44,7 @@ enum TextKind: CaseIterable {
         case .videoTime: 10
         case .bestTime: 60
         case .reportNote: 300
+        case .editComment: 300
         case .placeSearch: 100
         case .importLink: 2000
         case .importName: 100
@@ -56,7 +59,7 @@ enum TextKind: CaseIterable {
     var keepsLineBreaks: Bool { self == .spotNote }
 
     /// Pocitadlo znaku jen u delsich textu, kde se k limitu da dojit psanim.
-    var showsCounter: Bool { [.spotNote, .knowledgeTitle, .reportNote].contains(self) }
+    var showsCounter: Bool { [.spotNote, .knowledgeTitle, .reportNote, .editComment].contains(self) }
 }
 
 /// Vysledek jedne zmeny v poli: upraveny text a jestli clovek zmackl Enter.

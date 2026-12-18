@@ -302,6 +302,8 @@ DEFINE SCHEMA
         GRANT READ TO "_world"
     );
 
+    // Od verze 1.2 i rozhodnuti role Moderator o navrhu upravy: `targetKind` = "edit", `targetID` = UUID navrhu,
+    // `targetUserID` = navrhovatel, `spotID` = spot, akce approve / reject. Starsi verze filtruji "spot", nevadi jim.
     RECORD TYPE Moderation (
         "___createTime" TIMESTAMP,
         "___createdBy"  REFERENCE,
@@ -409,6 +411,8 @@ DEFINE SCHEMA
     // jeden jezdec = jeden hlas na spot. Vytvorit smi kazdy s iCloudem, menit a mazat jen tvurce.
     // Od verze 1.1 i hlas o jedne fotce spotu: jmeno "vote.<fotka>.<hlasujici>", `spotID` = spot, pole stejna.
     // Hlas plati, jen kdyz tvurce zaznamu je hlasujici ze jmena a ma overeny LVL 21+ (spocita si to kazdy telefon).
+    // Od verze 1.2 i hlas o navrhu upravy: jmeno "editvote.<navrh>.<hlasujici>", `spotID` = spot, pole stejna.
+    // Hlasuje autor spotu (prijmout / odmitnout) a po 7 dnech jezdci s LVL 21+. Starsi verze jmeno ignoruji.
     RECORD TYPE ReviewVote (
         "___createTime" TIMESTAMP,
         "___createdBy"  REFERENCE,
@@ -423,5 +427,29 @@ DEFINE SCHEMA
         voterID         STRING,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );
+
+    // Navrh upravy ciziho verejneho spotu (od verze 1.2). Jmeno "edit.<UUID navrhu>". `changes` je JSON
+    // jen s menenymi poli, u kazdeho "from" a "to" (`EditChanges`). Vytvorit smi kazdy s iCloudem, menit
+    // a mazat tvurce (stahnout navrh) a role Moderator (spam). Rozhodnuti jsou `ReviewVote` a `Moderation`.
+    RECORD TYPE EditSuggestion (
+        "___createTime" TIMESTAMP,
+        "___createdBy"  REFERENCE,
+        "___etag"       STRING,
+        "___modTime"    TIMESTAMP,
+        "___modifiedBy" REFERENCE,
+        "___recordID"   REFERENCE QUERYABLE,
+        authorID        STRING QUERYABLE,
+        authorName      STRING,
+        changes         STRING,
+        comment         STRING,
+        createdAt       TIMESTAMP QUERYABLE SORTABLE,
+        geohash         STRING QUERYABLE,
+        spotID          STRING QUERYABLE,
+        spotOwnerID     STRING QUERYABLE,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT WRITE TO Moderator,
         GRANT READ TO "_world"
     );

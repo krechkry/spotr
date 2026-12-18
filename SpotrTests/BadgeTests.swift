@@ -74,7 +74,7 @@ final class BadgeTests: XCTestCase {
     func testPrivateThingsGiveNoPoints() {
         // Od 2026-12-06 jsou body jen z verejne databaze: soukrome spoty, crew a import nedavaji nic.
         XCTAssertEqual(PublicActivity().points, 0)
-        XCTAssertEqual(PublicPoints.rules.count, 9)
+        XCTAssertEqual(PublicPoints.rules.count, 10)
     }
 
     // MARK: - Cestovatel

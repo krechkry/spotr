@@ -27,6 +27,9 @@ struct PublicActivity: Equatable, Codable {
     var ratings = 0
     /// Spoty, u kterych jsem nahlasil stav (stoji, zmetalovany, zboureny).
     var statusSpots = 0
+    /// Moje navrhy uprav ciziho spotu, ktere prijal autor, role Moderator nebo hlasovani (od verze 1.2).
+    /// Starsi ulozeny JSON pole nema, cte se jako 0 (`init(from:)` nize).
+    var acceptedEdits = 0
 
     var points: Int { PublicPoints.total(self) }
     var level: Int { RiderLevel.level(for: points) }
@@ -55,12 +58,16 @@ enum PublicPoints {
     /// Stropy za veci, ktere jdou udelat rychle a ve velkem (hodnoceni, stav), at z nich nikdo nema moderatora.
     static let ratingCap = 100
     static let statusCap = 200
+    /// Prijaty navrh upravy ciziho spotu (od verze 1.2, `EditDecision`), strop 100 bodu (50 navrhu).
+    static let acceptedEdit = 2
+    static let editCap = 100
 
     static func total(_ a: PublicActivity) -> Int {
         var p = a.spots * spot + a.parks * park
         p += a.completeSpots * completeSpot + a.verifiedSpots * verifiedSpot + a.topSpots * topSpot
         p += a.guestPhotos * guestPhoto + a.knowledge * knowledge
         p += min(a.ratings * rating, ratingCap) + min(a.statusSpots * status, statusCap)
+        p += min(a.acceptedEdits * acceptedEdit, editCap)
         return p
     }
 
@@ -76,6 +83,7 @@ enum PublicPoints {
             Rule(id: "knowledge", points: knowledge, text: String(localized: "ABD or video part")),
             Rule(id: "status", points: status, text: String(localized: "Status update of a spot, \(statusCap) points max in total")),
             Rule(id: "rating", points: rating, text: String(localized: "Rating someone else's spot, \(ratingCap) points max in total")),
+            Rule(id: "edit", points: acceptedEdit, text: String(localized: "Your suggested edit accepted, \(editCap) points max in total")),
         ]
     }
 }
@@ -111,6 +119,8 @@ struct PublicRiderRecords: Equatable {
     var statusSpots: Set<String> = []
     /// Hvezdy od ostatnich u mych spotu (id spotu -> hvezdy, bez mych vlastnich hodnoceni).
     var ratingsOnMySpots: [String: [Int]] = [:]
+    /// Moje prijate navrhy uprav (od verze 1.2, `EditDecision.Outcome.isAccepted`, bez navrhu k mym spotum).
+    var acceptedEdits = 0
 }
 
 extension PublicActivity {
@@ -134,7 +144,21 @@ extension PublicActivity {
         a.knowledge = r.knowledge
         a.ratings = r.ratedSpots.subtracting(mine).count
         a.statusSpots = r.statusSpots.count
+        a.acceptedEdits = r.acceptedEdits
         return a
+    }
+}
+
+extension PublicActivity {
+    /// Cteni ulozeneho JSONu (`UserDefaults`): chybejici pole = 0, at jde nacist i zaznam ze starsi verze
+    /// (bez `acceptedEdits`). V extension, at zustane obycejny `init` s vychozimi hodnotami.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func int(_ key: CodingKeys) throws -> Int { try c.decodeIfPresent(Int.self, forKey: key) ?? 0 }
+        self.init(spots: try int(.spots), parks: try int(.parks), completeSpots: try int(.completeSpots),
+                  verifiedSpots: try int(.verifiedSpots), topSpots: try int(.topSpots), guestPhotos: try int(.guestPhotos),
+                  knowledge: try int(.knowledge), ratings: try int(.ratings), statusSpots: try int(.statusSpots),
+                  acceptedEdits: try int(.acceptedEdits))
     }
 }
 
