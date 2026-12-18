@@ -3,6 +3,15 @@
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
 ## Spotr 1.2 (větev `v1.2`, do dalšího buildu, 2026-12-18)
+- Navrhnout úpravu cizího spotu. Na kartě cizího veřejného spotu je nad Nahlásit nový řádek Navrhnout úpravu. Otevře se formulář s dnešními údaji spotu: opravíš název, typ a další typy, popis, nejlepší dobu, vyhazování, údaje o parku nebo posuneš pin (nejvýš o 150 m), můžeš připsat krátké proč a pošleš. Jde jen to, co se změnilo, vždy pod tvou přezdívkou. Na kartě pak vidíš Tvůj návrh čeká na autora a návrh jde stáhnout.
+- Autor spotu dostane upozornění Návrh úpravy a na kartě svého spotu řádek Návrh úpravy od … Náhled ukáže starou hodnotu přeškrtnutou a novou zeleně, u polohy mapku se dvěma piny a o kolik se pin posouvá. Přijmout změní spot všem, jako by ho upravil sám. Odmítnout nechá spot, jak je, a jde k tomu rovnou zablokovat jezdce. Co autor mezitím změnil sám, zůstane jeho.
+- Když autor 7 dní nereaguje, návrh přijde do Moderace jako karta Návrh úpravy. Role Moderator ho hned schválí (změna se zapíše do spotu všem, i na webu) nebo zamítne. Jezdci s LVL 21+ hlasují jako u nových spotů: po 48 hodinách rozhodne většina, remíza čeká na moderátora. Návrh schválený hlasy zapíše appka autora, nebo moderátor jedním ťuknutím (karta Schváleno hlasy). Počet návrhů je vidět na kartě Moderace a moderátorům přijde upozornění Návrh úpravy ke kontrole.
+- Navrhovatel dostane upozornění Tvůj návrh úpravy prošel nebo neprošel (i když rozhodla moderace) a autor spotu Komunita upravila tvůj spot, když změnu schválila moderace.
+- Body: přijatý návrh úpravy = 2 body, celkem nejvýš 100 bodů. Za odmítnuté, nerozhodnuté a zastaralé návrhy body nejsou. Pravidlo je v Úspěších pod Za co jsou body.
+
+What's New (návrh):
+- CZ: Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body.
+- EN: Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points.
 - Nové tlačítko Moje poloha vpravo dole nad +. První ťuknutí ukáže na mapě modrou tečku tam, kde stojíš, a mapa jede za tebou. Druhé ťuknutí přidá směr pohledu: mapa se otáčí podle toho, kam se díváš, a u tečky je kužel směru. Třetí ťuknutí vrátí sever nahoru. Když mapou posuneš prstem, otevřeš spot nebo něco hledáš, mapa za tebou přestane jet a tečka zůstane.
 - Poloha se jen ukáže na mapě, nikam se neukládá ani neposílá. Když ji Spotr nemá povolenou, tlačítko je přeškrtnuté a po ťuknutí vysvětlí, jak ji zapnout, s tlačítkem Otevřít Nastavení.
 

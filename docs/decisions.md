@@ -2,6 +2,18 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-18 (verze 1.2: Navrhnout úpravu, krok 4: moderace a body)
+- **Karta Návrh úpravy v Moderaci jen pro návrhy 7 až 60 dní staré**, otevřené, viditelné (limity `EditLimits`, bez zablokovaných), ne zastaralé a ne k vlastnímu spotu. Vlastní spot se pozná podle skutečného tvůrce `PublicSpot`, ne podle `spotOwnerID` v návrhu (ten píše navrhovatel). Moderátor nevidí své návrhy ani návrhy ke svým spotům (o těch rozhoduje jako autor).
+- **Role Moderator: napřed `Moderation`, pak `PublicSpot`.** Rozhodnutí je záznam `Moderation` (`targetKind` "edit"). Přepis `PublicSpot` jen u polí, kde je pořád hodnota "from", jen jejich klíče (ostatní pole jako fotky a schválení zůstanou), uložení `.ifServerRecordUnchanged`, při kolizi znovu, nejvýš 3x. Když přepis selže, rozhodnutí platí a změnu zapeče appka autora.
+- **Schválené hlasy LVL 21+ má role jako kartu Schváleno hlasy s Zapsat.** Fajfka jen přepíše `PublicSpot` (žádné nové `Moderation`, výsledek hlasování zůstane), křížek je normální zamítnutí rolí (role přebije hlasy). Karta zmizí, jakmile je změna ve spotu (návrh je pak zastaralý).
+- **Hlas LVL 21+ o návrhu** je `ReviewVote` `editvote.<návrh>.<hlasující>` s důvodem při ne, stejná pravidla jako u nových spotů (48 h od předání moderaci, převaha, remíza na roli). Důvody při zamítnutí stejné jako u spotu.
+- **Upozornění pro moderátory `editToReview`** bez pushe (přesný čas předání nejde odebírat), při otevření appky, jedno na návrh. Jen role Moderator a LVL 21+ (když hlasují).
+- **Body za přijatý návrh počítá `riderRecords`** (2 body, strop 100): `Moderation` approve, platný hlas ano od tvůrce `PublicSpot`, nebo vyhrané hlasování LVL 21+. Ověření hlasujících uvnitř počítání bodů je bez hlasování o návrzích a neukládá se do mezipaměti, jinak by se ověřování zacyklilo (A ověřuje B a B zase A). Opatrná strana: hlasující může vyjít o pár bodů níž.
+- **Riziko z kroku 3 (poloha):** `checkPublishedSpots` porovná polohu `PublicSpot` s mým spotem jen tehdy, když se návrhy k mým spotům povedlo stáhnout (pak jsou schválené zapečené), nebo typ v Production ještě není (žádné návrhy). Jinak napřed zkusí stáhnout a zapéct, a když to nejde, polohu v tomhle spuštění neopravuje (chybějící spot a fotky ano).
+- **Riziko z kroku 3 (navrhovatel):** `state(of:)` u návrhů v moderaci stáhne i hlasy jezdců a ověří jejich LVL 21+, takže navrhovatel se o výsledku hlasování dozví.
+- **Vratký UI test `EditPhotosUITests`** nechán zapnutý: čeká na otevřenou úpravu a stabilní počet fotek, nejvýš 120 s místo 30 s.
+- **Schéma beze změny** (všechno přes `EditSuggestion` z kroku 1, `ReviewVote` a `Moderation`).
+
 ## 2026-12-18 (verze 1.2: Navrhnout úpravu, krok 3: autor spotu)
 - **Kde autor návrhy uvidí:** upozornění (push a zvonek) a řádek "Návrh úpravy od X" na kartě jeho spotu pod Komunitou. Samostatná stránka v menu zatím není (držet jednoduché, návrhů bude málo). Ťuk na upozornění otevře kartu spotu a na ní rovnou náhled.
 - **Náhled: všechno, nebo nic.** Přijmout zapíše jen pole, kde je pořád hodnota "from" (`EditApplyRule`). Pole, které autor mezitím sám změnil, je v náhledu matně s poznámkou "Tohle jsi mezitím změnil sám" a při přijetí se přeskočí. Úplně zastaralý návrh se autorovi vůbec nenabídne.
