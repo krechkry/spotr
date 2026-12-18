@@ -2,6 +2,14 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-18 (verze 1.2: Navrhnout úpravu, krok 2: poslání)
+- **Jeden otevřený návrh od mě k jednomu spotu.** Když čeká, karta místo "Navrhnout úpravu" ukáže "Tvůj návrh čeká na autora" (po 7 dnech "na moderátory") se Stáhnout. Nový návrh až po stažení. Kdyby přesto vznikl (jiný telefon), starší se při poslání smaže.
+- **Stáhnout jde jen nerozhodnutý návrh.** Když už rozhodl autor nebo role Moderator, nic se nemaže (hlasy a body by visely bez návrhu) a jezdec dostane hlášku.
+- **Formulář jako Upravit (systémový Form), ne pole z přidání spotu.** Kvůli sekci Poloha (`SpotLocationSection` je sekce Formu) a stejnému vzhledu jako úprava mého spotu. Výběr typu a dalších typů je sdílený s `SpotEditor` (`SpotTypeRow`, `ExtraTypesPicker`).
+- **Nejlepší doba v návrhu jen bublinky**, bez pole na vlastní text (návrh text neumí, viz krok 1).
+- **Posun pinu nad 150 m formulář nepustí** (Moc daleko, Použít tohle místo šedé), místo aby se posun potichu zahodil.
+- **Bez přezdívky poslat nejde**, formulář si ji řekne (návrhy nejsou anonymní).
+- **Hláška "Zkus to později"**, když CloudKit hlásí neznámý typ záznamu (Unknown Item, nebo Invalid Arguments / Server Rejected se zmínkou o typu nebo schématu). Formulář zůstane otevřený, nic se neztratí.
 ## 2026-12-18 (verze 1.2: tlačítko Moje poloha)
 - **Krystof: "přidej do 1.2 tlačítko aktuální polohy, abych se mohl zorientovat kde jsem (i se směrem pohledu)".** Do `v1.2` po buildu 45, do dalšího buildu.
 - **Sledování dělá MapKit (`userTrackingMode`), ne vlastní kreslení:** modrou tečku i kužel směru kreslí Apple, chová se jako Apple Mapy. První ťuk `.follow`, druhý `.followWithHeading` (mapa se otáčí, kužel), další zpět `.follow` severem nahoru. Telefon bez kompasu (simulátor) druhým ťuknutím jen znovu vycentruje. Vlastní kužel i v prvním režimu ne: na telefonu ho nejde ověřit předem a hrozil by dvojitý kužel.
