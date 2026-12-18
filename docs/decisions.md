@@ -2,6 +2,17 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-18 (verze 1.2: Navrhnout úpravu, krok 3: autor spotu)
+- **Kde autor návrhy uvidí:** upozornění (push a zvonek) a řádek "Návrh úpravy od X" na kartě jeho spotu pod Komunitou. Samostatná stránka v menu zatím není (držet jednoduché, návrhů bude málo). Ťuk na upozornění otevře kartu spotu a na ní rovnou náhled.
+- **Náhled: všechno, nebo nic.** Přijmout zapíše jen pole, kde je pořád hodnota "from" (`EditApplyRule`). Pole, které autor mezitím sám změnil, je v náhledu matně s poznámkou "Tohle jsi mezitím změnil sám" a při přijetí se přeskočí. Úplně zastaralý návrh se autorovi vůbec nenabídne.
+- **Napřed hlas, pak změna spotu.** Přijmout nejdřív uloží hlas `editvote.<návrh>.<autor>` (ano). Když se nepovede (síť), nezmění se nic a autor to zkusí znovu. Pak se hodnoty zapíšou do jeho spotu jako ruční úprava a uložení spustí nahrání do `PublicSpot`.
+- **Odmítnout s "Zároveň zablokovat jezdce"** (přepínač se ukáže po ťuknutí na Odmítnout). Blokace je ta existující (`Community.block`).
+- **Telefon si pamatuje rozhodnuté a zapečené návrhy** (`community.editsOwner`, nejvýš 500). Rozhodnutý se nenabídne znovu, ani když iCloud hlas ještě nezaindexoval. Zapečený se nezapeče podruhé.
+- **Zapékání při obnovení upozornění** (spuštění, návrat do appky, push, stažení seznamu dolů), ne při každém `refreshModeration` (volá se z víc míst a stahovalo by to zbytečně). Při spuštění běží před prvním nahráním změn. Zapéct jde jen rozhodnutí role Moderator a vyhrané hlasování LVL 21+, ne autorovo přijetí (to zapsal už jeho telefon).
+- **Upozornění navrhovateli dotazem při otevření appky** (jako schválené fotky), plus push z `Moderation` s `targetKind` "edit" (rozhodnutí role). Jeden odběr pro přijato i zamítnuto, chce se, když je zapnuté aspoň jedno z nich.
+- **Chyba stahování návrhů nevypne "první načtení potichu"**: dokud typ `EditSuggestion` není v Production, dotaz selže a ostatní upozornění se nesmí kvůli tomu pořád načítat jako přečtená.
+- **Schéma beze změny:** odběry používají pole, která už jsou QUERYABLE (`EditSuggestion.spotOwnerID`, `Moderation.targetUserID` a `targetKind`).
+
 ## 2026-12-18 (verze 1.2: Navrhnout úpravu, krok 2: poslání)
 - **Jeden otevřený návrh od mě k jednomu spotu.** Když čeká, karta místo "Navrhnout úpravu" ukáže "Tvůj návrh čeká na autora" (po 7 dnech "na moderátory") se Stáhnout. Nový návrh až po stažení. Kdyby přesto vznikl (jiný telefon), starší se při poslání smaže.
 - **Stáhnout jde jen nerozhodnutý návrh.** Když už rozhodl autor nebo role Moderator, nic se nemaže (hlasy a body by visely bez návrhu) a jezdec dostane hlášku.
