@@ -14081,6 +14081,187 @@
           }
         }
       }
+    },
+    "Suggested edit to check" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh úpravy ke kontrole"
+          }
+        }
+      }
+    },
+    "No answer from the author in 7 days." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor 7 dní neodpověděl."
+          }
+        }
+      }
+    },
+    "Suggested edits for moderators" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrhy úprav pro moderátory"
+          }
+        }
+      }
+    },
+    "Approved by votes" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schváleno hlasy"
+          }
+        }
+      }
+    },
+    "Not on the spot yet" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ještě není ve spotu"
+          }
+        }
+      }
+    },
+    "No answer from the author" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor neodpověděl"
+          }
+        }
+      }
+    },
+    "Write the edit to the spot?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapsat úpravu do spotu?"
+          }
+        }
+      }
+    },
+    "Apply the edit to the spot?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit spot podle návrhu?"
+          }
+        }
+      }
+    },
+    "Your vote is a no. After 48 hours the majority decides." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj hlas je ne. Po 48 hodinách rozhodne většina."
+          }
+        }
+      }
+    },
+    "The spot stays as it is. The rider gets a notification." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot zůstane, jak je. Jezdec dostane upozornění."
+          }
+        }
+      }
+    },
+    "The author changed this in the meantime. Their value stays." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor to mezitím změnil. Zůstane jeho hodnota."
+          }
+        }
+      }
+    },
+    "Riders with LVL 21+ approved it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválili to jezdci s LVL 21+"
+          }
+        }
+      }
+    },
+    "The author didn't answer in 7 days" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor 7 dní neodpověděl"
+          }
+        }
+      }
+    },
+    "The author's app hasn't written it to the spot yet. Approve writes it for everyone now." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appka autora to do spotu ještě nezapsala. Schválit to hned zapíše všem."
+          }
+        }
+      }
+    },
+    "Approve = the changes go to the spot for everyone. Reject = the spot stays as it is." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schválit = změny se zapíšou do spotu všem. Zamítnout = spot zůstane, jak je."
+          }
+        }
+      }
+    },
+    "Suggested edits %lld" : {
+      "comment" : "Moderation: suggested edits waiting, the spot's author didn't answer in 7 days",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrhy úprav %lld"
+          }
+        }
+      }
+    },
+    "Suggested edits come here when the spot's author doesn't answer in 7 days. You decide the same way, a moderator can also write edits approved by votes to the spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrhy úprav sem přijdou, když autor spotu 7 dní neodpoví. Rozhoduješ stejně, moderátor navíc může do spotu zapsat úpravy schválené hlasy."
+          }
+        }
+      }
+    },
+    "Your decision is a vote. After 48 hours the majority decides, a tie waits for a moderator." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje rozhodnutí je hlas. Po 48 hodinách rozhodne většina, remíza čeká na moderátora."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

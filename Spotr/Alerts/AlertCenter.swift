@@ -309,6 +309,7 @@ enum AlertText {
         case .editApplied: String(localized: "The community edited your spot")
         case .editAccepted: String(localized: "Your edit was accepted")
         case .editRejected: String(localized: "Your edit wasn't accepted")
+        case .editToReview: String(localized: "Suggested edit to check")
         }
     }
 
@@ -353,6 +354,9 @@ enum AlertText {
             let spot = alert.title.isEmpty ? String(localized: "A community spot") : alert.title
             guard alert.byModerators == true else { return spot }
             return "\(spot) · " + String(localized: "Decided by moderators.")
+        case .editToReview:
+            let spot = alert.title.isEmpty ? String(localized: "A community spot") : alert.title
+            return "\(spot) · \(actor) · " + String(localized: "No answer from the author in 7 days.")
         }
     }
 
@@ -374,6 +378,7 @@ enum AlertText {
         case .editApplied: String(localized: "Edits approved by moderators")
         case .editAccepted: String(localized: "Your edits accepted")
         case .editRejected: String(localized: "Your edits not accepted")
+        case .editToReview: String(localized: "Suggested edits for moderators")
         }
     }
 }

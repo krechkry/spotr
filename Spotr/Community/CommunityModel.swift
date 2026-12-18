@@ -556,7 +556,10 @@ enum PublishCheck {
     ///   - published: fotky, ktere telefon povazuje za nahrane (`Spot.publishedPhotoIDs`).
     ///   - server: zaznam spotu ze serveru, nil = neni (nikdy se nenahral nebo zmizel).
     ///   - existingPhotos: ktere z `published` ve verejne databazi opravdu jsou.
-    static func repair(latitude: Double, longitude: Double, published: [String], server: Server?, existingPhotos: Set<String>) -> Repair {
+    ///   - checksLocation: porovnat i polohu a dlazdici. False, kdyz appka nevi, jestli role Moderator neprepsala
+    ///     polohu podle schvaleneho navrhu upravy, ktery jeste nezapekla (`EditBakeGuard`, od verze 1.2).
+    static func repair(latitude: Double, longitude: Double, published: [String], server: Server?, existingPhotos: Set<String>,
+                       checksLocation: Bool = true) -> Repair {
         var result = Repair()
         result.photos = published.filter { !existingPhotos.contains($0) }
         guard let server else {
@@ -564,9 +567,9 @@ enum PublishCheck {
             return result
         }
         let tile = Geohash.encode(latitude: latitude, longitude: longitude)
-        if server.geohash != tile { result.record = true }
+        if checksLocation, server.geohash != tile { result.record = true }
         if let lat = server.latitude, let lon = server.longitude {
-            if abs(lat - latitude) > locationTolerance || abs(lon - longitude) > locationTolerance { result.record = true }
+            if checksLocation, abs(lat - latitude) > locationTolerance || abs(lon - longitude) > locationTolerance { result.record = true }
         } else {
             result.record = true
         }

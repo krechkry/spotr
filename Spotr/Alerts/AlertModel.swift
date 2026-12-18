@@ -35,11 +35,13 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
     case editAccepted
     /// Muj navrh upravy ciziho spotu neprosel (od verze 1.2).
     case editRejected
+    /// Navrh upravy ciziho spotu je 7 dni bez autora a ceka na moderaci (jen pro moderatory, od verze 1.2).
+    case editToReview
 
     var id: String { rawValue }
 
     /// Jen pro moderatory.
-    var isForModerators: Bool { self == .report || self == .spotToReview }
+    var isForModerators: Bool { self == .report || self == .spotToReview || self == .editToReview }
 
     /// Druhy, ktere vidi kazdy. Nahlaseni jen role Moderator, nove spoty ke schvaleni i jezdci s LVL 21+
     /// (hlasuji, od 2026-12-06).
@@ -48,6 +50,7 @@ enum AlertKind: String, Codable, CaseIterable, Identifiable {
             switch kind {
             case .report: isModerator
             case .spotToReview: isModerator || canVote
+            case .editToReview: isModerator || (canVote && EditDecision.ridersVote)
             default: true
             }
         }
@@ -152,6 +155,11 @@ struct SpotrAlert: Codable, Identifiable, Equatable {
     static func editDecided(editID: UUID, spotID: UUID, title: String, accepted: Bool, byModerators: Bool, date: Date) -> SpotrAlert {
         SpotrAlert(id: "editme.\(editID.uuidString)", kind: accepted ? .editAccepted : .editRejected, date: date, spotID: spotID, title: title,
                    editID: editID, byModerators: byModerators ? true : nil)
+    }
+
+    /// Navrh upravy ceka na moderaci (jedno upozorneni na navrh, s casem predani moderaci).
+    static func editToReview(editID: UUID, spotID: UUID, actor: String, title: String, date: Date) -> SpotrAlert {
+        SpotrAlert(id: "editreview.\(editID.uuidString)", kind: .editToReview, date: date, actor: actor, spotID: spotID, title: title, editID: editID)
     }
 
     static func spotRejected(spotID: UUID, title: String, reason: ReportReason?, date: Date, byVotes: Bool = false) -> SpotrAlert {

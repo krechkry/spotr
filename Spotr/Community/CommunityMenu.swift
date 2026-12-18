@@ -259,6 +259,8 @@ struct ModerationView: View {
     @State private var error: String?
     @State private var confirmRemove: ReportGroup?
     @State private var newSpots = 0
+    /// Navrhy uprav po 7 dnech bez autora (od verze 1.2).
+    @State private var edits = 0
     @State private var isDeckOpen = false
     @State private var mode = Community.shared.reviewMode
 
@@ -284,6 +286,11 @@ struct ModerationView: View {
                                  : String(localized: "New spots \(newSpots)", comment: "Moderation, rider with LVL 21+: spots waiting for my vote"))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+                            if !isLoading, edits > 0 {
+                                Text("Suggested edits \(edits)", comment: "Moderation: suggested edits waiting, the spot's author didn't answer in 7 days")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                         Spacer()
                         Image(systemName: "chevron.right")
@@ -293,10 +300,13 @@ struct ModerationView: View {
                 }
                 .buttonStyle(.plain)
             } footer: {
+                VStack(alignment: .leading, spacing: 8) {
                 if community.isModerator {
                     Text("First you decide about every photo of a new spot, then about the whole spot. A rejected photo never goes public, the spot can go without it. Swipe just flips through the photos, you decide with the buttons at the bottom.")
                 } else {
                     Text("You have LVL \(ModeratorAccess.minLevel) or more, so your decision is a vote: first about every photo, then about the whole spot. Swipe just flips through the photos, you vote with the buttons at the bottom. After 48 hours: at least one yes and zero no votes make the spot public. If someone votes no, the majority decides and a tie waits for a moderator. The same goes for every photo, and a spot with no approved photo stays hidden. If nobody votes, the spot stays hidden and comes back to all moderators.")
+                }
+                Text("Suggested edits come here when the spot's author doesn't answer in 7 days. You decide the same way, a moderator can also write edits approved by votes to the spot.")
                 }
             }
             if community.isModerator {
@@ -462,6 +472,7 @@ struct ModerationView: View {
 
     private func load() async {
         newSpots = (try? await community.fetchReviewCards().count) ?? 0
+        edits = await community.fetchEditCards().count
         mode = community.reviewMode
         guard community.isModerator else { isLoading = false; return }
         do {

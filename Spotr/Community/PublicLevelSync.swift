@@ -64,7 +64,8 @@ extension Community {
     // MARK: - Level kohokoli z verejne databaze
 
     /// Verejne zaznamy jezdce, ktere opravdu vytvoril. Plus pocty pro zebricek (`Contributions`).
-    func riderRecords(of userID: String) async throws -> (records: PublicRiderRecords, contributions: Contributions) {
+    /// `ridersDecide`: u navrhu uprav pocitat i ty, ktere schvalilo hlasovani jezdcu s LVL 21+ (viz `acceptedEdits`).
+    func riderRecords(of userID: String, ridersDecide: Bool = true) async throws -> (records: PublicRiderRecords, contributions: Contributions) {
         guard let database, !userID.isEmpty else { return (PublicRiderRecords(), Contributions()) }
         let me = myID
         let byRider = NSPredicate(format: "authorID == %@", userID)
@@ -119,6 +120,8 @@ extension Community {
             guard let spotID = record["spotID"] as? String else { continue }
             r.ratingsOnMySpots[spotID, default: []].append(Int(record["stars"] as? Int64 ?? 0))
         }
+        // Prijate navrhy uprav ciziho spotu (od verze 1.2, 2 body, strop 100).
+        r.acceptedEdits = await acceptedEdits(of: userID, ridersDecide: ridersDecide)
 
         // Pocty pro zebricek a odznaky (jako drive): spoty bez parku, popisy, schvalene fotky, updaty.
         var counts = Contributions()
@@ -132,14 +135,17 @@ extension Community {
     }
 
     /// Overene body jezdce z verejne databaze (z mezipameti, kdyz jsou cerstve). Nil = nejde zjistit (bez site).
-    func verifiedPoints(of userID: String) async -> Int? {
+    /// `full` = false: bez navrhu uprav schvalenych hlasovanim jezdcu (overovani hlasujicich uvnitr `riderRecords`,
+    /// at se nezacykli), takovy vysledek se do mezipameti neuklada (muze byt o par bodu nizsi).
+    func verifiedPoints(of userID: String, full: Bool = true) async -> Int? {
         #if DEBUG
         if let demo = demoVoterPoints[userID] { return demo }
         #endif
         if userID == myID, let publicActivity { return publicActivity.points }
         if let cached = levelCache.points(of: userID) { return cached }
         do {
-            let points = PublicActivity.make(try await riderRecords(of: userID).records).points
+            let points = PublicActivity.make(try await riderRecords(of: userID, ridersDecide: full).records).points
+            guard full else { return points }
             levelCache.store(points, for: userID)
             saveLevelCache()
             return points
@@ -149,11 +155,11 @@ extension Community {
         }
     }
 
-    /// Kdo z hlasujicich ma overeny LVL 21+.
-    func verifiedVoters(_ ids: Set<String>) async -> Set<String> {
+    /// Kdo z hlasujicich ma overeny LVL 21+ (`full` viz `verifiedPoints`).
+    func verifiedVoters(_ ids: Set<String>, full: Bool = true) async -> Set<String> {
         var allowed = Set<String>()
         for id in ids.sorted() {
-            if let points = await verifiedPoints(of: id), ModeratorAccess.canVote(points: points) { allowed.insert(id) }
+            if let points = await verifiedPoints(of: id, full: full), ModeratorAccess.canVote(points: points) { allowed.insert(id) }
         }
         return allowed
     }

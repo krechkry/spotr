@@ -46,14 +46,24 @@ struct ModCard: Identifiable {
     var photoVotes: [String: PhotoVoteRule.Count] = [:]
     /// Jen fotka ke kontrole: co si myslel filtr fotek (jezdec rekl, ze je to spot, od verze 1.2).
     var filterReason: PhotoBlockReason?
+    /// Jen navrh upravy (od verze 1.2): navrh, dnesni hodnoty verejneho spotu (pole, ktera autor mezitim zmenil,
+    /// se oznaci) a jestli ho uz schvalily hlasy jezdcu s LVL 21+ a role ho jen zapise do spotu (Zapsat).
+    var edit: EditSuggestion?
+    var editCurrent: EditSnapshot?
+    var editWrite = false
 
     var kind: String {
         if case .report(let kind, _) = source { return kind }
-        return source == .photoCheck ? "photo" : "spot"
+        switch source {
+        case .photoCheck: return "photo"
+        case .editSuggestion: return PublicRecord.editTargetKind
+        default: return "spot"
+        }
     }
 
     var isNewSpot: Bool { source == .newSpot }
     var isPhotoCheck: Bool { source == .photoCheck }
+    var isEdit: Bool { source == .editSuggestion }
     /// Nahlaseny obsah: Nechat / Odstranit (ostatni karty Schvalit / Zamitnout).
     var isReport: Bool { if case .report = source { true } else { false } }
     var type: SpotType? { SpotType(rawValue: typeRaw) }
@@ -257,6 +267,8 @@ extension Community {
             }
         }
         AlertCenter.shared.scheduleReviewReminders(reminders)
+        // Navrhy uprav po 7 dnech bez autora (od verze 1.2). Chyba se nehlasi (typ jeste nemusi byt v Production).
+        alerts += await editReviewAlerts(now: now)
         return alerts
     }
 
@@ -340,13 +352,15 @@ extension Community {
     }
 
     /// Vsechno, co ceka na moderatora: napred nove spoty, pak prebite fotky ke kontrole (od verze 1.2),
-    /// pak nahlaseni (fotky ke kontrole a nahlaseni jen role Moderator).
+    /// navrhy uprav po 7 dnech bez autora (od verze 1.2, `fetchEditCards`), pak nahlaseni
+    /// (fotky ke kontrole a nahlaseni jen role Moderator, navrhy uprav i jezdci s LVL 21+).
     func fetchModCards() async throws -> [ModCard] {
         let fresh = try await fetchReviewCards()
-        guard isModerator else { return fresh }
+        let edits = await fetchEditCards()
+        guard isModerator else { return fresh + edits }
         let checks = (try? await fetchPhotoCheckCards()) ?? []
         let reported = (try? await fetchReportCards()) ?? []
-        return fresh + checks + reported
+        return fresh + checks + edits + reported
     }
 
     /// Rozhodnuti z obrazovky moderace. Novy spot: zaznam `Moderation` a stav u spotu, at ho ostatni hned vidi
@@ -356,6 +370,8 @@ extension Community {
     /// umi i verze 1.0 a zadne nove pole neni potreba. Zapisou se pred rozhodnutim o spotu: kdyz se nektera
     /// neulozi, spot se neschvali a karta prijde znovu, takze zamitnuta fotka nemuze nikam uniknout.
     func decide(_ card: ModCard, _ verdict: ModVerdict) async -> Bool {
+        // Navrh upravy (od verze 1.2): hlas, nebo rozhodnuti role a zapis do `PublicSpot` (`EditModeration.swift`).
+        if card.isEdit { return await decideEdit(card, verdict) }
         // Jezdec s LVL 21+ bez role: rozhodnuti je hlas, rozhodnou hlasy po 48 h.
         if !isModerator, card.isNewSpot { return await vote(card, verdict) }
         let action = card.source.action(for: verdict)

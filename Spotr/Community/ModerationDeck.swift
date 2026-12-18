@@ -135,6 +135,8 @@ struct ModerationDeckView: View {
     /// Nadpis = krok: "Fotka 2 ze 3", pak "Celý spot". U spotu s jednou fotkou jeden krok.
     private var title: String {
         guard let card = deck.current else { return String(localized: "Moderation") }
+        // Navrh upravy ciziho spotu (od verze 1.2), schvaleny hlasy jen k zapsani.
+        if card.isEdit { return card.editWrite ? String(localized: "Approved by votes") : String(localized: "Suggested edit") }
         if card.isPhotoCheck {
             // Jezdec prebil filtr fotek (od verze 1.2): jedna fotka nebo video ke kontrole.
             return card.photoIDs.first.map(VideoRules.isVideo) == true ? String(localized: "Video to check") : String(localized: "Photo to check")
@@ -153,6 +155,11 @@ struct ModerationDeckView: View {
     private var subtitle: String {
         let count = "\(min(deck.index + 1, deck.cards.count)) / \(deck.cards.count)"
         if deck.current?.isPhotoCheck == true { return String(localized: "Filter overruled") + " · " + count }
+        if let card = deck.current, card.isEdit {
+            let what = isVoter ? String(localized: "Your vote")
+                : card.editWrite ? String(localized: "Not on the spot yet") : String(localized: "No answer from the author")
+            return what + " · " + count
+        }
         guard let card = deck.current, card.isNewSpot else { return count }
         return (isVoter ? String(localized: "Your vote") : String(localized: "New spot")) + " · " + count
     }
@@ -162,6 +169,8 @@ struct ModerationDeckView: View {
         let text: String
         if card.isReport {
             text = String(localized: "Keep it, or take it down?")
+        } else if card.isEdit {
+            text = card.editWrite ? String(localized: "Write the edit to the spot?") : String(localized: "Apply the edit to the spot?")
         } else if card.isPhotoCheck {
             text = card.photoIDs.first.map(VideoRules.isVideo) == true ? String(localized: "Is this video OK?") : String(localized: "Is this photo OK?")
         } else if isPhotoStep {
@@ -259,6 +268,7 @@ struct ModerationDeckView: View {
                 Text(card.isReport ? "Why take it down?" : card.photoReview.isAllRejected ? "No photo passed. Why?" : "Why not?")
                     .font(.title3.weight(.heavy))
                 Text(card.photoReview.isAllRejected ? "Without a photo the spot can't go on the map. The author keeps it and gets a notification with the reason."
+                     : card.isEdit ? (isVoter ? "Your vote is a no. After 48 hours the majority decides." : "The spot stays as it is. The rider gets a notification.")
                      : card.isPhotoCheck ? "Nobody else will see the photo, the author keeps it. They get a notification."
                      : card.isReport ? "Nobody will see it anymore. The author gets a notification."
                      : isVoter ? "Your vote is a no. After 48 hours the majority decides, the author gets the most common reason."
@@ -509,7 +519,12 @@ struct ModerationDeckView: View {
         if ProcessInfo.processInfo.arguments.contains("-demoReviewEmpty") { isLoading = false; return }
         #endif
         do {
-            deck = ModDeck(try await community.fetchModCards())
+            var cards = try await community.fetchModCards()
+            #if DEBUG
+            // Jen simulator (`-reviewEditsOnly`): jen navrhy uprav, bez novych spotu a nahlaseni (od verze 1.2).
+            if ProcessInfo.processInfo.arguments.contains("-reviewEditsOnly") { cards = cards.filter(\.isEdit) }
+            #endif
+            deck = ModDeck(cards)
             loadError = nil
         } catch {
             loadError = String(localized: "Can't load right now.")
@@ -529,6 +544,9 @@ struct ModCardView: View {
 
     var body: some View {
         GeometryReader { geo in
+        if let edit = card.edit {
+            editBody(edit, height: geo.size.height)
+        } else {
         VStack(alignment: .leading, spacing: 0) {
             photo
                 .frame(height: geo.size.height * (isPhotoStep ? 0.74 : 0.56))
@@ -581,9 +599,54 @@ struct ModCardView: View {
             })
         }
         }
+        }
         .background(Color(uiColor: .systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+    }
+
+    /// Navrh upravy (od verze 1.2): mensi fotka spotu, pod ni nahled navrhu jako u autora (stara hodnota preskrtnuta,
+    /// nova zelene, poloha mapkou), u hlasovani hlasy a kdy rozhodnou.
+    private func editBody(_ edit: EditSuggestion, height: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !card.photoIDs.isEmpty {
+                photo
+                    .frame(height: height * 0.28)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    editInfo
+                    if let decidesAt = card.decidesAt, !card.editWrite {
+                        voteInfo(decidesAt)
+                    }
+                    EditReviewContent(suggestion: edit, spotName: card.name, current: card.editCurrent,
+                                      skippedNote: "The author changed this in the meantime. Their value stays.")
+                }
+                .padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    /// Proc je navrh v moderaci: autor 7 dni nereagoval, nebo ho uz schvalily hlasy a chybi jen zapsat.
+    private var editInfo: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(card.editWrite ? "Riders with LVL 21+ approved it" : "The author didn't answer in 7 days",
+                  systemImage: card.editWrite ? "hand.thumbsup.fill" : "pencil.line")
+                .font(.subheadline.weight(.heavy))
+                .foregroundStyle(editSuggestionColor)
+            Text(card.editWrite
+                 ? "The author's app hasn't written it to the spot yet. Approve writes it for everyone now."
+                 : !Community.shared.isModerator ? "Your decision is a vote. After 48 hours the majority decides, a tie waits for a moderator."
+                 : "Approve = the changes go to the spot for everyone. Reject = the spot stays as it is.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(editSuggestionColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     /// Dalsi (1) nebo predchozi (-1) fotka nebo video.

@@ -1002,10 +1002,23 @@ final class Community {
             }
         }
 
+        // Navrhy uprav (od verze 1.2): role Moderator mohla polohu ve `PublicSpot` prepsat podle schvaleneho navrhu.
+        // Napred zapect (stazeni navrhu k mym spotum). Kdyz se to nepovede, polohu ted neporovnavat, jinak by
+        // spot nahral zpatky starou polohu (`EditBakeGuard`). Zkusi se pri dalsim spusteni.
+        let edits = EditSuggestionCenter.shared
+        if !EditBakeGuard.checksLocation(edits.ownerFetch), let result = await edits.refreshForMySpots(), !result.applied.isEmpty {
+            AlertCenter.shared.addLocal(result.applied)
+        }
+        let checksLocation = EditBakeGuard.checksLocation(edits.ownerFetch)
+        if !checksLocation { print("Community: published check without location (suggested edits unknown)") }
+
         var repaired = 0
         for local in locals where answered.contains(local.id) {
-            let fix = PublishCheck.repair(latitude: local.latitude, longitude: local.longitude, published: local.published,
-                                          server: servers[local.id], existingPhotos: existing)
+            // Po zapeceni se poloha v telefonu mohla zmenit: porovnat s dnesni.
+            let now = context.liveSpot(local.id)
+            let fix = PublishCheck.repair(latitude: now?.latitude ?? local.latitude, longitude: now?.longitude ?? local.longitude,
+                                          published: local.published, server: servers[local.id], existingPhotos: existing,
+                                          checksLocation: checksLocation)
             guard fix.isNeeded, let spot = context.liveSpot(local.id), spot.isPublished else { continue }
             spot.publicFingerprint = ""
             spot.publishedPhotoIDs.removeAll { fix.photos.contains($0) }

@@ -289,8 +289,8 @@ final class EditSuggestionCenter {
         return found
     }
 
-    /// Jak dopadly moje navrhy: zaznam navrhu, hlas autora spotu a rozhodnuti role Moderator.
-    /// Hlasy jezdcu s LVL 21+ zatim ne (krok 4 doplni `fetchVotes` a `verifiedVoters`).
+    /// Jak dopadly moje navrhy: zaznam navrhu, hlas autora spotu, rozhodnuti role Moderator a u navrhu
+    /// v moderaci (po 7 dnech) i hlasy jezdcu s overenym LVL 21+ (od kroku 4).
     func state(of list: [MyEditSuggestion], now: Date = Date()) async -> [MyEditResult] {
         guard let database = community.database, !list.isEmpty else { return [] }
         let me = community.myID
@@ -323,11 +323,20 @@ final class EditSuggestionCenter {
                 }
             }
         }
+        // Navrhy v moderaci: hlasy jezdcu (dotaz podle spotu) a overeni jejich LVL 21+.
+        let handedOff = suggestions.values.filter { now >= EditDecision.handoff($0) }
+        var riderVotes: [UUID: [ReviewVote]] = [:]
+        var allowed = Set<String>()
+        if EditDecision.ridersVote, !handedOff.isEmpty {
+            riderVotes = await fetchVotes(spotIDs: Array(Set(handedOff.map(\.spotID))))
+            let voters = Set(handedOff.flatMap { s in (riderVotes[s.id] ?? []).map(\.voterID).filter { $0 != s.spotOwnerID && $0 != s.authorID } })
+            allowed = await community.verifiedVoters(voters)
+        }
         return list.compactMap { mine in
             guard answered.contains(mine.id) else { return nil }
             guard let s = suggestions[mine.id] else { return MyEditResult(mine: mine, outcome: nil) }
-            let outcome = EditDecision.outcome(s, decision: community.moderation[s.id.uuidString], votes: ownerVotes[s.id] ?? [],
-                                               allowed: [], now: now)
+            let votes = (ownerVotes[s.id] ?? []) + (riderVotes[s.id] ?? [])
+            let outcome = EditDecision.outcome(s, decision: community.moderation[s.id.uuidString], votes: votes, allowed: allowed, now: now)
             return MyEditResult(mine: mine, outcome: outcome)
         }
     }
@@ -458,6 +467,9 @@ final class EditSuggestionCenter {
 
     @ObservationIgnored private var ownerMemory = EditOwnerMemory.decode(UserDefaults.standard.data(forKey: EditOwnerMemory.key))
     @ObservationIgnored private var lastOwnerRefresh: Date?
+    /// Jak dopadlo posledni stazeni navrhu k mym spotum. Podle toho `Community.checkPublishedSpots` porovna
+    /// i polohu (`EditBakeGuard`, od kroku 4).
+    @ObservationIgnored private(set) var ownerFetch = EditBakeGuard.OwnerFetch.unknown
 
     /// Navrhy k mému spotu (karta).
     func offered(for spotID: UUID) -> [EditItem] {
@@ -478,6 +490,7 @@ final class EditSuggestionCenter {
             all = try await fetchForMySpots(now: now)
         } catch {
             print("Edits for my spots failed: \(error)")
+            ownerFetch = EditBakeGuard.fetchState(for: error)
             return nil
         }
         // Po stazeni znovu: spot se mezitim mohl zmenit nebo smazat (`ModelContext.liveSpot`).
@@ -496,6 +509,7 @@ final class EditSuggestionCenter {
         // Ulozeni spusti nahrani do verejne databaze (`schedulePublishSync`), uz se zapecenymi hodnotami.
         if !applied.isEmpty { try? context.save() }
         saveOwnerMemory()
+        ownerFetch = .ok
         updateOffered(all)
         let names = community.spotNames()
         let suggested = forMySpots.map { item in
@@ -542,7 +556,7 @@ final class EditSuggestionCenter {
             forgetOffered(item.id)
             return .stale
         }
-        if let failure = await saveOwnerVote(item.suggestion, choice: .yes) { return failure }
+        if let failure = await saveVote(item.suggestion, choice: .yes) { return failure }
         // Po cekani na iCloud spot znovu: mezitim ho mohl jezdec zmenit nebo smazat.
         guard let live = context.liveSpot(id) else { forgetOffered(item.id); return .failed }
         let result = EditApplyRule.apply(item.suggestion.changes, to: EditSnapshot(spot: live))
@@ -557,14 +571,24 @@ final class EditSuggestionCenter {
     /// Odmitnout navrh: hlas `editvote.<navrh>.<ja>` = ne, spot se nemeni. `block` = zaroven zablokovat jezdce
     /// (jeho navrhy, fotky i spoty uz neuvidim, `Community.block`).
     func reject(_ item: EditItem, block: Bool) async -> DecideResult {
-        if let failure = await saveOwnerVote(item.suggestion, choice: .no) { return failure }
+        if let failure = await saveVote(item.suggestion, choice: .no) { return failure }
         forgetOffered(item.id)
         if block { community.block(userID: item.suggestion.authorID, name: item.suggestion.authorName) }
         return .done
     }
 
-    /// Ulozi muj hlas o navrhu k mému spotu. Nil = povedlo se.
-    private func saveOwnerVote(_ s: EditSuggestion, choice: VoteChoice) async -> DecideResult? {
+    /// Muj hlas o navrhu v moderaci (jezdec s LVL 21+, od kroku 4). Jeden na navrh, dalsi ho prepise.
+    /// Pocita se jen od overeneho LVL 21+ a od predani moderaci (`EditDecision.riderVotes`).
+    func vote(on s: EditSuggestion, _ verdict: ModVerdict) async -> Bool {
+        guard community.canVote else { return false }
+        switch verdict {
+        case .approve: return await saveVote(s, choice: .yes) == nil
+        case .reject(let reason): return await saveVote(s, choice: .no, reason: reason) == nil
+        }
+    }
+
+    /// Ulozi muj hlas o navrhu (autor spotu: Prijmout / Odmitnout, jezdec s LVL 21+: hlas v moderaci). Nil = povedlo se.
+    private func saveVote(_ s: EditSuggestion, choice: VoteChoice, reason: ReportReason? = nil) async -> DecideResult? {
         #if DEBUG
         if isDemo {
             try? await Task.sleep(for: .milliseconds(400))
@@ -577,7 +601,7 @@ final class EditSuggestionCenter {
         record["spotID"] = s.spotID.uuidString
         record["voterID"] = me
         record["choice"] = choice.rawValue
-        record["reason"] = ""
+        record["reason"] = reason?.rawValue ?? ""
         record["votedAt"] = Date()
         do {
             try await community.save(record)
@@ -660,8 +684,50 @@ final class EditSuggestionCenter {
                                          changes: EditDiff.changes(from: old, to: later), createdAt: now.addingTimeInterval(-8 * day),
                                          geohash: published.geohash)
             demoForMySpots = EditItem.make([fresh, waiting], votes: [:], decision: { _ in nil }, allowed: [], now: now)
-            demoForModeration = EditItem.make([waiting], votes: [:], decision: { _ in nil }, allowed: [], now: now)
         }
+        demoForModeration = demoModeration(spots: spots, now: now)
+    }
+
+    /// Navrhy k cizim spotum pro obrazovku moderace (krok 4, s `-openReview`):
+    /// - Jakub, Letna handrail, 8 dni bez autora: nazev, posun o 30 m a vyhazovani (role rozhodne, LVL 21+ hlasuje),
+    /// - Ondra, Stalin ledges, 10 dni: nejlepsi doba, schvaleno hlasy dvou jezdcu s LVL 21+ (role ma Zapsat),
+    /// - Lucka, Smichov wallride, 3 dny: jeste ceka na autora (v moderaci neni).
+    private func demoModeration(spots: [Spot], now: Date) -> [EditItem] {
+        let day: TimeInterval = 86_400
+        func foreign(_ name: String) -> Spot? { spots.first { $0.isCommunity && $0.name.contains(name) } }
+        var suggestions: [EditSuggestion] = []
+        var votes: [UUID: [ReviewVote]] = [:]
+        if let letna = foreign("Letná") {
+            let old = EditSnapshot(spot: letna)
+            var new = old
+            new.name = "Letná kinked handrail"
+            new.latitude += 30 / 111_000
+            new.bustRaw = BustLevel.instant.rawValue
+            suggestions.append(EditSuggestion(spotID: letna.id, spotOwnerID: letna.addedByID, authorID: "_demoRider8", authorName: "Jakub",
+                                              changes: EditDiff.changes(from: old, to: new), comment: "The rail starts by the second lamp, not at the top.",
+                                              createdAt: now.addingTimeInterval(-8 * day - 2 * 3600), geohash: letna.geohash))
+        }
+        if let stalin = foreign("Stalin") {
+            let old = EditSnapshot(spot: stalin)
+            var new = old
+            new.bestTimeTags = [BestTimeTag.morning.rawValue, BestTimeTag.weekend.rawValue]
+            let s = EditSuggestion(spotID: stalin.id, spotOwnerID: stalin.addedByID, authorID: "_demoRider9", authorName: "Ondra",
+                                   changes: EditDiff.changes(from: old, to: new), createdAt: now.addingTimeInterval(-10 * day), geohash: stalin.geohash)
+            suggestions.append(s)
+            let voted = EditDecision.handoff(s).addingTimeInterval(3600)
+            votes[s.id] = [ReviewVote(voterID: "_demoEditVoterA", choice: .yes, date: voted),
+                           ReviewVote(voterID: "_demoEditVoterB", choice: .yes, date: voted.addingTimeInterval(600))]
+        }
+        if let wall = foreign("Smíchov") {
+            let old = EditSnapshot(spot: wall)
+            var new = old
+            new.note = "Brick wall, quick spot. Bring wax."
+            suggestions.append(EditSuggestion(spotID: wall.id, spotOwnerID: wall.addedByID, authorID: "_demoRider10", authorName: "Lucka",
+                                              changes: EditDiff.changes(from: old, to: new), createdAt: now.addingTimeInterval(-3 * day), geohash: wall.geohash))
+        }
+        let voters: Set<String> = ["_demoEditVoterA", "_demoEditVoterB"]
+        for voter in voters { Community.shared.demoVoterPoints[voter] = RiderLevel.threshold(23) }
+        return EditItem.make(suggestions, votes: votes, decision: { Community.shared.moderation[$0.uuidString] }, allowed: voters, now: now)
     }
     #endif
 }

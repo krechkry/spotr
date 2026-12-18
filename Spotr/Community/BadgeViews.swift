@@ -218,7 +218,12 @@ struct TierDots: View {
 /// Stranka Uspechy: level a body nahore, pak pet kategorii s odznaky a jejich urovnemi.
 struct AchievementsView: View {
     private var tracker: BadgeTracker { .shared }
+    #if DEBUG
+    /// Jen simulator (`-showPointRules`): Za co jsou body rovnou rozbalene.
+    @State private var showRules = ProcessInfo.processInfo.arguments.contains("-showPointRules")
+    #else
     @State private var showRules = false
+    #endif
 
     var body: some View {
         List {

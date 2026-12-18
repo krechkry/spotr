@@ -200,6 +200,7 @@ struct AlertIcon: View {
         case .editApplied: "checkmark.circle.fill"
         case .editAccepted: "pencil.and.outline"
         case .editRejected: "xmark.circle.fill"
+        case .editToReview: "pencil.line"
         }
     }
 
@@ -215,7 +216,7 @@ struct AlertIcon: View {
         case .spotToReview: SpotrColors.rail
         case .spotApproved: SpotrColors.box
         case .spotRejected, .photoRejected, .editRejected: Color(red: 0.45, green: 0.47, blue: 0.52)
-        case .editSuggested: Color(red: 0.36, green: 0.42, blue: 0.95)
+        case .editSuggested, .editToReview: Color(red: 0.36, green: 0.42, blue: 0.95)
         case .editApplied, .editAccepted: SpotrColors.box
         }
     }

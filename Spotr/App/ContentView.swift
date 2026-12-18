@@ -916,7 +916,7 @@ struct ContentView: View {
             switch alert.kind {
             case .photoToApprove:
                 openMenu(at: .pending)
-            case .report, .spotToReview:
+            case .report, .spotToReview, .editToReview:
                 isReviewOpen = true
             case .crewJoined:
                 if let id = alert.crewID, crews.contains(where: { $0.id == id }) {

@@ -28,8 +28,10 @@ struct EditReviewDecision {
 struct EditReviewContent: View {
     let suggestion: EditSuggestion
     var spotName: String
-    /// Dnesni hodnoty spotu: pole, ktera autor mezitim zmenil, se oznaci (nil = neoznacovat, napr. moderace).
+    /// Dnesni hodnoty spotu: pole, ktera autor mezitim zmenil, se oznaci (nil = neoznacovat).
     var current: EditSnapshot?
+    /// Text u oznaceneho pole. Autor: "zmenil jsi", moderace: "zmenil autor".
+    var skippedNote: LocalizedStringKey = "You changed this in the meantime. Your value stays."
 
     private var rows: [EditReviewRow] { EditReviewRows.make(suggestion.changes, current: current) }
 
@@ -42,7 +44,7 @@ struct EditReviewContent: View {
         VStack(alignment: .leading, spacing: 16) {
             header
             ForEach(rows) { row in
-                EditFieldChange(row: row, pinType: pinType)
+                EditFieldChange(row: row, pinType: pinType, skippedNote: skippedNote)
             }
         }
     }
@@ -81,6 +83,7 @@ struct EditReviewContent: View {
 private struct EditFieldChange: View {
     let row: EditReviewRow
     let pinType: SpotType
+    let skippedNote: LocalizedStringKey
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -105,7 +108,7 @@ private struct EditFieldChange: View {
                     .accessibilityLabel(Text("Suggested: \(row.new)"))
             }
             if row.isSkipped {
-                Text("You changed this in the meantime. Your value stays.")
+                Text(skippedNote)
                     .font(.footnote)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
