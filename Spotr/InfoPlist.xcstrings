@@ -75,13 +75,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jen když ťukneš na tlačítko polohy: mapa se posune tam, kde stojíš. Tvoje poloha se nikam neukládá ani neposílá."
+            "value" : "Jen když ťukneš na tlačítko polohy: mapa ukáže, kde stojíš a kam se díváš. Tvoje poloha se nikam neukládá ani neposílá."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only when you tap the location button: the map moves to where you are. Your location is never saved or sent anywhere."
+            "value" : "Only when you tap the location button: the map shows where you are and which way you are facing. Your location is never saved or sent anywhere."
           }
         }
       }

@@ -199,6 +199,8 @@ struct ContentView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
             }
             MapCompassButton()
+            // Moje poloha i se smerem pohledu (od verze 1.2).
+            MyLocationButton()
             AddSpotButton(isLoading: isLoadingPhoto || isFindingPlace) {
                 isPickingPhoto = true
             } fromMap: {
@@ -512,6 +514,14 @@ struct ContentView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4 + Double(i) * 2.5) {
                     MapCameraState.shared.perform(.demoMove(dx: step.0, dy: step.1, zoom: step.2))
                 }
+            }
+        }
+        // `-locateMe`: po 3 s samo tukne na Moje poloha (poloha simulatoru `xcrun simctl location <UDID> set ...`),
+        // `-locateMe heading` po dalsich 2 s podruhe (se smerem, simulator kompas nema, jen znovu vycentruje).
+        if let i = args.firstIndex(of: "-locateMe") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { MyLocation.shared.tap() }
+            if i + 1 < args.count, args[i + 1] == "heading" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { MyLocation.shared.tap() }
             }
         }
         // `-tapSpotNamed <text>`: po 4 s vybere pin na mape jako tuknuti (pres MapKit a `onSelect`).

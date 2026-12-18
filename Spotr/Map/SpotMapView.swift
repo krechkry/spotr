@@ -50,6 +50,7 @@ struct SpotMapView: UIViewRepresentable {
         context.coordinator.style = style
         map.pointOfInterestFilter = .excludingAll
         map.selectableMapFeatures = []
+        // Modra tecka az po tuknuti na Moje poloha (`MyLocationButton`, od verze 1.2), ne hned po startu.
         map.showsUserLocation = false
         // Sklopeni dvema prsty nahoru (3D). Vyskova mapa je jen 2D. Kompas je vlastni (`MapCompassButton`).
         map.isPitchEnabled = style.allows3D
@@ -57,6 +58,10 @@ struct SpotMapView: UIViewRepresentable {
         context.coordinator.map = map
         MapCameraState.shared.perform = { [weak coordinator = context.coordinator] command in
             coordinator?.perform(command)
+        }
+        // Tlacitko Moje poloha: sledovani polohy dela MapKit (od verze 1.2).
+        MyLocation.shared.apply = { [weak coordinator = context.coordinator] mode in
+            coordinator?.track(mode)
         }
         // Vybrany spot (otevrena karta) se zvetsi primo na pinu, bez prepoctu pinu (od 1.0.1).
         context.coordinator.pickedID = MapSelection.shared.spotID
@@ -98,6 +103,8 @@ struct SpotMapView: UIViewRepresentable {
         context.coordinator.sync(spots, on: map)
         if let focus, focus.id != context.coordinator.lastFocusID {
             context.coordinator.lastFocusID = focus.id
+            // Mapa ma ukazat neco jineho (hledani, novy spot): sledovani polohy konci, jinak by utekla zpatky.
+            context.coordinator.stopTracking()
             map.setRegion(focus.region, animated: true)
         }
     }
@@ -146,7 +153,9 @@ struct SpotMapView: UIViewRepresentable {
             onRegionChange(region)
             elevation.regionChanged(region, map: map)
             // Skoro plocha mapa po pusteni: dosklopit na uplne plochou (smer severu zustava).
-            if MapCameraState.snapsToFlat(pitch: map.camera.pitch) {
+            // Ne pri sledovani polohy: novy vyrez by ho vypnul a pri chuzi by se mapa porad prenastavovala.
+            if MapCameraState.snapsToFlat(pitch: map.camera.pitch),
+               LocationButtonRule.allowsSnapToFlat(LocationTracking(map.userTrackingMode)) {
                 let camera = map.camera
                 let flat = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
                                        fromDistance: camera.centerCoordinateDistance, pitch: 0, heading: camera.heading)
@@ -169,12 +178,21 @@ struct SpotMapView: UIViewRepresentable {
             switch command {
             case .tilt:
                 guard style.allows3D else { return }
+                stopTracking()
                 let tilted = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
                                          fromDistance: camera.centerCoordinateDistance,
                                          pitch: MapCameraState.tiltPitch, heading: camera.heading)
                 map.setCamera(tilted, animated: animate)
             case .flat:
+                // Sledovani polohy se smerem: kompas jen vrati sever nahoru a mapa jede za mnou dal (jako Apple Mapy).
+                let tracking = LocationTracking(map.userTrackingMode)
+                if LocationButtonRule.trackingAfterCompassTap(tracking, isTilted: camera.pitch > 0.5) == .follow {
+                    map.setUserTrackingMode(.follow, animated: animate)
+                    return
+                }
                 guard camera.pitch > 0.5 || camera.heading.truncatingRemainder(dividingBy: 360) != 0 else { return }
+                // Srovnani kamery sledovani ukonci (jinak by MapKit mapu hned zase natocil a posunul).
+                if tracking != .off { map.setUserTrackingMode(.none, animated: false) }
                 let flat = MKMapCamera(lookingAtCenter: camera.centerCoordinate,
                                        fromDistance: camera.centerCoordinateDistance, pitch: 0, heading: 0)
                 map.setCamera(flat, animated: animate)
@@ -413,6 +431,8 @@ struct SpotMapView: UIViewRepresentable {
         /// `top` a `cardTop` jsou v souradnicich okna.
         func center(on coordinate: CLLocationCoordinate2D, top: CGFloat, cardTop: CGFloat) {
             guard let map, hasSize else { return }
+            // Otevrena karta: mapa ukazuje spot, ne mne (sledovani polohy by ji tahalo zpatky).
+            stopTracking()
             let top = map.convert(CGPoint(x: 0, y: top), from: nil).y
             let cardTop = map.convert(CGPoint(x: 0, y: cardTop), from: nil).y
             guard let target = MapCentering.target(top: top, cardTop: min(cardTop, map.bounds.maxY), width: map.bounds.width),
@@ -422,8 +442,35 @@ struct SpotMapView: UIViewRepresentable {
             map.setCenter(center, animated: !UIAccessibility.isReduceMotionEnabled)
         }
 
+        // MARK: Moje poloha (od verze 1.2)
+
+        /// Zapne nebo prepne sledovani polohy (tlacitko Moje poloha). Modra tecka pak zustane videt.
+        func track(_ mode: LocationTracking) {
+            guard let map else { return }
+            if mode != .off { map.showsUserLocation = true }
+            map.setUserTrackingMode(mode.mapKit, animated: !UIAccessibility.isReduceMotionEnabled)
+        }
+
+        /// Mapa ma ukazat neco jineho nez mne: sledovani vypnout (tecka zustane).
+        func stopTracking() {
+            guard let map, map.userTrackingMode != .none else { return }
+            map.setUserTrackingMode(.none, animated: false)
+        }
+
+        /// Sledovani se zmenilo (i posunem prstem, ten ho vypne): tlacitko se prepne.
+        func mapView(_ map: MKMapView, didChange mode: MKUserTrackingMode, animated: Bool) {
+            MyLocation.shared.trackingChanged(LocationTracking(mode))
+        }
+
         /// Pin pri objeveni "doskoci" na mapu.
         func mapView(_ map: MKMapView, didAdd views: [MKAnnotationView]) {
+            // Modra tecka: bez bubliny "Moje poloha" po tuknuti a bez doskoku. Nad piny spotu (ty maji 0 az asi 710),
+            // jen vybrany pin (otevrena karta, `.max`) je jeste vys.
+            for view in views where view.annotation is MKUserLocation {
+                view.canShowCallout = false
+                view.zPriority = MKAnnotationViewZPriority(rawValue: 900)
+            }
+            let views = views.filter { !($0.annotation is MKUserLocation) }
             // Velka davka (start, prepnuti shluku, stazene dlazdice): bez animace, stovky animaci zasekavaly mapu.
             guard !UIAccessibility.isReduceMotionEnabled, views.count <= Self.maxAnimatedViews else { return }
             for (i, view) in views.enumerated() {
@@ -444,6 +491,11 @@ struct SpotMapView: UIViewRepresentable {
         // MARK: Tuknuti
 
         func mapView(_ map: MKMapView, didSelect annotation: MKAnnotation) {
+            // Modra tecka neni spot: tuk na ni nic neotevre.
+            if annotation is MKUserLocation {
+                map.deselectAnnotation(annotation, animated: false)
+                return
+            }
             if let cluster = annotation as? MKClusterAnnotation {
                 map.deselectAnnotation(cluster, animated: false)
                 let members = cluster.memberAnnotations

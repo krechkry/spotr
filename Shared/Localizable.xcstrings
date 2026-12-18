@@ -173,6 +173,26 @@
         }
       }
     },
+    "Location is off for Spotr" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha je pro Spotr vypnutá"
+          }
+        }
+      }
+    },
+    "Location is restricted on this iPhone (for example by Screen Time), so Spotr can't show where you are." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha je na tomhle iPhonu omezená (třeba v Čase u obrazovky), Spotr proto nemůže ukázat, kde jsi."
+          }
+        }
+      }
+    },
     "Next spot" : {
       "localizations" : {
         "cs" : {
@@ -335,6 +355,26 @@
         }
       }
     },
+    "The map follows you" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa jede za tebou"
+          }
+        }
+      }
+    },
+    "The map follows you and turns where you look" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa jede za tebou a otáčí se, kam se díváš"
+          }
+        }
+      }
+    },
     "The spot couldn't be loaded. Check your internet connection and open the link again." : {
       "localizations" : {
         "cs" : {
@@ -381,6 +421,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odkaz na spot je poškozený. Řekni si o nový."
+          }
+        }
+      }
+    },
+    "To see where you are on the map, allow location for Spotr in Settings (While Using the App). Your location is only shown on the map, never saved or sent anywhere." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby mapa ukázala, kde jsi, povol v Nastavení polohu pro Spotr (Při používání aplikace). Tvoje poloha se jen ukáže na mapě, nikam se neukládá ani neposílá."
           }
         }
       }
