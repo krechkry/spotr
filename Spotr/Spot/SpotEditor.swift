@@ -88,7 +88,7 @@ struct SpotEditor: View {
                         ForEach(SpotGroup.allCases) { group in
                             Section(group.name) {
                                 ForEach(group.types) { type in
-                                    TypeRow(type: type).tag(type)
+                                    SpotTypeRow(type: type).tag(type)
                                 }
                             }
                         }
@@ -512,7 +512,8 @@ struct SpotEditor: View {
 
 // MARK: - Casti upravy
 
-private struct TypeRow: View {
+/// Radek typu s ikonkou (vyber hlavniho typu v uprave a v navrhu upravy).
+struct SpotTypeRow: View {
     let type: SpotType
 
     var body: some View {
@@ -526,8 +527,8 @@ private struct TypeRow: View {
     }
 }
 
-/// Vyber dalsich typu. Hlavni typ v nabidce neni.
-private struct ExtraTypesPicker: View {
+/// Vyber dalsich typu. Hlavni typ v nabidce neni (uprava i navrh upravy).
+struct ExtraTypesPicker: View {
     let mainType: SpotType
     @Binding var selection: [SpotType]
     /// Uz vybrany typ z jine skupiny (starsi spot): v nabidce zustane, dokud je stranka otevrena.
@@ -550,7 +551,7 @@ private struct ExtraTypesPicker: View {
                         toggle(type)
                     } label: {
                         HStack {
-                            TypeRow(type: type)
+                            SpotTypeRow(type: type)
                             Spacer()
                             if selection.contains(type) {
                                 Image(systemName: "checkmark")

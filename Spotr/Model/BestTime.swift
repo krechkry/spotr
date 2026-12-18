@@ -117,6 +117,8 @@ struct BestTimePicker: View {
     @Binding var text: String
     /// Sede pozadi textoveho pole (formular pri pridavani neni systemovy Form).
     var boxed = false
+    /// Pole na vlastni text. V navrhu upravy ne (navrhnout jde jen bublinky, od verze 1.2).
+    var allowsText = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -126,7 +128,9 @@ struct BestTimePicker: View {
                 }
             }
             .sensoryFeedback(.selection, trigger: tags)
-            if boxed {
+            if !allowsText {
+                EmptyView()
+            } else if boxed {
                 TextField("Something else? e.g. after 7 pm", text: $text)
                     .submitLabel(.done)
                     .limitedText($text, .bestTime)

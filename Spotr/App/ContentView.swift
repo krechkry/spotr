@@ -569,6 +569,8 @@ struct ContentView: View {
         }
         // `-demoCommunity`: ukazkove verejne spoty od ostatnich (stav, hodnoceni, Novy, Top) a fotka ke schvaleni.
         if args.contains("-demoCommunity") { DemoCommunity.make(in: context) }
+        // `-demoEditSuggestions` (s `-demoCommunity`): moje cekajici navrhy uprav a navrhy od ostatnich (od verze 1.2).
+        if args.contains("-demoEditSuggestions") { EditSuggestionCenter.shared.makeDemo(in: context) }
         DemoCommunity.addPhotos(in: context)
         // `-demoVideos`: ukazkova videa u prvniho mojeho spotu, u Letne a u zverejneneho spotu (od verze 1.1).
         if args.contains("-demoVideos") { Task { await DemoVideoMaker.attachDemo(in: context) } }

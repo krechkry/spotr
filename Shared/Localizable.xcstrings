@@ -13487,6 +13487,266 @@
           }
         }
       }
+    },
+    "Suggest an edit" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navrhnout úpravu"
+          }
+        }
+      }
+    },
+    "Withdraw your suggestion?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout tvůj návrh?"
+          }
+        }
+      }
+    },
+    "Withdraw" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout"
+          }
+        }
+      }
+    },
+    "The author won't see it anymore. You can suggest a new edit afterwards." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor ho už neuvidí. Pak můžeš navrhnout novou úpravu."
+          }
+        }
+      }
+    },
+    "Your suggestion is waiting for moderators" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj návrh čeká na moderátory"
+          }
+        }
+      }
+    },
+    "Your suggestion is waiting for the author" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvůj návrh čeká na autora"
+          }
+        }
+      }
+    },
+    "The spot changed in the meantime." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot se mezitím změnil."
+          }
+        }
+      }
+    },
+    "Withdraw suggestion" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stáhnout návrh"
+          }
+        }
+      }
+    },
+    "Suggestion withdrawn." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh stažený."
+          }
+        }
+      }
+    },
+    "The author already decided about your suggestion." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autor už o tvém návrhu rozhodl."
+          }
+        }
+      }
+    },
+    "Couldn't withdraw the suggestion. Check your connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh nešel stáhnout. Zkontroluj připojení a zkus to znovu."
+          }
+        }
+      }
+    },
+    "Something's off? Fix it here. The author of the spot decides, after 7 days the moderators." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Něco nesedí? Oprav to tady. Rozhodne autor spotu, po 7 dnech moderátoři."
+          }
+        }
+      }
+    },
+    "e.g. I was there yesterday" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "třeba: byl jsem tam včera"
+          }
+        }
+      }
+    },
+    "Change something above to send the suggestion." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změň něco nahoře a návrh půjde poslat."
+          }
+        }
+      }
+    },
+    "You're changing: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měníš: %@"
+          }
+        }
+      }
+    },
+    "Suggestions are never anonymous. The author sees who it's from." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrhy nejsou anonymní. Autor uvidí, od koho jsou."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in iPhone Settings to suggest edits." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro navrhování úprav se přihlas k iCloudu v Nastavení iPhonu."
+          }
+        }
+      }
+    },
+    "Not sent" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neodesláno"
+          }
+        }
+      }
+    },
+    "Sent. The spot's author will check your suggestion." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odesláno. Autor spotu tvůj návrh zkontroluje."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud to suggest edits." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro navrhování úprav se přihlas k iCloudu."
+          }
+        }
+      }
+    },
+    "Suggesting edits isn't ready yet. Try again later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navrhování úprav ještě není připravené. Zkus to později."
+          }
+        }
+      }
+    },
+    "Couldn't send the suggestion. Check your connection and try again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh nešel poslat. Zkontroluj připojení a zkus to znovu."
+          }
+        }
+      }
+    },
+    "Couldn't send the suggestion. Try again later." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh nešel poslat. Zkus to později."
+          }
+        }
+      }
+    },
+    "Moved by %lld m. The author of the spot decides." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posunuto o %lld m. Rozhodne autor spotu."
+          }
+        }
+      }
+    },
+    "Up to %lld m. A different place is a new spot." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejvýš o %lld m. Jiné místo je nový spot."
+          }
+        }
+      }
+    },
+    "Too far. A suggestion can move the pin up to %lld m." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moc daleko. V návrhu jde pin posunout nejvýš o %lld m."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

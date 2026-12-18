@@ -36,6 +36,8 @@ struct CommunityCardSection: View {
                 .foregroundStyle(.secondary)
             }
             if spot.isCommunity {
+                // Navrhnout upravu (od verze 1.2) nad Nahlasit, jen u ciziho spotu.
+                EditSuggestionRow(spot: spot)
                 reportMenu
             }
         }

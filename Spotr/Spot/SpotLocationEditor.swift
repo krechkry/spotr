@@ -25,6 +25,20 @@ enum PinMoveRule {
     static func keepsVerified(wasVerified: Bool, from old: CLLocationCoordinate2D, to new: CLLocationCoordinate2D) -> Bool {
         wasVerified && OnSiteCheck.distance(old, new) <= keepVerifiedDistance
     }
+
+    // MARK: Navrh upravy (od verze 1.2)
+
+    /// Cizi verejny spot jde posunout jen v navrhu upravy (rozhodne autor), nejvys o 150 m.
+    static func canSuggestMove(isCommunity: Bool) -> Bool { isCommunity }
+
+    /// Nejvetsi posun pinu v navrhu (`EditApplyRule.maxMove`). Vetsi = jine misto, na to je Nahlasit.
+    static var maxSuggestionMove: CLLocationDistance { EditApplyRule.maxMove }
+
+    /// Posun pinu, ktery jde pouzit: nil = bez omezeni, jinak jen do `maxDistance` od puvodniho mista.
+    static func isWithin(_ maxDistance: CLLocationDistance?, from old: CLLocationCoordinate2D, to new: CLLocationCoordinate2D) -> Bool {
+        guard let maxDistance else { return true }
+        return OnSiteCheck.distance(old, new) <= maxDistance
+    }
 }
 
 /// Sekce Poloha v uprave: mapka s pinem (tuk ji otevre) a tlacitko Posunout pin.
@@ -40,6 +54,8 @@ struct SpotLocationSection: View {
     @Binding var isMoving: Bool
     /// Zverejneny spot: nova poloha pujde i na komunitni mapu.
     var isPublic: Bool
+    /// Navrh upravy ciziho spotu (od verze 1.2): jiny text pod sekci.
+    var isSuggestion = false
 
     var body: some View {
         Section {
@@ -62,8 +78,14 @@ struct SpotLocationSection: View {
         } header: {
             Text("Location")
         } footer: {
-            if movedTo != nil {
-                Text(isPublic ? "Moved. The new location saves with the spot, on the community map too." : "Moved. The new location saves with the spot.")
+            if let movedTo {
+                if isSuggestion {
+                    Text("Moved by \(Int(OnSiteCheck.distance(original, movedTo).rounded())) m. The author of the spot decides.")
+                } else {
+                    Text(isPublic ? "Moved. The new location saves with the spot, on the community map too." : "Moved. The new location saves with the spot.")
+                }
+            } else if isSuggestion {
+                Text("Up to \(Int(PinMoveRule.maxSuggestionMove)) m. A different place is a new spot.")
             }
         }
     }
@@ -71,10 +93,11 @@ struct SpotLocationSection: View {
 
 extension View {
     /// Okno posunu pinu pres celou obrazovku (k sekci `SpotLocationSection`), na cele uprave spotu.
+    /// `maxDistance`: posun jen do tolika metru od puvodniho mista (navrh upravy, od verze 1.2).
     func pinMover(isPresented: Binding<Bool>, type: SpotType, original: CLLocationCoordinate2D,
-                  movedTo: Binding<CLLocationCoordinate2D?>) -> some View {
+                  movedTo: Binding<CLLocationCoordinate2D?>, maxDistance: CLLocationDistance? = nil) -> some View {
         fullScreenCover(isPresented: isPresented) {
-            PinMover(type: type, start: movedTo.wrappedValue ?? original) { coordinate in
+            PinMover(type: type, start: movedTo.wrappedValue ?? original, origin: original, maxDistance: maxDistance) { coordinate in
                 movedTo.wrappedValue = PinMoveRule.moved(from: original, to: coordinate)
             }
         }
@@ -116,6 +139,10 @@ private struct LocationPreview: View {
 struct PinMover: View {
     let type: SpotType
     let start: CLLocationCoordinate2D
+    /// Puvodni misto spotu (od nej se meri `maxDistance`).
+    var origin: CLLocationCoordinate2D
+    /// Nejvetsi posun od puvodniho mista (navrh upravy), nil = bez omezeni.
+    var maxDistance: CLLocationDistance?
     var onDone: (CLLocationCoordinate2D) -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -125,9 +152,12 @@ struct PinMover: View {
     @State private var drops = 0
     @StateObject private var locator = LocateMe()
 
-    init(type: SpotType, start: CLLocationCoordinate2D, onDone: @escaping (CLLocationCoordinate2D) -> Void) {
+    init(type: SpotType, start: CLLocationCoordinate2D, origin: CLLocationCoordinate2D? = nil, maxDistance: CLLocationDistance? = nil,
+         onDone: @escaping (CLLocationCoordinate2D) -> Void) {
         self.type = type
         self.start = start
+        self.origin = origin ?? start
+        self.maxDistance = maxDistance
         self.onDone = onDone
         _camera = State(initialValue: .region(.around(start, meters: PinPlacer.photoSpanMeters)))
         _center = State(initialValue: start)
@@ -209,7 +239,11 @@ struct PinMover: View {
                     }
                 }
             }
-            HintChip(text: "Move the map so the pin sits right on the obstacle.", systemImage: "hand.draw.fill")
+            if isTooFar {
+                HintChip(text: "Too far. A suggestion can move the pin up to \(Int(maxDistance ?? 0)) m.", systemImage: "exclamationmark.triangle.fill")
+            } else {
+                HintChip(text: "Move the map so the pin sits right on the obstacle.", systemImage: "hand.draw.fill")
+            }
         }
         .padding(.horizontal, 12)
         .padding(.top, 6)
@@ -233,9 +267,10 @@ struct PinMover: View {
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
                     .foregroundStyle(.white)
-                    .background(Color.accentColor, in: Capsule())
+                    .background(isTooFar ? Color.gray : Color.accentColor, in: Capsule())
             }
             .buttonStyle(.plain)
+            .disabled(isTooFar)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -252,7 +287,11 @@ struct PinMover: View {
         .accessibilityLabel(label)
     }
 
+    /// Pin je dal nez `maxDistance` od puvodniho mista (navrh upravy).
+    private var isTooFar: Bool { !PinMoveRule.isWithin(maxDistance, from: origin, to: center) }
+
     private func done() {
+        guard !isTooFar else { return }
         onDone(center)
         dismiss()
     }
