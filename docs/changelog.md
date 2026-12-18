@@ -2,6 +2,13 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.2 (větev `v1.2`, do dalšího buildu, 2026-12-18)
+- Nové tlačítko Moje poloha vpravo dole nad +. První ťuknutí ukáže na mapě modrou tečku tam, kde stojíš, a mapa jede za tebou. Druhé ťuknutí přidá směr pohledu: mapa se otáčí podle toho, kam se díváš, a u tečky je kužel směru. Třetí ťuknutí vrátí sever nahoru. Když mapou posuneš prstem, otevřeš spot nebo něco hledáš, mapa za tebou přestane jet a tečka zůstane.
+- Poloha se jen ukáže na mapě, nikam se neukládá ani neposílá. Když ji Spotr nemá povolenou, tlačítko je přeškrtnuté a po ťuknutí vysvětlí, jak ji zapnout, s tlačítkem Otevřít Nastavení.
+
+What's New (EN, návrh):
+- New My Location button: see where you are on the map, and with a second tap which way you are facing.
+
 ## Spotr 1.2 (větev `v1.2`, build 45 pro App Store, 2026-12-17)
 - Filtr fotek jde přebít: když Spotr řekne, že fotka nevypadá jako spot, a ty víš, že je (třeba spot uvnitř, který vypadá jako byt nebo kancelář), ťukni na Je to spot, poslat ke schválení. Fotka zůstane u spotu a než bude veřejná, podívá se na ni moderátor. Platí při přidání spotu, při víc spotech najednou, v Upravit, u Přidat fotky na kartě i u fotky ke spotu od někoho jiného (tam ji zkontroluje autor spotu a moderátor). Screenshot přebít nejde.
 - Nový spot s přebitou fotkou čeká na schválení jako spot se spornou fotkou. Fotka přidaná k tvému už schválenému spotu se ostatním ukáže až po schválení moderátorem, spot mezitím zůstává vidět se starými fotkami. Když ji moderátor zamítne, zůstane jen u tebe a přijde upozornění.

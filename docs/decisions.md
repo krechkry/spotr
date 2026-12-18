@@ -2,6 +2,13 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-18 (verze 1.2: tlačítko Moje poloha)
+- **Krystof: "přidej do 1.2 tlačítko aktuální polohy, abych se mohl zorientovat kde jsem (i se směrem pohledu)".** Do `v1.2` po buildu 45, do dalšího buildu.
+- **Sledování dělá MapKit (`userTrackingMode`), ne vlastní kreslení:** modrou tečku i kužel směru kreslí Apple, chová se jako Apple Mapy. První ťuk `.follow`, druhý `.followWithHeading` (mapa se otáčí, kužel), další zpět `.follow` severem nahoru. Telefon bez kompasu (simulátor) druhým ťuknutím jen znovu vycentruje. Vlastní kužel i v prvním režimu ne: na telefonu ho nejde ověřit předem a hrozil by dvojitý kužel.
+- **Místo vpravo dole nad +, pod kompasem.** Horní lišta už má 5 tlačítek. Stejný kulatý styl jako kompas, modrá ikonka jen při sledování (jinak bez modré jako ostatní).
+- **Tečka až po ťuknutí, pak zůstane do konce spuštění.** Stav se nikam neukládá (ani do UserDefaults), po novém spuštění tečka není, dokud jezdec znovu neťukne. Odpovídá textu povolení "jen když ťukneš na tlačítko polohy" (text doplněný o směr pohledu).
+- **Nic se nepere:** otevřená karta (vycentrování nad kartou), hledání, nový spot a sklopení do 3D sledování vypnou. Při sledování se mapa po puštění nedosnapovává na plochou (`snapsToFlat`), kompas se směrem jen vrátí sever nahoru. Tečka není spot: nejde do shluků, `IconRoom` ani výběru pinu, ťuk na ni nic neotevře, je nad piny spotů, ale pod vybraným pinem.
+- **Bez povolení:** při první otázce po "Nepovolit" žádná další hláška, při dalším ťuknutí vysvětlení s Otevřít Nastavení. Omezená poloha (Čas u obrazovky) jen vysvětlení bez odkazu.
 ## 2026-12-18 (verze 1.2: Navrhnout úpravu cizího spotu, krok 1)
 - **Navrhnout úpravu jde do verze 1.2** (Krystof, feedback testera z buildu 44). Stavba ve 4 krocích: 1 logika a schéma (hotovo), 2 poslání z karty, 3 autor (upozornění, přijetí, odmítnutí), 4 moderace a body. Návrh (mimo repo) popisuje tok, upozornění a vzhled.
 - **Nový typ záznamu `EditSuggestion` ve veřejné databázi** (jméno `edit.<UUID>`, jen přidání, starší verze ho neznají ani nedotazují). Změny jako jeden JSON text `changes` s verzí, jen měněná pole, u každého "from" a "to": další pole spotu později nebudou potřebovat změnu schématu. Pole: název, typ, další typy, popis, nejlepší doba (starý volný text jen jako from), vyhazování, údaje o parku, poloha. Fotky ani stav ne (mají vlastní tok).
