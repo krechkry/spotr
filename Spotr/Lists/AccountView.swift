@@ -58,6 +58,8 @@ struct AccountView: View {
                      : "New spots go public under your nickname once they're filled in. You can switch off sharing for each spot when you add it.")
             }
 
+            StorageSection()
+
             Section {
                 SyncStatusRow()
                 if sync.isActive {
@@ -371,6 +373,60 @@ struct AvatarCropper: View {
 }
 
 /// Posledni stazeni komunitnich spotu na mape (menu > Ucet): kolik prislo a proc se nektere neukazaly.
+/// Kolik mista Spotr v telefonu zabira a vycisteni mezipameti komunity (od 2026-12-19, tester s 1 GB dat).
+private struct StorageSection: View {
+    @State private var usage: StorageUsage?
+    @State private var cleaned: Int?
+
+    var body: some View {
+        Section {
+            if let usage {
+                row("Your photos and videos", usage.myPhotos)
+                LabeledContent("Community cache") {
+                    Text("\(size(usage.communityPhotos)), \(CountText.spots(usage.communitySpots))")
+                }
+                row("Spot database", usage.database)
+                row("System cache", usage.caches)
+                row("Other", usage.other)
+                row("Total", usage.total)
+                    .bold()
+            } else {
+                HStack {
+                    Text("Measuring…")
+                    Spacer()
+                    ProgressView()
+                }
+            }
+            Button("Clear community cache") {
+                cleaned = Community.shared.cleanCache(all: true)
+                Task { await measure() }
+            }
+            if let cleaned {
+                Text(cleaned == 0 ? String(localized: "Nothing to clear.") : String(localized: "Cleared \(CountText.spots(cleaned)). They download again when you look at them on the map."))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Storage on this iPhone")
+        } footer: {
+            Text("The community cache holds other riders' spots and photos you've looked at. Spotr clears areas you haven't seen for 30 days by itself and downloads them again when you need them. Your own spots and photos, lists, crews and ratings stay.")
+        }
+        .task { await measure() }
+    }
+
+    private func measure() async {
+        usage = await Community.shared.measureStorage()
+    }
+
+    private func row(_ title: LocalizedStringKey, _ bytes: Int64) -> some View {
+        LabeledContent(title) { Text(size(bytes)) }
+    }
+
+    private func size(_ bytes: Int64) -> String {
+        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+}
+
 private struct CommunityFetchRow: View {
     let stats: FetchStats
 

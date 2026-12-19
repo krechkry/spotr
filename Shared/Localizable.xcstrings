@@ -14262,6 +14262,119 @@
           }
         }
       }
+    },
+    "%@, %@" : {
+      "shouldTranslate" : false
+    },
+    "Clear community cache" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyčistit mezipaměť komunity"
+          }
+        }
+      }
+    },
+    "Cleared %@. They download again when you look at them on the map." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazáno: %@. Znovu se stáhnou, až se na ně podíváš na mapě."
+          }
+        }
+      }
+    },
+    "Community cache" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezipaměť komunity"
+          }
+        }
+      }
+    },
+    "Measuring…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měří se…"
+          }
+        }
+      }
+    },
+    "Nothing to clear." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není co čistit."
+          }
+        }
+      }
+    },
+    "Spot database" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Databáze spotů"
+          }
+        }
+      }
+    },
+    "Storage on this iPhone" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místo v tomto iPhonu"
+          }
+        }
+      }
+    },
+    "System cache" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mezipaměť systému"
+          }
+        }
+      }
+    },
+    "The community cache holds other riders' spots and photos you've looked at. Spotr clears areas you haven't seen for 30 days by itself and downloads them again when you need them. Your own spots and photos, lists, crews and ratings stay." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V mezipaměti komunity jsou spoty a fotky od ostatních jezdců, které sis prohlédl. Oblasti, které jsi 30 dní neviděl, Spotr sám smaže a stáhne je znovu, až budou potřeba. Tvoje spoty a fotky, seznamy, crew a hodnocení zůstávají."
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celkem"
+          }
+        }
+      }
+    },
+    "Your photos and videos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoje fotky a videa"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -99,6 +99,11 @@ final class Community {
     /// Moje fotky, ktere neprosly moderaci (id), v telefonu. Znovu se nikdy nezverejni (od verze 1.1).
     private(set) var rejectedPhotos: Set<String> = []
 
+    /// Kdy se ktera dlazdice naposled stahla, pro uklid mezipameti (`CommunityCacheSync.swift`, od 2026-12-19).
+    @ObservationIgnored var tileVisits = TileVisits.decode(UserDefaults.standard.object(forKey: TileVisits.key))
+    /// Prave se uklada jen mezipamet komunity (`saveCache`): iCloud, zverejnovani a mesta to preskoci.
+    @ObservationIgnored var isSavingCache = false
+
     /// Dlazdice se znovu stahuje nejdriv po teto dobe (nebo tahem v menu).
     static let tileMaxAge: TimeInterval = 5 * 60
 
@@ -171,7 +176,11 @@ final class Community {
         isAvailable = true
         print("Community: public database ready")
         observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { Community.shared.schedulePublishSync() }
+            MainActor.assumeIsolated {
+                // Ulozena jen mezipamet komunity (stazene dlazdice): moje verejne spoty se nezmenily.
+                guard !Community.shared.isSavingCache else { return }
+                Community.shared.schedulePublishSync()
+            }
         }
         Task {
             await refreshModeration()
@@ -222,6 +231,17 @@ final class Community {
             // Samotne stahovani v novem Tasku: dalsi posun mapy ho nezrusi (`TileTracker`).
             Task { await self.refresh(region: region, force: false) }
         }
+    }
+
+    /// Dlazdice aktualniho vyrezu mapy (uklid mezipameti je nemaze).
+    var lastVisibleTiles: Set<String> {
+        guard let lastRegion, let tiles = Geohash.tiles(for: lastRegion) else { return [] }
+        return Set(tiles)
+    }
+
+    /// Po uklidu mezipameti: smazane dlazdice se pri navratu stahnou hned.
+    func forgetFetchedTiles() {
+        tiles.reset()
     }
 
     /// Stahne komunitni spoty v aktualnim vyrezu znovu (tah dolu, tlacitko).
@@ -284,6 +304,8 @@ final class Community {
             // Cekajici spoty, ktere uz po 48 h schvalily hlasy moderatoru s LVL 21+ (autor jeste neprepsal `review`).
             let outcomes = await voteOutcomes(result.0)
             merge(tiles: Set(tiles), spots: result.0, votes: outcomes, ratings: result.1, updates: result.2, reports: result.3)
+            recordTileVisits(tiles)
+            cleanCacheIfDue()
             return true
         } catch {
             // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
@@ -398,7 +420,16 @@ final class Community {
     /// Ulozi stazene zaznamy do mezipameti v telefonu.
     private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], votes: VoteOutcomes = VoteOutcomes(), ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
         guard let context else { return }
-        let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        // Jen spoty ze stazenych dlazdic a se stazenymi id (od 2026-12-19): cela databaze se tisici spotu
+        // se pri kazde dlazdici nacitala zbytecne. Kdyby dotaz selhal, radsi cela databaze (jinak duplicity).
+        let tileList = Array(tiles)
+        let ids = spotRecords.compactMap { PublicRecord.spotID(fromName: $0.recordID.recordName) }
+        let all: [Spot]
+        do {
+            all = try context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { tileList.contains($0.geohash) || ids.contains($0.id) }))
+        } catch {
+            all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
+        }
         var local: [UUID: Spot] = [:]
         for spot in all { local[spot.id] = spot }
         var seen = Set<UUID>()
@@ -432,11 +463,14 @@ final class Community {
             knownPhotos.formUnion(fields.photoIDs)
         }
         // Spoty, ktere ve stazenych dlazdicich uz nejsou (autor je smazal nebo zrusil zverejneni).
+        var gonePhotos: [String] = []
         for spot in all where spot.isCommunity && tiles.contains(spot.geohash) && !seen.contains(spot.id) {
-            PhotoStore.delete(spot.photoIDs)
+            gonePhotos += spot.photoIDs
             context.delete(spot)
             local[spot.id] = nil
         }
+        // Soubory mimo hlavni vlakno a naraz (kazde mazani prepisuje i `PhotoFacts`).
+        if !gonePhotos.isEmpty { Task.detached(priority: .utility) { PhotoStore.delete(gonePhotos) } }
 
         // Hodnoceni: jeden zaznam na cloveka a spot.
         let ratings = (try? context.fetch(FetchDescriptor<SpotRating>())) ?? []
@@ -451,10 +485,13 @@ final class Community {
             let key = SpotRating.key(spotID: spotID, authorID: author)
             seenRatings.insert(key)
             if let existing = ratingByKey[key] {
-                existing.stars = stars
-                existing.authorName = record.text("authorName", .nickname)
-                existing.updatedAt = record["updatedAt"] as? Date ?? Date()
-                existing.zone = .community
+                // Prirazeni jen pri zmene: jinak by kazde stazeni prepsalo vsechno (ulozeni, prepocet mapy).
+                let name = record.text("authorName", .nickname)
+                let updated = record["updatedAt"] as? Date ?? existing.updatedAt
+                if existing.stars != stars { existing.stars = stars }
+                if existing.authorName != name { existing.authorName = name }
+                if existing.updatedAt != updated { existing.updatedAt = updated }
+                if existing.zone != .community { existing.zone = .community }
             } else {
                 let rating = SpotRating(spotID: spotID, authorID: author, authorName: record.text("authorName", .nickname), stars: stars, zone: .community)
                 rating.updatedAt = record["updatedAt"] as? Date ?? Date()
@@ -495,40 +532,50 @@ final class Community {
             reporters[target, default: [:]][reporter] = record["createdAt"] as? Date ?? record.creationDate ?? Date()
         }
         recomputeHidden()
-        stats.cached = local.values.filter { $0.isCommunity && !$0.isDeleted }.count
-        do {
-            try context.save()
-        } catch {
-            stats.error = "save: \(error.localizedDescription)"
-            print("Community merge save failed: \(error)")
+        // Ulozit jen pri zmene a jako mezipamet (`saveCache`): bez zmeny se nic neprepocitava.
+        if context.hasChanges {
+            isSavingCache = true
+            do {
+                try context.save()
+            } catch {
+                stats.error = "save: \(error.localizedDescription)"
+                print("Community merge save failed: \(error)")
+            }
+            isSavingCache = false
         }
+        stats.cached = (try? context.fetchCount(FetchDescriptor<Spot>(predicate: #Predicate { $0.isCommunity }))) ?? 0
         lastFetch = stats
     }
 
+    /// Zapise stazena pole do spotu v mezipameti. Jen pole, ktera se zmenila (od 2026-12-19): kazde prirazeni
+    /// i stejne hodnoty spot oznaci jako zmeneny, takze kazde stazeni dlazdice ukladalo a prepocitavalo vsechno.
     private func apply(_ fields: PublicSpotFields, creator: String, to spot: Spot) {
-        spot.name = fields.name
-        spot.typeRaw = fields.typeRaw
-        spot.extraTypesRaw = fields.extraTypesRaw
-        spot.note = fields.note
-        spot.bustRaw = fields.bustRaw
-        spot.bestTime = fields.bestTime
-        spot.bestTimeTagsRaw = fields.bestTimeTags ?? []
-        spot.parkInfoRaw = fields.parkInfo ?? ""
+        func set<T: Equatable>(_ key: ReferenceWritableKeyPath<Spot, T>, _ value: T) {
+            if spot[keyPath: key] != value { spot[keyPath: key] = value }
+        }
+        set(\.name, fields.name)
+        set(\.typeRaw, fields.typeRaw)
+        set(\.extraTypesRaw, fields.extraTypesRaw)
+        set(\.note, fields.note)
+        set(\.bustRaw, fields.bustRaw)
+        set(\.bestTime, fields.bestTime)
+        set(\.bestTimeTagsRaw, fields.bestTimeTags ?? [])
+        set(\.parkInfoRaw, fields.parkInfo ?? "")
         let removed = spot.photoIDs.filter { !fields.photoIDs.contains($0) }
         if !removed.isEmpty { PhotoStore.delete(removed) }
-        spot.photoIDs = fields.photoIDs
-        spot.rejectedPhotoIDs = fields.rejectedPhotoIDs
-        spot.latitude = fields.latitude
-        spot.longitude = fields.longitude
-        spot.createdAt = fields.createdAt
-        spot.publishedAt = fields.publishedAt
-        spot.publishedAnonymously = fields.isAnonymous
-        spot.addedByID = creator
-        spot.addedByName = fields.authorName
-        spot.geohash = fields.geohash
-        spot.verifiedOnSite = fields.verified == true
-        spot.zone = .community
-        spot.isCommunity = true
+        set(\.photoIDs, fields.photoIDs)
+        set(\.rejectedPhotoIDs, fields.rejectedPhotoIDs)
+        set(\.latitude, fields.latitude)
+        set(\.longitude, fields.longitude)
+        set(\.createdAt, fields.createdAt)
+        set(\.publishedAt, Optional(fields.publishedAt))
+        set(\.publishedAnonymously, fields.isAnonymous)
+        set(\.addedByID, creator)
+        set(\.addedByName, fields.authorName)
+        set(\.geohash, fields.geohash)
+        set(\.verifiedOnSite, fields.verified == true)
+        if spot.zone != .community { spot.zone = .community }
+        set(\.isCommunity, true)
     }
 
     /// Kdo zaznam vytvoril. U mych zaznamu CloudKit vraci zastupne jmeno, nahradi se mym id.
@@ -699,24 +746,52 @@ final class Community {
             if publishAgain { publishAgain = false; schedulePublishSync() }
         }
         let me = myID
-        // Spoty, ktere jeste nikdy nebyly nahrane, napred (ostatni je bez nich vubec nevidi).
-        let ids = PublishBacklog.order(Self.publishedSpots(in: context))
         var round = PublishRound(pushed: UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:])
+        // Jedno nacteni mych verejnych spotu na cele kolo (od 2026-12-19). Drive se pro kazdy spot nacitala
+        // cela databaze (pocet nenahranych), stovky verejnych spotu tak zasekly telefon na minuty.
+        let published = Self.publishedSpotList(in: context)
+        // Spoty, ktere jeste nikdy nebyly nahrane, napred (ostatni je bez nich vubec nevidi).
+        let ids = PublishBacklog.order(published.map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) })
+        var notUploaded = Set(published.filter { $0.publicFingerprint.isEmpty }.map(\.id))
+        // Aktualni spoty bez prace (`PublishRound.isUpToDate`) se preskoci bez dalsiho cteni z databaze.
+        // Hodnoty hned (pred prvnim `await`), otisky (JSON pro kazdy spot) mimo hlavni vlakno.
+        let checkedSpots = Set(photoChecks.values.map(\.spotID))
+        let name = nickname
+        var snapshots: [(id: UUID, snapshot: PublishRound.Snapshot, fields: PublicSpotFields?)] = published.map { spot in
+            (spot.id, PublishRound.Snapshot(
+                photoIDs: spot.photoIDs, publishedPhotoIDs: spot.publishedPhotoIDs, privatePhotoIDs: spot.privatePhotoIDs,
+                geohash: spot.geohash, tile: Geohash.encode(latitude: spot.latitude, longitude: spot.longitude),
+                reviewRaw: spot.reviewRaw, uploadedFingerprint: spot.publicFingerprint, currentFingerprint: "",
+                hasPhotoChecks: checkedSpots.contains(spot.id.uuidString)),
+             spot.publicFingerprint.isEmpty ? nil : PublicSpotFields.make(from: spot, authorID: me, authorName: name))
+        }
+        let fields = snapshots.map(\.fields)
+        let fingerprints = await Task.detached(priority: .utility) { fields.map { $0?.fingerprint ?? "" } }.value
+        for i in snapshots.indices { snapshots[i].snapshot.currentFingerprint = fingerprints[i] }
+        var upToDate = Set<UUID>()
+        for item in snapshots where PublishRound.isUpToDate(item.snapshot, exists: PhotoStore.exists, isRejected: isPhotoRejected) {
+            upToDate.insert(item.id)
+            round.pushed[item.id.uuidString] = item.snapshot.publishedPhotoIDs
+        }
         // Kdyz jezdec appku zavre, iOS ji necha chvili dokoncit nahravani (jinak se kolo zastavi hned).
         let background = UIApplication.shared.beginBackgroundTask(withName: "PublishSync")
         defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
-        uploadBacklog = PublishBacklog.count(Self.publishedSpots(in: context))
+        uploadBacklog = notUploaded.count
 
         var uploadedAny = false
-        for id in ids {
+        for id in ids where !upToDate.contains(id) {
             let before = context.liveSpot(id)?.publicFingerprint
             await syncPublishedSpot(id, me: me, database: database, context: context, round: &round)
-            uploadBacklog = PublishBacklog.count(Self.publishedSpots(in: context))
+            let after = context.liveSpot(id).flatMap { $0.isPublished ? $0 : nil }
+            if after == nil || after?.publicFingerprint.isEmpty == false { notUploaded.remove(id) }
+            uploadBacklog = notUploaded.count
             // Spot se nahral nebo zmenil: body, level a zebricek se po chvili klidu prepocitaji samy.
-            if let after = context.liveSpot(id)?.publicFingerprint, !after.isEmpty, after != before {
+            if let fingerprint = after?.publicFingerprint, !fingerprint.isEmpty, fingerprint != before {
                 uploadedAny = true
                 contributionsChanged()
             }
+            // Hlavni vlakno na chvili pustit (mapa, karta), i kdyz spot nic nenahraval.
+            await Task.yield()
         }
 
         // Spoty, ktere uz nejsou verejne (zruseno zverejneni nebo smazane): pryc z verejne databaze.
@@ -747,13 +822,20 @@ final class Community {
 
     /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
     static func publishedSpotIDs(in context: ModelContext) -> [UUID] {
-        ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished).map(\.id)
+        publishedSpotList(in: context).map(\.id)
     }
 
     /// Moje zverejnene spoty jako hodnoty (id a jestli uz byl nahrany), pro poradi a pocet nenahranych.
     static func publishedSpots(in context: ModelContext) -> [PublishBacklog.Item] {
-        ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
-            .map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) }
+        publishedSpotList(in: context).map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) }
+    }
+
+    /// Moje zverejnene spoty. Jen ty z databaze (od 2026-12-19), ne vsechny spoty vcetne tisicu cizich.
+    /// Objekty jen do prvniho `await` (pak muzou byt smazane), dal pres id a `ModelContext.liveSpot`.
+    static func publishedSpotList(in context: ModelContext) -> [Spot] {
+        let descriptor = FetchDescriptor<Spot>(predicate: #Predicate { !$0.isCommunity && $0.publishedAt != nil })
+        let found = (try? context.fetch(descriptor)) ?? ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
+        return found.filter(\.isPublished)
     }
 
     /// Jeden spot z `syncPublished`. Po kazdem `await` se spot nacte znovu: smazany nebo uz neverejny

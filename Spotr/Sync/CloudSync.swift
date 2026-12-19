@@ -109,7 +109,11 @@ final class CloudSync: CKSyncEngineDelegate {
         ledger = SyncLedger.load(from: Self.ledgerURL)
         status = .checking
         observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { CloudSync.shared.scheduleScan() }
+            MainActor.assumeIsolated {
+                // Ulozena jen mezipamet komunity (cizi spoty), do mojeho iCloudu nepatri (od 2026-12-19).
+                guard !Community.shared.isSavingCache else { return }
+                CloudSync.shared.scheduleScan()
+            }
         }
         accountObserver = NotificationCenter.default.addObserver(forName: .CKAccountChanged, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { CloudSync.shared.refreshAccount() }

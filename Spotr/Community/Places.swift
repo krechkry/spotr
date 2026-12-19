@@ -85,7 +85,11 @@ final class PlaceResolver {
         guard self.container == nil else { return }
         self.container = container
         observer = NotificationCenter.default.addObserver(forName: ModelContext.didSave, object: nil, queue: .main) { _ in
-            MainActor.assumeIsolated { PlaceResolver.shared.schedule() }
+            MainActor.assumeIsolated {
+                // Mezipamet komunity: mesta se hledaji jen u mych spotu (od 2026-12-19).
+                guard !Community.shared.isSavingCache else { return }
+                PlaceResolver.shared.schedule()
+            }
         }
         schedule()
     }

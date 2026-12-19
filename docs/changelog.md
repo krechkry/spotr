@@ -2,6 +2,17 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
+## Spotr 1.2 (větev `v1.2`, do dalšího buildu, 2026-12-19)
+OPRAVENO
+- Spotr se už neseká u jezdců s hodně veřejnými spoty. Po každém uložení (i po stažení spotů komunity na mapě) appka kontrolovala všechny tvoje veřejné spoty a u každého načítala celou databázi, se stovkami spotů to zaseklo telefon na dlouhé desítky vteřin a víc. Teď kontrola projde jen spoty, které se opravdu změnily, a stažení spotů komunity nic dalšího nespouští.
+- Stažení spotů komunity na mapě už nepřepisuje spoty, které se nezměnily, a nenačítá kvůli tomu celou databázi.
+- Spotr zabírá v telefonu méně místa. Cizí veřejné spoty a jejich fotky se dřív ukládaly navždy. Teď Spotr sám smaže oblasti, které jsi 30 dní neviděl (a nad 40 naposled viděných), a stáhne je znovu, až se tam podíváš. Poprvé po aktualizaci smaže starou mezipaměť. Tvoje spoty, fotky, seznamy, crew a hodnocení zůstávají, cizí spot v tvém seznamu nebo s tvým hodnocením, street knowledge nebo fotkou taky.
+- Menu > Účet: nová sekce Místo v tomto iPhonu (tvoje fotky a videa, mezipaměť komunity, databáze spotů, mezipaměť systému, celkem) a tlačítko Vyčistit mezipaměť komunity.
+
+What's New (návrh):
+- CZ: Rychlejší appka s hodně spoty a méně místa v telefonu: staré spoty a fotky od ostatních se mažou samy.
+- EN: Faster with lots of spots and lighter on storage: old spots and photos from other riders are cleared automatically.
+
 ## Spotr 1.2 (větev `v1.2`, do dalšího buildu, 2026-12-18)
 - Navrhnout úpravu cizího spotu. Na kartě cizího veřejného spotu je nad Nahlásit nový řádek Navrhnout úpravu. Otevře se formulář s dnešními údaji spotu: opravíš název, typ a další typy, popis, nejlepší dobu, vyhazování, údaje o parku nebo posuneš pin (nejvýš o 150 m), můžeš připsat krátké proč a pošleš. Jde jen to, co se změnilo, vždy pod tvou přezdívkou. Na kartě pak vidíš Tvůj návrh čeká na autora a návrh jde stáhnout.
 - Autor spotu dostane upozornění Návrh úpravy a na kartě svého spotu řádek Návrh úpravy od … Náhled ukáže starou hodnotu přeškrtnutou a novou zeleně, u polohy mapku se dvěma piny a o kolik se pin posouvá. Přijmout změní spot všem, jako by ho upravil sám. Odmítnout nechá spot, jak je, a jde k tomu rovnou zablokovat jezdce. Co autor mezitím změnil sám, zůstane jeho.

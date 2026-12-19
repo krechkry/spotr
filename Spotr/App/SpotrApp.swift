@@ -49,6 +49,19 @@ struct SpotrApp: App {
         Community.shared.start(container: container)
         BadgeTracker.shared.start(container: container)
         PlaceResolver.shared.start(container: container)
+        #if DEBUG
+        // `-demoCacheFill <pocet>`: plna mezipamet komunity se starymi dlazdicemi a fotkami (uklid, misto v Ucet).
+        // `-cacheCleanNow`: uklid mezipameti hned pri spusteni (jinak az po prvnim stazeni dlazdic, bez iCloudu nikdy).
+        if let i = args.firstIndex(of: "-demoCacheFill") {
+            let count = i + 1 < args.count ? Int(args[i + 1]) ?? 1000 : 1000
+            DemoCacheFill.make(count: count, in: container.mainContext)
+        }
+        if args.contains("-cacheCleanNow") {
+            let start = Date()
+            let removed = Community.shared.cleanCache(all: false)
+            print("Community cache: removed \(removed) spots in \(Int(Date().timeIntervalSince(start) * 1000)) ms")
+        }
+        #endif
     }
 
     var body: some Scene {
