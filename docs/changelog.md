@@ -2,7 +2,7 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.2 (větev `v1.2`, do dalšího buildu, 2026-12-19)
+## Spotr 1.2 (větev `v1.2`, build 46, 2026-12-19)
 OPRAVENO
 - Spotr se už neseká u jezdců s hodně veřejnými spoty. Po každém uložení (i po stažení spotů komunity na mapě) appka kontrolovala všechny tvoje veřejné spoty a u každého načítala celou databázi, se stovkami spotů to zaseklo telefon na dlouhé desítky vteřin a víc. Teď kontrola projde jen spoty, které se opravdu změnily, a stažení spotů komunity nic dalšího nespouští.
 - Stažení spotů komunity na mapě už nepřepisuje spoty, které se nezměnily, a nenačítá kvůli tomu celou databázi.
@@ -13,7 +13,7 @@ What's New (návrh):
 - CZ: Rychlejší appka s hodně spoty a méně místa v telefonu: staré spoty a fotky od ostatních se mažou samy.
 - EN: Faster with lots of spots and lighter on storage: old spots and photos from other riders are cleared automatically.
 
-## Spotr 1.2 (větev `v1.2`, do dalšího buildu, 2026-12-18)
+## Spotr 1.2 (větev `v1.2`, build 46, 2026-12-18)
 - Navrhnout úpravu cizího spotu. Na kartě cizího veřejného spotu je nad Nahlásit nový řádek Navrhnout úpravu. Otevře se formulář s dnešními údaji spotu: opravíš název, typ a další typy, popis, nejlepší dobu, vyhazování, údaje o parku nebo posuneš pin (nejvýš o 150 m), můžeš připsat krátké proč a pošleš. Jde jen to, co se změnilo, vždy pod tvou přezdívkou. Na kartě pak vidíš Tvůj návrh čeká na autora a návrh jde stáhnout.
 - Autor spotu dostane upozornění Návrh úpravy a na kartě svého spotu řádek Návrh úpravy od … Náhled ukáže starou hodnotu přeškrtnutou a novou zeleně, u polohy mapku se dvěma piny a o kolik se pin posouvá. Přijmout změní spot všem, jako by ho upravil sám. Odmítnout nechá spot, jak je, a jde k tomu rovnou zablokovat jezdce. Co autor mezitím změnil sám, zůstane jeho.
 - Když autor 7 dní nereaguje, návrh přijde do Moderace jako karta Návrh úpravy. Role Moderator ho hned schválí (změna se zapíše do spotu všem, i na webu) nebo zamítne. Jezdci s LVL 21+ hlasují jako u nových spotů: po 48 hodinách rozhodne většina, remíza čeká na moderátora. Návrh schválený hlasy zapíše appka autora, nebo moderátor jedním ťuknutím (karta Schváleno hlasy). Počet návrhů je vidět na kartě Moderace a moderátorům přijde upozornění Návrh úpravy ke kontrole.
