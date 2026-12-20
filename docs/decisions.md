@@ -2,6 +2,12 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-20 (verze 1.2.1: build 47)
+- **Krystof zvolil B:** verze 1.2 vychází s buildem 45 tak, jak ji Apple schválil (Krystof ji vydá sám, Release This Version), bez Developer Reject. Novinky z buildu 46 (Moje poloha se směrem, Navrhnout úpravu, oprava sekání a mezipaměti komunity) vyjdou jako **verze 1.2.1 s buildem 47**. Build 46 nejde použít, má číslo verze 1.2.
+- **Build 47 je kód buildu 46**, jen `MARKETING_VERSION = 1.2.1` a `CURRENT_PROJECT_VERSION = 47` (`Config/Base.xcconfig`, extension bere verzi odtud). Zůstává na větvi `v1.2`, nová větev pro 1.2.1 není potřeba. Číslo buildu jako u 46: před skriptem lokálně 46, skript ho zvedl na 47, v gitu beze změny.
+- **Verze 1.2.1 v App Store Connect se nedá založit, dokud je 1.2 ve stavu Pending Developer Release.** API odmítlo založení (409 "You cannot create a new version of the App in the current state"). Nic se neobchází: build 47 je v TestFlightu, texty pro 1.2.1 jsou v [app-store.md](app-store.md#verze-121-build-47), verzi založí Claude hned po vydání 1.2.
+- **What's New 1.2.1 jen s novinkami proti 1.2 s buildem 45** (mezi 5159cc5 a 20dbbf3 přibyly jen Moje poloha, Navrhnout úpravu a oprava sekání a mezipaměti). Swipe, vycentrování, přebití filtru a mazání fotek už jsou v 1.2. Poznámky pro Apple z 1.2 s řádkem Suggest an edit (new in 1.2.1), New in 1.2.1 a poloha se směrem, 3994 ze 4000 znaků.
+
 ## 2026-12-20 (verze 1.2: build 46)
 - **Build 46 nahrazuje 45 jako build pro App Store**, ale jen v TestFlightu: verze 1.2 v App Store Connect už byla s buildem 45 schválená (PENDING_DEVELOPER_RELEASE, odeslaná 2026-12-19). Ve schválené verzi nejde build vyměnit ani přepsat What's New a poznámky pro Apple. Výměna by znamenala odmítnout schválenou binárku (Developer Reject) a novou kontrolu u Applu, to Claude sám nedělá, rozhodne Krystof (volba A: Developer Reject a build 46, volba B: vydat 45 a build 46 jako 1.2.1, v [app-store.md](app-store.md#vydání-12-s-buildem-46-krystof-rozhodne)). What's New a poznámky pro build 46 jsou připravené v docs.
 - **Schéma `EditSuggestion` ověřené v Production** (`cktool export-schema`, Production shodná s Development), build 46 je první build s Navrhnout úpravu.

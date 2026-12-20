@@ -2,7 +2,14 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.2 (větev `v1.2`, build 46, 2026-12-19)
+## Spotr 1.2.1 (větev `v1.2`, build 47, 2026-12-20)
+Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1 s buildem 47 (stejný kód jako build 46, jen číslo verze a buildu). Podrobně níž v sekcích buildu 46.
+
+What's New 1.2.1 (v App Store Connect):
+- CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
+- EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Faster, smoother map, a smaller community cache and a button to clear it in Account.
+
+## Spotr 1.2.1: oprava sekání a mezipaměti (build 46, 2026-12-19)
 OPRAVENO
 - Spotr se už neseká u jezdců s hodně veřejnými spoty. Po každém uložení (i po stažení spotů komunity na mapě) appka kontrolovala všechny tvoje veřejné spoty a u každého načítala celou databázi, se stovkami spotů to zaseklo telefon na dlouhé desítky vteřin a víc. Teď kontrola projde jen spoty, které se opravdu změnily, a stažení spotů komunity nic dalšího nespouští.
 - Stažení spotů komunity na mapě už nepřepisuje spoty, které se nezměnily, a nenačítá kvůli tomu celou databázi.
@@ -13,7 +20,7 @@ What's New (návrh):
 - CZ: Rychlejší appka s hodně spoty a méně místa v telefonu: staré spoty a fotky od ostatních se mažou samy.
 - EN: Faster with lots of spots and lighter on storage: old spots and photos from other riders are cleared automatically.
 
-## Spotr 1.2 (větev `v1.2`, build 46, 2026-12-18)
+## Spotr 1.2.1: Navrhnout úpravu a Moje poloha (build 46, 2026-12-18)
 - Navrhnout úpravu cizího spotu. Na kartě cizího veřejného spotu je nad Nahlásit nový řádek Navrhnout úpravu. Otevře se formulář s dnešními údaji spotu: opravíš název, typ a další typy, popis, nejlepší dobu, vyhazování, údaje o parku nebo posuneš pin (nejvýš o 150 m), můžeš připsat krátké proč a pošleš. Jde jen to, co se změnilo, vždy pod tvou přezdívkou. Na kartě pak vidíš Tvůj návrh čeká na autora a návrh jde stáhnout.
 - Autor spotu dostane upozornění Návrh úpravy a na kartě svého spotu řádek Návrh úpravy od … Náhled ukáže starou hodnotu přeškrtnutou a novou zeleně, u polohy mapku se dvěma piny a o kolik se pin posouvá. Přijmout změní spot všem, jako by ho upravil sám. Odmítnout nechá spot, jak je, a jde k tomu rovnou zablokovat jezdce. Co autor mezitím změnil sám, zůstane jeho.
 - Když autor 7 dní nereaguje, návrh přijde do Moderace jako karta Návrh úpravy. Role Moderator ho hned schválí (změna se zapíše do spotu všem, i na webu) nebo zamítne. Jezdci s LVL 21+ hlasují jako u nových spotů: po 48 hodinách rozhodne většina, remíza čeká na moderátora. Návrh schválený hlasy zapíše appka autora, nebo moderátor jedním ťuknutím (karta Schváleno hlasy). Počet návrhů je vidět na kartě Moderace a moderátorům přijde upozornění Návrh úpravy ke kontrole.
@@ -29,7 +36,7 @@ What's New (návrh):
 What's New (EN, návrh):
 - New My Location button: see where you are on the map, and with a second tap which way you are facing.
 
-## Spotr 1.2 (větev `v1.2`, build 45 pro App Store, 2026-12-17)
+## Spotr 1.2 (větev `v1.2`, build 45, v App Storu jako 1.2, 2026-12-17)
 - Filtr fotek jde přebít: když Spotr řekne, že fotka nevypadá jako spot, a ty víš, že je (třeba spot uvnitř, který vypadá jako byt nebo kancelář), ťukni na Je to spot, poslat ke schválení. Fotka zůstane u spotu a než bude veřejná, podívá se na ni moderátor. Platí při přidání spotu, při víc spotech najednou, v Upravit, u Přidat fotky na kartě i u fotky ke spotu od někoho jiného (tam ji zkontroluje autor spotu a moderátor). Screenshot přebít nejde.
 - Nový spot s přebitou fotkou čeká na schválení jako spot se spornou fotkou. Fotka přidaná k tvému už schválenému spotu se ostatním ukáže až po schválení moderátorem, spot mezitím zůstává vidět se starými fotkami. Když ji moderátor zamítne, zůstane jen u tebe a přijde upozornění.
 - Moderátoři (role Moderator) mají v Moderaci novou kartu Fotka ke kontrole: co si myslel filtr a že jezdec říká, že je to spot. Fajfka fotku pustí, křížek zamítne s důvodem.
