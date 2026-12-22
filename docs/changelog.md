@@ -9,6 +9,11 @@ What's New 1.2.1 (v App Store Connect):
 - CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
 - EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Faster, smoother map, a smaller community cache and a button to clear it in Account.
 
+## Spotr 1.2.1: skateparky a pumptracky v Cestovateli (2026-12-22, do dalšího buildu)
+ZMĚNA
+- Skateparky a pumptracky, které přidáš v appce s vlastní fotkou, se teď počítají do odznaků Cestovatel (Z galerie, Tour, Za hranicemi, Kontinenty). Park v jiné zemi nebo na jiném kontinentu ti dá Za hranicemi a nový kontinent stejně jako street spot. Parky z importu dál ne. Odznaky se po aktualizaci přepočítají samy a nová úroveň se ukáže hned po spuštění.
+- Ostatní odznaky (5 z 5, Na mapě, Top spot) a body za parky zůstávají beze změny.
+
 ## Spotr 1.2.1: oprava sekání a mezipaměti (build 46, 2026-12-19)
 OPRAVENO
 - Spotr se už neseká u jezdců s hodně veřejnými spoty. Po každém uložení (i po stažení spotů komunity na mapě) appka kontrolovala všechny tvoje veřejné spoty a u každého načítala celou databázi, se stovkami spotů to zaseklo telefon na dlouhé desítky vteřin a víc. Teď kontrola projde jen spoty, které se opravdu změnily, a stažení spotů komunity nic dalšího nespouští.

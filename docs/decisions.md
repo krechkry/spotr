@@ -2,6 +2,11 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-22 (skateparky a pumptracky v Cestovateli)
+- **Krystof: skateparky a pumptracky se počítají do celé kategorie Cestovatel** (Z galerie, Tour, Za hranicemi, Kontinenty). Důvod: kamarád přidal v appce s fotkou skatepark v Maroku a nedostal Afriku ani Za hranicemi, protože parky byly od 2026-12-05 ze street odznaků vyřazené. Cestování se počítá podle místa, ne podle typu spotu.
+- **Stejná pravidla jako u street spotů:** jen můj spot přidaný v appce s vlastní fotkou, ne import, ne cizí (`Spot.countsForTravel`, výběr `TravelStats.spots`). Ostatní street odznaky (5 z 5, Na mapě, Top spot) a body za parky beze změny.
+- **Bez další akce u jezdců:** `PlaceResolver` dohledával město a zemi i u parků už předtím (pravidlo typ nerozlišovalo), takže uložené parky místo mají. `BadgeTracker` po startu přepočítá odznaky a novou úroveň oznámí (nový klíč v `badges.seen.v3`). Kde dohledání dřív selhalo, zkusí se znovu při spuštění.
+
 ## 2026-12-20 (verze 1.2.1: build 47)
 - **Krystof zvolil B:** verze 1.2 vychází s buildem 45 tak, jak ji Apple schválil (Krystof ji vydá sám, Release This Version), bez Developer Reject. Novinky z buildu 46 (Moje poloha se směrem, Navrhnout úpravu, oprava sekání a mezipaměti komunity) vyjdou jako **verze 1.2.1 s buildem 47**. Build 46 nejde použít, má číslo verze 1.2.
 - **Build 47 je kód buildu 46**, jen `MARKETING_VERSION = 1.2.1` a `CURRENT_PROJECT_VERSION = 47` (`Config/Base.xcconfig`, extension bere verzi odtud). Zůstává na větvi `v1.2`, nová větev pro 1.2.1 není potřeba. Číslo buildu jako u 46: před skriptem lokálně 46, skript ho zvedl na 47, v gitu beze změny.
