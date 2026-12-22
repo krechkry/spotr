@@ -96,7 +96,7 @@ What to Test (build 47, cs):
 > Spotr 1.2.1, build 47, další aktualizace v App Storu po 1.2. Stejná appka jako build 46, změnilo se jen číslo verze. Novinky v 1.2.1: tlačítko Moje poloha vpravo dole nad +. První ťuknutí ukáže modrou tečku a mapa jede za tebou, druhé přidá směr pohledu (mapa se otáčí s tebou), třetí vrátí sever nahoru. Navrhnout úpravu u cizího veřejného spotu (karta spotu > Navrhnout úpravu): oprav název, typ, popis nebo pin a pošli. Autorovi přijde upozornění a jedním ťuknutím návrh přijme nebo odmítne. Když 7 dní nereaguje, rozhodne moderace (role Moderator nebo hlasy LVL 21+). Přijatý návrh ti dá body. Opravené sekání u hodně spotů a menší mezipaměť komunity: Menu > Účet > Místo v tomto iPhonu ukáže, co zabírá místo, s tlačítkem Vyčistit mezipaměť komunity. Už ve verzi 1.2: Je to spot, poslat ke schválení, když se filtr fotek spletne (fotku schválí moderátor), mazání a přidávání fotek v Upravit, po ťuknutí na pin mapa posune spot doprostřed nad kartu, swipe karty přepíná mezi spoty v okolí. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
 
 ### Texty 1.2.1 pro App Store Connect
-Jen novinky proti 1.2 s buildem 45 (Moje poloha, Navrhnout úpravu, oprava sekání a mezipaměti komunity, od buildu 48 spoty komunity i z oddálené mapy). Uložit hned po založení verze 1.2.1.
+Jen novinky proti 1.2 s buildem 45 (Moje poloha, Navrhnout úpravu, oprava sekání a mezipaměti komunity, od buildu 48 spoty komunity i z oddálené mapy a parky v Cestovateli). Uložit hned po založení verze 1.2.1.
 
 What's New 1.2.1 (EN, en-GB i en-US):
 
@@ -107,6 +107,7 @@ What's New 1.2.1 (EN, en-GB i en-US):
 > IMPROVED
 > - Community spots now load when you zoom out, and you can see when they're loading.
 > - Faster, smoother map, a smaller community cache and a button to clear it in Account.
+> - Skateparks and pumptracks with your own photo now count towards the Traveller badges.
 
 Co je nového 1.2.1 (cs):
 
@@ -117,6 +118,7 @@ Co je nového 1.2.1 (cs):
 > LÉPE
 > - Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují.
 > - Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
+> - Skateparky a pumptracky s vlastní fotkou se počítají do odznaků Cestovatel.
 
 Poznámky pro Apple 1.2.1: text z verze 1.2 (v ASC) s těmito změnami, 3994 ze 4000 znaků:
 - How to test: místo výčtu karty jen "Tap a pin to open the spot card."
