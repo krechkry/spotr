@@ -21,7 +21,8 @@ extension Spot {
         return SpotPlace(city: placeCity, country: placeCountry)
     }
 
-    /// Pocita se do Cestovatele: muj spot pridany v appce s vlastni fotkou (ne import, ne cizi).
+    /// Pocita se do Cestovatele: muj spot pridany v appce s vlastni fotkou (ne import, ne cizi), street spot
+    /// i skatepark nebo pumptrack (od 2026-12-22). Podle toho `PlaceResolver` dohledava mesto a zemi.
     func countsForTravel(myID: String) -> Bool {
         !isSample && !isCommunity && !isAddedByOther(myID: myID) && importSource.isEmpty && !photoIDs.isEmpty
     }

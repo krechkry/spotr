@@ -234,7 +234,7 @@ enum Badge: String, CaseIterable, Identifiable {
         case .favorite: s.realCrews
         case .fullCrew: s.biggestCrew
         case .session: s.crewSessions
-        case .firstShot: s.photoSpots
+        case .firstShot: s.travelSpots
         case .tour: s.cities
         case .abroad: s.abroadSpots
         case .continents: s.continents
@@ -292,8 +292,11 @@ struct BadgeStats: Equatable {
     var biggestCrew = 0
     /// Spoty v crew, ktere ohodnotili aspon 3 lidi z crew.
     var crewSessions = 0
-    // Spoty a Cestovatel (jen vlastni spot s vlastni fotkou, ne import)
+    // Spoty (jen vlastni street spot s vlastni fotkou, ne import)
     var photoSpots = 0
+    /// Cestovatel: moje spoty s vlastni fotkou bez importu, street spoty i skateparky a pumptracky
+    /// (od 2026-12-22, `TravelStats.spots`). Pro Z galerie.
+    var travelSpots = 0
     /// Moje spoty pridane v appce bez fotky (pro body).
     var plainSpots = 0
     /// Moje spoty z importu (pro body, se stropem).
@@ -301,7 +304,8 @@ struct BadgeStats: Equatable {
     /// Moje spoty "Overeno na miste" (fotka s polohou u pinu).
     var verifiedSpots = 0
     /// Moje skateparky a pumptracky pridane v appce (od 2026-12-05): s vlastni fotkou a bez ni.
-    /// Davaji min bodu a nepocitaji se do street odznaku (Prvni fotka, Cestovatel, 5 z 5, Na mape, Top).
+    /// Davaji min bodu a nepocitaji se do street odznaku (5 z 5, Na mape, Top). Do Cestovatele ano
+    /// (od 2026-12-22, `TravelStats.spots`).
     var parkSpots = 0
     var plainParks = 0
     /// Moje zverejnene skateparky a pumptracky.
@@ -370,7 +374,10 @@ struct BadgeStats: Equatable {
         s.verifiedSpots = own.filter(\.verifiedOnSite).count
 
         // Cestovatel: mesto, zeme a kontinent z polohy spotu (`PlaceResolver`, ulozene u spotu).
-        let places = withPhoto.compactMap(\.place)
+        // I skateparky a pumptracky (od 2026-12-22).
+        let travel = TravelStats.spots(all, myID: myID)
+        s.travelSpots = travel.count
+        let places = travel.compactMap(\.place)
         let trip = TravelStats.compute(places)
         s.cities = trip.cities
         s.abroadSpots = trip.abroadSpots
@@ -433,7 +440,14 @@ enum TravelStats {
         var continents: Int { visitedContinents.count }
     }
 
-    /// - Parameter places: misto kazdeho spotu, ktery se pocita (vlastni s vlastni fotkou, bez importu),
+    /// Spoty, ktere se pocitaji do Cestovatele (Z galerie, Tour, Za hranicemi, Kontinenty), od nejstarsiho:
+    /// moje spoty pridane v appce s vlastni fotkou, bez importu (`Spot.countsForTravel`). Od 2026-12-22 i
+    /// skateparky a pumptracky (Krystof: park v cizine se ma pocitat stejne jako street spot).
+    static func spots(_ all: [Spot], myID: String) -> [Spot] {
+        all.filter { $0.countsForTravel(myID: myID) }.sorted { $0.createdAt < $1.createdAt }
+    }
+
+    /// - Parameter places: misto kazdeho spotu, ktery se pocita (`spots`),
     ///   od nejstarsiho. Domov = zeme s nejvic spoty, pri shode ta, kde je prvni spot.
     static func compute(_ places: [SpotPlace]) -> Result {
         var result = Result()

@@ -1,5 +1,6 @@
 import XCTest
 import CoreLocation
+import SwiftData
 @testable import Spotr
 
 /// Level z bodu za celou dobu, odznaky s urovnemi, Cestovatel podle mest, zemi a kontinentu.
@@ -145,6 +146,52 @@ final class BadgeTests: XCTestCase {
         spot.importSource = ""
         spot.addedByID = "someoneElse"
         XCTAssertFalse(spot.countsForTravel(myID: "me"), "Cizi spot z crew ne")
+    }
+
+    /// Skateparky a pumptracky s vlastni fotkou se od 2026-12-22 pocitaji do Cestovatele (i kontinent),
+    /// z importu ne, a do street odznaku dal ne. Vymyslena mista a souradnice.
+    @MainActor
+    func testParkWithPhotoCountsForTravelButNotStreetBadges() throws {
+        let container = try ModelContainer(
+            for: Spot.self, SpotList.self, SpotCrew.self, ListEntry.self, SpotRating.self, SpotKnowledge.self,
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+        )
+        let context = ModelContext(container)
+        func add(_ name: String, _ type: SpotType, _ lat: Double, _ lon: Double, city: String, country: String,
+                 photo: Bool = true, importSource: String = "", age: Double) -> Spot {
+            let spot = Spot(name: name, type: type, latitude: lat, longitude: lon)
+            spot.createdAt = Date().addingTimeInterval(-age)
+            if photo { spot.photoIDs = ["photo-\(name)"] }
+            spot.importSource = importSource
+            spot.placeCity = city
+            spot.placeCountry = country
+            spot.placeKey = spot.placeLookupKey
+            context.insert(spot)
+            return spot
+        }
+        _ = add("Rail A", .railFlat, 50, 14, city: "Town A", country: "CZ", age: 3000)
+        _ = add("Rail B", .railFlat, 50.2, 14, city: "Town A", country: "CZ", age: 2000)
+        let park = add("Park A", .skatepark, 30, -8, city: "Town B", country: "MA", age: 1000)
+        park.publishedAt = Date()
+        _ = add("Pump A", .pumptrackDirt, -30, 25, city: "Town C", country: "ZA", importSource: "My Maps", age: 500)
+        _ = add("Pump B", .pumptrackAsphalt, 10, 10, city: "Town D", country: "NG", photo: false, age: 400)
+        try context.save()
+
+        let s = BadgeStats.collect(context: context, myID: "me", nickname: "", sports: [],
+                                   contributions: nil, log: AchievementLog.Snapshot())
+        XCTAssertTrue(park.countsForTravel(myID: "me"), "PlaceResolver dohleda mesto i u parku")
+        XCTAssertEqual(s.travelSpots, 3, "Dva street spoty a park s fotkou, import a park bez fotky ne")
+        XCTAssertEqual(s.visitedContinents, [.europe, .africa], "Park v Africe = Afrika")
+        XCTAssertEqual(s.abroadSpots, 1, "Park v cizine = Za hranicemi")
+        XCTAssertEqual(s.cities, 2)
+        XCTAssertEqual(Badge.abroad.level(s), 1)
+        XCTAssertEqual(Badge.continents.level(s), 1)
+        XCTAssertEqual(Badge.firstShot.level(s), 1)
+        // Street odznaky bez parku.
+        XCTAssertEqual(s.photoSpots, 2)
+        XCTAssertEqual(s.published, 0, "Zverejneny park se do Na mape nepocita")
+        XCTAssertEqual(s.parkSpots, 1)
+        XCTAssertEqual(s.plainParks, 1)
     }
 
     func testPlaceIsForgottenWhenSpotMoves() {
