@@ -2,14 +2,20 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.2.1 (větev `v1.2`, build 47, 2026-12-20)
-Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1 s buildem 47 (stejný kód jako build 46, jen číslo verze a buildu). Podrobně níž v sekcích buildu 46.
+## Spotr 1.2.1 (větev `v1.2`, build 48, 2026-12-22)
+Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1, od 2026-12-22 s buildem 48: kód buildu 46 (build 47 byl stejný, jen číslo verze) a navíc spoty komunity i z oddálené mapy a skateparky a pumptracky v Cestovateli. Podrobně níž.
 
 What's New 1.2.1 (v App Store Connect):
-- CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
-- EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Faster, smoother map, a smaller community cache and a button to clear it in Account.
+- CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují. Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
+- EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Community spots now load when you zoom out, and you can see when they're loading. Faster, smoother map, a smaller community cache and a button to clear it in Account.
 
-## Spotr 1.2.1: skateparky a pumptracky v Cestovateli (2026-12-22, do dalšího buildu)
+## Spotr 1.2.1: spoty komunity i z oddálené mapy (build 48, 2026-12-22)
+OPRAVENO
+- Spoty komunity se načtou i při oddálené mapě. Dřív se stahovaly jen zblízka (výřez asi 35 km), takže kdo projížděl mapu z dálky, třeba z Prahy do Brna nebo do Maroka, nové spoty od ostatních vůbec neviděl. Teď se stáhne celý výřez: celá republika, Evropa i svět, z dálky jako bubliny, napřed to, co je uprostřed obrazovky.
+- Když se spoty komunity stahují, ukáže se nahoře pod lištou malý štítek Načítám spoty komunity… Když se stažení nepovede, štítek řekne Spoty komunity se nenačetly a ťuknutím to jde zkusit znovu (a appka to zkouší i sama). Hláška Přibliž mapu pro komunitní spoty je pryč.
+- Co je na mapě zrovna vidět, se z mezipaměti komunity nemaže.
+
+## Spotr 1.2.1: skateparky a pumptracky v Cestovateli (2026-12-22, build 48)
 ZMĚNA
 - Skateparky a pumptracky, které přidáš v appce s vlastní fotkou, se teď počítají do odznaků Cestovatel (Z galerie, Tour, Za hranicemi, Kontinenty). Park v jiné zemi nebo na jiném kontinentu ti dá Za hranicemi a nový kontinent stejně jako street spot. Parky z importu dál ne. Odznaky se po aktualizaci přepočítají samy a nová úroveň se ukáže hned po spuštění.
 - Ostatní odznaky (5 z 5, Na mapě, Top spot) a body za parky zůstávají beze změny.
