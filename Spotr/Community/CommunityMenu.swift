@@ -528,28 +528,47 @@ struct MyCloudIDRow: View {
 
 // MARK: - Napoveda na mape
 
-/// Mala kapsle vlevo dole: mapa je moc oddalena na komunitni spoty, nebo se zrovna stahuji.
-struct CommunityHint: View {
+/// Maly stitek nahore pod listou (od 1.2.1): stahuji se komunitni spoty, nebo se stazeni nepovedlo
+/// (s Zkusit znovu). Drive kapsle vlevo dole a hlaska "Pribliz mapu", spoty se ale z dalky vubec nestahovaly.
+struct CommunityLoadStatus: View {
     private var community: Community { Community.shared }
 
+    private var state: CommunityLoadState {
+        community.isAvailable ? CommunityLoadState.make(loading: community.isLoading, failed: community.loadFailed) : .idle
+    }
+
     var body: some View {
-        Group {
-            if community.isLoading {
-                Label {
-                    Text("Loading community spots")
-                } icon: {
-                    ProgressView().controlSize(.mini)
-                }
-            } else if community.isAvailable && community.isZoomedOutTooFar {
-                Label("Zoom in to see community spots", systemImage: "plus.magnifyingglass")
+        ZStack {
+            if state != .idle {
+                label
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(.regularMaterial, in: Capsule())
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
             }
         }
-        .font(.caption.weight(.semibold))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(.regularMaterial, in: Capsule())
-        .opacity(community.isLoading || (community.isAvailable && community.isZoomedOutTooFar) ? 1 : 0)
-        .animation(.easeInOut(duration: 0.2), value: community.isLoading)
-        .allowsHitTesting(false)
+        .animation(.easeInOut(duration: 0.2), value: state)
+    }
+
+    @ViewBuilder private var label: some View {
+        switch state {
+        case .loading:
+            Label {
+                Text("Loading community spots…")
+            } icon: {
+                ProgressView().controlSize(.mini)
+            }
+            .allowsHitTesting(false)
+        case .failed:
+            Button {
+                Task { await community.reloadVisible() }
+            } label: {
+                Label("Couldn't load community spots. Try again", systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(.plain)
+        case .idle:
+            EmptyView()
+        }
     }
 }

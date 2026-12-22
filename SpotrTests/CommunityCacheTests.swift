@@ -15,7 +15,7 @@ final class CommunityCacheTests: XCTestCase {
 
     func testKeptTilesLimitsCountToNewest() {
         var dates: [String: Date] = [:]
-        for i in 0..<(CommunityCacheRule.maxTiles + 5) { dates["t\(i)"] = days(Double(i) / 10) }
+        for i in 0..<(CommunityCacheRule.maxTiles + 5) { dates["t\(i)"] = days(Double(i) / 100) }
         let kept = CommunityCacheRule.keptTiles(TileVisits(dates), now: now)
         XCTAssertEqual(kept.count, CommunityCacheRule.maxTiles)
         XCTAssertTrue(kept.contains("t0"))

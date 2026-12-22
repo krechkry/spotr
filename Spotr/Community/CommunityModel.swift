@@ -616,10 +616,19 @@ struct TileTracker {
 
     /// Dlazdice z vyrezu, ktere je potreba stahnout (nejsou cerstve a nestahuji se).
     func stale(_ tiles: [String], now: Date, maxAge: TimeInterval, force: Bool) -> [String] {
-        tiles.filter { tile in
-            guard !inFlight.contains(tile) else { return false }
-            return force || now.timeIntervalSince(fetched[tile] ?? .distantPast) > maxAge
+        tiles.filter { needs($0, now: now, maxAge: maxAge, force: force) }
+    }
+
+    /// Je potreba oblast stahnout? Ne, kdyz se stahuje, nebo je cerstva ona nebo hrubsi oblast, ve ktere lezi
+    /// (od 1.2.1: z dalky se stahuji hrubsi oblasti, kratsi geohash).
+    func needs(_ key: String, now: Date, maxAge: TimeInterval, force: Bool) -> Bool {
+        var prefix = ""
+        for char in key {
+            prefix.append(char)
+            if inFlight.contains(prefix) { return false }
+            if !force, let date = fetched[prefix], now.timeIntervalSince(date) <= maxAge { return false }
         }
+        return true
     }
 
     mutating func begin(_ tiles: [String]) {

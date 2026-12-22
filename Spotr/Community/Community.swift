@@ -20,9 +20,10 @@ final class Community {
 
     /// Verejna databaze je k dispozici (appka ma iCloud oprávneni). Bez iCloud uctu jde jen cist.
     private(set) var isAvailable = false
+    /// Stahuji se komunitni spoty (ukazatel na mape, od 1.2.1 nahore pod listou).
     private(set) var isLoading = false
-    /// Mapa je oddalena moc daleko, komunitni spoty se nestahuji (je potreba priblizit).
-    private(set) var isZoomedOutTooFar = false
+    /// Posledni stazeni komunitnich spotu se nepovedlo (ukazatel na mape se Zkusit znovu, od 1.2.1).
+    private(set) var loadFailed = false
     /// Po kazde stazene fotce +1 (karta a nahledy se zkusi nacist znovu).
     private(set) var photoRevision = 0
     /// Fotky od ostatnich k mym verejnym spotum, cekaji na schvaleni.
@@ -90,6 +91,13 @@ final class Community {
     @ObservationIgnored private var tileFailures = 0
     @ObservationIgnored private var retryTask: Task<Void, Never>?
     @ObservationIgnored private var retryAfter: TimeInterval?
+    /// Fronta stahovani oblasti (napred stred vyrezu) a kolik jich prave bezi (`TilePlan`, od 1.2.1).
+    @ObservationIgnored private var unitQueue: [TileUnit] = []
+    @ObservationIgnored private var runningUnits = 0
+    @ObservationIgnored private var loads = 0
+    /// Nektera oblast v tomhle kole selhala: po dobehnuti fronty dalsi pokus (`TileRetry`).
+    @ObservationIgnored private var roundFailed = false
+    @ObservationIgnored private var moderationTask: Task<Void, Never>?
     @ObservationIgnored private(set) var moderationFetched: Date?
     /// Overene levely ostatnich jezdcu (hlasy moderatoru), v telefonu.
     @ObservationIgnored var levelCache = LevelCache()
@@ -106,6 +114,8 @@ final class Community {
 
     /// Dlazdice se znovu stahuje nejdriv po teto dobe (nebo tahem v menu).
     static let tileMaxAge: TimeInterval = 5 * 60
+    /// Kolik oblasti se stahuje najednou.
+    static let parallelUnits = 3
 
     private enum Keys {
         static let rules = "community.rulesAccepted"
@@ -226,17 +236,18 @@ final class Community {
         guard database != nil else { return }
         regionTask?.cancel()
         regionTask = Task {
-            try? await Task.sleep(for: .milliseconds(700))
+            // Kratka pauza: pri tahani mapy se nestahuje kazdy mezikrok, ale bez cekani na klid.
+            try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
             // Samotne stahovani v novem Tasku: dalsi posun mapy ho nezrusi (`TileTracker`).
             Task { await self.refresh(region: region, force: false) }
         }
     }
 
-    /// Dlazdice aktualniho vyrezu mapy (uklid mezipameti je nemaze).
+    /// Oblasti aktualniho vyrezu mapy (uklid mezipameti je nemaze), z dalky i hrubsi (kratsi geohash).
     var lastVisibleTiles: Set<String> {
-        guard let lastRegion, let tiles = Geohash.tiles(for: lastRegion) else { return [] }
-        return Set(tiles)
+        guard let lastRegion else { return [] }
+        return Set(TilePlan.keys(for: TilePlan.Box(lastRegion)))
     }
 
     /// Po uklidu mezipameti: smazane dlazdice se pri navratu stahnou hned.
@@ -250,27 +261,50 @@ final class Community {
         await refresh(region: lastRegion, force: true)
     }
 
+    /// Naplanuje stazeni vyrezu: vsechny oblasti, ktere nejsou cerstve, napred stred obrazovky (od 1.2.1 i z dalky,
+    /// drive jen do 16 dlazdic). Novy vyrez frontu nahradi: co uz neni videt a jeste nezacalo, se nestahuje.
     private func refresh(region: MKCoordinateRegion, force: Bool) async {
-        guard let tiles = Geohash.tiles(for: region) else {
-            isZoomedOutTooFar = true
-            return
+        let now = Date()
+        let units = TilePlan.units(for: TilePlan.Box(region)) { key in
+            tiles.needs(key, now: now, maxAge: Self.tileMaxAge, force: force)
         }
-        isZoomedOutTooFar = false
-        let stale = self.tiles.stale(tiles, now: Date(), maxAge: Self.tileMaxAge, force: force)
-        guard !stale.isEmpty else { return }
-        self.tiles.begin(stale)
-        let success = await fetch(tiles: stale)
-        self.tiles.finish(stale, success: success, now: Date())
-        if success {
-            tileFailures = 0
-            retryAfter = nil
-        } else {
-            scheduleRetry()
+        unitQueue = units
+        pumpUnits()
+        if runningUnits == 0 { finishRoundIfDone() }
+    }
+
+    /// Spusti dalsi oblasti z fronty (nejvys `parallelUnits` najednou).
+    private func pumpUnits() {
+        while runningUnits < Self.parallelUnits, !unitQueue.isEmpty {
+            let unit = unitQueue.removeFirst()
+            // Mezitim ji mohlo stahnout neco jineho (odkaz na spot, predchozi vyrez).
+            let now = Date()
+            guard unit.keys.contains(where: { tiles.needs($0, now: now, maxAge: Self.tileMaxAge, force: true) }) else { continue }
+            runningUnits += 1
+            tiles.begin(unit.keys)
+            Task {
+                let success = await fetch(unit: unit)
+                tiles.finish(unit.keys, success: success, now: Date())
+                runningUnits -= 1
+                if success {
+                    tileFailures = 0
+                    retryAfter = nil
+                    loadFailed = false
+                } else {
+                    roundFailed = true
+                }
+                pumpUnits()
+                finishRoundIfDone()
+            }
         }
-        // Mapa se mezitim posunula: dotahnout, co v novem vyrezu chybi (behem stahovani se preskakovalo).
-        if let lastRegion, !force, Geohash.tiles(for: lastRegion) != tiles {
-            await refresh(region: lastRegion, force: false)
-        }
+    }
+
+    /// Fronta dobehla: kdyz neco selhalo, ukazat to a zkusit znovu za chvili.
+    private func finishRoundIfDone() {
+        guard runningUnits == 0, unitQueue.isEmpty, roundFailed else { return }
+        roundFailed = false
+        loadFailed = true
+        scheduleRetry()
     }
 
     /// Stazeni selhalo: zkusit aktualni vyrez znovu za chvili, bez posunu mapy (`TileRetry`).
@@ -286,34 +320,62 @@ final class Community {
         }
     }
 
+    /// Ukazatel stahovani na mape: zapnuty, dokud bezi aspon jedno stahovani.
+    private func beginLoad() {
+        loads += 1
+        if !isLoading { isLoading = true }
+    }
+
+    private func endLoad() {
+        loads = max(0, loads - 1)
+        if loads == 0, isLoading { isLoading = false }
+    }
+
+    /// Nejvic spotu z jedne oblasti. Kdyz jich je vic, spoty, ktere neprisly, se z mezipameti nemazou.
+    static let maxSpotsPerUnit = 10_000
+
     @discardableResult
-    private func fetch(tiles: [String]) async -> Bool {
-        isLoading = true
-        defer { isLoading = false }
-        let predicate = NSPredicate(format: "geohash IN %@", tiles)
+    private func fetch(unit: TileUnit) async -> Bool {
+        beginLoad()
+        defer { endLoad() }
+        // Zblizka "geohash je jeden z techto", z dalky "geohash zacina na" (hrubsi oblast, od 1.2.1).
+        let predicate = unit.prefix.map { NSPredicate(format: "geohash BEGINSWITH %@", $0) }
+            ?? NSPredicate(format: "geohash IN %@", unit.keys)
         do {
-            async let spots = query(PublicRecord.spot, predicate)
+            async let spots = queryPages(PublicRecord.spot, predicate, limit: Self.maxSpotsPerUnit)
             async let ratings = query(PublicRecord.rating, predicate)
             async let updates = query(PublicRecord.update, predicate)
             async let reports = query(PublicRecord.report, predicate, desiredKeys: ["targetID", "reporterID", "createdAt", "reason", "spotID"])
             let result = try await (spots, ratings, updates, reports)
-            if moderationFetched.map({ Date().timeIntervalSince($0) > Self.tileMaxAge }) ?? true {
-                await refreshModeration()
-            }
-            print("Community: \(tiles.count) tiles, \(result.0.count) spots, \(result.1.count) ratings, \(result.2.count) updates")
+            await refreshModerationIfStale()
+            print("Community: \(unit.keys.count) tiles \(unit.prefix ?? ""), \(result.0.records.count) spots, \(result.1.count) ratings, \(result.2.count) updates")
             // Cekajici spoty, ktere uz po 48 h schvalily hlasy moderatoru s LVL 21+ (autor jeste neprepsal `review`).
-            let outcomes = await voteOutcomes(result.0)
-            merge(tiles: Set(tiles), spots: result.0, votes: outcomes, ratings: result.1, updates: result.2, reports: result.3)
-            recordTileVisits(tiles)
+            let outcomes = await voteOutcomes(result.0.records)
+            merge(tiles: Set(unit.keys), spots: result.0.records, complete: result.0.complete, votes: outcomes,
+                  ratings: result.1, updates: result.2, reports: result.3)
+            recordTileVisits(unit.keys)
             cleanCacheIfDue()
             return true
         } catch {
-            // Bez internetu nebo pred nasazenim schematu: dlazdice se zkusi znovu pri dalsim posunu mapy.
+            // Bez internetu nebo pred nasazenim schematu: zkusi se znovu za chvili (`TileRetry`) a ukazatel na mape.
             print("Community fetch failed: \(error)")
             retryAfter = (error as? CKError)?.retryAfterSeconds
-            lastFetch = FetchStats(tiles: tiles.count, error: (error as? CKError).map { "CKError \($0.code.rawValue)" } ?? error.localizedDescription)
+            lastFetch = FetchStats(tiles: unit.keys.count, error: (error as? CKError).map { "CKError \($0.code.rawValue)" } ?? error.localizedDescription)
             return false
         }
+    }
+
+    /// Rozhodnuti moderatoru jednou za `tileMaxAge`, i kdyz se stahuje vic oblasti najednou.
+    private func refreshModerationIfStale() async {
+        if let moderationTask {
+            await moderationTask.value
+            return
+        }
+        guard moderationFetched.map({ Date().timeIntervalSince($0) > Self.tileMaxAge }) ?? true else { return }
+        let task = Task { await refreshModeration() }
+        moderationTask = task
+        await task.value
+        moderationTask = nil
     }
 
     // MARK: - Spot z odkazu (od verze 1.1)
@@ -341,8 +403,8 @@ final class Community {
             #endif
             return .failed
         }
-        isLoading = true
-        defer { isLoading = false }
+        beginLoad()
+        defer { endLoad() }
         let spotRecord = CKRecord.ID(recordName: PublicRecord.spotName(id))
         let decisionRecord = CKRecord.ID(recordName: PublicRecord.moderationName(id.uuidString))
         do {
@@ -364,7 +426,7 @@ final class Community {
             }
             let fields = PublicSpotFields(record: record)
             tiles.begin([fields.geohash])
-            let loaded = await fetch(tiles: [fields.geohash])
+            let loaded = await fetch(unit: TileUnit(keys: [fields.geohash]))
             tiles.finish([fields.geohash], success: loaded, now: Date())
             guard loaded else { return .failed }
             let creator = Self.creatorID(record, me: myID)
@@ -381,7 +443,7 @@ final class Community {
             case .show: break
             }
             // Cerstve zverejneny spot jeste nemusi byt v dotazu podle dlazdice: pridat ho rovnou ze zaznamu.
-            if context.liveSpot(id) == nil { merge(tiles: [], spots: [record], votes: outcomes, ratings: [], updates: [], reports: []) }
+            if context.liveSpot(id) == nil { merge(tiles: [], spots: [record], complete: true, votes: outcomes, ratings: [], updates: [], reports: []) }
             return context.liveSpot(id) == nil ? .failed : .show
         } catch {
             print("Linked spot failed: \(error)")
@@ -418,7 +480,10 @@ final class Community {
     #endif
 
     /// Ulozi stazene zaznamy do mezipameti v telefonu.
-    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], votes: VoteOutcomes = VoteOutcomes(), ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
+    /// - Parameters:
+    ///   - tiles: stazene oblasti, dlazdice se 4 znaky nebo jedna hrubsi oblast (kratsi geohash, od 1.2.1).
+    ///   - complete: prisly vsechny spoty oblasti. Kdyz ne (limit), spoty, ktere neprisly, se nemazou.
+    private func merge(tiles: Set<String>, spots spotRecords: [CKRecord], complete: Bool, votes: VoteOutcomes = VoteOutcomes(), ratings ratingRecords: [CKRecord], updates updateRecords: [CKRecord], reports reportRecords: [CKRecord]) {
         guard let context else { return }
         // Jen spoty ze stazenych dlazdic a se stazenymi id (od 2026-12-19): cela databaze se tisici spotu
         // se pri kazde dlazdici nacitala zbytecne. Kdyby dotaz selhal, radsi cela databaze (jinak duplicity).
@@ -426,7 +491,12 @@ final class Community {
         let ids = spotRecords.compactMap { PublicRecord.spotID(fromName: $0.recordID.recordName) }
         let all: [Spot]
         do {
-            all = try context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { tileList.contains($0.geohash) || ids.contains($0.id) }))
+            if tileList.count == 1, tileList[0].count < Geohash.precision {
+                let prefix = tileList[0]
+                all = try context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { $0.geohash.starts(with: prefix) || ids.contains($0.id) }))
+            } else {
+                all = try context.fetch(FetchDescriptor<Spot>(predicate: #Predicate { tileList.contains($0.geohash) || ids.contains($0.id) }))
+            }
         } catch {
             all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
         }
@@ -464,7 +534,7 @@ final class Community {
         }
         // Spoty, ktere ve stazenych dlazdicich uz nejsou (autor je smazal nebo zrusil zverejneni).
         var gonePhotos: [String] = []
-        for spot in all where spot.isCommunity && tiles.contains(spot.geohash) && !seen.contains(spot.id) {
+        for spot in all where complete && spot.isCommunity && Geohash.isCovered(spot.geohash, by: tiles) && !seen.contains(spot.id) {
             gonePhotos += spot.photoIDs
             context.delete(spot)
             local[spot.id] = nil
@@ -498,8 +568,8 @@ final class Community {
                 context.insert(rating)
             }
         }
-        let tileSpots = Set(local.values.filter { $0.isPublic && tiles.contains($0.geohash) }.map(\.id))
-        for rating in ratings where rating.zone == .community && tileSpots.contains(rating.spotID) && !seenRatings.contains(rating.key) {
+        let tileSpots = Set(local.values.filter { $0.isPublic && Geohash.isCovered($0.geohash, by: tiles) }.map(\.id))
+        for rating in ratings where complete && rating.zone == .community && tileSpots.contains(rating.spotID) && !seenRatings.contains(rating.key) {
             context.delete(rating)
         }
 
@@ -1864,7 +1934,12 @@ final class Community {
     // MARK: - Dotazy
 
     func query(_ type: String, _ predicate: NSPredicate, desiredKeys: [String]? = nil, sort: [NSSortDescriptor] = [], limit: Int = 3000) async throws -> [CKRecord] {
-        guard let database else { return [] }
+        try await queryPages(type, predicate, desiredKeys: desiredKeys, sort: sort, limit: limit).records
+    }
+
+    /// Jako `query`, navic jestli prisly vsechny zaznamy (false = zastaveno na limitu).
+    func queryPages(_ type: String, _ predicate: NSPredicate, desiredKeys: [String]? = nil, sort: [NSSortDescriptor] = [], limit: Int = 3000) async throws -> (records: [CKRecord], complete: Bool) {
+        guard let database else { return ([], true) }
         let query = CKQuery(recordType: type, predicate: predicate)
         query.sortDescriptors = sort
         var records: [CKRecord] = []
@@ -1875,7 +1950,7 @@ final class Community {
             (results, cursor) = try await database.records(continuingMatchFrom: next, desiredKeys: desiredKeys, resultsLimit: pageSize)
             records += results.compactMap { try? $0.1.get() }
         }
-        return records
+        return (records, cursor == nil)
     }
 
     #if DEBUG

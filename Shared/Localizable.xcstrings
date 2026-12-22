@@ -61,6 +61,16 @@
         }
       }
     },
+    "Couldn't load community spots. Try again" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spoty komunity se nenačetly. Zkusit znovu"
+          }
+        }
+      }
+    },
     "Didn't pass moderation: %@. Only you can see it." : {
       "comment" : "Photos of my spot that moderators rejected, %@ is for example '2 photos'",
       "localizations" : {
@@ -6099,12 +6109,12 @@
         }
       }
     },
-    "Loading community spots" : {
+    "Loading community spots…" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Načítám komunitní spoty"
+            "value" : "Načítám spoty komunity…"
           }
         }
       }
@@ -11346,16 +11356,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Přibliž mapu na spot"
-          }
-        }
-      }
-    },
-    "Zoom in to see community spots" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přibliž mapu pro komunitní spoty"
           }
         }
       }

@@ -36,8 +36,10 @@ struct TileVisits: Equatable {
 enum CommunityCacheRule {
     /// Dlazdice, kterou jezdec 30 dni nevidel, z telefonu zmizi (pri navratu se stahne znovu).
     static let maxAge: TimeInterval = 30 * 86_400
-    /// Nejvic tolik naposled videnych dlazdic (jedna asi 39 x 20 km). Zbytek pryc, i kdyz je cerstvy.
-    static let maxTiles = 40
+    /// Nejvic tolik naposled videnych oblasti (dlazdice asi 39 x 20 km, z dalky i vetsi). Zbytek pryc, i kdyz
+    /// je cerstvy. Od 1.2.1 se z dalky stahuje cely vyrez (cela CR asi 230 dlazdic), proto vic nez drive 40.
+    /// Co je zrovna videt, se nemaze nikdy (`keepTiles`).
+    static let maxTiles = 500
     /// Uklid nejvys jednou za tolik (pri spusteni, po prvnim stazeni dlazdic).
     static let interval: TimeInterval = 86_400
 
@@ -58,10 +60,11 @@ enum CommunityCacheRule {
     }
 
     /// Cizi spoty ke smazani: v dlazdici, ktera nezustava (i v nikdy nezapsane, treba z doby pred touto
-    /// verzi), a nechranene. `keepTiles` navic: dlazdice aktualniho vyrezu mapy.
+    /// verzi), a nechranene. `keepTiles` navic: oblasti aktualniho vyrezu mapy. Oblast muze byt i hrubsi
+    /// (kratsi geohash), pak zustava vsechno v ni.
     static func evict(_ items: [Item], visits: TileVisits, now: Date, keepTiles: Set<String> = []) -> [UUID] {
         let kept = keptTiles(visits, now: now).union(keepTiles)
-        return items.filter { !$0.isProtected && !kept.contains($0.geohash) }.map(\.id)
+        return items.filter { !$0.isProtected && !Geohash.isCovered($0.geohash, by: kept) }.map(\.id)
     }
 
     /// Vsechno nechranene (tlacitko Vycistit mezipamet komunity v menu > Ucet).

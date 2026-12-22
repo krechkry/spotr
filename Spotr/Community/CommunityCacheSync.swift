@@ -42,7 +42,7 @@ extension Community {
         let visible = lastVisibleTiles
         let evictIDs: [UUID]
         if all {
-            evictIDs = CommunityCacheRule.evictAll(items.filter { !visible.contains($0.geohash) })
+            evictIDs = CommunityCacheRule.evictAll(items.filter { !Geohash.isCovered($0.geohash, by: visible) })
         } else {
             evictIDs = CommunityCacheRule.evict(items, visits: tileVisits, now: now, keepTiles: visible)
         }

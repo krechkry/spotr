@@ -177,12 +177,11 @@ struct ContentView: View {
         .onChange(of: detent) { _, _ in
             if let spot = selectedSpot { MapSelection.shared.center(on: spot.coordinate, after: 0.35) }
         }
-        // Legenda barev a hlaska komunity vlevo dole, nad logem Apple Map a odkazem Licence.
+        // Legenda barev vlevo dole, nad logem Apple Map a odkazem Licence.
         .overlay(alignment: .bottomLeading) {
             VStack(alignment: .leading, spacing: 8) {
                 if mapStyle == .elevation { ElevationLegend() }
                 MapLegend()
-                CommunityHint()
             }
             .padding(.leading, 12)
             .padding(.bottom, 34)
@@ -689,6 +688,14 @@ struct ContentView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { startAdding(photo: nil) }
                 }
             }
+        } else if let i = args.firstIndex(of: "-focusAt"), i + 2 < args.count,
+                  let lat = Double(args[i + 1]), let lon = Double(args[i + 2]) {
+            // `-focusAt <sirka> <delka> [metry]`: mapa na souradnicich (treba misto bez spotu v telefonu).
+            let meters = i + 3 < args.count ? Double(args[i + 3]) ?? 1200 : 1200
+            // Az po chvili: mapa bez velikosti velky vyrez vrati na start (`mapGotSize`).
+            let region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                                            latitudinalMeters: meters, longitudinalMeters: meters)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { mapFocus = MapFocus(region: region) }
         } else if let i = args.firstIndex(of: "-openSpotNamed"), i + 1 < args.count {
             // `-openSpotNamed <text>`: karta prvniho spotu, jehoz jmeno obsahuje text (napr. komunitni spot z `-demoCommunity`).
             selectedID = spots.first { $0.name.localizedCaseInsensitiveContains(args[i + 1]) }?.id
@@ -771,6 +778,8 @@ struct ContentView: View {
                 .reportsMapTopBar()
             ImportBanner(message: toast, downloader: photoDownloader)
                 .allowsHitTesting(false)
+            // Stahuji se spoty komunity (nebo se to nepovedlo), od 1.2.1.
+            CommunityLoadStatus()
         }
         .padding(.top, 4)
         .animation(.snappy(duration: 0.2), value: filter.isActive)
