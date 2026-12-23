@@ -253,16 +253,9 @@ struct BatchAddView: View {
         let adding = included.count - merging
         let placing = placeWithoutLocation ? withoutLocation.count : 0
         let enabled = included.count + placing > 0
-        // Typ ma ulozeny spot vzdycky (bez vyberu Random jib), fotku taky: chybet muze jen popis.
-        let unfinished = included.filter { !$0.mergesIntoExisting && $0.details.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
+        // Hlaska "bez popisu zustanou rozpracovane" je pryc (od 2026-12-23): popis neni povinny od 2026-12-02,
+        // ulozeny spot ma vzdycky typ, nazev a fotku, takze se zverejni (krome Nesdilet verejne).
         return VStack(spacing: 8) {
-            if unfinished > 0 {
-                // Hromadne pridani je na rychle ulozeni alba: nedoplnene spoty se ulozi jako rozpracovane.
-                Label(Loc.string("\(CountText.spots(unfinished)) without a description stay in progress, only for you, until you fill them in."), systemImage: "pencil.circle")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
             Button(action: save) {
             HStack(spacing: 8) {
                 if isSaving {

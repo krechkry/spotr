@@ -535,16 +535,6 @@
         }
       }
     },
-    "%@ without a description stay in progress, only for you, until you fill them in." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bez popisu: %@. Zůstanou rozpracované jen u tebe, dokud je nedoplníš."
-          }
-        }
-      }
-    },
     "%@, %lld" : {
       "localizations" : {
         "cs" : {
