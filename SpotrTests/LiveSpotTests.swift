@@ -30,7 +30,7 @@ final class LiveSpotTests: XCTestCase {
         let b = published("B", in: context)
         let c = published("C", in: context)
         try context.save()
-        XCTAssertEqual(Set(Community.publishedSpotIDs(in: context)), [a.id, b.id, c.id])
+        XCTAssertEqual(Set(Community.publishedSpotIDs(in: context, me: "me")), [a.id, b.id, c.id])
         // Poradi pevne: B prijde na radu az po cekani u A.
         let ids = [a.id, b.id, c.id]
         let deletedID = b.id
@@ -52,7 +52,7 @@ final class LiveSpotTests: XCTestCase {
 
         XCTAssertNil(context.liveSpot(deletedID))
         XCTAssertEqual(visited, ["A", "C"])
-        XCTAssertEqual(Set(Community.publishedSpotIDs(in: context)).count, 2)
+        XCTAssertEqual(Set(Community.publishedSpotIDs(in: context, me: "me")).count, 2)
     }
 
     /// Smazany, ale jeste neulozeny spot uz taky neni.
@@ -80,7 +80,23 @@ final class LiveSpotTests: XCTestCase {
         let foreign = published("Cizi", in: context)
         foreign.isCommunity = true
         try context.save()
-        XCTAssertEqual(Community.publishedSpotIDs(in: context), [mine.id])
+        XCTAssertEqual(Community.publishedSpotIDs(in: context, me: "me"), [mine.id])
+    }
+
+    /// Audit 2026-12-23: verejny spot kamarada v crew ma u mne taky datum zverejneni (z iCloudu crew).
+    /// Kolo zverejnovani ho bralo jako muj a zkousel ho nahrat pod mym jmenem. Ted jen moje spoty.
+    func testFriendsCrewSpotIsNotMyPublishedSpot() throws {
+        let (container, context) = try makeContext()
+        _ = container
+        let mine = published("Moje", in: context)
+        mine.addedByID = "me"
+        let old = published("Bez autora", in: context)
+        let friends = published("Kamarad", in: context)
+        friends.addedByID = "friend"
+        friends.zoneName = "crew-zone"
+        try context.save()
+        XCTAssertEqual(Set(Community.publishedSpotIDs(in: context, me: "me")), [mine.id, old.id])
+        XCTAssertEqual(Community.publishedSpots(in: context, me: "me").count, 2)
     }
 
     /// Spot zmizel uprostred nahravani: uz nahrane fotky se zapisou, at je konec kola smaze z verejne databaze.

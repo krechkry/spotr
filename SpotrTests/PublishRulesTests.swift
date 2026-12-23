@@ -59,4 +59,23 @@ final class PublishRulesTests: XCTestCase {
         memory.succeeded("p1|t")
         XCTAssertTrue(memory.canTry("p1|t", now: start))
     }
+
+    // MARK: 6: verejny spot kamarada z crew
+
+    /// Muj spot (i bez autora, pridany pred iCloudem) nahrava muj telefon. Kamaraduv spot z crew ne,
+    /// i kdyz ma datum zverejneni (prislo z iCloudu crew).
+    func testOnlyMySpotsUploadHere() {
+        XCTAssertTrue(PublishOwner.uploadsHere(isPublished: true, addedByID: "me", me: "me"))
+        XCTAssertTrue(PublishOwner.uploadsHere(isPublished: true, addedByID: "", me: "me"))
+        XCTAssertFalse(PublishOwner.uploadsHere(isPublished: true, addedByID: "friend", me: "me"))
+        XCTAssertFalse(PublishOwner.uploadsHere(isPublished: false, addedByID: "me", me: "me"))
+    }
+
+    /// Zaznam kamarada (zapsany do seznamu nahranych starsim buildem) se nemaze, ani s roli Moderator.
+    func testFriendsPublicRecordIsNotDeleted() {
+        XCTAssertFalse(PublishOwner.deletes(creatorID: "friend", me: "me"))
+        XCTAssertTrue(PublishOwner.deletes(creatorID: "me", me: "me"))
+        XCTAssertTrue(PublishOwner.deletes(creatorID: nil, me: "me"))
+        XCTAssertFalse(PublishOwner.deletes(creatorID: "", me: ""))
+    }
 }

@@ -57,3 +57,24 @@ enum PhotoFetchRule {
         !refused.isDisjoint(with: nowKnown)
     }
 }
+
+// MARK: - Kolo zverejnovani
+
+/// Kdo nahrava zverejneny spot (od 1.2.1). Spot kamarada v crew ma v mem telefonu taky datum zverejneni
+/// (prijde z iCloudu crew), ale do verejne databaze ho nahrava jen jeho telefon. Driv ho telefony ostatnich
+/// clenu braly jako svuj: zkousely ho nahrat pod svym jmenem, pocet nenahranych v Uctu nikdy nedosel
+/// na nulu a clen s roli Moderator mohl kamaraduv verejny spot prepsat, po odchodu z crew i smazat.
+enum PublishOwner {
+    /// Muj zverejneny spot, ktery ma tenhle telefon nahravat: pridal ho jezdec sam (nebo bez autora,
+    /// spoty pridane pred iCloudem), ne kamarad z crew.
+    static func uploadsHere(isPublished: Bool, addedByID: String, me: String) -> Bool {
+        isPublished && (addedByID.isEmpty || addedByID == me)
+    }
+
+    /// Zaznam spotu ve verejne databazi smazat jde jen, kdyz je muj (kamaraduv z drivejsiho buildu ne).
+    /// Nil = tvurce neznam (zaznam neni nebo neprisel): mazat jako drive.
+    static func deletes(creatorID: String?, me: String) -> Bool {
+        guard let creatorID else { return true }
+        return !me.isEmpty && creatorID == me
+    }
+}

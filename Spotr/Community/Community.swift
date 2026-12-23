@@ -832,7 +832,7 @@ final class Community {
         var round = PublishRound(pushed: UserDefaults.standard.dictionary(forKey: Keys.pushed) as? [String: [String]] ?? [:])
         // Jedno nacteni mych verejnych spotu na cele kolo (od 2026-12-19). Drive se pro kazdy spot nacitala
         // cela databaze (pocet nenahranych), stovky verejnych spotu tak zasekly telefon na minuty.
-        let published = Self.publishedSpotList(in: context)
+        let published = Self.publishedSpotList(in: context, me: me)
         // Spoty, ktere jeste nikdy nebyly nahrane, napred (ostatni je bez nich vubec nevidi).
         let ids = PublishBacklog.order(published.map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) })
         var notUploaded = Set(published.filter { $0.publicFingerprint.isEmpty }.map(\.id))
@@ -879,10 +879,18 @@ final class Community {
 
         // Spoty, ktere uz nejsou verejne (zruseno zverejneni nebo smazane): pryc z verejne databaze.
         // Znovu z databaze, ne ze seznamu na zacatku: behem kola mohl nejaky spot zmizet.
-        let current = Set(Self.publishedSpotIDs(in: context).map(\.uuidString))
+        let current = Set(Self.publishedSpotIDs(in: context, me: me).map(\.uuidString))
         for (key, photos) in round.pushed where !current.contains(key) {
             guard let id = UUID(uuidString: key) else { round.pushed[key] = nil; continue }
-            var records = [CKRecord.ID(recordName: PublicRecord.spotName(id))]
+            // Verejny spot kamarada z crew: starsi build ho mohl zapsat jako muj. Ze seznamu pryc, nemazat (od 1.2.1).
+            if let local = context.liveSpot(id), local.isAddedByOther(myID: me) { round.pushed[key] = nil; continue }
+            let spotRecord = CKRecord.ID(recordName: PublicRecord.spotName(id))
+            if let found = try? await database.records(for: [spotRecord], desiredKeys: [])[spotRecord]?.get(),
+               !PublishOwner.deletes(creatorID: Self.creatorID(found, me: me), me: me) {
+                round.pushed[key] = nil
+                continue
+            }
+            var records = [spotRecord]
             records += photos.map { CKRecord.ID(recordName: PublicRecord.photoName($0)) }
             do {
                 // Fotky od ostatnich smazat nejde (nejsou moje), zustanou bez spotu a nikde se neukazou.
@@ -904,21 +912,22 @@ final class Community {
     }
 
     /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
-    static func publishedSpotIDs(in context: ModelContext) -> [UUID] {
-        publishedSpotList(in: context).map(\.id)
+    static func publishedSpotIDs(in context: ModelContext, me: String) -> [UUID] {
+        publishedSpotList(in: context, me: me).map(\.id)
     }
 
     /// Moje zverejnene spoty jako hodnoty (id a jestli uz byl nahrany), pro poradi a pocet nenahranych.
-    static func publishedSpots(in context: ModelContext) -> [PublishBacklog.Item] {
-        publishedSpotList(in: context).map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) }
+    static func publishedSpots(in context: ModelContext, me: String) -> [PublishBacklog.Item] {
+        publishedSpotList(in: context, me: me).map { PublishBacklog.Item(id: $0.id, uploaded: !$0.publicFingerprint.isEmpty) }
     }
 
     /// Moje zverejnene spoty. Jen ty z databaze (od 2026-12-19), ne vsechny spoty vcetne tisicu cizich.
     /// Objekty jen do prvniho `await` (pak muzou byt smazane), dal pres id a `ModelContext.liveSpot`.
-    static func publishedSpotList(in context: ModelContext) -> [Spot] {
+    /// Od 1.2.1 bez verejnych spotu kamaradu z crew: ty nahrava jen telefon autora (`PublishOwner`).
+    static func publishedSpotList(in context: ModelContext, me: String) -> [Spot] {
         let descriptor = FetchDescriptor<Spot>(predicate: #Predicate { !$0.isCommunity && $0.publishedAt != nil })
         let found = (try? context.fetch(descriptor)) ?? ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
-        return found.filter(\.isPublished)
+        return found.filter { PublishOwner.uploadsHere(isPublished: $0.isPublished, addedByID: $0.addedByID, me: me) }
     }
 
     /// Jeden spot z `syncPublished`. Po kazdem `await` se spot nacte znovu: smazany nebo uz neverejny
@@ -1074,7 +1083,7 @@ final class Community {
     func reblurOldPublicPhotos() async {
         guard let database, let context, !myID.isEmpty, !UserDefaults.standard.bool(forKey: Keys.reblurDone) else { return }
         let me = myID
-        let spots = ((try? context.fetch(FetchDescriptor<Spot>())) ?? []).filter(\.isPublished)
+        let spots = Self.publishedSpotList(in: context, me: me)
         let ids = PublicCopyRule.reblurCandidates(published: spots.map(\.publishedPhotoIDs),
                                                   suggested: suggestions.values.flatMap { $0 }, exists: PhotoStore.exists)
         var failed = false
@@ -1127,8 +1136,8 @@ final class Community {
             let published: [String]
         }
         // Hodnoty, ne zive objekty: dotazy cekaji a spot se mezitim muze smazat (`ModelContext.liveSpot`).
-        let locals = ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
-            .filter { $0.isPublished && !$0.publicFingerprint.isEmpty }
+        let locals = Self.publishedSpotList(in: context, me: myID)
+            .filter { !$0.publicFingerprint.isEmpty }
             .map { Local(id: $0.id, latitude: $0.latitude, longitude: $0.longitude, published: $0.publishedPhotoIDs) }
         guard !locals.isEmpty else { return }
 
@@ -1200,8 +1209,8 @@ final class Community {
     /// fotoaparatu. Pusteny spot dostane `review` = "approved" a pri dalsim kole se prepise ve verejne databazi.
     func releaseWaitingSpots() async {
         guard let context else { return }
-        let ids = ((try? context.fetch(FetchDescriptor<Spot>())) ?? [])
-            .filter { $0.isPublished && $0.reviewRaw == ReviewState.pending.rawValue }
+        let ids = Self.publishedSpotList(in: context, me: myID)
+            .filter { $0.reviewRaw == ReviewState.pending.rawValue }
             .map(\.id)
         guard !ids.isEmpty else { return }
         var released = 0
