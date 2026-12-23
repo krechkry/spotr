@@ -1,6 +1,6 @@
 # Build na iPhone, TestFlight a App Store
 
-Stav (2026-12-20): **Spotr 1.1 je v App Storu od 2026-12-13. Verze 1.2 s buildem 45 je od Applu schválená a čeká, až ji Krystof vydá (Pending Developer Release). Krystof zvolil B: novinky z buildu 46 vyjdou jako verze 1.2.1 s buildem 47. Od 2026-12-22 je pro 1.2.1 build 48 (navíc spoty komunity i z oddálené mapy a parky v Cestovateli), v TestFlightu ve Spotr Beta. Verze 1.2.1 v App Store Connect jde založit až po vydání 1.2, viz [Verze 1.2.1](#verze-121-build-48).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
+Stav (2026-12-20): **Spotr 1.1 je v App Storu od 2026-12-13. Verze 1.2 s buildem 45 je od Applu schválená a čeká, až ji Krystof vydá (Pending Developer Release). Krystof zvolil B: novinky z buildu 46 vyjdou jako verze 1.2.1 s buildem 47. Od 2026-12-22 byl pro 1.2.1 build 48 (navíc spoty komunity i z oddálené mapy a parky v Cestovateli), od 2026-12-23 je build 49 (navíc opravy z auditu), v TestFlightu ve Spotr Beta. Verze 1.2.1 v App Store Connect jde založit až po vydání 1.2, viz [Verze 1.2.1](#verze-121-build-49).** Dřív (2026-11-30): appka v App Store Connect založená ("Spotr: Street Spots"), Spotr 0.1 (build 4) nahraný do TestFlightu a zpracovaný (VALID). Build 4 má úpravy z testu buildu 3 (bez řádku ikonek, bez ukázkových spotů, menu zleva přes celou obrazovku, ikona mapy, Jazyk v menu). Dál interní testování (checklist níž, bod 6).
 
 ## Verze 1.1 od buildu 41: co je jinak při buildu
 - Nové oprávnění **Associated Domains** (`applinks:krechkry.github.io`). `scripts/testflight.sh` ho u App ID zapne a profil vyrobí sám přes API klíč (ověřeno 2026-12-12: `--jen-archiv` i export pro App Store bez nahrání prošly, v podepsané appce oprávnění je). Ručně v portálu nic.
@@ -62,7 +62,18 @@ What to Test (build 46, cs):
 5. **Nápověda:** při prvním otevření spotu, když jsou v okolí další, karta po vteřině krátce vyjede do strany. Podruhé už ne.
 6. Dál všechno z 1.1 (build 43): krátký odkaz na spot, moderace po fotkách, videa.
 
-## Verze 1.2.1 (build 48)
+## Verze 1.2.1 (build 49)
+**Build 49 (2026-12-23) nahrazuje pro 1.2.1 build 48.** Navíc proti 48: opravy z auditu (fotky u cizího spotu hned po startu a po slabém signálu, zveřejněný spot a street knowledge se po chybě nahrají samy s Čeká na nahrání na kartě, crew spoty kamarádů nahrává jen jejich telefon, moderace při neúspěšném nahrání fotky a při výpadku sítě, import nesloučí místo do cizího spotu, Upravit nesmaže fotky, které přibyly během úpravy, víc spotů najednou bez nepravdivé hlášky). Z větve `v1.2` (ff957ca, číslo buildu nad a57d50a), nahraný 2026-12-23 kolem 16:53 přes API klíč (`scripts/testflight.sh`), archiv v `SPOTR/backups/Spotr-1.2.1-build49.xcarchive`. Zpracovaný (VALID), What to Test anglicky i česky nastavené přes API, ve skupině Spotr Beta, beta review odeslaná (WAITING_FOR_REVIEW). Schéma CloudKitu beze změny.
+
+What to Test (build 49, verze 1.2.1, en-GB):
+
+> Spotr 1.2.1, build 49, the next App Store update after 1.2. New since build 48, fixes: photos on someone else's spot load even when you open the card right after starting Spotr, and photos or videos that failed on a weak signal try again on their own. Your public spot and street knowledge upload again on their own after a bad signal, until then the spot card says "Waiting to upload". A new spot goes to the moderators correctly even when a photo upload fails at first. Public spots of your crew mates are uploaded only by their own phones. Importing a map no longer merges your place into someone else's public spot nearby. Saving in Edit no longer deletes photos that arrived while you were editing. Adding several spots at once no longer says that spots without a description stay private. From build 48: community spots load when you zoom out, with a small "Loading community spots…" label under the top bar (tap it to try again if it fails), and skateparks and pumptracks with your own photo count towards the Traveller badges. New in 1.2.1: the My location button bottom right above +. First tap shows the blue dot and the map follows you, second tap adds the way you're facing (the map turns with you), third tap puts north back up. Suggest an edit on someone else's public spot (spot card > Suggest an edit): fix the name, type, description or pin and send it. The author gets a notification and accepts or declines with one tap. If the author doesn't answer in 7 days, moderation decides (role Moderator or LVL 21+ votes). An accepted edit gives you points. Fixed freezes with lots of spots and a smaller community cache: Menu > Account > Storage on this iPhone shows what takes space, with Clear community cache. Already in 1.2: "It's a spot, send for review" when the photo filter gets it wrong (a moderator approves the photo), deleting and adding photos in Edit, tap a pin and the map centers the spot above the card, swipe the card to jump between spots nearby. If something breaks or feels off, send a screenshot and a few words through TestFlight.
+
+What to Test (build 49, cs):
+
+> Spotr 1.2.1, build 49, další aktualizace v App Storu po 1.2. Nové proti buildu 48, opravy: fotky u cizího spotu se načtou, i když kartu otevřeš hned po spuštění Spotru, a fotky nebo videa, které se kvůli slabému signálu nestáhly, se zkusí znovu samy. Zveřejněný spot a street knowledge se po slabém signálu nahrají samy, do té doby karta spotu píše Čeká na nahrání. Nový spot jde ke kontrole moderátorovi správně, i když se nějaká fotka napoprvé nenahraje. Veřejné spoty kamarádů z crew nahrává jen jejich vlastní telefon. Import mapy už nesloučí tvoje místo do cizího veřejného spotu poblíž. Uložení v Upravit už nesmaže fotky, které přibyly během úpravy. Přidání víc spotů najednou už nepíše, že spoty bez popisu zůstanou jen u tebe. Z buildu 48: spoty komunity se načtou i při oddálené mapě, se štítkem Načítám spoty komunity… pod lištou (když se to nepovede, ťuknutím zkusíš znovu), a skateparky a pumptracky s vlastní fotkou se počítají do odznaků Cestovatel. Novinky v 1.2.1: tlačítko Moje poloha vpravo dole nad +. První ťuknutí ukáže modrou tečku a mapa jede za tebou, druhé přidá směr pohledu (mapa se otáčí s tebou), třetí vrátí sever nahoru. Navrhnout úpravu u cizího veřejného spotu (karta spotu > Navrhnout úpravu): oprav název, typ, popis nebo pin a pošli. Autorovi přijde upozornění a jedním ťuknutím návrh přijme nebo odmítne. Když 7 dní nereaguje, rozhodne moderace (role Moderator nebo hlasy LVL 21+). Přijatý návrh ti dá body. Opravené sekání u hodně spotů a menší mezipaměť komunity: Menu > Účet > Místo v tomto iPhonu ukáže, co zabírá místo, s tlačítkem Vyčistit mezipaměť komunity. Už ve verzi 1.2: Je to spot, poslat ke schválení, když se filtr fotek spletne (fotku schválí moderátor), mazání a přidávání fotek v Upravit, po ťuknutí na pin mapa posune spot doprostřed nad kartu, swipe karty přepíná mezi spoty v okolí. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
+
+Build 48 (předchozí):
 **Build 48 (2026-12-22) nahrazuje pro 1.2.1 build 47.** Navíc proti 47: spoty komunity se načtou i při oddálené mapě (dřív jen výřez do asi 35 km, jinak nic, proto Krystof neviděl nové spoty v Brně a v Maroku), štítek Načítám spoty komunity… a chyba se Zkusit znovu nahoře pod lištou, skateparky a pumptracky s vlastní fotkou v odznacích Cestovatel. Z větve `v1.2` (f90005d, číslo buildu nad 2dfc945 a 6972493), nahraný 2026-12-22 kolem 21:16 přes API klíč (`scripts/testflight.sh`), archiv v `SPOTR/backups/Spotr-1.2.1-build48.xcarchive`. Zpracovaný (VALID) po asi 70 minutách, ve skupině Spotr Beta, beta review odeslaná (WAITING_FOR_REVIEW), What to Test anglicky i česky nastavené přes API (před odesláním k review). Schéma CloudKitu beze změny.
 
 What to Test (build 48, verze 1.2.1, en-GB):
@@ -80,9 +91,9 @@ Krystof 2026-12-20 zvolil B: verze 1.2 vychází s buildem 45, novinky z buildu 
 
 ### Vydání 1.2.1: Krystof klikne
 1. [ ] Na stránce **iOS App 1.2** > **Release This Version**. Verze 1.2 vyjde s buildem 45. (Pak Claude mergne `v1.2` do `main`.)
-2. [ ] Napiš Claudovi "1.2 je venku". Claude založí verzi 1.2.1, připojí build 48, uloží What's New (cs, en-GB, en-US) a poznámky pro Apple a přečte je zpátky.
-3. [ ] Vyzkoušej build 48 z TestFlightu (What to Test výš, zbytek jako [build 46](#co-testovat-build-46-verze-12)). Hlavně: oddal mapu na celou ČR a Evropu, spoty z Brna a jiných měst se ukážou bez přibližování, nahoře se ukáže Načítám spoty komunity….
-4. [ ] Na stránce **iOS App 1.2.1** zkontroluj What's New, Build **48** a **Manually release this version**.
+2. [ ] Napiš Claudovi "1.2 je venku". Claude založí verzi 1.2.1, připojí build 49, uloží What's New (cs, en-GB, en-US) a poznámky pro Apple a přečte je zpátky.
+3. [ ] Vyzkoušej build 49 z TestFlightu (What to Test výš, zbytek jako [build 46](#co-testovat-build-46-verze-12)). Hlavně: oddal mapu na celou ČR a Evropu, spoty z Brna a jiných měst se ukážou bez přibližování, nahoře se ukáže Načítám spoty komunity….
+4. [ ] Na stránce **iOS App 1.2.1** zkontroluj What's New, Build **49** a **Manually release this version**.
 5. [ ] **Add for Review** > souhrn > **Submit to App Review**.
 6. [ ] Po schválení (Pending Developer Release): **Release This Version**.
 7. [ ] Kdyby Apple verzi vrátil (Rejected), pošli Claudovi text z **Resolution Center**.
@@ -96,7 +107,7 @@ What to Test (build 47, cs):
 > Spotr 1.2.1, build 47, další aktualizace v App Storu po 1.2. Stejná appka jako build 46, změnilo se jen číslo verze. Novinky v 1.2.1: tlačítko Moje poloha vpravo dole nad +. První ťuknutí ukáže modrou tečku a mapa jede za tebou, druhé přidá směr pohledu (mapa se otáčí s tebou), třetí vrátí sever nahoru. Navrhnout úpravu u cizího veřejného spotu (karta spotu > Navrhnout úpravu): oprav název, typ, popis nebo pin a pošli. Autorovi přijde upozornění a jedním ťuknutím návrh přijme nebo odmítne. Když 7 dní nereaguje, rozhodne moderace (role Moderator nebo hlasy LVL 21+). Přijatý návrh ti dá body. Opravené sekání u hodně spotů a menší mezipaměť komunity: Menu > Účet > Místo v tomto iPhonu ukáže, co zabírá místo, s tlačítkem Vyčistit mezipaměť komunity. Už ve verzi 1.2: Je to spot, poslat ke schválení, když se filtr fotek spletne (fotku schválí moderátor), mazání a přidávání fotek v Upravit, po ťuknutí na pin mapa posune spot doprostřed nad kartu, swipe karty přepíná mezi spoty v okolí. Když se něco rozbije, pošli screenshot a pár slov přes TestFlight.
 
 ### Texty 1.2.1 pro App Store Connect
-Jen novinky proti 1.2 s buildem 45 (Moje poloha, Navrhnout úpravu, oprava sekání a mezipaměti komunity, od buildu 48 spoty komunity i z oddálené mapy a parky v Cestovateli). Uložit hned po založení verze 1.2.1.
+Jen novinky proti 1.2 s buildem 45 (Moje poloha, Navrhnout úpravu, oprava sekání a mezipaměti komunity, od buildu 48 spoty komunity i z oddálené mapy a parky v Cestovateli, od buildu 49 opravy z auditu). Uložit hned po založení verze 1.2.1.
 
 What's New 1.2.1 (EN, en-GB i en-US):
 
@@ -108,6 +119,9 @@ What's New 1.2.1 (EN, en-GB i en-US):
 > - Community spots now load when you zoom out, and you can see when they're loading.
 > - Faster, smoother map, a smaller community cache and a button to clear it in Account.
 > - Skateparks and pumptracks with your own photo now count towards the Traveller badges.
+>
+> FIXED
+> - Photos on community spots, more reliable spot sharing.
 
 Co je nového 1.2.1 (cs):
 
@@ -119,6 +133,9 @@ Co je nového 1.2.1 (cs):
 > - Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují.
 > - Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
 > - Skateparky a pumptracky s vlastní fotkou se počítají do odznaků Cestovatel.
+>
+> OPRAVENO
+> - Fotky u spotů komunity, spolehlivější zveřejňování spotů.
 
 Poznámky pro Apple 1.2.1: text z verze 1.2 (v ASC) s těmito změnami, 3994 ze 4000 znaků:
 - How to test: místo výčtu karty jen "Tap a pin to open the spot card."
@@ -136,7 +153,7 @@ Stav 2026-12-20 (přes API): verze **1.2** je ve stavu **PENDING_DEVELOPER_RELEA
 Stav 2026-12-17: verze **1.2** v App Store Connect je založená přes API a má připojený **build 45** (Spotr 1.2 z větve `v1.2`, 5159cc5). Vydání **ručně** (Manually release this version). What's New je pro en-GB, en-US (stejný anglický text) a cs: swipe mezi spoty, vycentrování nad kartou, přebití filtru fotek se schválením moderátorem a oprava mazání fotek v Upravit. Poznámky pro Apple jsou převzaté z 1.1, doplněné o přebití filtru (fotka jde ven až po schválení moderátorem) a o vycentrování a swipe (bez nových dat a oprávnění), zkrácené na 3974 ze 4000 znaků. Popis, promo text, klíčová slova, URL a 10 screenshotů pro en-GB, en-US a cs se přenesly z 1.1 samy, kontakt pro App Review taky (ověřeno přes API). Kategorie, věk, cena, země a App Privacy patří k appce, ne k verzi, zůstávají z 1.1. Schéma CloudKitu se od 1.1 nezměnilo. **Nic není odeslané ke kontrole pro App Store.**
 
 ### Vydání 1.2 s buildem 46: Krystof rozhodne
-**Rozhodnuto 2026-12-20: B.** 1.2 vychází s buildem 45, novinky z buildu 46 jako 1.2.1 s buildem 47, viz [Verze 1.2.1](#verze-121-build-48). Volba A už neplatí.
+**Rozhodnuto 2026-12-20: B.** 1.2 vychází s buildem 45, novinky z buildu 46 jako 1.2.1 s buildem 47, viz [Verze 1.2.1](#verze-121-build-49). Volba A už neplatí.
 
 Build 45 nemá Moje poloha, Navrhnout úpravu ani opravu sekání a 1 GB mezipaměti. Dvě cesty:
 

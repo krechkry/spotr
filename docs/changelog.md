@@ -2,14 +2,23 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.2.1 (větev `v1.2`, build 48, 2026-12-22)
-Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1, od 2026-12-22 s buildem 48: kód buildu 46 (build 47 byl stejný, jen číslo verze) a navíc spoty komunity i z oddálené mapy a skateparky a pumptracky v Cestovateli. Podrobně níž.
+## Spotr 1.2.1 (větev `v1.2`, build 49, 2026-12-23)
+Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1, od 2026-12-23 s buildem 49: kód buildu 46 (build 47 byl stejný, jen číslo verze), z buildu 48 spoty komunity i z oddálené mapy a skateparky a pumptracky v Cestovateli, v buildu 49 opravy z auditu. Podrobně níž.
 
 What's New 1.2.1 (v App Store Connect):
-- CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují. Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
-- EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Community spots now load when you zoom out, and you can see when they're loading. Faster, smoother map, a smaller community cache and a button to clear it in Account.
+- CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují. Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu. Opravy: fotky u spotů komunity, spolehlivější zveřejňování spotů.
+- EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Community spots now load when you zoom out, and you can see when they're loading. Faster, smoother map, a smaller community cache and a button to clear it in Account. Fixes: photos on community spots, more reliable spot sharing.
 
-## Spotr 1.2.1: opravy z auditu, import, Upravit a víc spotů najednou (2026-12-23, do dalšího buildu)
+## Spotr 1.2.1: opravy z auditu, fotky komunity, zveřejňování a moderace (2026-12-23, build 49)
+OPRAVENO
+- Fotky u cizího spotu už nezůstanou šedé, když kartu otevřeš hned po spuštění Spotru, než se stáhnou spoty komunity.
+- Fotka nebo video, které se kvůli slabému signálu nestáhly, se zkusí znovu samy po chvíli a hned po návratu do appky. Dřív zůstaly šedé až do zavření appky.
+- Zveřejněný spot a street knowledge se po neúspěšném nahrání (slabý signál) nahrají samy, po chvíli a po návratu do appky. Dřív až po další úpravě nebo novém spuštění. Dokud spot ve veřejné databázi není, karta píše Čeká na nahrání.
+- Veřejný spot kamaráda z crew už tvůj telefon nebere jako svůj: nezkouší ho nahrát, nepočítá ho v Účtu mezi nenahranými a nikdy ho ve veřejné databázi nepřepíše ani nesmaže. Nahrává ho jen telefon toho, kdo ho přidal.
+- Nový spot jde ke kontrole moderátorovi správně i tehdy, když se nějaká fotka napoprvé nenahraje. Dřív mohl jít ven bez kontroly.
+- Výpadek sítě při zveřejnění už nepošle spot bez kontroly moderátora.
+
+## Spotr 1.2.1: opravy z auditu, import, Upravit a víc spotů najednou (2026-12-23, build 49)
 OPRAVENO
 - Import mapy už nesloučí tvoje místo do cizího veřejného spotu, který je do 25 m. Dřív byla výchozí volba Sloučit, tvůj popis a fotky se pak při dalším stažení spotů komunity přepsaly a místo chybělo v Moje importy. Teď se z něj stane tvůj vlastní nový spot. Slučování s tvými spoty funguje dál.
 - Uložení v Upravit už nesmaže fotky, které ke spotu přibyly, zatímco byla úprava otevřená (třeba se dostahovaly fotky z importu, přišly od crew nebo z tvého druhého telefonu). Dřív zmizely i v iCloudu a u celé crew. Smažou se jen fotky, které v úpravě odebereš.
