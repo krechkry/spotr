@@ -79,6 +79,10 @@ final class Community {
     @ObservationIgnored var knowledgeFetched: [UUID: Date] = [:]
     @ObservationIgnored private var myReports: Set<String>
     @ObservationIgnored private var knownPhotos: Set<String> = []
+    /// Fotky cizich spotu z mezipameti uz jsou v `knownPhotos` (jednou po startu, `isKnownPhoto`).
+    @ObservationIgnored private var knownFromCache = false
+    /// Fotky, ktere karta chtela, ale appka je jeste neznala (po stazeni dlazdic se zkusi znovu).
+    @ObservationIgnored private var refusedPhotos: Set<String> = []
     @ObservationIgnored private var photoRequests: Set<String> = []
     @ObservationIgnored private var failedPhotos: Set<String> = []
     @ObservationIgnored private var regionTask: Task<Void, Never>?
@@ -531,6 +535,11 @@ final class Community {
             }
             apply(fields, creator: creator, to: spot)
             knownPhotos.formUnion(fields.photoIDs)
+        }
+        // Karta chtela fotku drive, nez se dlazdice stahla: ted uz je znama, at se zkusi znovu (od 1.2.1).
+        if PhotoFetchRule.shouldRetry(refused: refusedPhotos, nowKnown: knownPhotos) {
+            refusedPhotos = refusedPhotos.filter { !knownPhotos.contains($0) }
+            photoRevision += 1
         }
         // Spoty, ktere ve stazenych dlazdicich uz nejsou (autor je smazal nebo zrusil zverejneni).
         var gonePhotos: [String] = []
@@ -1381,7 +1390,11 @@ final class Community {
 
     /// Karta chce fotku, ktera jeste neni v telefonu: kdyz je z verejne databaze, stahne se.
     func requestPhoto(_ id: String, _ variant: PhotoStore.Variant) {
-        guard database != nil, knownPhotos.contains(id) else { return }
+        guard database != nil else { return }
+        guard isKnownPhoto(id) else {
+            refusedPhotos.insert(id)
+            return
+        }
         let key = "\(id)|\(variant == .full ? "f" : "t")"
         guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
         photoRequests.insert(key)
@@ -1424,7 +1437,10 @@ final class Community {
             guard PublicCopyRule.shouldFetch(shown, hasPublicCopy: FileManager.default.fileExists(atPath: PhotoStore.publicVideoURL(id).path),
                                              reblurDone: UserDefaults.standard.bool(forKey: Keys.reblurDone)) else { return }
         } else {
-            guard knownPhotos.contains(id) else { return }
+            guard isKnownPhoto(id) else {
+                refusedPhotos.insert(id)
+                return
+            }
         }
         let key = "\(asPublicCopy ? "public|" : "")\(id)|v"
         guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
@@ -1452,6 +1468,21 @@ final class Community {
         } catch {
             failedPhotos.insert("\(asPublicCopy ? "public|" : "")\(id)|v")
         }
+    }
+
+    /// Je fotka ve verejne databazi (fotka ciziho spotu, ke schvaleni, nahlasena)? Od 1.2.1 i fotky cizich
+    /// spotu z mezipameti: karta otevrena hned po startu, nez se dlazdice stahnou, jinak zustala seda.
+    /// Mezipamet se projde jen jednou (jen pole `photoIDs`), dal se `knownPhotos` doplnuje pri stazeni.
+    private func isKnownPhoto(_ id: String) -> Bool {
+        if knownPhotos.contains(id) { return true }
+        guard !knownFromCache, let context else { return false }
+        knownFromCache = true
+        var descriptor = FetchDescriptor<Spot>(predicate: #Predicate { $0.isCommunity })
+        descriptor.propertiesToFetch = [\.photoIDs]
+        let cached = Set(((try? context.fetch(descriptor)) ?? []).flatMap(\.photoIDs))
+        let known = PhotoFetchRule.isKnown(id, known: knownPhotos, cachedCommunityPhotos: cached)
+        knownPhotos.formUnion(cached)
+        return known
     }
 
     /// Fotky spotu bez skrytych (nahlasenych).
