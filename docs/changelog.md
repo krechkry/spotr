@@ -9,6 +9,12 @@ What's New 1.2.1 (v App Store Connect):
 - CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují. Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu.
 - EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Community spots now load when you zoom out, and you can see when they're loading. Faster, smoother map, a smaller community cache and a button to clear it in Account.
 
+## Spotr 1.2.1: opravy z auditu, import, Upravit a víc spotů najednou (2026-12-23, do dalšího buildu)
+OPRAVENO
+- Import mapy už nesloučí tvoje místo do cizího veřejného spotu, který je do 25 m. Dřív byla výchozí volba Sloučit, tvůj popis a fotky se pak při dalším stažení spotů komunity přepsaly a místo chybělo v Moje importy. Teď se z něj stane tvůj vlastní nový spot. Slučování s tvými spoty funguje dál.
+- Uložení v Upravit už nesmaže fotky, které ke spotu přibyly, zatímco byla úprava otevřená (třeba se dostahovaly fotky z importu, přišly od crew nebo z tvého druhého telefonu). Dřív zmizely i v iCloudu a u celé crew. Smažou se jen fotky, které v úpravě odebereš.
+- Přidání víc spotů najednou už nepíše, že spoty bez popisu zůstanou rozpracované jen u tebe. Popis není povinný, takže se spoty zveřejní jako každý jiný hotový spot (když nezapneš Nesdílet veřejně).
+
 ## Spotr 1.2.1: spoty komunity i z oddálené mapy (build 48, 2026-12-22)
 OPRAVENO
 - Spoty komunity se načtou i při oddálené mapě. Dřív se stahovaly jen zblízka (výřez asi 35 km), takže kdo projížděl mapu z dálky, třeba z Prahy do Brna nebo do Maroka, nové spoty od ostatních vůbec neviděl. Teď se stáhne celý výřez: celá republika, Evropa i svět, z dálky jako bubliny, napřed to, co je uprostřed obrazovky.
