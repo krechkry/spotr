@@ -194,6 +194,13 @@ struct CommunityCardSection: View {
                     Text(date.formatted(date: .numeric, time: .omitted))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    // Jeste neni ve verejne databazi (spatny signal): zkusi se samo (od 1.2.1).
+                    if community.isWaitingForUpload(spot) {
+                        Label("Waiting to upload. Others will see it once it's uploaded.", systemImage: "icloud.and.arrow.up")
+                            .font(.footnote)
+                            .foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
                     Text("Only you can see this spot")
                         .font(.body.weight(.medium))

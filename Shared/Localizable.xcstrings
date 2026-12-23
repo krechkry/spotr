@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Waiting to upload. Others will see it once it's uploaded." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká na nahrání. Ostatní ho uvidí, až se nahraje."
+          }
+        }
+      }
+    },
     "#%lld in the leaderboard" : {
       "localizations" : {
         "cs" : {

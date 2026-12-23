@@ -77,8 +77,11 @@ extension Community {
 
     /// Nahraje moje zapisy u verejnych spotu a smaze ty, ktere uz verejne byt nemaji
     /// (smazany zapis, zruseni zverejneni spotu, odstraneni moderatorem). Bezi s `syncPublished`.
-    func syncPublicKnowledge() async {
-        guard let database, let context, !myID.isEmpty else { return }
+    /// Vraci, jestli neco selhalo (kolo zverejnovani se pak samo zopakuje, `PublishRetry`, od 1.2.1).
+    @discardableResult
+    func syncPublicKnowledge() async -> Bool {
+        guard let database, let context, !myID.isEmpty else { return false }
+        var failed = false
         let me = myID
         var spots: [UUID: Spot] = [:]
         for spot in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] { spots[spot.id] = spot }
@@ -111,6 +114,7 @@ extension Community {
                 try await save(upload.record)
                 pushed[upload.key] = upload.fingerprint
             } catch {
+                failed = true
                 print("Public knowledge failed: \(error)")
             }
         }
@@ -120,10 +124,12 @@ extension Community {
                 _ = try await database.modifyRecords(saving: [], deleting: [CKRecord.ID(recordName: PublicRecord.knowledgeName(uuid))])
                 pushed[key] = nil
             } catch {
+                failed = true
                 print("Public knowledge delete failed: \(error)")
             }
         }
         UserDefaults.standard.set(pushed, forKey: Self.pushedKey)
+        return failed
     }
 
     /// Muj smazany zapis smaze hned i z verejne databaze (od 1.0.1). Bez toho by se zapis, ktery telefon

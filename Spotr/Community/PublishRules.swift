@@ -60,6 +60,31 @@ enum PhotoFetchRule {
 
 // MARK: - Kolo zverejnovani
 
+/// Kdy zkusit kolo zverejnovani znovu po chybe (od 1.2.1). Driv se neuspesne nahrani (spatny signal)
+/// zopakovalo az po dalsi ulozene zmene nebo novem startu appky a karta mezitim hlasila "verejny".
+/// Ted se zkusi samo po pauze, ktera se prodluzuje, a hned po navratu do appky.
+struct PublishRetry {
+    /// Pauzy pred dalsim pokusem v sekundach. Pak uz az pri navratu do appky, dalsi zmene nebo startu.
+    static let delays: [TimeInterval] = [30, 60, 120, 300, 600, 900]
+
+    private(set) var failures = 0
+
+    /// Konec kola: pauza pred dalsim pokusem, nil = neni potreba (vse proslo) nebo uz bylo dost pokusu.
+    mutating func roundFinished(failed: Bool) -> TimeInterval? {
+        guard failed else {
+            failures = 0
+            return nil
+        }
+        failures += 1
+        return failures <= Self.delays.count ? Self.delays[failures - 1] : nil
+    }
+
+    /// Navrat do appky: zase od kratke pauzy.
+    mutating func reset() {
+        failures = 0
+    }
+}
+
 /// Kdo nahrava zverejneny spot (od 1.2.1). Spot kamarada v crew ma v mem telefonu taky datum zverejneni
 /// (prijde z iCloudu crew), ale do verejne databaze ho nahrava jen jeho telefon. Driv ho telefony ostatnich
 /// clenu braly jako svuj: zkousely ho nahrat pod svym jmenem, pocet nenahranych v Uctu nikdy nedosel
@@ -76,5 +101,10 @@ enum PublishOwner {
     static func deletes(creatorID: String?, me: String) -> Bool {
         guard let creatorID else { return true }
         return !me.isEmpty && creatorID == me
+    }
+
+    /// Na karte "Ceka na nahrani": muj zverejneny spot, ktery jeste neni ve verejne databazi.
+    static func isWaitingForUpload(isPublished: Bool, addedByID: String, me: String, uploadedFingerprint: String) -> Bool {
+        uploadsHere(isPublished: isPublished, addedByID: addedByID, me: me) && uploadedFingerprint.isEmpty
     }
 }

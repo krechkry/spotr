@@ -78,4 +78,29 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertTrue(PublishOwner.deletes(creatorID: nil, me: "me"))
         XCTAssertFalse(PublishOwner.deletes(creatorID: "", me: ""))
     }
+
+    // MARK: 5: neuspesne nahrani zverejneneho spotu se samo neopakovalo
+
+    /// Kolo s chybou: dalsi pokus sam po pauze, ktera se prodluzuje, nejvys nekolikrat. Uspesne kolo vynuluje.
+    func testFailedPublishRoundRetriesWithGrowingPause() {
+        var retry = PublishRetry()
+        XCTAssertNil(retry.roundFinished(failed: false))
+        var delays: [TimeInterval] = []
+        while let delay = retry.roundFinished(failed: true) { delays.append(delay) }
+        XCTAssertEqual(delays, PublishRetry.delays)
+        XCTAssertEqual(delays, delays.sorted())
+        // Po navratu do appky zase od kratke pauzy.
+        retry.reset()
+        XCTAssertEqual(retry.roundFinished(failed: true), PublishRetry.delays[0])
+        XCTAssertNil(retry.roundFinished(failed: false))
+        XCTAssertEqual(retry.roundFinished(failed: true), PublishRetry.delays[0])
+    }
+
+    /// Karta: muj zverejneny spot bez nahraneho otisku ceka na nahrani. Nahrany ne, kamaraduv z crew ne.
+    func testCardShowsWaitingForUpload() {
+        XCTAssertTrue(PublishOwner.isWaitingForUpload(isPublished: true, addedByID: "me", me: "me", uploadedFingerprint: ""))
+        XCTAssertFalse(PublishOwner.isWaitingForUpload(isPublished: true, addedByID: "me", me: "me", uploadedFingerprint: "abc"))
+        XCTAssertFalse(PublishOwner.isWaitingForUpload(isPublished: true, addedByID: "friend", me: "me", uploadedFingerprint: ""))
+        XCTAssertFalse(PublishOwner.isWaitingForUpload(isPublished: false, addedByID: "me", me: "me", uploadedFingerprint: ""))
+    }
 }

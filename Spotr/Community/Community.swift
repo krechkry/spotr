@@ -91,6 +91,9 @@ final class Community {
     @ObservationIgnored private var publishTask: Task<Void, Never>?
     @ObservationIgnored private var isPublishing = false
     @ObservationIgnored private var publishAgain = false
+    /// Dalsi pokus o kolo zverejnovani po chybe (`PublishRetry`, od 1.2.1).
+    @ObservationIgnored private var publishRetry = PublishRetry()
+    @ObservationIgnored private var publishRetryTask: Task<Void, Never>?
     @ObservationIgnored private var observer: NSObjectProtocol?
     @ObservationIgnored private var lastRegion: MKCoordinateRegion?
     /// Neuspesna stazeni dlazdic za sebou a naplanovany dalsi pokus (`TileRetry`).
@@ -225,6 +228,9 @@ final class Community {
         guard database != nil else { return }
         // Fotky, ktere se nestahly (slaby signal): karta a nahledy je zkusi znovu (od 1.2.1).
         if failedPhotos.forgetAll() { photoRevision += 1 }
+        // Co se nenahralo (spatny signal), zkusit hned znovu, a po chybe zase od kratke pauzy (od 1.2.1).
+        publishRetry.reset()
+        schedulePublishSync()
         Task {
             await refreshPending()
             await refreshMyReviews()
@@ -905,10 +911,30 @@ final class Community {
         UserDefaults.standard.set(round.pushed, forKey: Keys.pushed)
         if round.changed { try? context.save() }
         // Street knowledge verejnych spotu (moje zapisy), viz PublicKnowledge.swift.
-        await syncPublicKnowledge()
+        let knowledgeFailed = await syncPublicKnowledge()
         if !round.blockedReasons.isEmpty { notice = PhotoGate.notice(round.blockedReasons, keptLocally: true) }
-        if round.failed, !ids.isEmpty { print("Some public changes will retry later") }
         if uploadedAny { contributionsChanged(roundFinished: true) }
+        schedulePublishRetry(failed: round.failed || knowledgeFailed)
+    }
+
+    /// Po kole s chybou (spatny signal) dalsi pokus sam po pauze, ktera se prodluzuje (`PublishRetry`, od 1.2.1).
+    /// Driv se zkusilo az po dalsi ulozene zmene nebo novem startu appky.
+    private func schedulePublishRetry(failed: Bool) {
+        publishRetryTask?.cancel()
+        publishRetryTask = nil
+        guard let delay = publishRetry.roundFinished(failed: failed) else { return }
+        print("Community: some public changes failed, retry in \(Int(delay)) s")
+        publishRetryTask = Task {
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            schedulePublishSync(delay: 0)
+        }
+    }
+
+    /// Muj zverejneny spot se jeste nenahral do verejne databaze (karta: Ceka na nahrani, od 1.2.1).
+    func isWaitingForUpload(_ spot: Spot) -> Bool {
+        canContribute && PublishOwner.isWaitingForUpload(isPublished: spot.isPublished, addedByID: spot.addedByID, me: myID,
+                                                         uploadedFingerprint: spot.publicFingerprint)
     }
 
     /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
