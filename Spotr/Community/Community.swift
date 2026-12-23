@@ -1050,8 +1050,9 @@ final class Community {
                 do {
                     try await save(record)
                     savedFingerprint = fields.fingerprint
-                } catch where fields.verified == true || fields.review != nil {
+                } catch where (fields.verified == true || fields.review != nil) && SchemaFallback.applies(to: error) {
                     // Pojistka, dokud pole verifiedOnSite a review nejsou v produkcnim schematu: spot bez nich.
+                    // Jen pri chybe schematu (od 1.2.1), ne pri vypadku site: novy spot by sel ven bez moderatora.
                     // Otisk bez nich, at se po nasazeni schematu nahraje znovu i se znackou.
                     // Bez pole review spot na moderatora necekat nemuze (je verejny jako drive).
                     let plain = fields.withoutVerified

@@ -127,3 +127,19 @@ enum PublishReview {
         return failedUploads > 0 ? .wait : .decide
     }
 }
+
+/// Pojistka "spot bez novejsich poli" (overeno na miste, review, udaje parku) jen pri chybe schematu
+/// (od 1.2.1). Driv se pouzila pri kazde chybe, i pri vypadku site: novy spot pak mohl jit ven bez
+/// pole review, tedy bez moderatora.
+enum SchemaFallback {
+    /// Chyby, se kterymi server odmita neznama pole (pole neni v produkcnim schematu).
+    static let schemaCodes: Set<CKError.Code> = [.invalidArguments, .serverRejectedRequest]
+
+    static func applies(to error: Error) -> Bool {
+        guard let error = error as? CKError else { return false }
+        if error.code == .partialFailure {
+            return error.partialErrorsByItemID?.values.contains { applies(to: $0) } == true
+        }
+        return schemaCodes.contains(error.code)
+    }
+}

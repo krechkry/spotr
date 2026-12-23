@@ -119,4 +119,27 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.pending.rawValue, failedUploads: 1), .keep)
         XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.approved.rawValue, failedUploads: 0), .keep)
     }
+
+    // MARK: 9: pojistka bez pole review pri kazde chybe
+
+    /// Vypadek site uz neposle spot bez pole review (tedy bez moderatora). Kolo to zkusi znovu cele.
+    func testNetworkErrorDoesNotDropReviewField() {
+        XCTAssertFalse(SchemaFallback.applies(to: CKError(.networkUnavailable)))
+        XCTAssertFalse(SchemaFallback.applies(to: CKError(.networkFailure)))
+        XCTAssertFalse(SchemaFallback.applies(to: CKError(.serviceUnavailable)))
+        XCTAssertFalse(SchemaFallback.applies(to: CKError(.requestRateLimited)))
+        XCTAssertFalse(SchemaFallback.applies(to: CKError(.notAuthenticated)))
+        XCTAssertFalse(SchemaFallback.applies(to: URLError(.notConnectedToInternet)))
+    }
+
+    /// Server odmitl nezname pole (neni v produkcnim schematu): pojistka plati, i zabalena v castecne chybe.
+    func testSchemaErrorUsesFallback() {
+        XCTAssertTrue(SchemaFallback.applies(to: CKError(.invalidArguments)))
+        XCTAssertTrue(SchemaFallback.applies(to: CKError(.serverRejectedRequest)))
+        let id = CKRecord.ID(recordName: "spot.x")
+        let partial = CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(.invalidArguments)]])
+        XCTAssertTrue(SchemaFallback.applies(to: partial))
+        let partialNetwork = CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(.networkFailure)]])
+        XCTAssertFalse(SchemaFallback.applies(to: partialNetwork))
+    }
 }
