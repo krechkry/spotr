@@ -31,6 +31,28 @@ final class EditorPhotoTests: XCTestCase {
         XCTAssertEqual(EditorPhotoRule.privatePhotos(existing: [], keptPrivate: ["B"], photoIDs: ["A"]), [])
     }
 
+    /// Ulozit v Upravit nesmi smazat fotky, ktere ke spotu pribyly behem upravy (od 2026-12-23).
+    func testSaveKeepsPhotosThatArrivedDuringEditing() {
+        // Pri otevreni A, B. V uprave odebrano B a pridano N. Mezitim se stahla fotka D z importu.
+        let result = EditorPhotoRule.savedPhotos(current: ["A", "B", "D"], original: ["A", "B"], draft: ["A", "N"])
+        XCTAssertEqual(result.photoIDs, ["A", "N", "D"])
+        XCTAssertEqual(result.removed, ["B"])
+        // Jak to bylo: odebrane = fotky spotu, ktere nejsou v uprave, takze i D (a smazala by se i v iCloudu).
+        let old = ["A", "B", "D"].filter { !["A", "N"].contains($0) }
+        XCTAssertEqual(old, ["B", "D"])
+        XCTAssertFalse(result.removed.contains("D"))
+        // Bez zmen ve fotkach: nic se neodebere, nova fotka zustane.
+        let same = EditorPhotoRule.savedPhotos(current: ["A", "D"], original: ["A"], draft: ["A"])
+        XCTAssertEqual(same.photoIDs, ["A", "D"])
+        XCTAssertEqual(same.removed, [])
+        // Nove poradi z upravy plati.
+        XCTAssertEqual(EditorPhotoRule.savedPhotos(current: ["A", "B"], original: ["A", "B"], draft: ["B", "A"]).photoIDs, ["B", "A"])
+        // Fotka smazana mezitim jinde (druhy telefon) se ulozenim upravy nevrati.
+        let deleted = EditorPhotoRule.savedPhotos(current: ["A"], original: ["A", "B"], draft: ["A", "B"])
+        XCTAssertEqual(deleted.photoIDs, ["A"])
+        XCTAssertEqual(deleted.removed, [])
+    }
+
     func testEditorSheetContent() {
         let content = NotSpotContent(editing: [nil, nil], reason: .drawing)
         XCTAssertTrue(content.isEditing)

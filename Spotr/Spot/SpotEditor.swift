@@ -384,10 +384,12 @@ struct SpotEditor: View {
         spot.park = draft.type.isPark ? draft.park : ParkInfo()
         spot.bestTime = TextLimits.clean(draft.bestTime.trimmingCharacters(in: .whitespacesAndNewlines), .bestTime)
         spot.bestTimeTags = draft.bestTimeTags
-        let removed = spot.photoIDs.filter { !draft.photoIDs.contains($0) }
+        // Odebrane jen proti fotkam pri otevreni upravy, fotky, ktere mezitim pribyly, zustanou (od 2026-12-23).
+        let photos = EditorPhotoRule.savedPhotos(current: spot.photoIDs, original: original.photoIDs, draft: draft.photoIDs)
+        let removed = photos.removed
         // Smazana fotka se uz nesmi vratit ze starsi verze spotu v iCloudu (`DeletedPhotos`, od 2026-12-17).
         DeletedPhotos.remember(removed)
-        spot.photoIDs = draft.photoIDs
+        if photos.photoIDs != spot.photoIDs { spot.photoIDs = photos.photoIDs }
         // Fotky "jen pro me" (nevypadaji jako spot): do komunity nepujdou ani u zverejneneho spotu.
         let privatePhotos = EditorPhotoRule.privatePhotos(existing: spot.privatePhotoIDs, keptPrivate: keptPrivateIDs, photoIDs: draft.photoIDs)
         if privatePhotos != spot.privatePhotoIDs { spot.privatePhotoIDs = privatePhotos }

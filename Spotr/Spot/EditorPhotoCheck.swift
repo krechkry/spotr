@@ -52,6 +52,23 @@ enum EditorPhotoRule {
         }
     }
 
+    /// Fotky spotu po Ulozit (od 2026-12-23). Odebrane se pocitaji proti fotkam pri otevreni upravy,
+    /// ne proti spotu pri ulozeni: behem upravy muzou fotky pribyt (stahovani z importu, crew, druhy
+    /// telefon) a ty se nesmi smazat. Nove fotky spotu jdou na konec, fotku smazanou jinde uprava nevrati.
+    /// - Parameters:
+    ///   - current: fotky spotu ted (pri ulozeni).
+    ///   - original: fotky spotu pri otevreni upravy (nebo pri poslednim ulozeni).
+    ///   - draft: fotky v uprave (poradi, odebrane, nove pridane).
+    static func savedPhotos(current: [String], original: [String], draft: [String]) -> (photoIDs: [String], removed: [String]) {
+        let before = Set(original)
+        let now = Set(current)
+        let edited = Set(draft)
+        let removed = original.filter { !edited.contains($0) }
+        let kept = draft.filter { !before.contains($0) || now.contains($0) }
+        let arrived = current.filter { !before.contains($0) && !edited.contains($0) }
+        return (kept + arrived, removed)
+    }
+
     /// Pri Ulozit: fotky "jen pro me", ktere v uprave zustaly, se pridaji k soukromym fotkam spotu
     /// (`Spot.privatePhotoIDs`, synchronizace zverejnenych spotu je nenahraje). Bez dvojic.
     static func privatePhotos(existing: [String], keptPrivate: [String], photoIDs: [String]) -> [String] {
