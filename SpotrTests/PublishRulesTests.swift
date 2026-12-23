@@ -24,4 +24,39 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertFalse(PhotoFetchRule.shouldRetry(refused: ["mine"], nowKnown: ["p1", "p2"]))
         XCTAssertFalse(PhotoFetchRule.shouldRetry(refused: [], nowKnown: ["p1"]))
     }
+
+    // MARK: 2: neuspesne stazeni fotky se do restartu nezkusilo
+
+    /// Driv: jednou selhalo = do restartu appky nikdy. Ted po pauze znovu.
+    func testFailedPhotoRetriesAfterPause() {
+        var memory = PhotoFetchMemory()
+        let start = Date(timeIntervalSince1970: 1_000)
+        XCTAssertTrue(memory.canTry("p1|f", now: start))
+        memory.failed("p1|f", at: start)
+        XCTAssertFalse(memory.canTry("p1|f", now: start.addingTimeInterval(5)))
+        XCTAssertTrue(memory.canTry("p1|f", now: start.addingTimeInterval(PhotoFetchMemory.retryAfter)))
+        XCTAssertTrue(memory.canTry("p2|f", now: start.addingTimeInterval(5)))
+    }
+
+    /// Navrat do appky: vsechno hned znovu a karta se ma nacist znovu (jen kdyz neco selhalo).
+    func testForegroundForgetsFailures() {
+        var memory = PhotoFetchMemory()
+        let start = Date(timeIntervalSince1970: 1_000)
+        XCTAssertFalse(memory.forgetAll())
+        memory.failed("p1|v", at: start)
+        XCTAssertTrue(memory.forgetAll())
+        XCTAssertTrue(memory.canTry("p1|v", now: start.addingTimeInterval(1)))
+    }
+
+    /// Smazana fotka (zaznam neni) se nezkousi dokola, ani po navratu do appky. Uspech zapomene chybu.
+    func testGonePhotoIsNotRetried() {
+        var memory = PhotoFetchMemory()
+        let start = Date(timeIntervalSince1970: 1_000)
+        memory.failed("gone|f", at: start, isGone: true)
+        _ = memory.forgetAll()
+        XCTAssertFalse(memory.canTry("gone|f", now: start.addingTimeInterval(3_600)))
+        memory.failed("p1|t", at: start)
+        memory.succeeded("p1|t")
+        XCTAssertTrue(memory.canTry("p1|t", now: start))
+    }
 }

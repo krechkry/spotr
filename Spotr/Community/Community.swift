@@ -84,7 +84,9 @@ final class Community {
     /// Fotky, ktere karta chtela, ale appka je jeste neznala (po stazeni dlazdic se zkusi znovu).
     @ObservationIgnored private var refusedPhotos: Set<String> = []
     @ObservationIgnored private var photoRequests: Set<String> = []
-    @ObservationIgnored private var failedPhotos: Set<String> = []
+    /// Neuspesna stazeni fotek a videi: zkusi se znovu po pauze a po navratu do appky (od 1.2.1).
+    @ObservationIgnored private var failedPhotos = PhotoFetchMemory()
+    @ObservationIgnored private var photoRetryTask: Task<Void, Never>?
     @ObservationIgnored private var regionTask: Task<Void, Never>?
     @ObservationIgnored private var publishTask: Task<Void, Never>?
     @ObservationIgnored private var isPublishing = false
@@ -221,6 +223,8 @@ final class Community {
     /// Navrat do appky: obnovit fotky ke schvaleni a zmeny v aktualnim vyrezu.
     func refreshOnForeground() {
         guard database != nil else { return }
+        // Fotky, ktere se nestahly (slaby signal): karta a nahledy je zkusi znovu (od 1.2.1).
+        if failedPhotos.forgetAll() { photoRevision += 1 }
         Task {
             await refreshPending()
             await refreshMyReviews()
@@ -1224,7 +1228,7 @@ final class Community {
               PublicCopyRule.shouldFetch(shown, hasPublicCopy: PhotoStore.hasPublicCopy(id), reblurDone: UserDefaults.standard.bool(forKey: Keys.reblurDone))
         else { return }
         let key = "public|\(id)|\(variant == .full ? "f" : "t")"
-        guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
+        guard !photoRequests.contains(key), failedPhotos.canTry(key, now: Date()) else { return }
         photoRequests.insert(key)
         Task {
             await downloadPhoto(id, variant, asPublicCopy: true)
@@ -1396,7 +1400,7 @@ final class Community {
             return
         }
         let key = "\(id)|\(variant == .full ? "f" : "t")"
-        guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
+        guard !photoRequests.contains(key), failedPhotos.canTry(key, now: Date()) else { return }
         photoRequests.insert(key)
         Task {
             await downloadPhoto(id, variant)
@@ -1407,6 +1411,7 @@ final class Community {
     private func downloadPhoto(_ id: String, _ variant: PhotoStore.Variant, asPublicCopy: Bool = false) async {
         guard let database else { return }
         let key = variant == .full ? "full" : "thumb"
+        let fetchKey = "\(asPublicCopy ? "public|" : "")\(id)|\(variant == .full ? "f" : "t")"
         let recordID = CKRecord.ID(recordName: PublicRecord.photoName(id))
         do {
             let results = try await database.records(for: [recordID], desiredKeys: [key, "authorID"])
@@ -1423,8 +1428,9 @@ final class Community {
                 }
                 photoRevision += 1
             }
+            failedPhotos.succeeded(fetchKey)
         } catch {
-            failedPhotos.insert("\(asPublicCopy ? "public|" : "")\(id)|\(variant == .full ? "f" : "t")")
+            photoFetchFailed(fetchKey, error)
         }
     }
 
@@ -1443,7 +1449,7 @@ final class Community {
             }
         }
         let key = "\(asPublicCopy ? "public|" : "")\(id)|v"
-        guard !photoRequests.contains(key), !failedPhotos.contains(key) else { return }
+        guard !photoRequests.contains(key), failedPhotos.canTry(key, now: Date()) else { return }
         photoRequests.insert(key)
         Task {
             await downloadVideo(id, asPublicCopy: asPublicCopy)
@@ -1453,6 +1459,7 @@ final class Community {
 
     private func downloadVideo(_ id: String, asPublicCopy: Bool = false) async {
         guard let database else { return }
+        let fetchKey = "\(asPublicCopy ? "public|" : "")\(id)|v"
         let recordID = CKRecord.ID(recordName: PublicRecord.photoName(id))
         do {
             let results = try await database.records(for: [recordID], desiredKeys: ["video", "authorID"])
@@ -1465,8 +1472,22 @@ final class Community {
                 PhotoStore.replaceVideo(id, with: url, asPublicCopy: asPublicCopy)
                 photoRevision += 1
             }
+            failedPhotos.succeeded(fetchKey)
         } catch {
-            failedPhotos.insert("\(asPublicCopy ? "public|" : "")\(id)|v")
+            photoFetchFailed(fetchKey, error)
+        }
+    }
+
+    /// Stazeni fotky nebo videa selhalo: po pauze se karta zkusi nacist znovu (jedna pauza pro vsechny).
+    /// Smazana fotka (zaznam neni) se do restartu nezkousi.
+    private func photoFetchFailed(_ key: String, _ error: Error) {
+        let isGone = (error as? CKError)?.code == .unknownItem
+        failedPhotos.failed(key, at: Date(), isGone: isGone)
+        guard !isGone, photoRetryTask == nil else { return }
+        photoRetryTask = Task {
+            try? await Task.sleep(for: .seconds(PhotoFetchMemory.retryAfter))
+            photoRetryTask = nil
+            photoRevision += 1
         }
     }
 
