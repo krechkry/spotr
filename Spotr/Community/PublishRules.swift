@@ -108,3 +108,22 @@ enum PublishOwner {
         uploadsHere(isPublished: isPublished, addedByID: addedByID, me: me) && uploadedFingerprint.isEmpty
     }
 }
+
+/// Novy spot (`review` = check): jestli pujde k moderatorovi, se rozhodne az po nahrani vsech fotek (od 1.2.1).
+/// Driv se pri neuspesnem nahrani fotky rozhodlo jen podle fotek, ktere uz byly nahore (treba zadne), spot
+/// sel ven bez moderatora a sporna fotka se pak nahrala k uz schvalenemu spotu bez kontroly.
+enum PublishReview {
+    enum Step: Equatable {
+        /// Spot uz je rozhodnuty (nebo ceka), nic.
+        case keep
+        /// Rozhodnout ted a spot nahrat.
+        case decide
+        /// Nektera fotka se nenahrala: spot zatim nenahravat, zkusit v dalsim kole.
+        case wait
+    }
+
+    static func step(reviewRaw: String, failedUploads: Int) -> Step {
+        guard reviewRaw == ReviewState.check.rawValue else { return .keep }
+        return failedUploads > 0 ? .wait : .decide
+    }
+}

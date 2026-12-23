@@ -103,4 +103,20 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertFalse(PublishOwner.isWaitingForUpload(isPublished: true, addedByID: "friend", me: "me", uploadedFingerprint: ""))
         XCTAssertFalse(PublishOwner.isWaitingForUpload(isPublished: false, addedByID: "me", me: "me", uploadedFingerprint: ""))
     }
+
+    // MARK: 8: novy spot bez moderatora, kdyz se nenahrala fotka
+
+    /// Driv: fotka se nenahrala, rozhodlo se nad zbytkem (treba nad prazdnym seznamem) a spot sel ven
+    /// bez moderatora. Ted se novy spot nenahraje, dokud nejsou nahore vsechny fotky.
+    func testNewSpotWaitsUntilAllPhotosUploaded() {
+        XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.check.rawValue, failedUploads: 1), .wait)
+        XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.check.rawValue, failedUploads: 0), .decide)
+    }
+
+    /// Spot uz rozhodnuty (schvaleny nebo ceka) se nahrava jako drive, i kdyz nejaka fotka selhala.
+    func testDecidedSpotKeepsUploading() {
+        XCTAssertEqual(PublishReview.step(reviewRaw: "", failedUploads: 2), .keep)
+        XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.pending.rawValue, failedUploads: 1), .keep)
+        XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.approved.rawValue, failedUploads: 0), .keep)
+    }
 }

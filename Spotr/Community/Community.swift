@@ -991,6 +991,7 @@ final class Community {
             spot.publishedPhotoIDs.append(photo)
             round.changed = true
         }
+        var failedUploads = 0
         for photo in routed.upload {
             var sent = false
             do {
@@ -999,6 +1000,7 @@ final class Community {
                 sent = true
             } catch {
                 round.failed = true
+                failedUploads += 1
             }
             guard let afterUpload = current() else { return round.forget(key, uploaded: uploaded) }
             spot = afterUpload
@@ -1020,8 +1022,16 @@ final class Community {
         // Prirazeni jen pri zmene: kazda zmena by vyvolala dalsi ulozeni a dalsi kolo synchronizace.
         let tile = Geohash.encode(latitude: spot.latitude, longitude: spot.longitude)
         if spot.geohash != tile { spot.geohash = tile; round.changed = true }
-        // Fronta ke schvaleni: po zverejneni se rozhodne, jestli spot pujde k moderatorovi.
-        if spot.reviewRaw == ReviewState.check.rawValue {
+        // Fronta ke schvaleni: po zverejneni se rozhodne, jestli spot pujde k moderatorovi. Az po nahrani vsech
+        // fotek (od 1.2.1): jinak by se rozhodlo bez fotky, ktera se nenahrala, a ta by pak sla ven bez kontroly.
+        switch PublishReview.step(reviewRaw: spot.reviewRaw, failedUploads: failedUploads) {
+        case .wait:
+            // Spot zatim nenahravat, dalsi kolo to zkusi znovu (`PublishRetry`). Nahrane fotky si kolo pamatuje.
+            round.pushed[key] = spot.publishedPhotoIDs + heldPhotoChecks(spotKey: key).filter { !spot.publishedPhotoIDs.contains($0) }
+            return
+        case .keep:
+            break
+        case .decide:
             let unsure = await ReviewPhotos.unsure(spot.publishedPhotoIDs)
             guard let afterReview = current() else { return round.forget(key, uploaded: uploaded) }
             spot = afterReview
