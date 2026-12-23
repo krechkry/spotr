@@ -321,7 +321,10 @@ struct ImportReview: View {
         skateparkIDs = Set(parkTypes.keys)
         // Spoty v telefonu
         let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-        existing = all.map { DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude) }
+        existing = all.map {
+            DuplicateFinder.Existing(id: $0.id, name: $0.name, latitude: $0.latitude, longitude: $0.longitude,
+                                     isCommunity: $0.isCommunity, isSample: $0.isSample)
+        }
         sampleIDs = Set(all.filter(\.isSample).map(\.id))
         findDuplicates()
         // Seznam z Google Map nebo z My Maps odkazem = rovnou seznam se stejnym jmenem.
@@ -331,7 +334,7 @@ struct ImportReview: View {
     }
 
     private func findDuplicates() {
-        let pool = deleteSamples ? existing.filter { !sampleIDs.contains($0.id) } : existing
+        let pool = DuplicateFinder.mergePool(existing, deletingSamples: deleteSamples)
         duplicates = DuplicateFinder(existing: pool).matches(for: batch.places)
         duplicateOverrides = duplicateOverrides.filter { duplicates[$0.key] != nil }
     }

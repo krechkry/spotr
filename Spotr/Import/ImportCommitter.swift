@@ -68,7 +68,8 @@ enum ImportCommitter {
         let mergeTargets = Set(items.compactMap(\.mergeInto))
         var existing: [UUID: Spot] = [:]
         if !mergeTargets.isEmpty {
-            for s in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] where mergeTargets.contains(s.id) { existing[s.id] = s }
+            // Cizi verejny spot nikdy (od 2026-12-23): misto se pak ulozi jako novy muj spot.
+            for s in (try? context.fetch(FetchDescriptor<Spot>())) ?? [] where mergeTargets.contains(s.id) && !s.isCommunity { existing[s.id] = s }
         }
         var coords: [(Double, Double)] = []
         let chunk = 200

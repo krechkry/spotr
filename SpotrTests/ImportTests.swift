@@ -332,6 +332,26 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(finder.nearest(50.08004, 14.42, name: "Neco jineho")?.existingID, ledge.id)
     }
 
+    /// Import nesmi sloucit moje misto do ciziho verejneho spotu (od 2026-12-23): dalsi stazeni
+    /// komunity by muj popis a fotky prepsalo. Muj spot na stejnem miste se slouci dal.
+    func testImportDoesNotMergeIntoCommunitySpot() {
+        let theirs = DuplicateFinder.Existing(id: UUID(), name: "Cizi rail", latitude: 50.08, longitude: 14.42, isCommunity: true)
+        let place = (lat: 50.0801, lon: 14.42) // asi 11 m
+        // Bez pravidla (jak to bylo): cizi spot se nabidne ke slouceni.
+        XCTAssertNotNil(DuplicateFinder(existing: [theirs]).nearest(place.lat, place.lon))
+        // S pravidlem: nic ke slouceni, misto bude novy muj spot.
+        let pool = DuplicateFinder.mergePool([theirs], deletingSamples: false)
+        XCTAssertNil(DuplicateFinder(existing: pool).nearest(place.lat, place.lon))
+        // Muj spot vedle ciziho: slouci se do meho, i kdyz je cizi bliz.
+        let mine = DuplicateFinder.Existing(id: UUID(), name: "Muj rail", latitude: 50.0803, longitude: 14.42) // asi 22 m od mista
+        let both = DuplicateFinder.mergePool([theirs, mine], deletingSamples: false)
+        XCTAssertEqual(DuplicateFinder(existing: both).nearest(place.lat, place.lon)?.existingID, mine.id)
+        // Ukazkove spoty jen kdyz se nemazou.
+        let sample = DuplicateFinder.Existing(id: UUID(), name: "Ukazka", latitude: 50.08, longitude: 14.42, isSample: true)
+        XCTAssertEqual(DuplicateFinder.mergePool([sample], deletingSamples: false).count, 1)
+        XCTAssertTrue(DuplicateFinder.mergePool([sample], deletingSamples: true).isEmpty)
+    }
+
     /// 1000 spotu se nacte a projde duplicitami rychle (nic se nezasekne).
     func testThousandPlacesPerformance() throws {
         var kml = #"<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Velka</name><Folder><name>Vse</name>"#

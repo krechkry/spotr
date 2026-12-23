@@ -8,6 +8,17 @@ struct DuplicateFinder {
         let name: String
         let latitude: Double
         let longitude: Double
+        /// Cizi verejny spot z mezipameti komunity (`Spot.isCommunity`).
+        var isCommunity = false
+        /// Ukazkovy spot (`Spot.isSample`).
+        var isSample = false
+    }
+
+    /// Spoty, do kterych se importovane misto smi sloucit (od 2026-12-23). Cizi verejny spot ne:
+    /// je to jen mezipamet komunity, dalsi stazeni mapy by muj popis a fotky prepsalo a misto by
+    /// nebylo v Moje importy. Ukazkove spoty ne, kdyz se pri importu mazou.
+    static func mergePool(_ existing: [Existing], deletingSamples: Bool) -> [Existing] {
+        existing.filter { !$0.isCommunity && !(deletingSamples && $0.isSample) }
     }
 
     struct Match: Equatable {
