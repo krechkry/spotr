@@ -62,32 +62,32 @@ final class PublishRulesTests: XCTestCase {
 
     // MARK: B (build 50): dalsi pokus i pro fotky, ktere selhaly pozdeji
 
-    /// Fotka, ktera selhala o 0,2 s pozdeji, byla pri jedinem pokusu jeste v pauze a uz se nezkusila.
+    /// Fotka, ktera selhala o chvili pozdeji (tady 2 s), byla pri jedinem pokusu jeste v pauze a uz se nezkusila.
     /// Ted se po pokusu naplanuje dalsi podle nejstarsi chyby, ktera jeste ceka, dokud nejaka ceka.
     func testRetryIsPlannedUntilAllFailuresAreTried() {
         var memory = PhotoFetchMemory()
         let start = Date(timeIntervalSince1970: 1_000)
         XCTAssertNil(memory.nextRetry(now: start))
         memory.failed("p1|f", at: start)
-        memory.failed("p2|f", at: start.addingTimeInterval(0.2))
-        XCTAssertEqual(memory.nextRetry(now: start)!, PhotoFetchMemory.retryAfter, accuracy: 0.001)
+        memory.failed("p2|f", at: start.addingTimeInterval(2))
+        XCTAssertEqual(memory.nextRetry(now: start) ?? -1, PhotoFetchMemory.retryAfter, accuracy: 0.001)
 
-        // Prvni pokus: p1 uz smi, p2 je porad v pauze. Dalsi pokus za 0,2 s.
+        // Prvni pokus: p1 uz smi, p2 je porad v pauze. Dalsi pokus za 2 s.
         let first = start.addingTimeInterval(PhotoFetchMemory.retryAfter)
         XCTAssertTrue(memory.canTry("p1|f", now: first))
         XCTAssertFalse(memory.canTry("p2|f", now: first))
-        let next = memory.retryFired(now: first)
-        XCTAssertEqual(next!, 0.2, accuracy: 0.001)
+        let next = memory.retryFired(now: first) ?? -1
+        XCTAssertEqual(next, 2, accuracy: 0.001)
         XCTAssertTrue(memory.canTry("p1|f", now: first))
 
         // Druhy pokus: p2 smi a uz nic neceka.
-        let second = first.addingTimeInterval(next!)
+        let second = first.addingTimeInterval(2)
         XCTAssertTrue(memory.canTry("p2|f", now: second))
         XCTAssertNil(memory.retryFired(now: second))
 
         // p1 pri druhem pokusu selhal znovu: zase podle nej.
         memory.failed("p1|f", at: second)
-        XCTAssertEqual(memory.nextRetry(now: second)!, PhotoFetchMemory.retryAfter, accuracy: 0.001)
+        XCTAssertEqual(memory.nextRetry(now: second) ?? -1, PhotoFetchMemory.retryAfter, accuracy: 0.001)
     }
 
     /// Stara chyba, kterou karta uz nezkusila (karta zavrena), nevede k pokusum dokola.

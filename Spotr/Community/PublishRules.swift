@@ -41,8 +41,9 @@ struct PhotoFetchMemory {
         return max(Self.minimumDelay, Self.retryAfter - now.timeIntervalSince(oldest))
     }
 
-    /// Nejkratsi pauza mezi dvema pokusy (pojistka proti pokusum dokola).
-    static let minimumDelay: TimeInterval = 0.5
+    /// Nejkratsi pauza mezi dvema pokusy (pojistka proti pokusum dokola). Kratka, at fotka, ktera selhala
+    /// tesne po jine, neceka o moc dele nez svych 30 s.
+    static let minimumDelay: TimeInterval = 0.1
 
     /// Pokus probehl (karta se zkusi nacist znovu): chyby po pauze zapomenout, karta je zkusi sama.
     /// Vraci pauzu pred dalsim pokusem pro chyby, ktere jsou jeste v pauze. Nil = uz nic neceka.
