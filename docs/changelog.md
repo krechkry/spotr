@@ -2,12 +2,21 @@
 
 Co uvidí uživatelé. Nejnovější nahoře. Bez emoji, odrážky "-".
 
-## Spotr 1.2.1 (větev `v1.2`, build 49, 2026-12-23)
-Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1, od 2026-12-23 s buildem 49: kód buildu 46 (build 47 byl stejný, jen číslo verze), z buildu 48 spoty komunity i z oddálené mapy a skateparky a pumptracky v Cestovateli, v buildu 49 opravy z auditu. Podrobně níž.
+## Spotr 1.2.1 (větev `v1.2`, build 50, 2026-12-24)
+Verze 1.2 vychází v App Storu s buildem 45 (vycentrování, swipe mezi spoty, přebití filtru fotek, oprava mazání fotek). Všechno, co přibylo v buildu 46, vychází jako 1.2.1, od 2026-12-24 s buildem 50: kód buildu 46 (build 47 byl stejný, jen číslo verze), z buildu 48 spoty komunity i z oddálené mapy a skateparky a pumptracky v Cestovateli, v buildu 49 opravy z auditu, v buildu 50 opravy z jejich kontroly. Podrobně níž.
 
 What's New 1.2.1 (v App Store Connect):
 - CZ: NOVĚ: Tlačítko Moje poloha ukáže, kde jsi a kam se díváš. Vidíš u spotu chybu? Navrhni úpravu: autor ji jedním ťuknutím přijme, a když 7 dní nereaguje, rozhodne moderace. Přijatý návrh ti dá body. LÉPE: Spoty komunity se načtou i při oddálené mapě a vidíš, když se stahují. Rychlejší a plynulejší mapa, menší mezipaměť komunity a tlačítko na její vyčištění v Účtu. Opravy: fotky u spotů komunity, spolehlivější zveřejňování spotů.
 - EN: NEW: The My Location button shows where you are and which way you're facing. Spotted a mistake on a spot? Suggest an edit: the author accepts it with one tap, and if they don't answer in 7 days, the moderators decide. Accepted edits earn you points. IMPROVED: Community spots now load when you zoom out, and you can see when they're loading. Faster, smoother map, a smaller community cache and a button to clear it in Account. Fixes: photos on community spots, more reliable spot sharing.
+
+## Spotr 1.2.1: opravy z kontroly auditu, crew a zveřejňování (2026-12-24, build 50)
+OPRAVENO
+- Spot kamaráda z crew už nikdo jiný nezveřejní ani mu nezruší zveřejnění. Dřív mohl zakladatel crew v Upravit zveřejnit kamarádův spot a tlačítko Stop u zveřejnění viděl každý člen crew. Teď to jde jen u spotů, které jsi přidal ty.
+- Zveřejněný spot, o kterém telefon neví, že je nový (třeba ho zveřejnil jiný telefon), jde ke kontrole moderátorovi, když ještě není ve veřejné databázi. Dřív mohl jít ven bez kontroly.
+- Každá fotka, která se kvůli slabému signálu nestáhla, se zkusí znovu sama. Dřív jen ta první, ostatní až po návratu do appky.
+- Nový spot s fotkou nebo videem, které nejde připravit pro komunitu (poškozený nebo chybějící soubor), už nečeká na nahrání navždy. Po třech neúspěšných pokusech se fotka vynechá a zůstane jen u tebe, karta řekne kolik. Když nezbude žádná fotka, spot nejde ven a karta napíše proč: přidej jinou fotku a zveřejni ho znovu.
+- Přebitá fotka (Je to spot, poslat ke schválení), která se nenahrála, se zkusí znovu sama.
+- Vnitřní chyba serveru při zveřejnění už nepošle nový spot ven bez kontroly moderátora.
 
 ## Spotr 1.2.1: opravy z auditu, fotky komunity, zveřejňování a moderace (2026-12-23, build 49)
 OPRAVENO
