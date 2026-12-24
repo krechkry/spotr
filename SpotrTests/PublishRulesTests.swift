@@ -132,10 +132,18 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertFalse(SchemaFallback.applies(to: URLError(.notConnectedToInternet)))
     }
 
+    /// Vnitrni chyba serveru (CloudKit ji hlasi i jako serverRejectedRequest) neni chyba schematu:
+    /// spot nejde ven bez pole review, kolo se zopakuje cele.
+    func testServerRejectedRequestDoesNotDropReviewField() {
+        XCTAssertFalse(SchemaFallback.applies(to: CKError(.serverRejectedRequest)))
+        let id = CKRecord.ID(recordName: "spot.x")
+        let partial = CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(.serverRejectedRequest)]])
+        XCTAssertFalse(SchemaFallback.applies(to: partial))
+    }
+
     /// Server odmitl nezname pole (neni v produkcnim schematu): pojistka plati, i zabalena v castecne chybe.
     func testSchemaErrorUsesFallback() {
         XCTAssertTrue(SchemaFallback.applies(to: CKError(.invalidArguments)))
-        XCTAssertTrue(SchemaFallback.applies(to: CKError(.serverRejectedRequest)))
         let id = CKRecord.ID(recordName: "spot.x")
         let partial = CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(.invalidArguments)]])
         XCTAssertTrue(SchemaFallback.applies(to: partial))

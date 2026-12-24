@@ -132,8 +132,10 @@ enum PublishReview {
 /// (od 1.2.1). Driv se pouzila pri kazde chybe, i pri vypadku site: novy spot pak mohl jit ven bez
 /// pole review, tedy bez moderatora.
 enum SchemaFallback {
-    /// Chyby, se kterymi server odmita neznama pole (pole neni v produkcnim schematu).
-    static let schemaCodes: Set<CKError.Code> = [.invalidArguments, .serverRejectedRequest]
+    /// Chyba, se kterou server odmita nezname pole (pole neni v produkcnim schematu). Bez
+    /// `.serverRejectedRequest` (od buildu 50): tu CloudKit vraci i pri vnitrni chybe serveru a novy spot
+    /// by pak sel ven bez pole review, tedy bez moderatora.
+    static let schemaCodes: Set<CKError.Code> = [.invalidArguments]
 
     static func applies(to error: Error) -> Bool {
         guard let error = error as? CKError else { return false }
