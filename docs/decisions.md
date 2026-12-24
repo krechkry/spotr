@@ -2,6 +2,10 @@
 
 Nejnovější nahoře. Formát: datum, rozhodnutí, proč.
 
+## 2026-12-24 (vydání 1.2, verze 1.2.1 v App Store Connect)
+- **Krystof vydal 1.2 (build 45)**, stav v App Store Connect READY_FOR_SALE ověřený přes API (veřejný lookup ještě chvíli ukazoval 1.1). `v1.2` je spojená do `main`.
+- **Verze 1.2.1 založená přes API s buildem 50**, ruční vydání, What's New a poznámky pro Apple z `docs/app-store.md`. Kontrola buildu 50 na Opusu 5.6 prošla, další build netřeba. Drobnost G (počítání pokusů u `PublicCopyFailures`) jen do roadmap, nestavět.
+
 ## 2026-12-24 (kontrola oprav z auditu, díry A až E, build 50)
 - **Krystof schválil build 50 s opravami děr A až E z kontroly buildu 49** ("50 ano"). F jen do roadmap, nestavět. Čistá pravidla v `Spotr/Community/PublishRules.swift`, testy `PublishRulesTests`, schéma beze změny, veřejná databáze se jen četla.
 - **A: spot kamaráda z crew zveřejňuje a ruší jen autor.** Mění rozhodnutí z 2026-12-23 ("člen crew může u kamarádova spotu dál ťuknout na Stop"): audit ukázal, že zakladatel crew mohl spot kamaráda i zveřejnit (Upravit hlídal jen `zone.isMine`) a ten pak šel ven bez souhlasu a bez moderátora. `PublishControl`: Zveřejnit v Upravit, Stop na kartě, `Community.publish` a `unpublish` jen u spotu, který jsem přidal já (nebo bez autora). Navíc `PublishReview.needsServerCheck`: zveřejněný spot bez nahraného otisku a s prázdným `review` (stav `review` se nesynchronizuje) se před nahráním zeptá veřejné databáze. Záznam není = nový spot, jde přes moderaci (`check`), záznam je (nový telefon, nová instalace) = nahrát jako dřív, bez odpovědi serveru se zatím nenahrává a kolo se zopakuje. Tím přes moderaci jde i můj spot, jehož záznam ve veřejné databázi zmizel (oprava z kontroly spotů). Se dvěma účty nevyzkoušeno.

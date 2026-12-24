@@ -98,11 +98,11 @@ What to Test (build 48, cs):
 Build 47 (předchozí):
 Krystof 2026-12-20 zvolil B: verze 1.2 vychází s buildem 45, novinky z buildu 46 jako **1.2.1**. Build 47 je stejný kód jako build 46 (20dbbf3), jen `MARKETING_VERSION = 1.2.1` a `CURRENT_PROJECT_VERSION = 47` (commit afa25cf na `v1.2`, CI zelené). Nahraný 2026-12-20 kolem 01:50 přes API klíč (`scripts/testflight.sh`), zpracovaný (VALID), ve skupině Spotr Beta, beta review odeslaná (WAITING_FOR_REVIEW), What to Test anglicky i česky nastavené přes API. Archiv v `SPOTR/backups/Spotr-1.2.1-build47.xcarchive`.
 
-**Verze 1.2.1 v App Store Connect zatím není.** Dokud je 1.2 ve stavu Pending Developer Release, Apple novou verzi založit nedovolí (API 2026-12-20: 409 "You cannot create a new version of the App in the current state"). Hned po vydání 1.2 ji Claude založí (iOS, ruční vydání), připojí build 48 a uloží texty níž. Popis, promo text, klíčová slova, URL a screenshoty se přenesou z 1.2 samy.
+**Verze 1.2.1 v App Store Connect je založená (2026-12-24)** s buildem 50 a texty níž, přečtené zpátky přes API. Dřív: dokud je 1.2 ve stavu Pending Developer Release, Apple novou verzi založit nedovolí (API 2026-12-20: 409 "You cannot create a new version of the App in the current state"). Hned po vydání 1.2 ji Claude založí (iOS, ruční vydání), připojí build 48 a uloží texty níž. Popis, promo text, klíčová slova, URL a screenshoty se přenesou z 1.2 samy.
 
 ### Vydání 1.2.1: Krystof klikne
-1. [ ] Na stránce **iOS App 1.2** > **Release This Version**. Verze 1.2 vyjde s buildem 45. (Pak Claude mergne `v1.2` do `main`.)
-2. [ ] Napiš Claudovi "1.2 je venku". Claude založí verzi 1.2.1, připojí build 50, uloží What's New (cs, en-GB, en-US) a poznámky pro Apple a přečte je zpátky.
+1. [x] Na stránce **iOS App 1.2** > **Release This Version**. Verze 1.2 vyjde s buildem 45. (Pak Claude mergne `v1.2` do `main`.)
+2. [x] Napiš Claudovi "1.2 je venku". Claude založí verzi 1.2.1, připojí build 50, uloží What's New (cs, en-GB, en-US) a poznámky pro Apple a přečte je zpátky.
 3. [ ] Vyzkoušej build 50 z TestFlightu (What to Test výš, zbytek jako [build 46](#co-testovat-build-46-verze-12)). Hlavně: oddal mapu na celou ČR a Evropu, spoty z Brna a jiných měst se ukážou bez přibližování, nahoře se ukáže Načítám spoty komunity….
 4. [ ] Na stránce **iOS App 1.2.1** zkontroluj What's New, Build **50** a **Manually release this version**.
 5. [ ] **Add for Review** > souhrn > **Submit to App Review**.
