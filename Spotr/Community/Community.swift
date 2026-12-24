@@ -132,6 +132,9 @@ final class Community {
         static let blocked = "community.blocked"
         static let reports = "community.myReports"
         static let pushed = "community.pushedSpots"
+        /// Fotky, ze kterych nejde vyrobit verejna kopie, a spoty, ktere kvuli tomu nesly ven (od buildu 50).
+        static let copyFailures = "community.publicCopyFailures"
+        static let copyFailedSpots = "community.copyFailedSpots"
         static let suggestions = "community.suggestions"
         static let contributions = "community.contributions"
         static let rank = "community.myRank"
@@ -693,6 +696,7 @@ final class Community {
         }
         spot.publishedAt = Date()
         spot.publishedAnonymously = anonymous
+        copyFailedSpots.remove(spot.id.uuidString)
         spot.autoPublish = false
         spot.importPublishApproved = false
         // Jestli pujde k moderatorovi, se rozhodne pri nahrani (filtr fotek, rezim moderace).
@@ -862,7 +866,9 @@ final class Community {
         let fingerprints = await Task.detached(priority: .utility) { fields.map { $0?.fingerprint ?? "" } }.value
         for i in snapshots.indices { snapshots[i].snapshot.currentFingerprint = fingerprints[i] }
         var upToDate = Set<UUID>()
-        for item in snapshots where PublishRound.isUpToDate(item.snapshot, exists: PhotoStore.exists, isRejected: isPhotoRejected) {
+        let copyFailures = publicCopyFailures
+        for item in snapshots where PublishRound.isUpToDate(item.snapshot, exists: { PhotoStore.exists($0) && !copyFailures.isSkipped($0) },
+                                                            isRejected: isPhotoRejected) {
             upToDate.insert(item.id)
             round.pushed[item.id.uuidString] = item.snapshot.publishedPhotoIDs
         }
@@ -941,6 +947,56 @@ final class Community {
                                                          uploadedFingerprint: spot.publicFingerprint)
     }
 
+    // MARK: Fotky, ze kterych nejde vyrobit verejna kopie (od buildu 50)
+
+    /// Verejnou kopii fotky nebo videa se nepodarilo vyrobit (chybi soubor, vadny soubor, export videa).
+    struct PublicCopyFailure: Error {}
+
+    var publicCopyFailures: PublicCopyFailures {
+        get {
+            guard let data = UserDefaults.standard.data(forKey: Keys.copyFailures) else { return PublicCopyFailures() }
+            return (try? JSONDecoder().decode(PublicCopyFailures.self, from: data)) ?? PublicCopyFailures()
+        }
+        set { UserDefaults.standard.set(try? JSONEncoder().encode(newValue), forKey: Keys.copyFailures) }
+    }
+
+    /// Moje spoty, ktere nesly ven, protoze z zadne fotky nejde vyrobit verejna kopie (karta to rekne).
+    var copyFailedSpots: Set<String> {
+        get { Set(UserDefaults.standard.stringArray(forKey: Keys.copyFailedSpots) ?? []) }
+        set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: Keys.copyFailedSpots) }
+    }
+
+    /// Nahrani fotky selhalo. Vraci true, kdyz se fotka tim vynechala (kopie nejde vyrobit opakovane).
+    /// Chyba site se nepocita, pokusy na pozadi appky taky ne (`PublicCopyFailures`).
+    func publicCopyFailed(_ photo: String, _ error: Error) -> Bool {
+        guard error is PublicCopyFailure else { return false }
+        var memory = publicCopyFailures
+        let skipped = memory.failed(photo, inForeground: UIApplication.shared.applicationState == .active)
+        publicCopyFailures = memory
+        if skipped { print("Community: public copy of a photo failed \(PublicCopyFailures.limit)x, skipping it") }
+        return skipped
+    }
+
+    func publicCopySucceeded(_ photo: String) {
+        var memory = publicCopyFailures
+        guard memory.isSkipped(photo) || memory.counts[photo] != nil else { return }
+        memory.succeeded(photo)
+        publicCopyFailures = memory
+    }
+
+    /// Fotky mojeho spotu, ktere se do komunity nedostaly, protoze z nich nejde vyrobit verejna kopie.
+    func unpreparedPhotos(of spot: Spot) -> [String] {
+        guard !spot.isCommunity else { return [] }
+        let memory = publicCopyFailures
+        guard !memory.counts.isEmpty else { return [] }
+        return spot.photoIDs.filter { memory.isSkipped($0) && !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) }
+    }
+
+    /// Spot nesel ven, protoze z zadne fotky nejde vyrobit verejna kopie.
+    func failedForPhotos(_ spot: Spot) -> Bool {
+        !spot.isPublished && copyFailedSpots.contains(spot.id.uuidString)
+    }
+
     /// Id mych zverejnenych spotu (hodnoty, ne zive objekty).
     static func publishedSpotIDs(in context: ModelContext, me: String) -> [UUID] {
         publishedSpotList(in: context, me: me).map(\.id)
@@ -995,9 +1051,13 @@ final class Community {
             }
         }
         // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
-        let candidates = spot.photoIDs.filter {
+        let unsent = spot.photoIDs.filter {
             !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && !isPhotoRejected($0) && PhotoStore.exists($0)
         }
+        // Fotky, ze kterych opakovane nejde vyrobit verejna kopie, se uz nezkousi (od buildu 50).
+        let copyFailures = publicCopyFailures
+        var skippedPhotos = unsent.filter(copyFailures.isSkipped).count
+        let candidates = unsent.filter { !copyFailures.isSkipped($0) }
         // Filtr fotek: co nevypada jako spot (screenshot, jidlo, selfie...), zustane jen u me.
         let (toUpload, blocked) = await PhotoGate.split(candidates)
         guard let afterCheck = current() else { return }
@@ -1026,9 +1086,15 @@ final class Community {
                 try await uploadPhoto(photo, spotID: id, ownerID: "", anonymous: anonymous, geohash: geohash)
                 uploaded.append(photo)
                 sent = true
+                publicCopySucceeded(photo)
             } catch {
-                round.failed = true
-                failedUploads += 1
+                if publicCopyFailed(photo, error) {
+                    // Fotka se vynechala: spot se nahraje bez ni (novy bez zadne fotky nejde ven, `.noPhoto`).
+                    skippedPhotos += 1
+                } else {
+                    round.failed = true
+                    failedUploads += 1
+                }
             }
             guard let afterUpload = current() else { return round.forget(key, uploaded: uploaded) }
             spot = afterUpload
@@ -1052,7 +1118,15 @@ final class Community {
         if spot.geohash != tile { spot.geohash = tile; round.changed = true }
         // Fronta ke schvaleni: po zverejneni se rozhodne, jestli spot pujde k moderatorovi. Az po nahrani vsech
         // fotek (od 1.2.1): jinak by se rozhodlo bez fotky, ktera se nenahrala, a ta by pak sla ven bez kontroly.
-        switch PublishReview.step(reviewRaw: spot.reviewRaw, failedUploads: failedUploads) {
+        switch PublishReview.step(reviewRaw: spot.reviewRaw, failedUploads: failedUploads,
+                                  uploadedPhotos: spot.publishedPhotoIDs.count, skippedPhotos: skippedPhotos) {
+        case .noPhoto:
+            // Ze zadne fotky nejde vyrobit verejna kopie: spot nejde ven, zustane jen u me a karta rekne proc.
+            print("Community: no photo of a new spot could be prepared, not publishing it")
+            unpublish(spot)
+            copyFailedSpots.insert(key)
+            round.changed = true
+            return
         case .wait:
             // Spot zatim nenahravat, dalsi kolo to zkusi znovu (`PublishRetry`). Nahrane fotky si kolo pamatuje.
             round.pushed[key] = spot.publishedPhotoIDs + heldPhotoChecks(spotKey: key).filter { !spot.publishedPhotoIDs.contains($0) }
@@ -1125,11 +1199,11 @@ final class Community {
     /// v telefonu i ve verejne databazi presne stejny obrazek. Original zustava puvodni.
     private func attachPublicCopy(_ id: String, to record: CKRecord) async throws {
         let made = await Task.detached(priority: .utility) { PhotoStore.makePublicCopy(id) }.value
-        guard made else { throw CKError(.assetFileNotFound) }
+        guard made else { throw PublicCopyFailure() }
         // Video (od verze 1.1): rozmazane obliceje v kazdem snimku, plakat = prvni snimek rozmazaneho videa.
         if VideoRules.isVideo(id) {
             let video = await Task.detached(priority: .utility) { await PhotoStore.makePublicVideo(id) }.value
-            guard video else { throw CKError(.assetFileNotFound) }
+            guard video else { throw PublicCopyFailure() }
             record["video"] = CKAsset(fileURL: PhotoStore.publicVideoURL(id))
         }
         record["full"] = CKAsset(fileURL: PhotoStore.publicURL(for: id, .full))

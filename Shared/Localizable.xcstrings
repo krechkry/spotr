@@ -1,6 +1,27 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Couldn't be prepared for the community: %@. Only you can see it." : {
+      "comment" : "Photos of my public spot that couldn't be prepared (public copy failed), %@ is for example '2 photos'",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nešlo připravit pro komunitu: %@. Ostatní to nevidí."
+          }
+        }
+      }
+    },
+    "This spot didn't go public: its photos couldn't be prepared for the community. Add another photo and share it again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spot nešel ven: jeho fotky nešlo připravit pro komunitu. Přidej jinou fotku a zveřejni ho znovu."
+          }
+        }
+      }
+    },
     "Waiting to upload. Others will see it once it's uploaded." : {
       "localizations" : {
         "cs" : {

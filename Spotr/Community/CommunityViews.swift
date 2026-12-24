@@ -223,6 +223,21 @@ struct CommunityCardSection: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // Fotka nebo video, ze ktereho nejde vyrobit verejna kopie (od buildu 50).
+                if community.failedForPhotos(spot) {
+                    Text("This spot didn't go public: its photos couldn't be prepared for the community. Add another photo and share it again.")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if spot.isPublished {
+                    let unprepared = community.unpreparedPhotos(of: spot).count
+                    if unprepared > 0 {
+                        Text("Couldn't be prepared for the community: \(CountText.photos(unprepared)). Only you can see it.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 let rejectedPhotos = community.rejectedPhotos(of: spot).count
                 if rejectedPhotos > 0 {
                     Text("Didn't pass moderation: \(CountText.photos(rejectedPhotos)). Only you can see it.")

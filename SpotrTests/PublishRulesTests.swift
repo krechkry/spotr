@@ -209,6 +209,49 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertEqual(PublishReview.step(reviewRaw: ReviewState.approved.rawValue, failedUploads: 0), .keep)
     }
 
+    // MARK: C (build 50): fotka, ze ktere nejde vyrobit verejna kopie
+
+    /// Driv novy spot s takovou fotkou cekal na nahrani navzdy. Ted se fotka vynecha po `limit` pokusech v popredi,
+    /// pokusy na pozadi se nepocitaji (export videa tam muze byt docasne omezeny).
+    func testPhotoIsSkippedAfterRepeatedCopyFailures() {
+        var memory = PublicCopyFailures()
+        XCTAssertFalse(memory.failed("v1", inForeground: false))
+        XCTAssertFalse(memory.failed("v1", inForeground: false))
+        XCTAssertFalse(memory.isSkipped("v1"))
+        for _ in 1..<PublicCopyFailures.limit {
+            XCTAssertFalse(memory.failed("v1", inForeground: true))
+        }
+        XCTAssertTrue(memory.failed("v1", inForeground: true))
+        XCTAssertTrue(memory.isSkipped("v1"))
+        XCTAssertFalse(memory.isSkipped("p2"))
+        // Pamet prezije novy start appky.
+        let data = try! JSONEncoder().encode(memory)
+        XCTAssertTrue(try! JSONDecoder().decode(PublicCopyFailures.self, from: data).isSkipped("v1"))
+    }
+
+    /// Docasna chyba: kopie se pak povede a pocita se znovu od nuly.
+    func testCopySuccessResetsFailures() {
+        var memory = PublicCopyFailures()
+        memory.failed("p1", inForeground: true)
+        memory.failed("p1", inForeground: true)
+        memory.succeeded("p1")
+        XCTAssertFalse(memory.failed("p1", inForeground: true))
+        XCTAssertFalse(memory.isSkipped("p1"))
+    }
+
+    /// Novy spot: vynechana fotka uz na nahrani neceka. Kdyz nezbude zadna nahrana fotka, spot nejde ven.
+    func testNewSpotWithoutPreparablePhotoIsNotPublished() {
+        let check = ReviewState.check.rawValue
+        XCTAssertEqual(PublishReview.step(reviewRaw: check, failedUploads: 0, uploadedPhotos: 0, skippedPhotos: 1), .noPhoto)
+        XCTAssertEqual(PublishReview.step(reviewRaw: check, failedUploads: 0, uploadedPhotos: 2, skippedPhotos: 1), .decide)
+        // Dokud se nektera fotka jeste zkousi, spot ceka.
+        XCTAssertEqual(PublishReview.step(reviewRaw: check, failedUploads: 1, uploadedPhotos: 0, skippedPhotos: 1), .wait)
+        // Spot zverejneny schvalne bez fotek (zadna vynechana) jde ven jako drive.
+        XCTAssertEqual(PublishReview.step(reviewRaw: check, failedUploads: 0, uploadedPhotos: 0, skippedPhotos: 0), .decide)
+        // Uz schvaleny spot se nahrava dal, jen bez vynechane fotky.
+        XCTAssertEqual(PublishReview.step(reviewRaw: "", failedUploads: 0, uploadedPhotos: 0, skippedPhotos: 1), .keep)
+    }
+
     // MARK: 9: pojistka bez pole review pri kazde chybe
 
     /// Vypadek site uz neposle spot bez pole review (tedy bez moderatora). Kolo to zkusi znovu cele.

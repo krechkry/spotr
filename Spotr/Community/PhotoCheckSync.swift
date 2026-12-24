@@ -82,6 +82,7 @@ extension Community {
                 var queued = false
                 do {
                     try await uploadPhoto(photo, spotID: spotID, ownerID: "", anonymous: anonymous, geohash: geohash)
+                    publicCopySucceeded(photo)
                     if let name = await queuePhotoCheck(photo, spotID: spotID, geohash: geohash) {
                         photoChecks[photo] = PhotoCheckEntry(spotID: spotID.uuidString, queueName: name)
                         queued = true
@@ -89,8 +90,11 @@ extension Community {
                     route.sentForCheck(uploaded: true, queued: queued)
                 } catch {
                     print("Photo check upload failed: \(error)")
-                    // Kolo zverejnovani se samo zopakuje (`PublishRetry`, od buildu 50).
-                    route.sentForCheck(uploaded: false, queued: false)
+                    // Kolo zverejnovani se samo zopakuje (`PublishRetry`, od buildu 50). Fotka, ze ktere opakovane
+                    // nejde vyrobit verejna kopie, se vynecha (`PublicCopyFailures`) a kolo uz kvuli ni neopakuje.
+                    if !publicCopyFailed(photo, error) {
+                        route.sentForCheck(uploaded: false, queued: false)
+                    }
                 }
             case .publish:
                 route.approved.append(photo)

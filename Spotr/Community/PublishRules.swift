@@ -160,11 +160,19 @@ enum PublishReview {
         case decide
         /// Nektera fotka se nenahrala: spot zatim nenahravat, zkusit v dalsim kole.
         case wait
+        /// Ze zadne fotky nejde vyrobit verejna kopie (vsechny vynechane, `PublicCopyFailures`): spot nezverejnit,
+        /// karta rekne proc (od buildu 50).
+        case noPhoto
     }
 
-    static func step(reviewRaw: String, failedUploads: Int) -> Step {
+    /// - Parameters:
+    ///   - uploadedPhotos: kolik fotek spotu uz je ve verejne databazi.
+    ///   - skippedPhotos: kolik fotek se vynechalo, protoze z nich nejde vyrobit verejna kopie.
+    static func step(reviewRaw: String, failedUploads: Int, uploadedPhotos: Int = 0, skippedPhotos: Int = 0) -> Step {
         guard reviewRaw == ReviewState.check.rawValue else { return .keep }
-        return failedUploads > 0 ? .wait : .decide
+        if failedUploads > 0 { return .wait }
+        // Spot bez fotky jde zverejnit jen schvalne (Zverejnit bez fotek), ne kvuli fotce, ktera nejde nahrat.
+        return uploadedPhotos == 0 && skippedPhotos > 0 ? .noPhoto : .decide
     }
 
     /// Zverejneny spot, ktery se jeste nenahral a telefon o nem nevi, ze je novy (`review` prazdne): zjistit,
@@ -196,6 +204,35 @@ struct PhotoCheckRoute: Equatable {
     /// Prebita fotka pro moderatora: povedlo se nahrat ji a zalozit zaznam ve fronte?
     mutating func sentForCheck(uploaded: Bool, queued: Bool) {
         if !uploaded || !queued { failed = true }
+    }
+}
+
+/// Fotka nebo video mojeho verejneho spotu, ze ktereho nejde vyrobit verejna kopie (chybi soubor, vadny
+/// soubor) (od buildu 50). Driv novy spot s takovou fotkou cekal na nahrani navzdy (`PublishReview` = wait).
+/// Chyba muze byt docasna (export videa), proto se fotka vynecha az po `limit` neuspesnych pokusech v popredi
+/// appky. Pokusy na pozadi se nepocitaji: iOS tam muze export videa omezit. Kolo se po chybe samo opakuje
+/// po 30 s a 60 s (`PublishRetry`), takze tri pokusy znamenaji tri samostatne exporty v rozmezi aspon 1,5 min.
+/// Vynechana fotka zustane jen u me a karta rekne, kolik jich je.
+struct PublicCopyFailures: Codable, Equatable {
+    static let limit = 3
+
+    private(set) var counts: [String: Int] = [:]
+
+    /// Fotka uz se do komunity nezkousi (zustava jen u me).
+    func isSkipped(_ photo: String) -> Bool {
+        (counts[photo] ?? 0) >= Self.limit
+    }
+
+    /// Verejna kopie se nevyrobila. Vraci, jestli se fotka tim vynechala.
+    @discardableResult
+    mutating func failed(_ photo: String, inForeground: Bool) -> Bool {
+        if inForeground { counts[photo, default: 0] += 1 }
+        return isSkipped(photo)
+    }
+
+    /// Kopie se vyrobila a fotka nahrala: pocitat znovu od nuly.
+    mutating func succeeded(_ photo: String) {
+        counts[photo] = nil
     }
 }
 
