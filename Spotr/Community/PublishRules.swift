@@ -33,6 +33,24 @@ struct PhotoFetchMemory {
         failures[key] = nil
     }
 
+    /// Pauza pred dalsim pokusem podle nejstarsi chyby, ktera jeste ceka (od buildu 50). Nil = nic neceka.
+    /// Driv se naplanoval jen jeden pokus po prvni chybe: fotka, ktera selhala o chvili pozdeji, byla
+    /// v tu chvili jeste v pauze a dalsi pokus uz se nenaplanoval.
+    func nextRetry(now: Date) -> TimeInterval? {
+        guard let oldest = failures.values.min() else { return nil }
+        return max(Self.minimumDelay, Self.retryAfter - now.timeIntervalSince(oldest))
+    }
+
+    /// Nejkratsi pauza mezi dvema pokusy (pojistka proti pokusum dokola).
+    static let minimumDelay: TimeInterval = 0.5
+
+    /// Pokus probehl (karta se zkusi nacist znovu): chyby po pauze zapomenout, karta je zkusi sama.
+    /// Vraci pauzu pred dalsim pokusem pro chyby, ktere jsou jeste v pauze. Nil = uz nic neceka.
+    mutating func retryFired(now: Date) -> TimeInterval? {
+        failures = failures.filter { now.timeIntervalSince($0.value) < Self.retryAfter }
+        return nextRetry(now: now)
+    }
+
     /// Navrat do appky: vse kvuli siti zkusit znovu. Vraci, jestli neco selhalo (karta se pak zkusi nacist znovu).
     mutating func forgetAll() -> Bool {
         defer { failures = [:] }

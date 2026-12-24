@@ -1526,16 +1526,25 @@ final class Community {
         }
     }
 
-    /// Stazeni fotky nebo videa selhalo: po pauze se karta zkusi nacist znovu (jedna pauza pro vsechny).
-    /// Smazana fotka (zaznam neni) se do restartu nezkousi.
+    /// Stazeni fotky nebo videa selhalo: po pauze se karta zkusi nacist znovu. Smazana fotka (zaznam neni)
+    /// se do restartu nezkousi.
     private func photoFetchFailed(_ key: String, _ error: Error) {
         let isGone = (error as? CKError)?.code == .unknownItem
         failedPhotos.failed(key, at: Date(), isGone: isGone)
-        guard !isGone, photoRetryTask == nil else { return }
+        guard !isGone else { return }
+        schedulePhotoRetry()
+    }
+
+    /// Dalsi pokus podle nejstarsi chyby, ktera jeste ceka. Po pokusu dalsi, dokud nejaka chyba ceka
+    /// (od buildu 50, driv jen jeden pokus na vsechny).
+    private func schedulePhotoRetry() {
+        guard photoRetryTask == nil, let delay = failedPhotos.nextRetry(now: Date()) else { return }
         photoRetryTask = Task {
-            try? await Task.sleep(for: .seconds(PhotoFetchMemory.retryAfter))
+            try? await Task.sleep(for: .seconds(delay))
             photoRetryTask = nil
+            let next = failedPhotos.retryFired(now: Date())
             photoRevision += 1
+            if next != nil { schedulePhotoRetry() }
         }
     }
 
