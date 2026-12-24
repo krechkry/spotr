@@ -208,7 +208,8 @@ struct CommunityCardSection: View {
                         Text("Goes public once it's filled in")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
-                    } else if spot.zone.isMine && !community.isRemoved(spot) {
+                    } else if spot.zone.isMine && !community.isRemoved(spot)
+                                && PublishControl.isMine(isCommunity: false, addedByID: spot.addedByID, me: community.myID) {
                         // Tlacitko Zverejnit je od 2026-12-03 dole v Upravit (`SpotEditor`).
                         Text("Share it with the community in Edit")
                             .font(.footnote)
@@ -237,7 +238,8 @@ struct CommunityCardSection: View {
                 }
             }
             Spacer(minLength: 8)
-            if spot.isPublished {
+            // Zverejneni spotu kamarada z crew rusi jen on sam (od buildu 50).
+            if PublishControl.canStop(isPublished: spot.isPublished, addedByID: spot.addedByID, me: community.myID) {
                 Button("Stop") { isConfirmingUnpublish = true }
                     .font(.subheadline.weight(.bold))
                     .buttonStyle(.plain)

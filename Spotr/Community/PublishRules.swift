@@ -127,6 +127,28 @@ enum PublishOwner {
     }
 }
 
+/// Kdo smi spot zverejnit a zrusit mu zverejneni (od buildu 50). Jen jezdec, ktery spot pridal (nebo spot
+/// bez autora, pridany pred iCloudem), ne kamarad z crew. Driv zakladatel crew mohl v Upravit zverejnit
+/// spot kamarada (hlidalo se jen, ze je zona crew moje) a tlacitko Prestat sdilet na karte videl kazdy clen
+/// crew: kamaraduv spot sel ven pod jeho jmenem bez jeho souhlasu, nebo mu zverejneni zmizelo.
+enum PublishControl {
+    /// Muj spot, ne cizi verejny ani kamaraduv z crew.
+    static func isMine(isCommunity: Bool, addedByID: String, me: String) -> Bool {
+        !isCommunity && (addedByID.isEmpty || addedByID == me)
+    }
+
+    /// Tlacitko Zverejnit pro komunitu (Upravit) a samo zverejneni: muj spot, jeste neverejny, v mojí zone,
+    /// neodstraneny moderatorem.
+    static func canShare(isCommunity: Bool, isPublished: Bool, zoneIsMine: Bool, isRemoved: Bool, addedByID: String, me: String) -> Bool {
+        isMine(isCommunity: isCommunity, addedByID: addedByID, me: me) && !isPublished && zoneIsMine && !isRemoved
+    }
+
+    /// Tlacitko Prestat sdilet na karte a zruseni zverejneni: jen muj zverejneny spot.
+    static func canStop(isPublished: Bool, addedByID: String, me: String) -> Bool {
+        isPublished && isMine(isCommunity: false, addedByID: addedByID, me: me)
+    }
+}
+
 /// Novy spot (`review` = check): jestli pujde k moderatorovi, se rozhodne az po nahrani vsech fotek (od 1.2.1).
 /// Driv se pri neuspesnem nahrani fotky rozhodlo jen podle fotek, ktere uz byly nahore (treba zadne), spot
 /// sel ven bez moderatora a sporna fotka se pak nahrala k uz schvalenemu spotu bez kontroly.
@@ -143,6 +165,20 @@ enum PublishReview {
     static func step(reviewRaw: String, failedUploads: Int) -> Step {
         guard reviewRaw == ReviewState.check.rawValue else { return .keep }
         return failedUploads > 0 ? .wait : .decide
+    }
+
+    /// Zverejneny spot, ktery se jeste nenahral a telefon o nem nevi, ze je novy (`review` prazdne): zjistit,
+    /// jestli zaznam ve verejne databazi je (od buildu 50). Stav `review` se nesynchronizuje, takze treba
+    /// spot zverejneny z jineho telefonu (zakladatel crew ve starsim buildu) mel prazdne review a sel ven
+    /// bez moderatora.
+    static func needsServerCheck(reviewRaw: String, uploadedFingerprint: String) -> Bool {
+        reviewRaw.isEmpty && uploadedFingerprint.isEmpty
+    }
+
+    /// Stav `review` po kontrole: zaznam neni = novy spot, jde pres moderaci (check). Zaznam je (treba novy
+    /// telefon nebo nova instalace) = nahrat jako drive.
+    static func reviewAfterServerCheck(recordExists: Bool) -> String {
+        recordExists ? "" : ReviewState.check.rawValue
     }
 }
 

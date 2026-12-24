@@ -679,6 +679,8 @@ final class Community {
     /// jako fotka spotu). Vsechny projdou filtrem fotek a rozmazanim obliceju pri nahrani.
     func publish(_ spot: Spot, anonymous: Bool, includePhotos: Bool) {
         guard let context, !spot.isCommunity else { return }
+        // Spot kamarada z crew zverejnuje jen on sam (od buildu 50).
+        guard PublishControl.isMine(isCommunity: spot.isCommunity, addedByID: spot.addedByID, me: myID) else { return }
         // Spot odstraneny moderatorem uz verejny byt nemuze (zustava jen u autora).
         if isRemoved(spot) {
             notice = String(localized: "A moderator removed this spot from the community. It stays on your map.")
@@ -793,6 +795,8 @@ final class Community {
     /// Zrusi zverejneni: spot zustane jen u me, z verejne databaze se smaze pri dalsi synchronizaci.
     func unpublish(_ spot: Spot) {
         guard let context, spot.isPublished else { return }
+        // Zverejneni spotu kamarada z crew rusi jen on sam (od buildu 50).
+        guard PublishControl.canStop(isPublished: spot.isPublished, addedByID: spot.addedByID, me: myID) else { return }
         // Verejne kopie uz nejsou potreba, ukazuje se zase original (pri dalsim zverejneni vzniknou znovu).
         PhotoStore.deletePublicCopies(spot.publishedPhotoIDs)
         spot.publishedAt = nil
@@ -968,6 +972,28 @@ final class Community {
         await cleanPhotoChecks(spotKey: key, photoIDs: spot.photoIDs)
         guard let afterClean = current() else { return }
         spot = afterClean
+        // Spot, o kterem telefon nevi, ze je novy, a jeste se nenahral: kdyz ve verejne databazi neni, jde pres
+        // moderaci jako novy (od buildu 50). Bez odpovedi serveru zatim nenahravat, kolo se zopakuje.
+        if PublishReview.needsServerCheck(reviewRaw: spot.reviewRaw, uploadedFingerprint: spot.publicFingerprint) {
+            let recordID = CKRecord.ID(recordName: PublicRecord.spotName(id))
+            let exists: Bool
+            switch try? await database.records(for: [recordID], desiredKeys: [])[recordID] {
+            case .success?:
+                exists = true
+            case .failure(let error)? where (error as? CKError)?.code == .unknownItem:
+                exists = false
+            default:
+                round.failed = true
+                return
+            }
+            guard let afterServer = current() else { return }
+            spot = afterServer
+            let review = PublishReview.reviewAfterServerCheck(recordExists: exists)
+            if spot.reviewRaw != review {
+                spot.reviewRaw = review
+                round.changed = true
+            }
+        }
         // Nove fotky nahrat, odebrane smazat. Od 2026-12-05 i fotky z importovane mapy.
         let candidates = spot.photoIDs.filter {
             !spot.publishedPhotoIDs.contains($0) && !spot.privatePhotoIDs.contains($0) && !isPhotoRejected($0) && PhotoStore.exists($0)

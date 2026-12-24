@@ -123,6 +123,51 @@ final class PublishRulesTests: XCTestCase {
         XCTAssertFalse(PublishOwner.deletes(creatorID: "", me: ""))
     }
 
+    // MARK: A (build 50): spot kamarada v crew zverejnuje a rusi jen on sam
+
+    /// Zakladatel crew mohl v Upravit zverejnit kamaraduv spot (zona crew je jeho). Ted jen muj spot.
+    func testFriendsCrewSpotCannotBeSharedByOthers() {
+        XCTAssertFalse(PublishControl.canShare(isCommunity: false, isPublished: false, zoneIsMine: true, isRemoved: false,
+                                               addedByID: "friend", me: "me"))
+        XCTAssertTrue(PublishControl.canShare(isCommunity: false, isPublished: false, zoneIsMine: true, isRemoved: false,
+                                              addedByID: "me", me: "me"))
+        // Spot bez autora (pridany pred iCloudem) je muj.
+        XCTAssertTrue(PublishControl.canShare(isCommunity: false, isPublished: false, zoneIsMine: true, isRemoved: false,
+                                              addedByID: "", me: "me"))
+        // Jako drive: verejny, cizi zona, odstraneny moderatorem nebo cizi verejny spot ne.
+        XCTAssertFalse(PublishControl.canShare(isCommunity: false, isPublished: true, zoneIsMine: true, isRemoved: false,
+                                               addedByID: "me", me: "me"))
+        XCTAssertFalse(PublishControl.canShare(isCommunity: false, isPublished: false, zoneIsMine: false, isRemoved: false,
+                                               addedByID: "me", me: "me"))
+        XCTAssertFalse(PublishControl.canShare(isCommunity: false, isPublished: false, zoneIsMine: true, isRemoved: true,
+                                               addedByID: "me", me: "me"))
+        XCTAssertFalse(PublishControl.canShare(isCommunity: true, isPublished: false, zoneIsMine: true, isRemoved: false,
+                                               addedByID: "", me: "me"))
+    }
+
+    /// Prestat sdilet videl kazdy clen crew. Ted jen autor spotu.
+    func testOnlyAuthorCanStopSharing() {
+        XCTAssertTrue(PublishControl.canStop(isPublished: true, addedByID: "me", me: "me"))
+        XCTAssertTrue(PublishControl.canStop(isPublished: true, addedByID: "", me: "me"))
+        XCTAssertFalse(PublishControl.canStop(isPublished: true, addedByID: "friend", me: "me"))
+        XCTAssertFalse(PublishControl.canStop(isPublished: false, addedByID: "me", me: "me"))
+    }
+
+    /// Spot zverejneny z jineho telefonu (review se nesynchronizuje, je prazdne) a jeste nenahrany: kdyz ve verejne
+    /// databazi neni, jde pres moderaci jako novy (check), ne rovnou ven. Kdyz tam je, nahraje se jako drive.
+    func testUnknownUnuploadedSpotGoesThroughReview() {
+        XCTAssertTrue(PublishReview.needsServerCheck(reviewRaw: "", uploadedFingerprint: ""))
+        XCTAssertFalse(PublishReview.needsServerCheck(reviewRaw: "", uploadedFingerprint: "abc"))
+        XCTAssertFalse(PublishReview.needsServerCheck(reviewRaw: ReviewState.check.rawValue, uploadedFingerprint: ""))
+        XCTAssertFalse(PublishReview.needsServerCheck(reviewRaw: ReviewState.pending.rawValue, uploadedFingerprint: ""))
+
+        let missing = PublishReview.reviewAfterServerCheck(recordExists: false)
+        XCTAssertEqual(missing, ReviewState.check.rawValue)
+        XCTAssertEqual(PublishReview.step(reviewRaw: missing, failedUploads: 0), .decide)
+        let exists = PublishReview.reviewAfterServerCheck(recordExists: true)
+        XCTAssertEqual(PublishReview.step(reviewRaw: exists, failedUploads: 0), .keep)
+    }
+
     // MARK: 5: neuspesne nahrani zverejneneho spotu se samo neopakovalo
 
     /// Kolo s chybou: dalsi pokus sam po pauze, ktera se prodluzuje, nejvys nekolikrat. Uspesne kolo vynuluje.

@@ -417,9 +417,10 @@ struct SpotEditor: View {
     // MARK: Zverejnit pro komunitu (od 2026-12-03, driv na karte spotu)
 
     /// Muj spot, ktery jeste neni verejny, v mojí zone (crew spoty ne, stejne jako driv na karte).
-    /// I spot s "Nesdilet verejne": zverejnit ho jde dal, jen ne samo.
+    /// I spot s "Nesdilet verejne": zverejnit ho jde dal, jen ne samo. Spot kamarada v moji crew ne (od buildu 50).
     private var canShare: Bool {
-        !spot.isCommunity && spot.publishedAt == nil && spot.zone.isMine && !Community.shared.isRemoved(spot)
+        PublishControl.canShare(isCommunity: spot.isCommunity, isPublished: spot.publishedAt != nil, zoneIsMine: spot.zone.isMine,
+                                isRemoved: Community.shared.isRemoved(spot), addedByID: spot.addedByID, me: CloudSync.shared.myID)
     }
 
     private var draftCompleteness: SpotCompleteness {
