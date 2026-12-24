@@ -985,6 +985,8 @@ final class Community {
         let geohash = spot.geohash
         // Prebite fotky u uz schvaleneho spotu jdou napred k moderatorovi, ke spotu az po schvaleni (`PhotoCheckRule`).
         let routed = await routePhotoChecks(toUpload, spotID: id, reviewRaw: spot.reviewRaw, anonymous: anonymous, geohash: geohash)
+        // Prebita fotka se nenahrala pro moderatora: kolo se samo zopakuje (od buildu 50).
+        if routed.failed { round.failed = true }
         guard let afterRoute = current() else { return round.forget(key, uploaded: uploaded) }
         spot = afterRoute
         for photo in routed.approved where !spot.publishedPhotoIDs.contains(photo) {

@@ -128,6 +128,23 @@ enum PublishReview {
     }
 }
 
+/// Vysledek rozdeleni fotek mojeho verejneho spotu v `Community.routePhotoChecks` (od buildu 50).
+/// Driv se pri chybe nahrani prebite fotky pro moderatora (nebo zalozeni zaznamu ve fronte) kolo
+/// zverejnovani nedozvedelo, ze se neco nepovedlo, a dalsi pokus se sam nenaplanoval (`PublishRetry`).
+struct PhotoCheckRoute: Equatable {
+    /// Fotky k nahrani normalne.
+    var upload: [String] = []
+    /// Fotky, ktere moderator schvalil (uz nahrane, staci pridat ke spotu).
+    var approved: [String] = []
+    /// Nektera prebita fotka se nenahrala nebo nema zaznam ve fronte: kolo zopakovat.
+    private(set) var failed = false
+
+    /// Prebita fotka pro moderatora: povedlo se nahrat ji a zalozit zaznam ve fronte?
+    mutating func sentForCheck(uploaded: Bool, queued: Bool) {
+        if !uploaded || !queued { failed = true }
+    }
+}
+
 /// Pojistka "spot bez novejsich poli" (overeno na miste, review, udaje parku) jen pri chybe schematu
 /// (od 1.2.1). Driv se pouzila pri kazde chybe, i pri vypadku site: novy spot pak mohl jit ven bez
 /// pole review, tedy bez moderatora.

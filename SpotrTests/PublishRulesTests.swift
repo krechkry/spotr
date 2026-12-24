@@ -150,4 +150,25 @@ final class PublishRulesTests: XCTestCase {
         let partialNetwork = CKError(.partialFailure, userInfo: [CKPartialErrorsByItemIDKey: [id: CKError(.networkFailure)]])
         XCTAssertFalse(SchemaFallback.applies(to: partialNetwork))
     }
+
+    // MARK: E (build 50): chyba nahrani prebite fotky pro moderatora
+
+    /// Prebita fotka se nenahrala nebo nema zaznam ve fronte: kolo je neuspesne a samo se zopakuje.
+    func testFailedPhotoCheckUploadFailsRound() {
+        var route = PhotoCheckRoute()
+        route.sentForCheck(uploaded: true, queued: true)
+        XCTAssertFalse(route.failed)
+        route.sentForCheck(uploaded: false, queued: false)
+        XCTAssertTrue(route.failed)
+
+        var queueFailed = PhotoCheckRoute()
+        queueFailed.sentForCheck(uploaded: true, queued: false)
+        XCTAssertTrue(queueFailed.failed)
+        // Dalsi uspech chybu nesmaze.
+        queueFailed.sentForCheck(uploaded: true, queued: true)
+        XCTAssertTrue(queueFailed.failed)
+
+        var retry = PublishRetry()
+        XCTAssertEqual(retry.roundFinished(failed: queueFailed.failed), PublishRetry.delays[0])
+    }
 }

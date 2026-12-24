@@ -69,34 +69,38 @@ extension Community {
     /// schvalil (uz nahrane, staci je pridat ke spotu). Prebite fotky u schvaleneho spotu tady rovnou posle
     /// moderatorovi.
     func routePhotoChecks(_ photos: [String], spotID: UUID, reviewRaw: String, anonymous: Bool, geohash: String) async
-        -> (upload: [String], approved: [String]) {
+        -> PhotoCheckRoute {
         let target = PhotoCheckRule.target(isCommunity: false, reviewRaw: reviewRaw)
-        var upload: [String] = []
-        var approved: [String] = []
+        var route = PhotoCheckRoute()
         for photo in photos {
             let entry = photoChecks[photo]
             switch PhotoCheckRule.step(overruled: PhotoFacts.isOverruled(photo), target: target, queued: entry != nil,
                                        decision: moderation[photo]?.action) {
             case .upload:
-                upload.append(photo)
+                route.upload.append(photo)
             case .uploadForCheck:
+                var queued = false
                 do {
                     try await uploadPhoto(photo, spotID: spotID, ownerID: "", anonymous: anonymous, geohash: geohash)
                     if let name = await queuePhotoCheck(photo, spotID: spotID, geohash: geohash) {
                         photoChecks[photo] = PhotoCheckEntry(spotID: spotID.uuidString, queueName: name)
+                        queued = true
                     }
+                    route.sentForCheck(uploaded: true, queued: queued)
                 } catch {
                     print("Photo check upload failed: \(error)")
+                    // Kolo zverejnovani se samo zopakuje (`PublishRetry`, od buildu 50).
+                    route.sentForCheck(uploaded: false, queued: false)
                 }
             case .publish:
-                approved.append(photo)
+                route.approved.append(photo)
                 photoChecks[photo] = nil
                 if let entry { await deleteRecords([CKRecord.ID(recordName: entry.queueName)]) }
             case .waiting, .drop:
                 break
             }
         }
-        return (upload, approved)
+        return route
     }
 
     /// Fotky ve fronte, ktere uz u spotu nejsou, nebo je moderator zamitl: verejna kopie i zaznam ve fronte pryc.
